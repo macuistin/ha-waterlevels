@@ -7,10 +7,17 @@
 
 # Water Levels for Home Assistant
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
-[![GitHub release](https://img.shields.io/github/v/release/macuistin/ha-waterlevels)](https://github.com/macuistin/ha-waterlevels/releases)
-[![Tests](https://github.com/macuistin/ha-waterlevels/actions/workflows/tests.yml/badge.svg)](https://github.com/macuistin/ha-waterlevels/actions/workflows/tests.yml)
-[![License](https://img.shields.io/github/license/macuistin/ha-waterlevels)](LICENSE)
+[![HACS][hacs-badge]](https://github.com/hacs/integration)
+![Installs][analytics-badge]
+[![Release][release-badge]](https://github.com/macuistin/ha-waterlevels/releases)
+[![Commit activity][commits-badge]](https://github.com/macuistin/ha-waterlevels/commits/main)
+[![Licence][licence-badge]](LICENSE)
+
+[hacs-badge]: https://img.shields.io/badge/HACS-Default-41BDF5.svg
+[analytics-badge]: https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=integration%20usage&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.water_levels.total
+[release-badge]: https://img.shields.io/github/v/release/macuistin/ha-waterlevels
+[commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
+[licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
 A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, and from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland.
 
