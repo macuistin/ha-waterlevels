@@ -71,6 +71,8 @@ class FakeProvider(CountryProvider):
     source = "fake"
     country_name = "Fakeland"
     publisher = "Fakeland Water Agency"
+    attribution = "Contains Fakeland Water Agency data."
+    licence = "Fakeland Open Licence"
     coordinator_class = FakeCoordinator
     # Set by a test to make the country's source fail
     down: ClassVar[bool] = False
@@ -88,7 +90,7 @@ class FakeProvider(CountryProvider):
         return station_data(found)
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def fake_country() -> Generator[None]:
     """Register the fake country for the test, with its stations reading normally."""
     COUNTRY_PROVIDERS["fake"] = FakeProvider

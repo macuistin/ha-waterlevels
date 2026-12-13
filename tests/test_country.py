@@ -34,6 +34,8 @@ from .fake_country import (
     station_data,
 )
 
+pytestmark = pytest.mark.usefixtures("fake_country")
+
 
 def _device(hass, entry, identifiers):
     """Find a device by identifier, on every supported Home Assistant version."""

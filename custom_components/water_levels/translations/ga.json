@@ -11,7 +11,8 @@
           "germany": "An Ghearmáin",
           "poland": "An Pholainn",
           "canada": "Ceanada",
-          "anywhere": "Cuardaigh gach tír"
+          "anywhere": "Cuardaigh gach tír",
+          "country": "Tíortha eile"
         }
       },
       "ireland": {
@@ -192,6 +193,40 @@
         "data_description": {
           "station": "An stáisiún tomhais le cur leis. Is gléas ar leith gach stáisiún."
         }
+      },
+      "country": {
+        "title": "Roghnaigh tír",
+        "description": "Coinníonn na tíortha seo a stáisiúin go léir faoi iontráil amháin, a roinneann nasc amháin leis an bhfoinse sonraí.",
+        "data": {
+          "country": "Tír"
+        },
+        "data_description": {
+          "country": "An tír a bhfuil an stáisiún inti."
+        }
+      },
+      "country_intro": {
+        "title": "{country}: faoi na sonraí",
+        "description": "Tagann stáisiúin i {country} ó {publisher}. {attribution} Ceadúnas: {licence}.\n\nComhtháthú neamhoifigiúil pobail is ea Water Levels. Níl sé déanta ná formhuinithe ag {publisher}. Is chun eolais amháin atá na léamha: ná bí ag brath orthu le haghaidh rabhaidh tuilte ná cinntí sábháilteachta.\n\nAr ball roghnaíonn tú ceantar agus cuireann tú stáisiún amháin nó níos mó leis. Bíonn siad le chéile faoi iontráil {country} amháin."
+      },
+      "country_location": {
+        "title": "Aimsigh stáisiúin i {country}",
+        "description": "Roghnaigh suíomh agus ga cuardaigh chun tomhaiseoirí aibhneacha i {country} a aimsiú. Tosaíonn sé ag do shuíomh baile.",
+        "data": {
+          "location": "Suíomh"
+        },
+        "data_description": {
+          "location": "Tarraing an biorán nó athraigh an ciorcal chun ceantar eile a chuardach."
+        }
+      },
+      "country_stations": {
+        "title": "Roghnaigh stáisiúin i {country}",
+        "description": "Tomhaiseoirí aibhneacha sa cheantar sin, an ceann is gaire ar dtús. Ní liostaítear stáisiúin a chuir tú leis cheana. Éiríonn gach stáisiún ina ghléas féin faoin iontráil {country}.",
+        "data": {
+          "stations": "Stáisiúin"
+        },
+        "data_description": {
+          "stations": "Na stáisiúin tomhais le cur leis. Is féidir leat tuilleadh a chur leis níos déanaí ón iontráil {country}."
+        }
       }
     },
     "error": {
@@ -212,13 +247,16 @@
       "poland_unreachable": "Níorbh fhéidir teacht ar sheirbhís sonraí poiblí IMGW-PIB. Seiceáil do cheangal idirlín agus bain triail eile as.",
       "poland_station_not_found": "Níor aimsíodh aon sonraí leibhéil uisce don stáisiún sin.",
       "poland_station_silent": "Níor aimsíodh aon léamh le déanaí don stáisiún sin. B’fhéidir go bhfuil a thomhsaire as seirbhís, mar sin bain triail as ceann eile.",
-      "anywhere_unreachable": "Níorbh fhéidir teacht ar aon cheann de sheirbhísí na dtíortha. Seiceáil do cheangal idirlín agus bain triail eile as.",
+      "anywhere_unreachable": "Níorbh fhéidir teacht ar aon cheann de sheirbhísí na dtrí thír. Seiceáil do cheangal idirlín agus bain triail eile as.",
       "canada_unreachable": "Níorbh fhéidir teacht ar sheirbhís hidriméadrach Environment and Climate Change Canada. Seiceáil do cheangal idirlín agus bain triail eile as.",
-      "canada_station_not_found": "Ní bhfuarthas aon léamh leibhéal uisce le déanaí don stáisiún sin. B'fhéidir go bhfuil a ghaiste as seirbhís, mar sin bain triail as ceann eile."
+      "canada_station_not_found": "Ní bhfuarthas aon léamh leibhéal uisce le déanaí don stáisiún sin. B'fhéidir go bhfuil a ghaiste as seirbhís, mar sin bain triail as ceann eile.",
+      "country_unreachable": "Níorbh fhéidir foinse sonraí na tíre a shroicheadh. Seiceáil do cheangal idirlín agus bain triail eile as.",
+      "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad."
     },
     "abort": {
       "already_configured": "Tá an stáisiún seo cumraithe cheana.",
-      "cannot_load_rivers": "Níorbh fhéidir liosta na n-aibhneacha a lódáil ó waterlevel.ie. Bain triail eile as ar ball, nó cuir an stáisiún leis de réir a uimhreach."
+      "cannot_load_rivers": "Níorbh fhéidir liosta na n-aibhneacha a lódáil ó waterlevel.ie. Bain triail eile as ar ball, nó cuir an stáisiún leis de réir a uimhreach.",
+      "stations_added": "Cuireadh na stáisiúin leis an iontráil atá ann cheana don tír sin."
     }
   },
   "options": {
@@ -506,6 +544,40 @@
     },
     "unknown_country": {
       "message": "Níl foinse ag Water Levels don tír {country}. Athshuiteáil nó nuashonraigh an comhtháthú."
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "initiate_flow": {
+        "user": "Cuir stáisiún leis"
+      },
+      "entry_type": "Stáisiún",
+      "step": {
+        "user": {
+          "title": "Aimsigh stáisiúin i {country}",
+          "description": "Roghnaigh suíomh agus ga cuardaigh chun tomhaiseoirí aibhneacha i {country} a aimsiú. Tosaíonn sé ag do shuíomh baile.",
+          "data": {
+            "location": "Suíomh"
+          },
+          "data_description": {
+            "location": "Tarraing an biorán nó athraigh an ciorcal chun ceantar eile a chuardach."
+          }
+        },
+        "station": {
+          "title": "Roghnaigh stáisiún i {country}",
+          "description": "Tomhaiseoirí aibhneacha sa cheantar sin, an ceann is gaire ar dtús. Ní liostaítear stáisiúin a chuir tú leis cheana.",
+          "data": {
+            "station": "Stáisiún"
+          },
+          "data_description": {
+            "station": "An stáisiún tomhais le cur leis. Éiríonn sé ina ghléas féin faoin iontráil {country}."
+          }
+        }
+      },
+      "error": {
+        "country_unreachable": "Níorbh fhéidir foinse sonraí na tíre a shroicheadh. Seiceáil do cheangal idirlín agus bain triail eile as.",
+        "no_nearby_stations": "Níor aimsíodh aon stáisiún nár chuir tú leis cheana sa cheantar sin. Bain triail as ga níos mó."
+      }
     }
   }
 }

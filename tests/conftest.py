@@ -10,7 +10,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMockResponse,
 )
 
-from .fake_country import fake_country  # noqa: F401  (autouse: registers the fake country)
+from .fake_country import fake_country  # noqa: F401  (registers the fake country)
 
 # Hydro-Data files read once per station, in the background. A test that doesn't
 # mock them gets a 404, as for a station with no such file.

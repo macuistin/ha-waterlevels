@@ -5,6 +5,12 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
+- Country entries, the groundwork for adding countries that share one connection. A country is one entry with each station as a station under it, and each station's device sits under the country's device. The stations you have added are unchanged.
+- A repair issue when a station has sent no reading for 30 days, suggesting you remove it. It clears itself if the station reports again. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
+
+**Changed**
+- **Other countries** in the add flow: pick a country, read who publishes its data and its licence, search near a location and tick one or more stations. A country's stations share one entry, and **Add station** on that entry adds more. **Search all countries** includes them. No country uses this yet.
+- The integration is now a service, so Home Assistant's button reads **Add service** instead of **Add hub**.
 - Country entries, the groundwork for adding countries that share one connection. A country is one entry with each station as a station under it, and each station's device sits under the country's device. Nothing uses it yet, and the stations you have added are unchanged.
 - **Germany**, from PEGELONLINE, the federal waterways authority's river gauge API (Data licence Germany, Zero 2.0, no account): find stations within 100 km of a location. A German station has Water Level, Discharge where the gauge measures flow, Water Level Trend and the usual flood, freshness and threshold entities. Its default thresholds come from the gauge's navigation marks (Marke I, Marke II or the highest navigable level), where it has them. About one gauge in ten does, so the rest start with the flood entities unknown until you set thresholds.
 - **Poland**, from IMGW-PIB's public hydrological data (no account): find stations near a location. A Polish station has the same entities, with default Watch and Alert thresholds from IMGW's warning and alarm levels (about two thirds of gauges publish them; Serious has no default). Every Polish entity shows IMGW's required attribution, and the README's Data & Attribution section says the data is processed.

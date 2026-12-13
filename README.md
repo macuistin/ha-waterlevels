@@ -254,22 +254,25 @@ After installation and restart:
 
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Water Levels**
-3. Choose the country: **Ireland**, **England**, **Scotland**, **Germany**, **Poland**, **Canada** or **Search all countries**
+3. Choose the country: **Ireland**, **England**, **Scotland**, **Germany**, **Poland**, **Canada**, **Other countries** or **Search all countries**
    - **Ireland** has three ways to find the station:
      - **Find stations near a location**: starts at your home location; drag the pin or change the radius, then pick from the stations in that area, closest first
      - **Browse by river**: pick a river, then a station on it. Stations you've already added are left out of the list.
      - **Enter a station number**: type the number (e.g. `14029`) or paste the station's page address from waterlevel.ie (e.g. `https://waterlevel.ie/0000014029/`)
-   - **Every other country** uses the same pin and radius, then lists that country's gauges, closest first. Germany's search reaches 100 km. Canada lists only stations that have reported a level in the last few hours.
-   - **Search all countries** searches Ireland, England, Scotland, Germany and Poland together, so a search near a border finds stations on both sides. Each station shows its country.
+   - **England, Scotland, Germany, Poland and Canada** use the same pin and radius, then list that country's gauges, closest first. Germany's search reaches 100 km. Canada lists only stations that have reported a level in the last few hours.
+   - **Other countries**: pick the country and read who publishes its data and under what licence. Then use the same pin and radius and tick one or more stations. All of a country's stations sit under one entry for that country, and its stations' devices sit under the country's device. To add another station later, use **Add station** on that country's entry. Each country entry has one set of options, which apply to all its stations
+   - **Search all countries** searches Ireland, England, Scotland, Germany, Poland and the countries under **Other countries** together, so a search near a border finds stations on both sides. Each station shows its country.
 4. The integration detects available sensors and creates a device
 
-To add more stations, repeat from step 1 — each station is a separate integration entry and device.
+To add more stations, repeat from step 1. Each Irish, English or Scottish station is a separate integration entry and device. A station in another country is added to that country's entry.
 
 | Setup field | What to enter |
 |---|---|
-| Location | The area to search, for stations outside Ireland's browse and number options. Starts at your home location with a 15 km radius |
+| Country | One of the other countries, which keep all their stations under one entry |
+| Location | The area to search for stations. Starts at your home location with a 15 km radius |
 | River | The river or catchment the gauge is on, as waterlevel.ie lists it |
 | Station | A gauge on that river, or in that area. Stations you've already added are left out |
+| Stations | One or more gauges in that area, for another country's entry. Stations you've already added are left out |
 | Station number or address | The number from the station's waterlevel.ie page (`14029`, or `0000014029`), or the page's address |
 
 The flood thresholds are set on the device page after setup. Each station also has options, under **Settings → Devices & Services → Water Levels → Configure**:
