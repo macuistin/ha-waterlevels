@@ -138,8 +138,11 @@ FLOOD_STAGE_DESCRIPTION = SensorEntityDescription(
     options=FLOOD_STAGES,
 )
 
+# The stages NOAA publishes for a gauge, as station information attributes
+FLOOD_STAGES_NOAA = ("action", "minor", "moderate", "major")
+
 # Where the default thresholds came from, best source first
-STATION_INFO_SOURCES = ["alarm_levels", "stage_scale", "history", "fallback"]
+STATION_INFO_SOURCES = ["alarm_levels", "stage_scale", "flood_stages", "history", "fallback"]
 
 STATION_INFO_DESCRIPTION = SensorEntityDescription(
     key="station_info",
@@ -311,6 +314,10 @@ class StationInfoSensor(WaterlevelEntity, SensorEntity):
             attrs["median_annual_maximum_m"] = levels["annual_max_median"]
         if "annual_max_highest" in levels:
             attrs["highest_annual_maximum_m"] = levels["annual_max_highest"]
+        # NOAA's flood stages, where the gauge has them
+        for stage in FLOOD_STAGES_NOAA:
+            if stage in levels:
+                attrs[f"{stage}_stage_m"] = levels[stage]
         attrs.update(
             {
                 f"default_{key}_level_m": value

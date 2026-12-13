@@ -125,3 +125,8 @@ SUBENTRY_STATION = "station"
 # France: Hub'Eau's hydrometry API (Eaufrance, from the Vigicrues network)
 SOURCE_FR = "fr"
 HUBEAU_URL = "https://hubeau.eaufrance.fr/api/v2/hydrometrie"
+
+# USA: USGS real-time water data, with NOAA National Water Prediction Service flood stages
+SOURCE_US = "us"
+USGS_URL = "https://api.waterdata.usgs.gov/ogcapi/v0"
+NWPS_URL = "https://api.water.noaa.gov/nwps/v1"

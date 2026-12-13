@@ -289,7 +289,8 @@
           "alarm_levels": "Leibhéil rabhaidh",
           "history": "Stair an stáisiúin",
           "fallback": "Luachanna cúltaca",
-          "stage_scale": "Scála céime"
+          "stage_scale": "Scála céime",
+          "flood_stages": "Céimeanna tuile"
         },
         "state_attributes": {
           "exceeded_1_percent_level_m": {
@@ -309,6 +310,18 @@
           },
           "default_serious_level_m": {
             "name": "Leibhéal tromchúiseach réamhshocraithe"
+          },
+          "action_stage_m": {
+            "name": "Céim ghníomhaíochta"
+          },
+          "minor_stage_m": {
+            "name": "Céim tuile bheag"
+          },
+          "moderate_stage_m": {
+            "name": "Céim tuile mheasartha"
+          },
+          "major_stage_m": {
+            "name": "Céim tuile mhór"
           }
         }
       }

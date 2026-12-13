@@ -289,7 +289,8 @@
           "alarm_levels": "Alarm levels",
           "history": "Station history",
           "fallback": "Fallback values",
-          "stage_scale": "Stage scale"
+          "stage_scale": "Stage scale",
+          "flood_stages": "Flood stages"
         },
         "state_attributes": {
           "exceeded_1_percent_level_m": {
@@ -309,6 +310,18 @@
           },
           "default_serious_level_m": {
             "name": "Default serious level"
+          },
+          "action_stage_m": {
+            "name": "Action stage"
+          },
+          "minor_stage_m": {
+            "name": "Minor flood stage"
+          },
+          "moderate_stage_m": {
+            "name": "Moderate flood stage"
+          },
+          "major_stage_m": {
+            "name": "Major flood stage"
           }
         }
       }
