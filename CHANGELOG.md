@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v1.1.0b1
+
+A beta that adds countries and a new way to set up stations. Ireland, England and Scotland stations move under a country entry on upgrade, and Germany, Poland, Canada, France, the United States, Czechia and Luxembourg are new. It is an unofficial community integration that uses public data, and is not made or endorsed by any of the agencies that publish it. Please report problems on the issue tracker.
 
 **Added**
 - **Luxembourg**: the Administration de la gestion de l'eau's river gauges. Water Level, trend, Flood Stage and Flood Alert, with thresholds you set. All your Luxembourg stations are read from one file every 15 minutes.
@@ -23,7 +25,6 @@ What each release changed, newest first.
 - **Every measurement a source publishes**, where the gauge has it, as extra sensors that come from the same requests as the level (England and Germany from the shared feed or the station's one call, Scotland in the level request). Germany: Water Temperature, Air Temperature, Oxygen, pH, Water Speed, Clearance Height, Conductivity, Turbidity, Wind Speed, Wind Direction, Humidity, Visibility, Groundwater Level, Stored Volume and three wave sensors. Poland: Water Temperature, Ice Cover and Submerged, Floating and Emergent Vegetation Cover. England: Downstream Water Level, Rainfall, Wind Speed, Wind Direction, Water Temperature and Air Temperature. Scotland: Rainfall at a rain gauge. Ireland: Backup Temperature, Backup Battery Voltage and Salinity. Only the ones most people want (water temperature, oxygen, pH, downstream level, salinity) are on by default. They keep their last value through an outage and flag it `stale`, and Polish ice and vegetation show unknown once their observation is older than 2 and 30 days. Canada publishes only level and discharge. A measurement whose unit the source doesn't publish is left out (see Known limitations). An Irish translation of the names (machine-drafted, needs a fluent speaker's review).
 - Station Information has the state `gauge_marks`, and attributes for the warning, alarm and gauge-mark levels a source publishes. An Irish translation of the new strings (a machine-drafted first version that needs a fluent speaker's review).
 - **Canada**: add river gauges from Environment and Climate Change Canada's real-time hydrometric data (about 2,100 stations). Each station has the same entities as a Scottish one, with thresholds suggested from its own daily record, and updates every 15 minutes. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
-- A repair issue when a station has sent no reading for 30 days, suggesting you remove it. It clears itself if the station reports again. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 
 **Changed**
 - Issue templates for suggesting a new data source and for requesting a feature, linked from the README's **Suggestions** section.
@@ -40,7 +41,7 @@ What each release changed, newest first.
 - Home Assistant 2025.3 or newer is now required, because country entries use config subentries.
 - Irish, English and Scottish stations you already have move under an **Ireland**, **England** or **Scotland** entry (one entry per country) the first time Home Assistant starts. Devices, entities, entity ids, history and thresholds are kept, so dashboards and automations need no change. If a station can't be moved it keeps working and a repair issue says how to move it.
 - Options are now per country. The country takes the options of the first of its stations to move and the shortest update interval any of them had. If your stations had different stale limits or Flood Alert stages, check the country's options after upgrading.
-- Stations in Germany, Poland and Canada move the same way. `hacs.json` now lists Germany, Poland and Canada as countries.
+- New countries (Germany, Poland, Canada, France, the United States, Czechia and Luxembourg) are added the same way, as a country entry with its stations. `hacs.json` now lists all ten countries.
 - The new sensors appear when you add a station. To get them on a station you already have, remove it and add it again (Ireland's options have **Check the station for new sensors**).
 - The trend can differ from before for the same river, because it now reflects the last two hours. An automation on `trend` needs no change.
 
