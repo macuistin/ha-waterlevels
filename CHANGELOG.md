@@ -9,6 +9,7 @@ What each release changed, newest first.
 - **Poland**, from IMGW-PIB's public hydrological data (no account): find stations near a location. A Polish station has the same entities, with default Watch and Alert thresholds from IMGW's warning and alarm levels (about two thirds of gauges publish them; Serious has no default). Every Polish entity shows IMGW's required attribution, and the README's Data & Attribution section says the data is processed.
 - **Search all countries** now also searches Germany and Poland.
 - Station Information has the state `gauge_marks`, and attributes for the warning, alarm and gauge-mark levels a source publishes. An Irish translation of the new strings (a machine-drafted first version that needs a fluent speaker's review).
+- **Canada**: add river gauges from Environment and Climate Change Canada's real-time hydrometric data (about 2,100 stations) with a new **Canada** choice when adding a station. Each station has the same entities as a Scottish one, with thresholds suggested from its own daily record, and updates every 15 minutes. Canada is not part of **Search all countries**. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 - A repair issue when a station has sent no reading for 30 days, suggesting you remove it. It clears itself if the station reports again. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 
 **Changed**

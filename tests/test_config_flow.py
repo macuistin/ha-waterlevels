@@ -19,12 +19,21 @@ from custom_components.water_levels.const import (
     EA_LATEST_URL,
     EA_STATION_URL,
     EA_STATIONS_URL,
+    ECCC_REALTIME_URL,
+    ECCC_STATIONS_URL,
     GEOJSON_URL,
     IMGW_BASE_URL,
     IMGW_STATION_URL,
     PEGELONLINE_STATIONS_URL,
 )
 
+from .test_canada import (
+    EMPTY as CANADA_EMPTY,
+    LOCATION as CANADA_LOCATION,
+    RECENT as CANADA_RECENT,
+    STATIONS as CANADA_STATIONS,
+    _entry as canada_entry,
+)
 from .test_england import LEVEL, MEASURES, SCALE, _entry, _reading, station_json
 from .test_germany import (
     NUMBER as DE_NUMBER,
@@ -99,6 +108,7 @@ async def test_menu(hass: HomeAssistant) -> None:
         "scotland",
         "germany",
         "poland",
+        "canada",
         "anywhere",
     ]
 
@@ -673,6 +683,94 @@ async def test_scotland_station_errors_stay_on_the_step(
 
 
 # --- Anywhere: every country from one location -------------------------------------
+# --- Canada (ECCC) -----------------------------------------------------------------------
+
+
+async def _start_canada(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> str:
+    aioclient_mock.get(ECCC_STATIONS_URL, json=CANADA_STATIONS)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "canada"}
+    )
+    assert result["step_id"] == "canada"
+    return result["flow_id"]
+
+
+async def test_canada_flow_creates_an_entry(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, mock_setup_entry: Any
+) -> None:
+    flow_id = await _start_canada(hass, aioclient_mock)
+    result = await hass.config_entries.flow.async_configure(flow_id, CANADA_LOCATION)
+    assert result["step_id"] == "canada_station"
+    options = result["data_schema"].schema["station"].config["options"]
+    assert [o["value"] for o in options] == ["05BH004"]
+    assert "(05BH004)" in options[0]["label"]
+
+    aioclient_mock.get(ECCC_REALTIME_URL, json=CANADA_RECENT)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": "05BH004"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Bow River At Calgary"
+    assert result["data"]["source"] == "eccc"
+    assert result["data"]["available_sensors"] == ["0001", "discharge"]
+    assert result["result"].unique_id == f"{DOMAIN}_eccc_05BH004"
+    # The search asks only for stations inside the box around the location
+    bbox = aioclient_mock.mock_calls[0][1].query["bbox"].split(",")
+    assert float(bbox[0]) < -114.07 < float(bbox[2])
+    assert float(bbox[1]) < 51.05 < float(bbox[3])
+
+
+async def test_canada_flow_nothing_nearby(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    flow_id = await _start_canada(hass, aioclient_mock)
+    far = {CONF_LOCATION: {"latitude": 60.0, "longitude": -100.0, CONF_RADIUS: 1000}}
+    result = await hass.config_entries.flow.async_configure(flow_id, far)
+    assert result["errors"] == {"base": "no_nearby_stations"}
+
+
+async def test_canada_flow_skips_configured_stations(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    canada_entry(hass)
+    flow_id = await _start_canada(hass, aioclient_mock)
+    result = await hass.config_entries.flow.async_configure(flow_id, CANADA_LOCATION)
+    assert result["errors"] == {"base": "no_nearby_stations"}
+
+
+async def test_canada_flow_cannot_connect(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    flow_id = await _start_canada(hass, aioclient_mock)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(ECCC_STATIONS_URL, exc=aiohttp.ClientError("down"))
+    result = await hass.config_entries.flow.async_configure(flow_id, CANADA_LOCATION)
+    assert result["errors"] == {"base": "canada_unreachable"}
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "errors"),
+    [
+        ({"json": CANADA_EMPTY}, {"station": "canada_station_not_found"}),
+        ({"exc": aiohttp.ClientError("down")}, {"base": "canada_unreachable"}),
+    ],
+)
+async def test_canada_station_errors_stay_on_the_step(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    kwargs: dict[str, Any],
+    errors: dict[str, str],
+) -> None:
+    flow_id = await _start_canada(hass, aioclient_mock)
+    await hass.config_entries.flow.async_configure(flow_id, CANADA_LOCATION)
+    aioclient_mock.get(ECCC_REALTIME_URL, **kwargs)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": "05BH004"})
+    assert result["step_id"] == "canada_station"
+    assert result["errors"] == errors
+
+
+# --- Anywhere: all three countries from one location -------------------------------------
 
 # The middle of the Irish Sea, with a radius that reaches stations in every country: the
 # German and Polish test stations are far away, so they are placed by the mocks below

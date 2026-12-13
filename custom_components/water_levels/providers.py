@@ -9,9 +9,17 @@ it config flow steps.
 
 from __future__ import annotations
 
-from .const import SOURCE_EA, SOURCE_IMGW, SOURCE_OPW, SOURCE_PEGELONLINE, SOURCE_SEPA
+from .const import (
+    SOURCE_EA,
+    SOURCE_ECCC,
+    SOURCE_IMGW,
+    SOURCE_OPW,
+    SOURCE_PEGELONLINE,
+    SOURCE_SEPA,
+)
 from .coordinator import StationCoordinator, WaterlevelCoordinator
 from .ea_coordinator import EnvironmentAgencyCoordinator
+from .eccc_coordinator import EcccCoordinator
 from .imgw_coordinator import ImgwCoordinator
 from .pegelonline_coordinator import PegelonlineCoordinator
 from .sepa_coordinator import SepaCoordinator
@@ -23,6 +31,7 @@ PROVIDERS: dict[str, type[StationCoordinator]] = {
     SOURCE_SEPA: SepaCoordinator,
     SOURCE_PEGELONLINE: PegelonlineCoordinator,
     SOURCE_IMGW: ImgwCoordinator,
+    SOURCE_ECCC: EcccCoordinator,
 }
 
 

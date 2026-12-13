@@ -137,3 +137,11 @@ IMGW_ATTRIBUTION = (
     "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – "  # noqa: RUF001
     "Państwowy Instytut Badawczy"
 )
+# Environment and Climate Change Canada (ECCC) stations, from the MSC GeoMet OGC API
+SOURCE_ECCC = "eccc"
+ECCC_BASE_URL = "https://api.weather.gc.ca"
+ECCC_STATIONS_URL = f"{ECCC_BASE_URL}/collections/hydrometric-stations/items"
+ECCC_REALTIME_URL = f"{ECCC_BASE_URL}/collections/hydrometric-realtime/items"
+ECCC_DAILY_URL = f"{ECCC_BASE_URL}/collections/hydrometric-daily-mean/items"
+# The station's page on the Water Office website, by its station number
+ECCC_STATION_PAGE_URL = "https://wateroffice.ec.gc.ca/report/real_time_e.html?stn={station}"
