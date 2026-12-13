@@ -8,6 +8,9 @@
           "ireland": "Éire",
           "england": "Sasana",
           "scotland": "Albain",
+          "germany": "An Ghearmáin",
+          "poland": "An Pholainn",
+          "canada": "Ceanada",
           "anywhere": "Cuardaigh gach tír",
           "country": "Tíortha eile"
         }
@@ -111,19 +114,79 @@
           "station": "An stáisiún tomhais le cur leis. Is gléas ar leith gach stáisiún."
         }
       },
-      "anywhere": {
-        "title": "Aimsigh stáisiúin in aon áit",
-        "description": "Roghnaigh áit agus ga cuardaigh chun stáisiúin in Éirinn, i Sasana agus in Albain a aimsiú in éineacht. Tosaíonn sé ag suíomh do bhaile. Tabhair faoi deara: cuireann SEPA teorainn leis an méid sonraí a fhéadann úsáideoirí gan chlárú a léamh gach lá, roinnte ag gach rud ar do sheoladh idirlín, agus ní deir sé an bhfuil fáilte roimh pholladh rialta. Mar sin nuashonraítear stáisiúin na hAlban gach 30 nóiméad, seachas gach 15.",
+      "canada": {
+        "title": "Aimsigh stáisiúin i gCeanada",
+        "description": "Roghnaigh suíomh agus ga cuardaigh chun gaiste abhann a aimsiú a reáchtálann Environment and Climate Change Canada. Tosaíonn sé ag do shuíomh baile. Data Source: Environment and Climate Change Canada.",
         "data": {
           "location": "Suíomh"
         },
         "data_description": {
-          "location": "Tarraing an biorán nó athraigh an ciorcal chun limistéar eile a chuardach. Cuardaítear gach tír, mar sin ní bhacann teorainn."
+          "location": "Tarraing an biorán nó athraigh an ciorcal chun limistéar eile a chuardach."
+        }
+      },
+      "canada_station": {
+        "title": "Roghnaigh stáisiún",
+        "description": "Stáisiúin ghaiste sa limistéar sin a thug tuairisc ar leibhéal uisce le roinnt uaireanta an chloig anuas, an ceann is gaire ar dtús. Níl na stáisiúin a bhí curtha leis agat ar an liosta.",
+        "data": {
+          "station": "Stáisiún"
+        },
+        "data_description": {
+          "station": "An stáisiún gaiste le cur leis. Éiríonn gach stáisiún ina ghléas óna chuid féin."
+        }
+      },
+      "germany": {
+        "title": "Aimsigh stáisiúin sa Ghearmáin",
+        "description": "Roghnaigh áit agus ga cuardaigh chun tomhaiseoirí aibhneacha údarás cainéal uisce cónaidhmeach na Gearmáine (WSV) a aimsiú, atá foilsithe ar PEGELONLINE. Tosaíonn sé ag suíomh do bhaile.",
+        "data": {
+          "location": "Suíomh"
+        },
+        "data_description": {
+          "location": "Tarraing an biorán nó athraigh an ciorcal chun limistéar eile a chuardach."
+        }
+      },
+      "germany_station": {
+        "title": "Roghnaigh stáisiún",
+        "description": "Stáisiúin tomhais PEGELONLINE sa limistéar sin, an ceann is gaire ar dtús. Ní liostaítear stáisiúin atá curtha leis cheana agat.",
+        "data": {
+          "station": "Stáisiún"
+        },
+        "data_description": {
+          "station": "An stáisiún tomhais le cur leis. Is gléas ar leith gach stáisiún."
+        }
+      },
+      "poland": {
+        "title": "Aimsigh stáisiúin sa Pholainn",
+        "description": "Roghnaigh áit agus ga cuardaigh chun tomhaiseoirí aibhneacha Institiúid Meitéareolaíochta agus Bainistíochta Uisce na Polainne (IMGW-PIB) a aimsiú. Tosaíonn sé ag suíomh do bhaile.",
+        "data": {
+          "location": "Suíomh"
+        },
+        "data_description": {
+          "location": "Tarraing an biorán nó athraigh an ciorcal chun limistéar eile a chuardach."
+        }
+      },
+      "poland_station": {
+        "title": "Roghnaigh stáisiún",
+        "description": "Stáisiúin tomhais IMGW-PIB sa limistéar sin, an ceann is gaire ar dtús. Ní liostaítear stáisiúin atá curtha leis cheana agat.",
+        "data": {
+          "station": "Stáisiún"
+        },
+        "data_description": {
+          "station": "An stáisiún tomhais le cur leis. Is gléas ar leith gach stáisiún."
+        }
+      },
+      "anywhere": {
+        "title": "Aimsigh stáisiúin in aon áit",
+        "description": "Roghnaigh áit agus ga cuardaigh chun stáisiúin in Éirinn, i Sasana, in Albain, sa Ghearmáin agus sa Pholainn a aimsiú in éineacht. Tosaíonn sé ag suíomh do bhaile. Tabhair faoi deara: cuireann SEPA teorainn leis an méid sonraí a fhéadann úsáideoirí gan chlárú a léamh gach lá, roinnte ag gach rud ar do sheoladh idirlín, agus ní deir sé an bhfuil fáilte roimh pholladh rialta. Mar sin nuashonraítear stáisiúin na hAlban gach 30 nóiméad, seachas gach 15.",
+        "data": {
+          "location": "Suíomh"
+        },
+        "data_description": {
+          "location": "Tarraing an biorán nó athraigh an ciorcal chun limistéar eile a chuardach. Cuardaítear na cúig thír, mar sin ní bhacann teorainn."
         }
       },
       "anywhere_station": {
         "title": "Roghnaigh stáisiún",
-        "description": "Stáisiúin tomhais in Éirinn, i Sasana agus in Albain sa limistéar sin, an ceann is gaire ar dtús. Ní liostaítear stáisiúin atá curtha leis cheana agat. Nuashonraíonn stáisiúin na hAlban gach 30 nóiméad mar gheall ar theorainn laethúil sonraí SEPA.",
+        "description": "Stáisiúin tomhais in Éirinn, i Sasana, in Albain, sa Ghearmáin agus sa Pholainn sa limistéar sin, an ceann is gaire ar dtús, gach ceann lena thír. Ní liostaítear stáisiúin atá curtha leis cheana agat. Nuashonraíonn stáisiúin na hAlban gach 30 nóiméad mar gheall ar theorainn laethúil sonraí SEPA.",
         "data": {
           "station": "Stáisiún"
         },
@@ -178,7 +241,15 @@
       "england_station_silent": "Níor aimsíodh aon léamh le déanaí don stáisiún sin. B’fhéidir go bhfuil a thomhsaire as seirbhís, mar sin bain triail as ceann eile.",
       "scotland_unreachable": "Níorbh fhéidir teacht ar sheirbhís sraitheanna ama SEPA. Seiceáil do cheangal idirlín agus bain triail eile as. Cuireann SEPA teorainn laethúil le hiarratais gan chlárú, mar sin b'fhéidir go bhfuil an teorainn sroichte.",
       "scotland_station_not_found": "Ní bhfuarthas aon sonraí leibhéal uisce don stáisiún sin.",
+      "germany_unreachable": "Níorbh fhéidir teacht ar PEGELONLINE. Seiceáil do cheangal idirlín agus bain triail eile as.",
+      "germany_station_not_found": "Níor aimsíodh aon sonraí leibhéil uisce don stáisiún sin.",
+      "germany_station_silent": "Níor aimsíodh aon léamh le déanaí don stáisiún sin. B’fhéidir go bhfuil a thomhsaire as seirbhís, mar sin bain triail as ceann eile.",
+      "poland_unreachable": "Níorbh fhéidir teacht ar sheirbhís sonraí poiblí IMGW-PIB. Seiceáil do cheangal idirlín agus bain triail eile as.",
+      "poland_station_not_found": "Níor aimsíodh aon sonraí leibhéil uisce don stáisiún sin.",
+      "poland_station_silent": "Níor aimsíodh aon léamh le déanaí don stáisiún sin. B’fhéidir go bhfuil a thomhsaire as seirbhís, mar sin bain triail as ceann eile.",
       "anywhere_unreachable": "Níorbh fhéidir teacht ar aon cheann de sheirbhísí na dtrí thír. Seiceáil do cheangal idirlín agus bain triail eile as.",
+      "canada_unreachable": "Níorbh fhéidir teacht ar sheirbhís hidriméadrach Environment and Climate Change Canada. Seiceáil do cheangal idirlín agus bain triail eile as.",
+      "canada_station_not_found": "Ní bhfuarthas aon léamh leibhéal uisce le déanaí don stáisiún sin. B'fhéidir go bhfuil a ghaiste as seirbhís, mar sin bain triail as ceann eile.",
       "country_unreachable": "Níorbh fhéidir foinse sonraí na tíre a shroicheadh. Seiceáil do cheangal idirlín agus bain triail eile as.",
       "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad."
     },
@@ -192,7 +263,7 @@
     "step": {
       "init": {
         "title": "Roghanna an stáisiúin",
-        "description": "Nuashonraítear stáisiúin in Éirinn agus i Sasana thart ar gach 15 nóiméad, agus iarrann a bhfoilsitheoirí gan iad a cheistiú níos minice ná sin. Nuashonraítear stáisiúin na hAlban gach 30 nóiméad, chun fanacht laistigh de theorainn laethúil SEPA.",
+        "description": "Nuashonraítear stáisiúin in Éirinn, i Sasana, sa Ghearmáin agus sa Pholainn thart ar gach 15 nóiméad, agus iarrann a bhfoilsitheoirí gan iad a cheistiú níos minice ná sin. Nuashonraítear stáisiúin na hAlban gach 30 nóiméad, chun fanacht laistigh de theorainn laethúil SEPA.",
         "data": {
           "scan_interval": "Eatramh nuashonraithe",
           "stale_hours": "Marcáil na sonraí as dáta tar éis",
@@ -247,6 +318,36 @@
       "discharge": {
         "name": "Sceitheadh"
       },
+      "water_temperature": {
+        "name": "Teocht an Uisce"
+      },
+      "air_temperature": {
+        "name": "Teocht an Aeir"
+      },
+      "oxygen": {
+        "name": "Ocsaigin"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Luas an Uisce"
+      },
+      "clearance_height": {
+        "name": "Airde Imréitigh"
+      },
+      "ice_cover": {
+        "name": "Clúdach Oighir"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Clúdach Fásra Báite"
+      },
+      "floating_vegetation_cover": {
+        "name": "Clúdach Fásra Snámha"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Clúdach Fásra Ardaithe"
+      },
       "flow_percentile": {
         "name": "Céatadán Sreafa"
       },
@@ -288,7 +389,8 @@
           "alarm_levels": "Leibhéil rabhaidh",
           "history": "Stair an stáisiúin",
           "fallback": "Luachanna cúltaca",
-          "stage_scale": "Scála céime"
+          "stage_scale": "Scála céime",
+          "gauge_marks": "Marcanna tomhsaire"
         },
         "state_attributes": {
           "exceeded_1_percent_level_m": {
@@ -308,6 +410,27 @@
           },
           "default_serious_level_m": {
             "name": "Leibhéal tromchúiseach réamhshocraithe"
+          },
+          "warning_level_m": {
+            "name": "Leibhéal foláirimh"
+          },
+          "alarm_level_m": {
+            "name": "Leibhéal aláraim"
+          },
+          "mean_high_water_level_m": {
+            "name": "Meánleibhéal ard uisce"
+          },
+          "mark_i_level_m": {
+            "name": "Leibhéal Marc I"
+          },
+          "mark_ii_level_m": {
+            "name": "Leibhéal Marc II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Leibhéal is airde inseolta"
+          },
+          "highest_recorded_level_m": {
+            "name": "Leibhéal is airde a taifeadadh"
           }
         }
       }
