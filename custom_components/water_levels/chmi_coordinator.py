@@ -37,21 +37,17 @@ class CzechiaCoordinator(CountryStationCoordinator):
 
     source = SOURCE_CZ
     manufacturer = "ČHMÚ"
-    threshold_limits = (0.0, 20.0)
+    # ČHMÚ's terms bar using its data to issue warnings: the integration raises no flood
+    # alert, stage or threshold for Czechia. The flood degrees stay on Station Information
+    # for the user's own automations
+    supports_alerts = False
     default_scan_interval = CHMI_SCAN_INTERVAL
     min_scan_interval = CHMI_SCAN_INTERVAL
     provider: CzechiaProvider
 
     def default_thresholds(self) -> tuple[dict[str, float | None], str]:
-        """CHMI's flood activity degrees 1 to 3 as Watch, Alert and Serious, where it has them."""
-        levels = (self.station_info or {}).get("levels", {})
-        if all(key in levels for key in ("spa1", "spa2", "spa3")):
-            return {
-                "watch": levels["spa1"],
-                "alert": levels["spa2"],
-                "serious": levels["spa3"],
-            }, "flood_stages"
-        return super().default_thresholds()
+        """No thresholds: the flood degrees are published as they are, not turned into stages."""
+        return super().default_thresholds()[0], "flood_degrees"
 
     async def _async_update_data(self) -> dict[str, Any]:
         self.sensor_attrs = {}

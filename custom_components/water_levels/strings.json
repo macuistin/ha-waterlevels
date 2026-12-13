@@ -304,7 +304,8 @@
           "fallback": "Fallback values",
           "stage_scale": "Stage scale",
           "flood_stages": "Flood stages",
-          "gauge_marks": "Gauge marks"
+          "gauge_marks": "Gauge marks",
+          "flood_degrees": "Flood degrees"
         },
         "state_attributes": {
           "exceeded_1_percent_level_m": {
@@ -336,6 +337,15 @@
           },
           "major_stage_m": {
             "name": "Major flood stage"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Flood degree 1 level"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Flood degree 2 level"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Flood degree 3 level"
           },
           "warning_level_m": {
             "name": "Warning level"

@@ -304,7 +304,8 @@
           "fallback": "Luachanna cúltaca",
           "stage_scale": "Scála céime",
           "flood_stages": "Céimeanna tuile",
-          "gauge_marks": "Marcanna tomhsaire"
+          "gauge_marks": "Marcanna tomhsaire",
+          "flood_degrees": "Céimeanna tuile (ČHMÚ)"
         },
         "state_attributes": {
           "exceeded_1_percent_level_m": {
@@ -336,6 +337,15 @@
           },
           "major_stage_m": {
             "name": "Céim tuile mhór"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Leibhéal céime tuile 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Leibhéal céime tuile 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Leibhéal céime tuile 3"
           },
           "warning_level_m": {
             "name": "Leibhéal foláirimh"

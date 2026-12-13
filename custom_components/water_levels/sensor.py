@@ -327,6 +327,7 @@ STATION_INFO_SOURCES = [
     "stage_scale",
     "gauge_marks",
     "flood_stages",
+    "flood_degrees",
     "history",
     "fallback",
 ]
@@ -340,6 +341,9 @@ PUBLISHED_LEVELS = {
     "m_ii": "mark_ii_level_m",
     "hsw": "highest_navigable_level_m",
     "hhw": "highest_recorded_level_m",
+    "spa1": "flood_degree_1_level_m",
+    "spa2": "flood_degree_2_level_m",
+    "spa3": "flood_degree_3_level_m",
 }
 
 STATION_INFO_DESCRIPTION = SensorEntityDescription(
@@ -384,8 +388,9 @@ def _station_entities(coordinator: StationCoordinator) -> list[SensorEntity]:
     if "discharge" in coordinator.available_sensors and coordinator.flow_percentiles:
         entities.append(FlowPercentileSensor(coordinator))
     if WATER_LEVEL in coordinator.available_sensors:
+        if coordinator.supports_alerts:
+            entities.append(FloodStageSensor(coordinator))
         entities += [
-            FloodStageSensor(coordinator),
             StationInfoSensor(coordinator),
             WaterlevelSensor(coordinator, TREND_RATE_DESCRIPTION),
         ]
@@ -520,12 +525,13 @@ class StationInfoSensor(WaterlevelEntity, SensorEntity):
         attrs.update(
             {label: levels[name] for name, label in PUBLISHED_LEVELS.items() if name in levels}
         )
-        attrs.update(
-            {
-                f"default_{key}_level_m": value
-                for key, value in coordinator.default_thresholds()[0].items()
-            }
-        )
+        if coordinator.supports_alerts:
+            attrs.update(
+                {
+                    f"default_{key}_level_m": value
+                    for key, value in coordinator.default_thresholds()[0].items()
+                }
+            )
         return attrs
 
 
