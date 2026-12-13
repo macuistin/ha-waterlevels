@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from typing import Any
 from unittest.mock import patch
 
 import aiohttp
@@ -14,6 +15,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 
 from custom_components.water_levels.const import LATEST_GEOJSON_URL, SENSOR_TYPES
 
+from .common import coordinator as coordinator_of, start_station_settings, station
 from .test_init import LATEST, _entry, _mock_station
 
 STATION_PAGE_URL = "https://waterlevel.ie/0000014029/"
@@ -35,42 +37,63 @@ async def _setup(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> Mo
 
 async def test_defaults(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
     entry = await _setup(hass, aioclient_mock)
-    assert entry.runtime_data.update_interval == timedelta(minutes=15)
-    assert entry.runtime_data.stale_after == timedelta(hours=3)
+    assert coordinator_of(entry).update_interval == timedelta(minutes=15)
+    assert coordinator_of(entry).stale_after == timedelta(hours=3)
 
+    # The country's option
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
-    schema = result["data_schema"].schema
-    defaults = {str(key): key.default() for key in schema}
-    assert defaults == {
-        "scan_interval": 15,
+    assert {str(key): key.default() for key in result["data_schema"].schema} == {
+        "scan_interval": 15
+    }
+
+    # The station's settings
+    result = await start_station_settings(hass, entry)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+    assert result["description_placeholders"] == {"station": "Graiguenamanagh"}
+    assert {str(key): key.default() for key in result["data_schema"].schema} == {
         "stale_hours": 3,
         "alert_stage": "watch",
         "redetect_sensors": False,
     }
 
 
-async def test_change_interval_and_stale_limit(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
+async def test_change_interval(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
     entry = await _setup(hass, aioclient_mock)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"scan_interval": 30, "stale_hours": 6}
+        result["flow_id"], {"scan_interval": 30}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.options == {"scan_interval": 30, "stale_hours": 6, "alert_stage": "watch"}
+    assert entry.options == {"scan_interval": 30}
     await hass.async_block_till_done()
 
-    # The station reloaded with the new settings
-    assert entry.runtime_data.update_interval == timedelta(minutes=30)
-    assert entry.runtime_data.stale_after == timedelta(hours=6)
-
-    # The form now shows the saved values
+    # The country reloaded with the new interval, and the form now shows it
+    assert coordinator_of(entry).update_interval == timedelta(minutes=30)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     defaults = {str(key): key.default() for key in result["data_schema"].schema}
     assert defaults["scan_interval"] == 30
+
+
+async def test_change_stale_limit(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    entry = await _setup(hass, aioclient_mock)
+    result = await start_station_settings(hass, entry)
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"stale_hours": 6, "alert_stage": "serious"}
+    )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+
+    # The station reloaded with the new settings, and its form now shows them
+    assert station(entry).data["stale_hours"] == 6
+    assert coordinator_of(entry).stale_after == timedelta(hours=6)
+    assert coordinator_of(entry).alert_stage == "serious"
+    result = await start_station_settings(hass, entry)
+    defaults = {str(key): key.default() for key in result["data_schema"].schema}
     assert defaults["stale_hours"] == 6
+    assert defaults["alert_stage"] == "serious"
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
@@ -81,64 +104,51 @@ async def test_redetect_adds_new_sensors(
     assert hass.states.get("sensor.graiguenamanagh_temperature") is None
     aioclient_mock.get(STATION_PAGE_URL, text=STATION_PAGE_HTML)
 
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await start_station_settings(hass, entry)
     with patch.object(
         hass.config_entries, "async_reload", wraps=hass.config_entries.async_reload
     ) as reload:
-        result = await hass.config_entries.options.async_configure(
-            result["flow_id"], {"scan_interval": 15, "stale_hours": 3, "redetect_sensors": True}
+        result = await hass.config_entries.subentries.async_configure(
+            result["flow_id"], {"stale_hours": 3, "redetect_sensors": True}
         )
         await hass.async_block_till_done()
-    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["type"] is FlowResultType.ABORT
 
-    assert entry.data["available_sensors"] == [
+    assert station(entry).data["available_sensors"] == [
         "0001",
         "0002",
         "0001_daily_mean",
         "0001_daily_min",
         "0001_daily_max",
     ]
-    assert entry.options == {"scan_interval": 15, "stale_hours": 3, "alert_stage": "watch"}
-    # New sensors and options are saved together, so the station reloads once
+    assert station(entry).data["stale_hours"] == 3
+    # New sensors and settings are saved together, so the country reloads once
     assert reload.call_count == 1
     assert hass.states.get("sensor.graiguenamanagh_temperature").state == "12.3"
     assert hass.states.get("sensor.graiguenamanagh_daily_min_water_level") is not None
 
 
-async def test_redetect_station_gone(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+@pytest.mark.parametrize(
+    ("kwargs", "error"),
+    [({"status": 404}, "station_not_found"), ({"exc": aiohttp.ClientError()}, "cannot_connect")],
+)
+async def test_redetect_failures_keep_the_station(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    kwargs: dict[str, Any],
+    error: str,
 ) -> None:
     entry = await _setup(hass, aioclient_mock)
     aioclient_mock.clear_requests()
-    aioclient_mock.get(STATION_PAGE_URL, status=404)
+    aioclient_mock.get(STATION_PAGE_URL, **kwargs)
     for sensor in SENSOR_TYPES:
-        aioclient_mock.get(f"https://waterlevel.ie/data/day/14029_{sensor}.csv", status=404)
+        aioclient_mock.get(f"https://waterlevel.ie/data/day/14029_{sensor}.csv", **kwargs)
 
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"scan_interval": 15, "stale_hours": 3, "redetect_sensors": True}
+    result = await start_station_settings(hass, entry)
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"stale_hours": 6, "redetect_sensors": True}
     )
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"base": "station_not_found"}
-    assert entry.data["available_sensors"] == ["0001"]
-    assert entry.options == {}
-
-
-async def test_redetect_cannot_connect(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    entry = await _setup(hass, aioclient_mock)
-    aioclient_mock.clear_requests()
-    aioclient_mock.get(STATION_PAGE_URL, exc=aiohttp.ClientError())
-    for sensor in SENSOR_TYPES:
-        aioclient_mock.get(
-            f"https://waterlevel.ie/data/day/14029_{sensor}.csv", exc=aiohttp.ClientError()
-        )
-
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"scan_interval": 15, "stale_hours": 3, "redetect_sensors": True}
-    )
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"base": "cannot_connect"}
-    assert entry.data["available_sensors"] == ["0001"]
+    assert result["errors"] == {"base": error}
+    assert station(entry).data["available_sensors"] == ["0001"]
+    assert "stale_hours" not in station(entry).data

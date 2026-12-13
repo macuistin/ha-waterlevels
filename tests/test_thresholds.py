@@ -12,6 +12,7 @@ from custom_components.water_levels.api import Reading, parse_hydro_series
 from custom_components.water_levels.const import LATEST_GEOJSON_URL
 from custom_components.water_levels.thresholds import datum_offset, suggest_thresholds
 
+from .common import coordinator as coordinator_of, start_station_settings, station as station_of
 from .test_init import HYDRO_URL, LATEST, _entry, _mock_station
 
 START = datetime(2026, 10, 19, 17, 0, tzinfo=UTC)
@@ -120,9 +121,9 @@ async def test_new_station_uses_suggested_thresholds(
     entry = _entry(hass, sensors=["0001"])
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    coordinator = entry.runtime_data
+    coordinator = coordinator_of(entry)
 
-    assert entry.data["suggested_thresholds"]["watch"] == 1.9
+    assert station_of(entry).data["suggested_thresholds"]["watch"] == 1.9
     watch = hass.states.get("number.graiguenamanagh_watch_level")
     assert watch.state == "1.9"
     assert watch.attributes["suggested_value"] == 1.9
@@ -132,7 +133,7 @@ async def test_new_station_uses_suggested_thresholds(
     assert stage.attributes["record_daily_mean_m"] == 2.0
     assert stage.attributes["watch_level_m"] == 1.9
     # Storing the suggestions didn't reload the station
-    assert entry.runtime_data is coordinator
+    assert coordinator_of(entry) is coordinator
 
     # A restart doesn't fetch the history again
     calls = len(aioclient_mock.mock_calls)
@@ -167,7 +168,7 @@ async def test_station_without_history_keeps_defaults(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert entry.data["suggested_thresholds"] == {}
+    assert station_of(entry).data["suggested_thresholds"] == {}
     watch = hass.states.get("number.graiguenamanagh_watch_level")
     assert watch.state == "1.5"
     assert "suggested_value" not in watch.attributes
@@ -185,7 +186,7 @@ async def test_history_unreachable_is_retried_next_setup(
     await hass.async_block_till_done()
 
     # Nothing stored, so the next setup looks again
-    assert "suggested_thresholds" not in entry.data
+    assert "suggested_thresholds" not in station_of(entry).data
     assert hass.states.get("number.graiguenamanagh_watch_level").state == "1.5"
 
 
@@ -199,7 +200,7 @@ async def test_station_without_water_level_skips_history(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert "suggested_thresholds" not in entry.data
+    assert "suggested_thresholds" not in station_of(entry).data
     assert not any(f"/{param}/" in str(c[1]) for c in aioclient_mock.mock_calls for param in "SQ")
 
 
@@ -222,11 +223,11 @@ async def test_alert_stage_option(hass: HomeAssistant, aioclient_mock: AiohttpCl
     assert hass.states.get("binary_sensor.graiguenamanagh_flood_alert").state == "on"
 
     # Only alert at "alert" or above
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    await hass.config_entries.options.async_configure(
-        result["flow_id"], {"scan_interval": 15, "stale_hours": 3, "alert_stage": "alert"}
+    result = await start_station_settings(hass, entry)
+    await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"stale_hours": 3, "alert_stage": "alert"}
     )
     await hass.async_block_till_done()
-    assert entry.runtime_data.alert_stage == "alert"
+    assert coordinator_of(entry).alert_stage == "alert"
     assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "watch"
     assert hass.states.get("binary_sensor.graiguenamanagh_flood_alert").state == "off"

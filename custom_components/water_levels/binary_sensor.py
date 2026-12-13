@@ -12,7 +12,7 @@ from homeassistant.components.binary_sensor import (  # type: ignore[attr-define
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import SENSOR_TYPES, WATER_LEVEL
 from .coordinator import StationCoordinator, WaterlevelConfigEntry
@@ -25,15 +25,15 @@ PARALLEL_UPDATES = 0
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: WaterlevelConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
-    entities: list[BinarySensorEntity] = []
-    if WATER_LEVEL in coordinator.available_sensors:
-        entities.append(FloodAlertBinarySensor(coordinator))
-    if any(key in SENSOR_TYPES for key in coordinator.available_sensors):
-        entities.append(DataStaleBinarySensor(coordinator))
-    async_add_entities(entities)
+    for subentry_id, coordinator in entry.runtime_data.coordinators.items():
+        entities: list[BinarySensorEntity] = []
+        if WATER_LEVEL in coordinator.available_sensors:
+            entities.append(FloodAlertBinarySensor(coordinator))
+        if any(key in SENSOR_TYPES for key in coordinator.available_sensors):
+            entities.append(DataStaleBinarySensor(coordinator))
+        async_add_entities(entities, config_subentry_id=subentry_id)
 
 
 class FloodAlertBinarySensor(WaterlevelEntity, BinarySensorEntity):

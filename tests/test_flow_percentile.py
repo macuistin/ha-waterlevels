@@ -10,6 +10,7 @@ from custom_components.water_levels.api import parse_flow_percentiles
 from custom_components.water_levels.const import LATEST_GEOJSON_URL
 from custom_components.water_levels.flow import flow_percentile
 
+from .common import station as station_of
 from .test_init import HYDRO_URL, _calls, _entry, _mock_station
 from .test_trend_flow import FLOW_URL, FLOW_WEEK
 
@@ -104,7 +105,7 @@ async def test_flow_percentile_sensor(
         percentile.attributes["stale"]
         == hass.states.get("sensor.graiguenamanagh_discharge").attributes["stale"]
     )
-    assert entry.data["flow_percentiles"] == LEVELS
+    assert station_of(entry).data["flow_percentiles"] == LEVELS
 
     # A restart reads them from the entry instead of fetching them again
     assert await hass.config_entries.async_reload(entry.entry_id)
@@ -127,7 +128,7 @@ async def test_no_flow_percentile_without_published_percentiles(
     assert hass.states.get("sensor.graiguenamanagh_discharge").state == "4.606"
     assert hass.states.get("sensor.graiguenamanagh_flow_percentile") is None
     # "None published" is remembered, so it isn't asked again
-    assert entry.data["flow_percentiles"] == {}
+    assert station_of(entry).data["flow_percentiles"] == {}
 
 
 async def test_flow_percentiles_are_retried_after_a_failed_fetch(
@@ -142,7 +143,7 @@ async def test_flow_percentiles_are_retried_after_a_failed_fetch(
     await hass.async_block_till_done()
 
     assert hass.states.get("sensor.graiguenamanagh_flow_percentile") is None
-    assert "flow_percentiles" not in entry.data
+    assert "flow_percentiles" not in station_of(entry).data
 
 
 async def test_stations_without_flow_do_not_fetch_percentiles(

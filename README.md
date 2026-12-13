@@ -188,17 +188,15 @@ After installation and restart:
 
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Water Levels**
-3. Choose the country: **Ireland**, **England**, **Scotland** or **Search all countries**
-   - **Ireland**: choose how to find the station:
-     - **Find stations near a location**: starts at your home location; drag the pin or change the radius, then pick from the stations in that area, closest first
-     - **Browse by river**: pick a river, then a station on it. Stations you've already added are left out of the list.
-     - **Enter a station number**: type the number (e.g. `14029`) or paste the station's page address from waterlevel.ie (e.g. `https://waterlevel.ie/0000014029/`)
-   - **England**: the same pin and radius, then pick from the Environment Agency river gauges in that area, closest first
-   - **Scotland**: the same, with SEPA's river gauges
-   - **Search all countries**: the same pin and radius, searching Ireland, England and Scotland together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
-4. The integration detects available sensors and creates a device
+3. Choose how to find the station:
+   - **Find stations near a location**: starts at your home location; drag the pin or change the radius, then pick from the stations in that area, closest first. Every country the search area reaches is searched, so a search near a border finds stations on both sides, and each station then shows its country
+   - **Choose a country**: **Ireland**, **England** or **Scotland**
+     - **Ireland**: find stations near a location, **Browse by river** (pick a river, then a station on it), or **Enter a station number**: type the number (e.g. `14029`) or paste the station's page address from waterlevel.ie (e.g. `https://waterlevel.ie/0000014029/`)
+     - **England**: the same pin and radius, with the Environment Agency's river gauges
+     - **Scotland**: the same, with SEPA's river gauges
+4. The integration reads the station, detects its sensors and creates a device
 
-To add more stations, repeat from step 1 — each station is a separate integration entry and device.
+Stations are grouped by country. The first station you add in a country creates that country's entry on the Water Levels page, and every later station in that country joins it. To add another station, press **Add station** on its country, or repeat from step 1: either way the station lands under its country. Stations you've already added are left out of the lists.
 
 | Setup field | What to enter |
 |---|---|
@@ -207,16 +205,21 @@ To add more stations, repeat from step 1 — each station is a separate integrat
 | Station | A gauge on that river, or in that area. Stations you've already added are left out |
 | Station number or address | The number from the station's waterlevel.ie page (`14029`, or `0000014029`), or the page's address |
 
-The flood thresholds are set on the device page after setup. Each station also has options, under **Settings → Devices & Services → Water Levels → Configure**:
+The flood thresholds are set on the device page after setup. Each country has one option, under **Settings → Devices & Services → Water Levels → Configure** on the country:
 
 | Option | Default | What it does |
 |---|---|---|
-| Update interval | 15 min (30 min for Scotland) | How often the station reads new data. 15 minutes is the shortest allowed for Irish and English stations, as the OPW and Environment Agency ask; Scottish stations can't go below 30 minutes, because of SEPA's daily allowance |
+| Update interval | 15 min (30 min for Scotland) | How often the country's stations read new data. 15 minutes is the shortest allowed for Irish and English stations, as the OPW and Environment Agency ask; Scottish stations can't go below 30 minutes, because of SEPA's daily allowance |
+
+Each station has its own settings, under **⋮ → Station settings** beside the station:
+
+| Station setting | Default | What it does |
+|---|---|---|
 | Mark data as stale after | 3 h | How long without a reading before Data Stale turns on and each reading's `stale` attribute becomes `true` |
 | Turn Flood Alert on from | Watch | The lowest flood stage that turns Flood Alert on: Watch, Alert or Serious |
 | Check the station for new sensors | off | Looks up the station's sensors again and adds any new ones, for example after the OPW adds a temperature probe. Irish stations only |
 
-Saving the options reloads the station.
+Saving either reloads the country's stations.
 
 Find station numbers and rivers at [waterlevel.ie/group/list](https://waterlevel.ie/group/list/).
 
@@ -368,6 +371,10 @@ automation:
 
 **Temperature, Battery Voltage or Signal Strength is missing.** They're disabled by default. Enable them from the device page.
 
+**"… could not be moved to the new setup" in Repairs.** Version 2 groups stations by country and moves the stations you already had. If one could not be moved, delete its old entry on the Water Levels page and add the station again.
+
+**One station of a country is unavailable.** A station that can't be read at all when its country loads stays unavailable and is tried again at every update. The country's other stations are not affected.
+
 **Something else.** Download diagnostics from **Settings → Devices & Services → Water Levels → ⋮ → Download diagnostics**, turn on debug logging from the same menu, reproduce the problem, and attach both to an [issue](https://github.com/macuistin/ha-waterlevels/issues).
 
 ---
@@ -375,7 +382,7 @@ automation:
 ## Removing the integration
 
 1. Go to **Settings → Devices & Services → Water Levels**.
-2. For each station, open the **⋮** menu and choose **Delete**. This removes the station's device and entities.
+2. To remove one station, open the **⋮** menu beside it and choose **Delete**. This removes the station's device and entities. To remove a country and all its stations, open the country's **⋮** menu and choose **Delete**.
 3. To remove the code as well, uninstall **Water Levels** in HACS (or delete `config/custom_components/water_levels/` for a manual install), then restart Home Assistant.
 
 ---

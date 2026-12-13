@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.components.number import NumberMode, RestoreNumber
 from homeassistant.const import EntityCategory, UnitOfLength
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import THRESHOLD_ENTITIES, WATER_LEVEL
 from .coordinator import StationCoordinator, WaterlevelConfigEntry
@@ -18,15 +18,19 @@ PARALLEL_UPDATES = 0
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: WaterlevelConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
-    # Only create threshold entities if the station has a water level sensor
-    if WATER_LEVEL not in coordinator.available_sensors:
-        return
-    async_add_entities(
-        WaterlevelThresholdNumber(coordinator, key, cfg) for key, cfg in THRESHOLD_ENTITIES.items()
-    )
+    for subentry_id, coordinator in entry.runtime_data.coordinators.items():
+        # Only create threshold entities if the station has a water level sensor
+        if WATER_LEVEL not in coordinator.available_sensors:
+            continue
+        async_add_entities(
+            [
+                WaterlevelThresholdNumber(coordinator, key, cfg)
+                for key, cfg in THRESHOLD_ENTITIES.items()
+            ],
+            config_subentry_id=subentry_id,
+        )
 
 
 class WaterlevelThresholdNumber(WaterlevelEntity, RestoreNumber):

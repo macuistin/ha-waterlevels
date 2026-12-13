@@ -73,8 +73,9 @@ CONF_STATION_INFO = "station_info"
 # The station's flow percentiles from Hydro-Data ({} when it publishes none)
 CONF_FLOW_PERCENTILES = "flow_percentiles"
 
-# Options (Settings → Devices & services → Configure)
+# The country's option (Settings → Devices & services → Configure)
 CONF_SCAN_INTERVAL = "scan_interval"  # minutes
+# A station's settings, kept in its subentry (the station's Reconfigure)
 CONF_STALE_HOURS = "stale_hours"
 CONF_REDETECT = "redetect_sensors"
 DEFAULT_SCAN_INTERVAL = 15
@@ -89,6 +90,10 @@ DEFAULT_ALERT_STAGE = "watch"
 CONF_SOURCE = "source"
 SOURCE_OPW = "opw"
 SOURCE_EA = "ea"
+# A config entry is one country (version 2). Each of its stations is a subentry of this
+# type. Version 1 entries were one station each, and are migrated (see migration.py).
+ENTRY_VERSION = 2
+SUBENTRY_STATION = "station"
 # Environment Agency (England) stations: the measures read, the RLOI id its flood
 # warning pages use, and its stage scale
 CONF_LEVEL_MEASURE = "level_measure"

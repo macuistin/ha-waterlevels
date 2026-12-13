@@ -23,7 +23,7 @@ from homeassistant.const import (
     UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -167,9 +167,14 @@ DATA_AGE_DESCRIPTION = SensorEntityDescription(
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: WaterlevelConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
+    for subentry_id, coordinator in entry.runtime_data.coordinators.items():
+        async_add_entities(_station_sensors(coordinator), config_subentry_id=subentry_id)
+
+
+def _station_sensors(coordinator: StationCoordinator) -> list[SensorEntity]:
+    """The sensors of one station."""
     entities: list[SensorEntity] = [
         WaterlevelSensor(coordinator, SENSOR_DESCRIPTIONS[key])
         for key in coordinator.available_sensors
@@ -186,7 +191,7 @@ async def async_setup_entry(
     if any(key in SENSOR_TYPES for key in coordinator.available_sensors):
         entities += [LastReadingSensor(coordinator), DataAgeSensor(coordinator)]
     entities += coordinator.extra_sensors()
-    async_add_entities(entities)
+    return entities
 
 
 class WaterlevelSensor(WaterlevelEntity, SensorEntity):

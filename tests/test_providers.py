@@ -52,7 +52,8 @@ async def test_a_providers_own_sensors_are_added() -> None:
     coordinator = MagicMock()
     coordinator.available_sensors = []
     coordinator.extra_sensors.return_value = [extra]
-    entry = MagicMock(runtime_data=coordinator)
+    entry = MagicMock()
+    entry.runtime_data.coordinators = {"subentry": coordinator}
     add = MagicMock()
     await sensor.async_setup_entry(MagicMock(), entry, add)
-    add.assert_called_once_with([extra])
+    add.assert_called_once_with([extra], config_subentry_id="subentry")
