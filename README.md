@@ -461,25 +461,9 @@ What each release changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## Contributing
+## Suggestions
 
-Bug reports, station problems and ideas are welcome on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues). Please open an issue rather than a pull request: the maintainer makes the changes.
-
-The checks CI runs, for maintainers:
-
-```bash
-pip install -r requirements_test.txt
-ruff check . && ruff format --check .
-mypy
-pytest --cov
-```
-
-The repository holds the Platinum tier of the Home Assistant quality scale and meets the HACS
-standard. [CLAUDE.md](CLAUDE.md) lists the rules each change keeps, and
-[quality_scale.yaml](custom_components/water_levels/quality_scale.yaml) says how each rule is met.
-More on the project is in the [docs folder](docs/README.md).
-
-CI also runs [hassfest](https://developers.home-assistant.io/blog/2020/04/16/hassfest/) and the [HACS action](https://hacs.xyz/docs/publish/action/), and runs the tests against the minimum Home Assistant version in `hacs.json` as well as the latest release.
+To suggest a feature or a new data source, [open an issue](https://github.com/macuistin/ha-waterlevels/issues/new/choose) and pick the matching form.
 
 ## Support the project
 
