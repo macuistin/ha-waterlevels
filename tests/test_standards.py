@@ -244,9 +244,17 @@ def test_hacs_manifest_keys() -> None:
     hacs = _load(ROOT / "hacs.json")
     assert hacs["name"] == manifest["name"]
     assert hacs["homeassistant"]
-    # HACS asks region-limited repositories to say so: Ireland (OPW), England (EA).
-    # Ireland, Great Britain and each country with a country entry
-    assert hacs["country"] == ["IE", "GB", *(p.country_code for p in REGISTERED_COUNTRIES.values())]
+    # HACS asks region-limited repositories to say so: Ireland (OPW), Great Britain (EA and
+    # SEPA), Germany (PEGELONLINE), Poland (IMGW-PIB), Canada (ECCC) and each country with a
+    # country entry.
+    assert hacs["country"] == [
+        "IE",
+        "GB",
+        "DE",
+        "PL",
+        "CA",
+        *(p.country_code for p in REGISTERED_COUNTRIES.values()),
+    ]
 
 
 def test_hacs_json_uses_only_keys_hacs_knows() -> None:
@@ -269,7 +277,14 @@ def test_hacs_json_uses_only_keys_hacs_knows() -> None:
 def test_readme_says_the_integration_is_unofficial() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "**Unofficial.**" in readme
-    for source in ["waterlevel.ie", "Environment Agency", "SEPA"]:
+    for source in [
+        "waterlevel.ie",
+        "Environment Agency",
+        "SEPA",
+        "PEGELONLINE",
+        "IMGW-PIB",
+        "Environment and Climate Change Canada",
+    ]:
         assert source in readme.split("## ", 1)[0], source
 
 

@@ -89,3 +89,39 @@ def stage_scale_thresholds(levels: dict[str, float]) -> dict[str, float] | None:
         stage: round(typical + (highest - typical) * fraction, 2)
         for stage, fraction in STAGE_SCALE_FRACTIONS.items()
     }
+
+
+def gauge_mark_thresholds(levels: dict[str, float]) -> dict[str, float] | None:
+    """Watch / alert / serious levels from a German gauge's navigation marks.
+
+    The waterways authority sets Marke I, where high water starts to affect shipping, and
+    Marke II or the highest navigable level (HSW), where shipping stops. Watch is Marke I
+    and Serious is the higher mark; Alert is halfway between. Few gauges have the marks,
+    and the others have no defaults. They are starting points, and the threshold numbers
+    override them. Returns None without Marke I and a higher second mark.
+    """
+    try:
+        first = levels["m_i"]
+    except KeyError:
+        return None
+    top = max(levels.get("m_ii", first), levels.get("hsw", first))
+    if top <= first:
+        return None
+    return {"watch": first, "alert": round((first + top) / 2, 2), "serious": top}
+
+
+def imgw_alarm_thresholds(levels: dict[str, float]) -> dict[str, float | None] | None:
+    """Watch / alert levels from a Polish gauge's warning and alarm levels.
+
+    IMGW publishes a warning level (stan ostrzegawczy) and an alarm level (stan alarmowy).
+    They are Watch and Alert. IMGW has no third level, so Serious is left unset for the
+    user to choose. Returns None unless both are published and the alarm is higher.
+    """
+    try:
+        warning = levels["warning"]
+        alarm = levels["alarm"]
+    except KeyError:
+        return None
+    if alarm <= warning:
+        return None
+    return {"watch": warning, "alert": alarm, "serious": None}
