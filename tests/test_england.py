@@ -29,6 +29,7 @@ from custom_components.water_levels.ea_api import (
     parse_stage_scale,
     parse_station,
     parse_stations,
+    pick_extra_measures,
     pick_measures,
 )
 from custom_components.water_levels.thresholds import stage_scale_thresholds
@@ -99,6 +100,7 @@ def _mock_api(
     level: float = 5.5,
     flow: float | None = 12.5,
     fail: bool = False,
+    extra: list[dict[str, Any]] | None = None,
 ) -> None:
     """Mock the feed, and the station's recent readings, as at 18:15 UTC."""
     aioclient_mock.clear_requests()
@@ -109,6 +111,7 @@ def _mock_api(
     items = [_reading(LEVEL, level)]
     if flow is not None:
         items.append(_reading(FLOW, flow))
+    items.extend(extra or [])
     aioclient_mock.get(EA_LATEST_URL.split("?")[0], json={"items": items})
     recent = [
         {"measure": BASE + LEVEL, "dateTime": f"2026-10-19T{h}:{m:02d}:00Z", "value": v}
@@ -164,6 +167,61 @@ def test_pick_measures_falls_back_to_other_stage_kinds() -> None:
     assert pick_measures(tidal) == ("T-level-tidal_level-i-15_min-mAOD", None)
     flow = [_measure("F-flow-water-i-15_min-m3_s", "flow", "Water", "m3/s")]
     assert pick_measures(flow) == (None, "F-flow-water-i-15_min-m3_s")
+
+
+RAIN = "E1-rainfall-tipping_bucket_raingauge-t-15_min-mm"
+WIND = "E1-wind-speed-Mean-15_min-m_s"
+BEARING = "E1-wind-direction-Mean-15_min-deg"
+WATER_TEMP = "E1-temperature-water-i-15_min-deg_C"
+AIR_TEMP = "E1-temperature-dry_bulb-i-15_min-deg_C"
+EXTRA_MEASURES = [
+    _measure(RAIN, "rainfall", "Tipping Bucket Raingauge", "mm", "total"),
+    _measure(WIND, "wind", "Speed", "m/s", "mean"),
+    _measure(BEARING, "wind", "Direction", "deg", "mean"),
+    _measure(WATER_TEMP, "temperature", "Water", "deg C"),
+    _measure(AIR_TEMP, "temperature", "Dry Bulb", "deg C"),
+]
+DOWNSTREAM = "3400TH-level-downstage-i-15_min-mASD"
+
+
+def test_pick_extra_measures_reads_every_other_measure_a_station_has() -> None:
+    assert pick_extra_measures([*MEASURES, *EXTRA_MEASURES], LEVEL) == {
+        "downstream_water_level": DOWNSTREAM,
+        "rainfall": RAIN,
+        "wind_speed": WIND,
+        "wind_bearing": BEARING,
+        "water_temperature": WATER_TEMP,
+        "air_temperature": AIR_TEMP,
+    }
+
+
+def test_the_water_level_is_not_picked_again_as_downstream() -> None:
+    # A station whose only level is a downstream one shows it as the Water Level
+    only = [_measure(DOWNSTREAM, "level", "Downstream Stage", "mASD")]
+    assert pick_extra_measures(only, DOWNSTREAM) == {}
+
+
+def test_pick_extra_measures_skips_unknown_units_and_prefers_live_ones() -> None:
+    odd = [
+        _measure("a-rainfall-t-15_min----", "rainfall", "", "---", "total"),
+        _measure("b-level-downstage-i-15_min----", "level", "Downstream Stage", "---"),
+        _measure("c-level-downstage-Mean-15_min-m", "level", "Downstream Stage", "m", "mean"),
+        # A retired measure beside the live one is passed over
+        _with_reading(_measure("old-rain-t-15_min-mm", "rainfall", "", "mm", "total"), None),
+        _with_reading(
+            _measure("new-rain-t-15_min-mm", "rainfall", "", "mm", "total"), "2026-10-19T18:00:00Z"
+        ),
+        {"parameter": "rainfall", "unitName": "mm"},
+    ]
+    assert pick_extra_measures(odd, None) == {"rainfall": "new-rain-t-15_min-mm"}
+    assert pick_extra_measures("junk", None) == {}
+    assert pick_extra_measures(EXTRA_MEASURES[0], None) == {"rainfall": RAIN}
+
+
+def test_parse_station_lists_the_extra_measures() -> None:
+    station = parse_station(station_json(measures=[*MEASURES, *EXTRA_MEASURES[:1]]))
+    assert station is not None
+    assert station["extra_measures"] == {"downstream_water_level": DOWNSTREAM, "rainfall": RAIN}
 
 
 def _with_reading(measure: dict[str, Any], time: str | None) -> dict[str, Any]:
@@ -537,3 +595,47 @@ async def test_station_with_only_old_readings_sets_up_stale(
     assert entry.state is ConfigEntryState.LOADED
     assert hass.states.get("sensor.kingston_water_level").attributes["stale"] is True
     assert hass.states.get("binary_sensor.kingston_data_stale").state == "on"
+
+
+async def test_extra_measures_come_from_the_shared_feed(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    feed = [_reading(DOWNSTREAM, 4.2), _reading(RAIN, 0.4), _reading(WATER_TEMP, 9.5)]
+    _mock_api(aioclient_mock, extra=feed)
+    measures = {
+        "downstream_water_level": DOWNSTREAM,
+        "rainfall": RAIN,
+        "water_temperature": WATER_TEMP,
+    }
+    entry = _entry(
+        hass,
+        available_sensors=["0001", "discharge", *measures],
+        extra_measures=measures,
+    )
+    await _setup(hass, entry)
+
+    # Downstream Water Level and Water Temperature are on by default
+    assert hass.states.get("sensor.kingston_downstream_water_level").state == "4.2"
+    assert hass.states.get("sensor.kingston_water_temperature").state == "9.5"
+    entity_id = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{DOMAIN}_ea_3400TH_rainfall"
+    )
+    assert entity_registry.async_get(entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert entry.runtime_data.data["rainfall"] == 0.4
+    # One feed call, plus the level history for the trend
+    assert aioclient_mock.call_count == 2
+
+
+async def test_extra_measure_missing_from_the_feed_is_unknown(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_api(aioclient_mock)
+    entry = _entry(
+        hass,
+        available_sensors=["0001", "discharge", "rainfall"],
+        extra_measures={"rainfall": RAIN},
+    )
+    await _setup(hass, entry)
+    assert entry.runtime_data.data["rainfall"] is None

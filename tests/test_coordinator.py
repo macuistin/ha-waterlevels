@@ -165,7 +165,7 @@ async def test_detect_station_probes_csvs_when_page_fails(
 ) -> None:
     aioclient_mock.get("https://waterlevel.ie/0000014029/", exc=aiohttp.ClientError("down"))
     aioclient_mock.get(DAY, text="datetime,value\n2026-10-19T18:00:00Z,1.0\n")
-    for sensor in ("0011", "OD", "0002", "0003"):
+    for sensor in ("0011", "OD", "0002", "0003", "0012", "0013", "0015"):
         aioclient_mock.get(f"https://waterlevel.ie/data/day/14029_{sensor}.csv", status=404)
     aioclient_mock.get(
         "https://waterlevel.ie/data/day/14029_0014.csv", exc=aiohttp.ClientError("down")
