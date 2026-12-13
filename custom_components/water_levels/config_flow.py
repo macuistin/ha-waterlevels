@@ -3,21 +3,19 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field, replace
+from collections.abc import Callable
 import logging
 import re
+from types import MappingProxyType
 from typing import Any
 
 from homeassistant import config_entries
-from homeassistant.config_entries import ConfigFlowResult
+from homeassistant.config_entries import ConfigFlowResult, ConfigSubentry, ConfigSubentryData
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     BooleanSelector,
-    LocationSelector,
-    LocationSelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -29,7 +27,6 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
-from homeassistant.util.location import distance
 
 # Home Assistant 2026.10 replaced voluptuous with probatio, which has the same API.
 try:
@@ -41,6 +38,7 @@ from .api import StationNotFound, WaterlevelApi, WaterlevelError
 from .const import (
     CONF_ALERT_STAGE,
     CONF_AVAILABLE_SENSORS,
+    CONF_ENTRY_KIND,
     CONF_FLOW_MEASURE,
     CONF_FLOW_TS,
     CONF_LATITUDE,
@@ -58,21 +56,33 @@ from .const import (
     DEFAULT_ALERT_STAGE,
     DEFAULT_STALE_HOURS,
     DOMAIN,
+    ENTRY_KIND_COUNTRY,
     FLOOD_STAGES,
     GROUP_LIST_URL,
     SOURCE_EA,
     SOURCE_OPW,
     SOURCE_SEPA,
+    SUBENTRY_STATION,
     WATER_LEVEL,
 )
 from .coordinator import StationCoordinator
+from .country import COUNTRY_PROVIDERS, Found, is_country_entry
+from .country_flow import StationSubentryFlow, async_configured_ids
 from .ea_api import EnvironmentAgencyApi
 from .providers import provider_for
+from .search import (
+    found_nearby,
+    location_schema,
+    search_country,
+    station_label,
+    station_unique_id,
+)
 from .sepa_api import SepaApi
 
 _LOGGER = logging.getLogger(__name__)
 CONF_GROUP = "group"
-DEFAULT_NEARBY_RADIUS = 15000  # metres
+CONF_COUNTRY = "country"
+CONF_STATIONS = "stations"
 # The Environment Agency search is limited to this distance, in km
 MAX_EA_DISTANCE_KM = 100
 
@@ -95,44 +105,15 @@ def normalize_station(raw: str) -> str | None:
     return str(int(digits)).zfill(5)
 
 
-@dataclass(frozen=True)
-class Found:
-    """A station from a country's list, and how far it is from a search location."""
-
-    country: str
-    ref: str
-    name: str
-    latitude: float | None
-    longitude: float | None
-    river: str = ""
-    # The Environment Agency or SEPA station as their API gave it; empty for Ireland
-    data: dict[str, Any] = field(default_factory=dict)
-    distance: float = 0.0
-
-
-# English names of the countries, for the list that mixes them
+# English names of the countries with a station entry, for the list that mixes them
 COUNTRY_NAMES = {SOURCE_OPW: "Ireland", SOURCE_EA: "England", SOURCE_SEPA: "Scotland"}
 
 
-def _unique_id(country: str, ref: str) -> str:
-    """A station's config entry unique id: Irish ones have no country in them."""
-    return f"{DOMAIN}_{ref}" if country == SOURCE_OPW else f"{DOMAIN}_{country}_{ref}"
-
-
-def _found_nearby(
-    location: dict[str, Any], configured: set[str | None], stations: Iterable[Found]
-) -> list[Found]:
-    """The stations inside the search radius that aren't added yet, closest first."""
-    nearby = []
-    for station in stations:
-        if _unique_id(station.country, station.ref) in configured:
-            continue
-        dist = distance(
-            location[CONF_LATITUDE], location[CONF_LONGITUDE], station.latitude, station.longitude
-        )
-        if dist is not None and dist <= location[CONF_RADIUS]:
-            nearby.append(replace(station, distance=dist))
-    return sorted(nearby, key=lambda found: found.distance)
+def country_name(source: str) -> str:
+    """The English name of a country, from its source."""
+    if source in COUNTRY_PROVIDERS:
+        return COUNTRY_PROVIDERS[source].country_name
+    return COUNTRY_NAMES[source]
 
 
 async def _search_ireland(
@@ -140,7 +121,7 @@ async def _search_ireland(
 ) -> list[Found]:
     """Irish stations near a location. Raises WaterlevelError if waterlevel.ie is down."""
     stations = await WaterlevelApi(async_get_clientsession(hass)).stations()
-    return _found_nearby(
+    return found_nearby(
         location,
         configured,
         (Found(SOURCE_OPW, sid, name, lat, lon) for sid, (name, lat, lon) in stations.items()),
@@ -156,7 +137,7 @@ async def _search_england(
         location[CONF_LONGITUDE],
         min(location[CONF_RADIUS] / 1000, MAX_EA_DISTANCE_KM),
     )
-    return _found_nearby(location, configured, (_found(SOURCE_EA, item) for item in stations))
+    return found_nearby(location, configured, (_found(SOURCE_EA, item) for item in stations))
 
 
 async def _search_scotland(
@@ -164,7 +145,7 @@ async def _search_scotland(
 ) -> list[Found]:
     """Scottish stations near a location. Raises WaterlevelError if SEPA is down."""
     stations = await SepaApi(async_get_clientsession(hass)).stations()
-    return _found_nearby(location, configured, (_found(SOURCE_SEPA, item) for item in stations))
+    return found_nearby(location, configured, (_found(SOURCE_SEPA, item) for item in stations))
 
 
 def _found(country: str, station: dict[str, Any]) -> Found:
@@ -182,13 +163,11 @@ def _found(country: str, station: dict[str, Any]) -> Found:
 
 def _label_with_country(found: Found) -> str:
     """A station's list label with its country, for lists that mix countries."""
-    return f"{_station_label(found)}, {COUNTRY_NAMES[found.country]}"
+    return station_label(found, with_country=country_name(found.country))
 
 
 def _station_label(found: Found) -> str:
-    """How a station reads in a list: name, river, number and distance."""
-    river = f", {found.river}" if found.river else ""
-    return f"{found.name}{river} ({found.ref}), {found.distance / 1000:.1f} km"
+    return station_label(found)
 
 
 async def _detect_station(
@@ -253,6 +232,16 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
+    @classmethod
+    @callback
+    def async_get_supported_subentry_types(
+        cls, config_entry: config_entries.ConfigEntry
+    ) -> dict[str, type[config_entries.ConfigSubentryFlow]]:
+        """A country entry takes stations as subentries; a station entry takes none."""
+        if is_country_entry(config_entry):
+            return {SUBENTRY_STATION: StationSubentryFlow}
+        return {}
+
     @staticmethod
     @callback
     def async_get_options_flow(
@@ -265,12 +254,15 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._selected_group: str | None = None
         self._stations: dict[str, str] = {}
         self._found: dict[str, Found] = {}
+        # The country a country entry is being set up for, by source
+        self._country: str = ""
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask which country the station is in."""
-        return self.async_show_menu(
-            step_id="user", menu_options=["ireland", "england", "scotland", "anywhere"]
-        )
+        options = ["ireland", "england", "scotland"]
+        if COUNTRY_PROVIDERS:
+            options.append("country")
+        return self.async_show_menu(step_id="user", menu_options=[*options, "anywhere"])
 
     async def async_step_ireland(
         self, user_input: dict[str, Any] | None = None
@@ -284,24 +276,18 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
     def _location_form(
-        self, step_id: str, user_input: dict[str, Any] | None, errors: dict[str, str]
+        self,
+        step_id: str,
+        user_input: dict[str, Any] | None,
+        errors: dict[str, str],
+        placeholders: dict[str, str] | None = None,
     ) -> ConfigFlowResult:
         """The location and radius form every search step shows (the home location by default)."""
-        default = (user_input or {}).get(CONF_LOCATION) or {
-            CONF_LATITUDE: self.hass.config.latitude,
-            CONF_LONGITUDE: self.hass.config.longitude,
-            CONF_RADIUS: DEFAULT_NEARBY_RADIUS,
-        }
         return self.async_show_form(
             step_id=step_id,
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_LOCATION, default=default): LocationSelector(
-                        LocationSelectorConfig(radius=True)
-                    ),
-                }
-            ),
+            data_schema=location_schema(self.hass, user_input),
             errors=errors,
+            description_placeholders=placeholders,
         )
 
     def _station_form(
@@ -335,7 +321,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 found = await _search_ireland(
-                    self.hass, user_input[CONF_LOCATION], self._async_current_ids()
+                    self.hass, user_input[CONF_LOCATION], self._async_configured_ids()
                 )
             except WaterlevelError as err:
                 _LOGGER.warning("Failed to fetch the station list: %s", err)
@@ -369,7 +355,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 found = await _search_england(
-                    self.hass, user_input[CONF_LOCATION], self._async_current_ids()
+                    self.hass, user_input[CONF_LOCATION], self._async_configured_ids()
                 )
             except WaterlevelError as err:
                 _LOGGER.warning("Failed to fetch the Environment Agency station list: %s", err)
@@ -400,7 +386,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 found = await _search_scotland(
-                    self.hass, user_input[CONF_LOCATION], self._async_current_ids()
+                    self.hass, user_input[CONF_LOCATION], self._async_configured_ids()
                 )
             except WaterlevelError as err:
                 _LOGGER.warning("Failed to fetch the SEPA station list: %s", err)
@@ -424,10 +410,153 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return result
         return self._station_form("scotland_station", errors)
 
+    async def async_step_country(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick one of the countries that share one connection across their stations."""
+        if user_input is not None:
+            self._country = user_input[CONF_COUNTRY]
+            return await self.async_step_country_intro()
+        return self.async_show_form(
+            step_id="country",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_COUNTRY): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[
+                                SelectOptionDict(value=source, label=provider.country_name)
+                                for source, provider in sorted(
+                                    COUNTRY_PROVIDERS.items(), key=lambda item: item[1].country_name
+                                )
+                            ],
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                }
+            ),
+        )
+
+    def _country_placeholders(self) -> dict[str, str]:
+        provider = COUNTRY_PROVIDERS[self._country]
+        return {
+            "country": provider.country_name,
+            "publisher": provider.publisher,
+            "attribution": provider.attribution,
+            "licence": provider.licence,
+        }
+
+    async def async_step_country_intro(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Say who publishes the country's data, under what licence, and that it is unofficial.
+
+        Every country shows this, with no fields to fill in.
+        """
+        if user_input is not None:
+            return await self.async_step_country_location()
+        return self.async_show_form(
+            step_id="country_intro",
+            data_schema=vol.Schema({}),
+            description_placeholders=self._country_placeholders(),
+        )
+
+    async def async_step_country_location(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick a location and radius to search the country's stations."""
+        errors: dict[str, str] = {}
+        provider = COUNTRY_PROVIDERS[self._country](self.hass)
+        if user_input is not None:
+            try:
+                found = await search_country(
+                    provider, user_input[CONF_LOCATION], self._async_configured_ids()
+                )
+            except WaterlevelError as err:
+                _LOGGER.warning("Failed to search %s: %s", provider.country_name, err)
+                errors["base"] = "country_unreachable"
+            else:
+                if found:
+                    self._found = {item.ref: item for item in found}
+                    return await self.async_step_country_stations()
+                errors["base"] = "no_nearby_stations"
+        return self._location_form(
+            "country_location", user_input, errors, self._country_placeholders()
+        )
+
+    async def async_step_country_stations(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick one or more of the stations found, closest first."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input[CONF_STATIONS]:
+                return await self._async_add_country_stations(
+                    self._country, [self._found[ref] for ref in user_input[CONF_STATIONS]]
+                )
+            errors["base"] = "no_stations_selected"
+        return self.async_show_form(
+            step_id="country_stations",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_STATIONS): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[
+                                SelectOptionDict(value=key, label=station_label(found))
+                                for key, found in self._found.items()
+                            ],
+                            multiple=True,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                }
+            ),
+            errors=errors,
+            description_placeholders=self._country_placeholders(),
+        )
+
+    def _async_configured_ids(self) -> set[str | None]:
+        """The unique ids of every station already added, as entries or as subentries."""
+        return async_configured_ids(self.hass)
+
+    async def _async_add_country_stations(
+        self, source: str, found: list[Found]
+    ) -> ConfigFlowResult:
+        """Add stations to the country's entry, creating it if this is its first station."""
+        provider = COUNTRY_PROVIDERS[source](self.hass)
+        subentries = [
+            ConfigSubentryData(
+                data=provider.subentry_data(item),
+                subentry_type=SUBENTRY_STATION,
+                title=f"{item.name}, {item.river}" if item.river else item.name,
+                unique_id=station_unique_id(source, item.ref),
+            )
+            for item in found
+        ]
+        unique_id = f"country_{source}"
+        existing = self.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, unique_id)
+        if existing is not None:
+            for subentry in subentries:
+                self.hass.config_entries.async_add_subentry(
+                    existing,
+                    ConfigSubentry(
+                        data=MappingProxyType(dict(subentry["data"])),
+                        subentry_type=subentry["subentry_type"],
+                        title=subentry["title"],
+                        unique_id=subentry.get("unique_id"),
+                    ),
+                )
+            return self.async_abort(reason="stations_added")
+        await self.async_set_unique_id(unique_id)
+        return self.async_create_entry(
+            title=provider.country_name,
+            data={CONF_ENTRY_KIND: ENTRY_KIND_COUNTRY, CONF_SOURCE: source},
+            subentries=subentries,
+        )
+
     async def async_step_anywhere(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Search all three countries around a location, so a border isn't a problem."""
+        """Search every country around a location, so a border isn't a problem."""
         errors: dict[str, str] = {}
         if user_input is not None:
             found = await self._async_search_everywhere(user_input[CONF_LOCATION])
@@ -447,18 +576,22 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         For now all three are searched whatever the radius. Searching only the countries the
         radius reaches would save two requests, and is a later optimisation.
         """
-        configured = self._async_current_ids()
+        configured = self._async_configured_ids()
         results = await asyncio.gather(
             _search_ireland(self.hass, location, configured),
             _search_england(self.hass, location, configured),
             _search_scotland(self.hass, location, configured),
+            *(
+                search_country(provider(self.hass), location, configured)
+                for provider in COUNTRY_PROVIDERS.values()
+            ),
             return_exceptions=True,
         )
         found: list[Found] = []
         failed = 0
-        for country, result in zip(COUNTRY_NAMES, results, strict=True):
+        for country, result in zip([*COUNTRY_NAMES, *COUNTRY_PROVIDERS], results, strict=True):
             if isinstance(result, WaterlevelError):
-                _LOGGER.warning("Failed to search %s: %s", COUNTRY_NAMES[country], result)
+                _LOGGER.warning("Failed to search %s: %s", country_name(country), result)
                 failed += 1
             elif isinstance(result, BaseException):
                 raise result
@@ -475,6 +608,8 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             found = self._found[user_input[CONF_STATION]]
+            if found.country in COUNTRY_PROVIDERS:
+                return await self._async_add_country_stations(found.country, [found])
             if found.country == SOURCE_EA:
                 result = await self._async_add_england(found.ref, errors)
             elif found.country == SOURCE_SEPA:
@@ -487,7 +622,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def _async_add_england(self, ref: str, errors: dict[str, str]) -> ConfigFlowResult | None:
         """Read the English station and create its entry; on failure fill errors."""
-        await self.async_set_unique_id(_unique_id(SOURCE_EA, ref))
+        await self.async_set_unique_id(station_unique_id(SOURCE_EA, ref))
         self._abort_if_unique_id_configured()
         try:
             # The station list leaves out some measures, so read the station itself
@@ -510,7 +645,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self, found: Found, errors: dict[str, str]
     ) -> ConfigFlowResult | None:
         """Find the Scottish station's time series and create its entry; on failure fill errors."""
-        await self.async_set_unique_id(_unique_id(SOURCE_SEPA, found.ref))
+        await self.async_set_unique_id(station_unique_id(SOURCE_SEPA, found.ref))
         self._abort_if_unique_id_configured()
         try:
             level_ts, flow_ts = await SepaApi(async_get_clientsession(self.hass)).station_series(
@@ -538,7 +673,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 _LOGGER.warning("Failed to fetch stations for river %s: %s", group_id, err)
                 errors["base"] = "cannot_connect"
             else:
-                configured = self._async_current_ids()
+                configured = self._async_configured_ids()
                 stations = {
                     sid: name
                     for sid, name in stations.items()

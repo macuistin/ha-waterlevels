@@ -34,6 +34,8 @@ from .fake_country import (
     station_data,
 )
 
+pytestmark = pytest.mark.usefixtures("fake_country")
+
 
 async def _setup(hass: HomeAssistant, *stations: str):
     entry = country_entry(hass, *stations)

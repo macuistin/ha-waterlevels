@@ -109,6 +109,9 @@ class CountryProvider:
     country_name: ClassVar[str]
     # Who publishes the data, for the country device's manufacturer
     publisher: ClassVar[str]
+    # The attribution sentence the publisher asks for, and its licence, shown when adding
+    attribution: ClassVar[str]
+    licence: ClassVar[str]
     coordinator_class: ClassVar[type[CountryStationCoordinator]]
 
     def __init__(self, hass: HomeAssistant) -> None:
