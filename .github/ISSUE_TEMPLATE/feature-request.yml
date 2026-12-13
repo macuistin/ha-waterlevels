@@ -3,6 +3,9 @@ description: Suggest a new sensor, option or improvement.
 title: "Feature: "
 labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: Please open an issue only. Pull requests are not accepted.
   - type: textarea
     id: problem
     attributes:
