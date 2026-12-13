@@ -205,8 +205,10 @@ integrations made the same move when subentries arrived, so the registry calls e
 - Downgrading afterwards is not supported. The release notes say so under **Upgrading**, and the
   release is a major version.
 
-Until that release, both kinds load. The migration ships after at least one new country has run on
-the new model in a release, so the model is proven before existing users are moved.
+Decision (maintainer, 2026-12-13): re-adding a station is quick, so a perfect migration is not a
+blocker. The migration therefore ships with the country entries themselves, not in a later release,
+and the code never carries two kinds of entry. If a stored entry cannot be migrated, it is left in
+place with a repair issue asking the user to remove it and add the station again.
 
 ## Standards touched
 
@@ -232,15 +234,14 @@ Stacked draft PRs, each with tests, each leaving `main` releasable.
 
 1. `search.py` and the shared `search` and `pick` steps for the three existing countries, with
    bounding boxes. Entries are still one per station. No data changes.
-2. Country entries and station subentries, behind a test-only provider. Raises the minimum Home
-   Assistant.
+2. Country entries and station subentries, with the migration of existing station entries. Raises
+   the minimum Home Assistant. Major release.
 3. Credentials, Reconfigure and Reauthenticate, with redaction. Test-only provider.
 4. The first keyless country on the new model (France), then Wales and Norway.
-5. Migration of existing station entries. Major release.
-6. Flanders and Switzerland, when a client id and a sample are available.
+5. Flanders and Switzerland, when a client id and a sample are available.
 
 The open provider PRs (Canada #30, Germany and Poland #31, extra sensors #32) can merge as station
-entries before step 2 and are migrated in step 5 with the rest.
+entries before step 2 and are migrated in step 2 with the rest.
 
 ## Verified
 
