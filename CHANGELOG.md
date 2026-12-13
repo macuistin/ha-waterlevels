@@ -14,7 +14,8 @@ What each release changed, newest first.
 - A repair issue when a station has sent no reading for 30 days, suggesting you remove it. It clears itself if the station reports again. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 
 **Changed**
-- Issue templates for suggesting a new data source and for requesting a feature, linked from the README's **Suggest a source or feature** section.
+- Issue templates for suggesting a new data source and for requesting a feature, linked from the README's **Suggestions** section.
+- The README's Contributing section is now a short Suggestions section that points to the issue forms.
 - The README is organised by country: **Supported stations** has a summary table (source, updates, default thresholds, official flood warnings) and a short section per country with its stations, updates, thresholds and limits. Those details moved out of How the data is updated, Known limitations and the flood-warning box.
 - The README's **Data & Attribution** section is now one table with a row per country: licence, attribution wording, and limits and restrictions.
 - The README has a **Support the project** section with a Buy Me a Coffee link.
