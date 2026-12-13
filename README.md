@@ -463,7 +463,7 @@ What each release changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Suggestions
 
-To suggest a feature or a new data source, [open an issue](https://github.com/macuistin/ha-waterlevels/issues/new/choose) and pick the matching form.
+Do you know a river or water level data source we don't cover yet? [Suggest a data source](https://github.com/macuistin/ha-waterlevels/issues/new?template=new-data-source.yml), or [request a feature](https://github.com/macuistin/ha-waterlevels/issues/new?template=feature-request.yml).
 
 ## Support the project
 
