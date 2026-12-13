@@ -63,6 +63,7 @@ from .country import (
     station_subentries,
 )
 from .country_flow import StationSubentryFlow, async_configured_ids, station_title
+from .country_map import async_serve_country_map
 from .migration import async_migrate_station_entries
 from .providers import provider_for
 from .search import (
@@ -176,6 +177,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                 }
             ),
+            description_placeholders={"country_map": await async_serve_country_map(self.hass)},
         )
 
     def _country_placeholders(self) -> dict[str, str]:
@@ -361,9 +363,11 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "no_nearby_stations"
         # The map can't shade countries, so the step names the ones it can search
         countries = sorted(cls.country_name for cls in COUNTRY_PROVIDERS.values())
-        return self._location_form(
-            "anywhere", user_input, errors, {"countries": ", ".join(countries)}
-        )
+        placeholders = {
+            "countries": ", ".join(countries),
+            "country_map": await async_serve_country_map(self.hass),
+        }
+        return self._location_form("anywhere", user_input, errors, placeholders)
 
     async def _async_search_everywhere(self, location: dict[str, Any]) -> list[Found] | None:
         """The stations near a location in every country it can reach, closest first.

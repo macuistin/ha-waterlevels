@@ -40,6 +40,7 @@ and don't claim a rule the code doesn't meet.
 | `config_flow.py` | Menu: find stations on the map (every country the circle reaches) or choose a country. Every country adds stations through the same country steps; Ireland adds browse by river and enter a station number, and Scotland a step on SEPA's daily limit. The options flow is per country |
 | `first_countries.py` | Ireland, England and Scotland as `CountryProvider`s around their unchanged coordinators and clients |
 | `migration.py` | Moves a station that is still its own entry (every station before country entries) under its country's entry, keeping devices, entities and ids. Runs in `async_setup` and when a flow starts. A station that can't be moved keeps working as a station entry, with the `migration_failed` repair issue |
+| `country_map.py`, `static/countries.svg` | The overview picture of the countries covered, served by Home Assistant and shown above the map and the country list in the add flow. After adding a country, give it a label position in `scripts/draw_country_map.py` and run the script [`test_every_country_is_in_the_overview_picture`] |
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
 | `sensor.py` | `SENSOR_DESCRIPTIONS`, keyed by OPW sensor code or summary key |
 | `binary_sensor.py`, `number.py` | Flood Alert and the three threshold numbers |

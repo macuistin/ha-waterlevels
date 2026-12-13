@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Aimsigh stáisiúin ar an léarscáil",
-        "description": "Roghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile.\n\n**Tíortha is féidir a chuardach:** {countries}. Ní aimsíonn ciorcal nach sroicheann aon cheann acu rud ar bith.\n\nNuashonraítear stáisiúin na hAlban gach 30 nóiméad, seachas gach 15, mar gheall ar theorainn laethúil sonraí SEPA.",
+        "description": "![Léarscáil de na tíortha is féidir a chuardach, dorcha agus ainmnithe]({country_map})\n\nRoghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile.\n\n**Tíortha is féidir a chuardach:** {countries}. Ní aimsíonn ciorcal nach sroicheann aon cheann acu rud ar bith.\n\nNuashonraítear stáisiúin na hAlban gach 30 nóiméad, seachas gach 15, mar gheall ar theorainn laethúil sonraí SEPA.",
         "data": {
           "location": "Suíomh"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Roghnaigh tír",
-        "description": "Coinníonn gach tír a stáisiúin go léir faoi iontráil amháin, a roinneann nasc amháin leis an bhfoinse sonraí.",
+        "description": "![Léarscáil de na tíortha is féidir a roghnú, dorcha agus ainmnithe]({country_map})\n\nCoinníonn gach tír a stáisiúin go léir faoi iontráil amháin, a roinneann nasc amháin leis an bhfoinse sonraí.",
         "data": {
           "country": "Tír"
         },

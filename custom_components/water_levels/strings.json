@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Find stations on the map",
-        "description": "Choose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.\n\n**Countries you can search:** {countries}. A circle that reaches none of them finds nothing.\n\nScottish stations update every 30 minutes, not 15, because SEPA limits how much data anonymous users can read each day.",
+        "description": "![Map of the countries you can search, dark and named]({country_map})\n\nChoose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.\n\n**Countries you can search:** {countries}. A circle that reaches none of them finds nothing.\n\nScottish stations update every 30 minutes, not 15, because SEPA limits how much data anonymous users can read each day.",
         "data": {
           "location": "Location"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Choose a country",
-        "description": "Each country keeps all its stations under one entry, which shares one connection to the data source.",
+        "description": "![Map of the countries you can choose, dark and named]({country_map})\n\nEach country keeps all its stations under one entry, which shares one connection to the data source.",
         "data": {
           "country": "Country"
         },

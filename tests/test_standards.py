@@ -293,6 +293,14 @@ def test_validation_runs_on_every_pull_request(workflow: str) -> None:
     assert "pull_request" in on
 
 
+def test_every_country_is_in_the_overview_picture() -> None:
+    """The picture in the add flow names each country; `scripts/draw_country_map.py` draws it."""
+    picture = (ROOT / "custom_components/water_levels/static/countries.svg").read_text("utf-8")
+    for provider in REGISTERED_COUNTRIES.values():
+        assert f"<title>{provider.country_name}</title>" in picture, provider.source
+        assert f">{provider.country_name}</text>" in picture, provider.source
+
+
 def test_every_country_is_in_the_readme() -> None:
     """A country with a country entry is named, with its licence, where the README says so."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")

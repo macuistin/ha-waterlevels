@@ -287,7 +287,7 @@ After installation and restart:
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Water Levels**
 3. Choose how to find stations:
-   - **Find stations on the map**: starts at your home location; drag the pin or change the radius. The step lists the countries it can search. Every country the circle reaches is searched together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
+   - **Find stations on the map**: starts at your home location; drag the pin or change the radius. The step shows a picture of the countries it can search, dark and named, and lists them in words. Every country the circle reaches is searched together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
    - **Choose a country**: pick the country and read who publishes its data and under what licence. Then use the same pin and radius and tick one or more stations. The map opens at your home location, or inside the country when your home is somewhere else. If the search finds nothing, the message names the nearest station and its distance, and the map moves there so you can search around it
      - **Ireland** also offers **Browse by river** (pick a river, then a station on it) and **Enter a station number**: type the number (e.g. `14029`) or paste the station's page address from waterlevel.ie (e.g. `https://waterlevel.ie/0000014029/`)
      - **Scotland** first explains SEPA's daily limit

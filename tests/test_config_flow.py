@@ -26,6 +26,7 @@ from custom_components.water_levels.const import (
     SENSOR_TYPES,
 )
 from custom_components.water_levels.country import COUNTRY_PROVIDERS
+from custom_components.water_levels.country_map import COUNTRY_MAP_URL
 from custom_components.water_levels.search import start_location
 
 from .fake_country import STATIONS, FakeProvider, country_entry
@@ -672,6 +673,7 @@ async def _start_anywhere(hass: HomeAssistant) -> str:
     )
     assert result["step_id"] == "anywhere"
     # The map can't be shaded, so the step names the countries it searches
+    assert result["description_placeholders"]["country_map"] == COUNTRY_MAP_URL
     countries = result["description_placeholders"]["countries"].split(", ")
     assert {"England", "Ireland", "Scotland"} <= set(countries)
     assert countries == sorted(countries)
@@ -1185,3 +1187,23 @@ async def test_anywhere_station_that_cannot_be_read_stays_on_the_step(
     result = await hass.config_entries.flow.async_configure(flow_id, {"station": "fake:A1"})
     assert result["step_id"] == "anywhere_station"
     assert result["errors"] == {"base": "station_no_data"}
+
+
+async def test_the_country_picture_is_served_for_the_map_and_country_steps(
+    hass: HomeAssistant, hass_client_no_auth: Any
+) -> None:
+    # Both steps show it, and opening both serves it once
+    await _start_anywhere(hass)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "country"}
+    )
+    assert result["description_placeholders"] == {"country_map": COUNTRY_MAP_URL}
+
+    client = await hass_client_no_auth()
+    response = await client.get(COUNTRY_MAP_URL)
+    assert response.status == 200
+    assert response.headers["Content-Type"] == "image/svg+xml"
+    assert "<svg" in await response.text()
