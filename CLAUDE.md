@@ -100,8 +100,9 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   is its `device_key`. Platforms and diagnostics get stations through `station_coordinators(entry)`,
   which hides the two entry kinds. A new country is a `CountryProvider` in `COUNTRY_PROVIDERS`,
   and tests use `tests/fake_country.py` for what any country shares. A country's `publisher`
-  and `country_name` appear in the README's opening, **Supported stations** and its `licence` under
-  **Data & Attribution** [`test_every_country_is_in_the_readme`]; its attribution is read from the
+  appears in the README's opening. Under **Supported stations** it has a row in the summary
+  table and a `### <country_name>` section (Stations, Updates, Thresholds, Limits), and under
+  **Data & Attribution** a table row starting `| **<country_name>**` with its `licence` [`test_every_country_is_in_the_readme`]; its attribution is read from the
   publisher's terms, never guessed.
 - Use `entry.runtime_data`, never `hass.data[DOMAIN]`. Only the shared latest-readings feed,
   used by every entry, lives in `hass.data`.
