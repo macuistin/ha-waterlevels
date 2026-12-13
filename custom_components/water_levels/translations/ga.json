@@ -10,6 +10,7 @@
           "scotland": "Albain",
           "germany": "An Ghearmáin",
           "poland": "An Pholainn",
+          "canada": "Ceanada",
           "anywhere": "Cuardaigh gach tír"
         }
       },
@@ -112,6 +113,26 @@
           "station": "An stáisiún tomhais le cur leis. Is gléas ar leith gach stáisiún."
         }
       },
+      "canada": {
+        "title": "Aimsigh stáisiúin i gCeanada",
+        "description": "Roghnaigh suíomh agus ga cuardaigh chun gaiste abhann a aimsiú a reáchtálann Environment and Climate Change Canada. Tosaíonn sé ag do shuíomh baile. Data Source: Environment and Climate Change Canada.",
+        "data": {
+          "location": "Suíomh"
+        },
+        "data_description": {
+          "location": "Tarraing an biorán nó athraigh an ciorcal chun limistéar eile a chuardach."
+        }
+      },
+      "canada_station": {
+        "title": "Roghnaigh stáisiún",
+        "description": "Stáisiúin ghaiste sa limistéar sin a thug tuairisc ar leibhéal uisce le roinnt uaireanta an chloig anuas, an ceann is gaire ar dtús. Níl na stáisiúin a bhí curtha leis agat ar an liosta.",
+        "data": {
+          "station": "Stáisiún"
+        },
+        "data_description": {
+          "station": "An stáisiún gaiste le cur leis. Éiríonn gach stáisiún ina ghléas óna chuid féin."
+        }
+      },
       "germany": {
         "title": "Aimsigh stáisiúin sa Ghearmáin",
         "description": "Roghnaigh áit agus ga cuardaigh chun tomhaiseoirí aibhneacha údarás cainéal uisce cónaidhmeach na Gearmáine (WSV) a aimsiú, atá foilsithe ar PEGELONLINE. Tosaíonn sé ag suíomh do bhaile.",
@@ -191,7 +212,9 @@
       "poland_unreachable": "Níorbh fhéidir teacht ar sheirbhís sonraí poiblí IMGW-PIB. Seiceáil do cheangal idirlín agus bain triail eile as.",
       "poland_station_not_found": "Níor aimsíodh aon sonraí leibhéil uisce don stáisiún sin.",
       "poland_station_silent": "Níor aimsíodh aon léamh le déanaí don stáisiún sin. B’fhéidir go bhfuil a thomhsaire as seirbhís, mar sin bain triail as ceann eile.",
-      "anywhere_unreachable": "Níorbh fhéidir teacht ar aon cheann de sheirbhísí na dtíortha. Seiceáil do cheangal idirlín agus bain triail eile as."
+      "anywhere_unreachable": "Níorbh fhéidir teacht ar aon cheann de sheirbhísí na dtíortha. Seiceáil do cheangal idirlín agus bain triail eile as.",
+      "canada_unreachable": "Níorbh fhéidir teacht ar sheirbhís hidriméadrach Environment and Climate Change Canada. Seiceáil do cheangal idirlín agus bain triail eile as.",
+      "canada_station_not_found": "Ní bhfuarthas aon léamh leibhéal uisce le déanaí don stáisiún sin. B'fhéidir go bhfuil a ghaiste as seirbhís, mar sin bain triail as ceann eile."
     },
     "abort": {
       "already_configured": "Tá an stáisiún seo cumraithe cheana.",
