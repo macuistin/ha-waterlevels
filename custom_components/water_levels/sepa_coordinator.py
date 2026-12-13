@@ -13,6 +13,7 @@ from .api import Reading, WaterlevelError
 from .const import (
     CONF_FLOW_TS,
     CONF_LEVEL_TS,
+    CONF_RAIN_TS,
     CONF_SUGGESTED_THRESHOLDS,
     DOMAIN,
     SEPA_SCAN_INTERVAL,
@@ -45,6 +46,7 @@ class SepaCoordinator(StationCoordinator):
         self.api = SepaApi(async_get_clientsession(hass))
         self.level_ts: str = entry.data[CONF_LEVEL_TS]
         self.flow_ts: str | None = entry.data.get(CONF_FLOW_TS)
+        self.rain_ts: str | None = entry.data.get(CONF_RAIN_TS)
 
     @property
     def device_key(self) -> str:
@@ -98,7 +100,7 @@ class SepaCoordinator(StationCoordinator):
         data: dict[str, Any] = {}
         # Reset per-update metadata, so stale attributes don't survive a failed fetch
         self.sensor_attrs = {}
-        ids = [self.level_ts] + ([self.flow_ts] if self.flow_ts else [])
+        ids = [self.level_ts] + [ts for ts in (self.flow_ts, self.rain_ts) if ts]
         try:
             series = await self.api.values(ids, RECENT_PERIOD)
         except WaterlevelError as err:
@@ -109,6 +111,9 @@ class SepaCoordinator(StationCoordinator):
         if self.flow_ts:
             flow = series.get(self.flow_ts, [])
             data["discharge"] = self._keep_reading("discharge", flow[-1] if flow else None)
+        if self.rain_ts:
+            rain = series.get(self.rain_ts, [])
+            data["rainfall"] = self._keep_reading("rainfall", rain[-1] if rain else None)
 
         if self.last_reading_time is None:
             # Nothing has ever been read, so there is no last value to show. Entities
