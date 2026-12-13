@@ -70,6 +70,7 @@ class FakeCoordinator(CountryStationCoordinator):
 class FakeProvider(CountryProvider):
     source = "fake"
     country_name = "Fakeland"
+    country_code = "XX"
     publisher = "Fakeland Water Agency"
     attribution = "Contains Fakeland Water Agency data."
     licence = "Fakeland Open Licence"

@@ -13,6 +13,7 @@ from .const import SOURCE_EA, SOURCE_OPW, SOURCE_SEPA
 from .coordinator import StationCoordinator, WaterlevelCoordinator
 from .country import COUNTRY_PROVIDERS
 from .ea_coordinator import EnvironmentAgencyCoordinator
+from .hubeau_coordinator import FranceProvider
 from .sepa_coordinator import SepaCoordinator
 
 # An entry with no source is OPW (Ireland), as every entry made before other countries was
@@ -21,6 +22,9 @@ PROVIDERS: dict[str, type[StationCoordinator]] = {
     SOURCE_EA: EnvironmentAgencyCoordinator,
     SOURCE_SEPA: SepaCoordinator,
 }
+
+# The countries that have a country entry, one shared client each
+COUNTRY_PROVIDERS[FranceProvider.source] = FranceProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:

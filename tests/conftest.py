@@ -10,7 +10,29 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMockResponse,
 )
 
+from custom_components.water_levels import providers  # noqa: F401  (registers the countries)
+from custom_components.water_levels.country import COUNTRY_PROVIDERS
+
 from .fake_country import fake_country  # noqa: F401  (registers the fake country)
+
+# The countries the integration registers, which tests leave out unless they ask for them
+REGISTERED_COUNTRIES = dict(COUNTRY_PROVIDERS)
+
+
+@pytest.fixture(autouse=True)
+def no_countries() -> Generator[None]:
+    """Start every test with no country entries' countries, so the menu is the original one."""
+    COUNTRY_PROVIDERS.clear()
+    yield
+    COUNTRY_PROVIDERS.clear()
+    COUNTRY_PROVIDERS.update(REGISTERED_COUNTRIES)
+
+
+@pytest.fixture
+def real_countries() -> None:
+    """Register the countries the integration ships, for a test of one of them."""
+    COUNTRY_PROVIDERS.update(REGISTERED_COUNTRIES)
+
 
 # Hydro-Data files read once per station, in the background. A test that doesn't
 # mock them gets a 404, as for a station with no such file.
