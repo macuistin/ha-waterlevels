@@ -438,10 +438,9 @@ All readings come from public services run by others. This integration is unoffi
 | **Canada**: [Environment and Climate Change Canada](https://api.weather.gc.ca/) | [End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/) | *Data Source: Environment and Climate Change Canada* | No limit published, so updates every 15 minutes. Data is provisional. |
 | **France**: [Hub'Eau](https://hubeau.eaufrance.fr/) (Eaufrance, Vigicrues) | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) | *Source: Hub'Eau, Eaufrance and the Vigicrues flood forecasting service.* | No limit published. One request for all French stations every 15 minutes. |
 | **United States**: [USGS](https://waterdata.usgs.gov/), with flood stages from [NOAA](https://water.noaa.gov/) | Public domain (US government work) | *Credit: U.S. Geological Survey.* Never present the data as official or as endorsed by NOAA, as the [National Weather Service](https://www.weather.gov/disclaimer) asks. | One request for all US stations every 15 minutes. Data are provisional. |
+| **Czechia**: [Czech Hydrometeorological Institute (ČHMÚ)](https://www.chmi.cz/) | CC BY 4.0 and ČHMÚ's [terms of use](https://www.chmi.cz/files/portal/docs/hydro/denni_data/Podminky_uziti.pdf) | *Source: Czech Hydrometeorological Institute (ČHMÚ).* Don't change the data's meaning or suggest ČHMÚ's endorsement. | No excessive downloading, so updates every 30 minutes. Not to be used to issue warnings. |
 
 Wales is not supported: Natural Resources Wales needs a per-user key and has no public endpoint.
-
-**Czechia.** Source: Czech Hydrometeorological Institute (ČHMÚ). Licence: CC BY 4.0 and ČHMÚ's terms of use, which ask for credit to ČHMÚ, not changing the meaning of the data, no suggestion of ČHMÚ's endorsement or use of its logos, no excessive automated downloading, and no use of the data to issue warnings. This integration shows readings for information only and is not a warning service. See ČHMÚ's [terms of use](https://www.chmi.cz/files/portal/docs/hydro/denni_data/Podminky_uziti.pdf).
 
 ---
 
