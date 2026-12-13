@@ -122,6 +122,64 @@ def pick_measures(measures: object) -> tuple[str | None, str | None]:
     return level, flow
 
 
+# Other measures a station can have, by sensor key: its parameter, the qualifier it must have
+# (None for any), the unit it must have and the value types it may have. Only these are read,
+# so a measure in an unknown unit is left out rather than shown wrongly.
+EXTRA_MEASURES: dict[str, tuple[str, str | None, str, tuple[str, ...]]] = {
+    "rainfall": ("rainfall", None, "mm", ("total", "instantaneous")),
+    "wind_speed": ("wind", "Speed", "m/s", ("mean", "instantaneous")),
+    "wind_bearing": ("wind", "Direction", "deg", ("mean", "instantaneous")),
+    "water_temperature": ("temperature", "Water", "deg C", ("instantaneous", "mean")),
+    "air_temperature": ("temperature", "Dry Bulb", "deg C", ("instantaneous", "mean")),
+}
+# The levels a second level measure may be, in metres on the station's datum
+_DOWNSTREAM_UNITS = ("m", "mASD", "mAOD")
+
+
+def pick_extra_measures(measures: object, level: str | None) -> dict[str, str]:
+    """Choose a station's other measures, as notations by sensor key.
+
+    `level` is the notation already used as the Water Level, which is never picked again.
+    Downstream Water Level is a Downstream Stage measure when the Water Level is a different
+    one. For each key the first value type listed wins, then a measure that still reports,
+    then the newest reading.
+    """
+    best: dict[str, tuple[tuple[int, int, float], str]] = {}
+    if isinstance(measures, dict):
+        measures = [measures]
+    for measure in measures if isinstance(measures, list) else []:
+        if not isinstance(measure, dict) or not measure.get("@id"):
+            continue
+        notation = _tail(measure["@id"])
+        if notation == level:
+            continue
+        parameter = measure.get("parameter")
+        qualifier = str(measure.get("qualifier") or "")
+        unit = measure.get("unitName")
+        value_type = measure.get("valueType", "instantaneous")
+        latest = _latest_time(measure)
+        candidates = [
+            key
+            for key, (want, want_qualifier, want_unit, types) in EXTRA_MEASURES.items()
+            if parameter == want
+            and (want_qualifier is None or qualifier == want_qualifier)
+            and unit == want_unit
+            and value_type in types
+        ]
+        if (parameter, qualifier, value_type) == (
+            "level",
+            "Downstream Stage",
+            "instantaneous",
+        ) and unit in _DOWNSTREAM_UNITS:
+            candidates.append("downstream_water_level")
+        for key in candidates:
+            types = EXTRA_MEASURES[key][3] if key in EXTRA_MEASURES else ("instantaneous",)
+            rank = (types.index(value_type), int(latest is None), -(latest or 0.0))
+            if key not in best or rank < best[key][0]:
+                best[key] = (rank, notation)
+    return {key: notation for key, (_, notation) in best.items()}
+
+
 def parse_stage_scale(scale: object) -> dict[str, float]:
     """The numbers in a station's stage scale, by name; missing or odd ones are left out."""
     levels: dict[str, float] = {}
@@ -158,6 +216,7 @@ def parse_station(item: object) -> dict[str, Any] | None:
         "catchment": str(item.get("catchmentName") or ""),
         "level_measure": level,
         "flow_measure": flow,
+        "extra_measures": pick_extra_measures(item.get("measures"), level),
         "stage_scale": parse_stage_scale(item.get("stageScale")),
     }
 
