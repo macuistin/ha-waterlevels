@@ -45,6 +45,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 - Sensors poll every 15 minutes (matching the gauge update frequency), reading one shared OPW latest-readings file for all your stations to keep requests to waterlevel.ie low
 - Add as many stations as you like — each becomes its own device
 - No YAML configuration required
+- Setup and entity names in English, Irish, Welsh, German, Polish and French (the last five are machine-drafted and need review by a fluent speaker)
 
 ---
 

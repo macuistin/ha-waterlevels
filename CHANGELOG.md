@@ -2,6 +2,11 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Added**
+- Welsh, German, Polish and French translations of every string: the setup steps, options, errors, repair issues and entity names. They are machine-drafted first versions that need a fluent speaker's review. Home Assistant uses the one that matches your language setting and falls back to English.
+
 ## v1.1.0b1
 
 A beta that adds countries and a new way to set up stations. Ireland, England and Scotland stations move under a country entry on upgrade, and Germany, Poland, Canada, France, the United States, Czechia and Luxembourg are new. It is an unofficial community integration that uses public data, and is not made or endorsed by any of the agencies that publish it. Please report problems on the issue tracker.

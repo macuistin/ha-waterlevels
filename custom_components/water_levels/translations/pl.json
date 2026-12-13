@@ -1,0 +1,476 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dodaj stację",
+        "description": "Znajdź stacje na mapie, w dowolnym kraju, albo najpierw wybierz kraj.",
+        "menu_options": {
+          "anywhere": "Znajdź stacje na mapie",
+          "country": "Wybierz kraj"
+        }
+      },
+      "ireland": {
+        "title": "Dodaj stację w Irlandii",
+        "description": "Jak chcesz znaleźć stację? Stacje irlandzkie pochodzą z waterlevel.ie (OPW).",
+        "menu_options": {
+          "country_location": "Znajdź stacje w pobliżu miejsca",
+          "river": "Przeglądaj według rzeki",
+          "station_number": "Wpisz numer stacji"
+        }
+      },
+      "river": {
+        "title": "Wybierz rzekę",
+        "description": "Wybierz rzekę lub zlewnię, w której znajduje się wodowskaz.",
+        "data": {
+          "group": "Rzeka"
+        },
+        "data_description": {
+          "group": "Rzeka lub zlewnia, w której znajduje się wodowskaz, zgodnie z listą na waterlevel.ie."
+        }
+      },
+      "select_station": {
+        "title": "Wybierz stację",
+        "description": "Stacje wodowskazowe na rzece {river_name}. Stacje, które już dodałeś, nie są wyświetlane.",
+        "data": {
+          "station": "Stacja"
+        },
+        "data_description": {
+          "station": "Stacja wodowskazowa do dodania. Stanie się osobnym urządzeniem w pozycji swojego kraju."
+        }
+      },
+      "station_number": {
+        "title": "Wpisz numer stacji",
+        "description": "Wpisz numer stacji (na przykład {example}) lub wklej adres strony stacji. Stacje możesz wyszukać pod adresem {stations_url}",
+        "data": {
+          "station": "Numer lub adres stacji"
+        },
+        "data_description": {
+          "station": "Numer widoczny na stronie stacji w waterlevel.ie lub adres tej strony."
+        }
+      },
+      "scotland": {
+        "title": "Szkocja: dzienny limit SEPA",
+        "description": "SEPA ogranicza ilość danych, które anonimowi użytkownicy mogą pobrać każdego dnia. Limit jest wspólny dla wszystkiego, co korzysta z Twojego adresu internetowego, a SEPA nie mówi, czy regularne odpytywanie jest mile widziane. Dlatego stacje szkockie aktualizują się co 30 minut, a nie co 15, i każda dodana stacja wlicza się do limitu. Po jego osiągnięciu stacje zachowują ostatnie odczyty i oznaczają je jako nieaktualne do czasu wyzerowania limitu."
+      },
+      "anywhere": {
+        "title": "Znajdź stacje na mapie",
+        "description": "Wybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej. Stacje szkockie aktualizują się co 30 minut, a nie co 15, ponieważ SEPA ogranicza ilość danych, które anonimowi użytkownicy mogą pobrać każdego dnia.",
+        "data": {
+          "location": "Lokalizacja"
+        },
+        "data_description": {
+          "location": "Przeciągnij pinezkę lub zmień okrąg, aby przeszukać inny obszar."
+        }
+      },
+      "anywhere_station": {
+        "title": "Wybierz stację",
+        "description": "Stacje wodowskazowe na tym obszarze, od najbliższych, każda z krajem. Stacje, które już dodałeś, nie są wyświetlane. Stacja trafia do pozycji swojego kraju, która zostanie utworzona, jeśli jeszcze jej nie masz.",
+        "data": {
+          "station": "Stacja"
+        },
+        "data_description": {
+          "station": "Stacja wodowskazowa do dodania. Stanie się osobnym urządzeniem w pozycji swojego kraju."
+        }
+      },
+      "country": {
+        "title": "Wybierz kraj",
+        "description": "Każdy kraj trzyma wszystkie swoje stacje w jednej pozycji, która korzysta z jednego połączenia ze źródłem danych.",
+        "data": {
+          "country": "Kraj"
+        },
+        "data_description": {
+          "country": "Kraj, w którym znajduje się stacja."
+        }
+      },
+      "country_intro": {
+        "title": "{country}: informacje o danych",
+        "description": "Stacje w kraju {country} pochodzą od {publisher}. {attribution} Licencja: {licence}.\n\nWater Levels to nieoficjalna integracja społecznościowa. Nie jest tworzona ani zatwierdzona przez {publisher}. Odczyty służą wyłącznie informacji: nie polegaj na nich przy ostrzeżeniach powodziowych ani decyzjach dotyczących bezpieczeństwa.\n\nW następnym kroku wybierzesz obszar i dodasz jedną lub więcej stacji. Znajdą się razem w jednej pozycji dla kraju {country}."
+      },
+      "country_location": {
+        "title": "Znajdź stacje w kraju {country}",
+        "description": "Wybierz miejsce i promień wyszukiwania, aby znaleźć wodowskazy w kraju {country}. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.",
+        "data": {
+          "location": "Lokalizacja"
+        },
+        "data_description": {
+          "location": "Przeciągnij pinezkę lub zmień okrąg, aby przeszukać inny obszar."
+        }
+      },
+      "country_stations": {
+        "title": "Wybierz stacje w kraju {country}",
+        "description": "Wodowskazy na tym obszarze, od najbliższych. Stacje, które już dodałeś, nie są wyświetlane. Każda stacja stanie się osobnym urządzeniem w pozycji dla kraju {country}.",
+        "data": {
+          "stations": "Stacje"
+        },
+        "data_description": {
+          "stations": "Stacje wodowskazowe do dodania. Kolejne możesz dodać później z pozycji dla kraju {country}."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się z waterlevel.ie. Sprawdź połączenie z internetem i spróbuj ponownie.",
+      "invalid_station": "To nie wygląda na numer stacji. Wpisz same cyfry lub wklej adres strony stacji.",
+      "station_not_found": "Nie znaleziono danych czujników dla tej stacji. Sprawdź, czy istnieje w waterlevel.ie.",
+      "no_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tej rzece.",
+      "no_nearby_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tym obszarze. Spróbuj większego promienia.",
+      "anywhere_unreachable": "Nie można połączyć się z usługą żadnego kraju dla tego obszaru. Sprawdź połączenie z internetem i spróbuj ponownie.",
+      "country_unreachable": "Nie można połączyć się ze źródłem danych kraju. Sprawdź połączenie z internetem i spróbuj ponownie.",
+      "no_stations_selected": "Wybierz co najmniej jedną stację.",
+      "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną."
+    },
+    "abort": {
+      "already_configured": "Ta stacja jest już skonfigurowana.",
+      "cannot_load_rivers": "Nie udało się wczytać listy rzek z waterlevel.ie. Spróbuj później albo dodaj stację po numerze.",
+      "stations_added": "Stacje zostały dodane do istniejącej pozycji tego kraju."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje stacji",
+        "description": "Stacje w Irlandii, Anglii, Niemczech i Polsce aktualizują się mniej więcej co 15 minut, a ich wydawcy proszą, aby nie odpytywać ich częściej. Stacje w Szkocji aktualizują się co 30 minut, aby zmieścić się w dziennym limicie SEPA.",
+        "data": {
+          "scan_interval": "Interwał aktualizacji",
+          "stale_hours": "Oznacz dane jako nieaktualne po",
+          "alert_stage": "Włącz alarm powodziowy od",
+          "redetect_sensors": "Sprawdź stację pod kątem nowych czujników"
+        },
+        "data_description": {
+          "scan_interval": "Jak często odczytywać nowe dane ze źródła stacji. Najkrótszy dozwolony interwał to 15 minut, a dla stacji w Szkocji 30 minut.",
+          "stale_hours": "Gdy stacja nie wysłała odczytu przez tak długi czas, włącza się Dane nieaktualne. Pozostałe encje nadal pokazują ostatni odczyt z atrybutem stale.",
+          "alert_stage": "Najniższy stan powodziowy, który włącza czujnik binarny Alarm powodziowy.",
+          "redetect_sensors": "Sprawdza, jakie czujniki ma teraz stacja, i dodaje nowe."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nie można połączyć się ze źródłem danych stacji. Sprawdź połączenie z internetem i spróbuj ponownie.",
+      "station_not_found": "Źródło danych stacji nie wymienia już żadnych danych czujników dla tej stacji."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Poziom wody"
+      },
+      "backup_water_level": {
+        "name": "Zapasowy poziom wody"
+      },
+      "water_level_od": {
+        "name": "Poziom wody OD"
+      },
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "battery_voltage": {
+        "name": "Napięcie baterii"
+      },
+      "signal_strength": {
+        "name": "Siła sygnału"
+      },
+      "daily_mean_water_level": {
+        "name": "Dobowy średni poziom wody"
+      },
+      "daily_min_water_level": {
+        "name": "Dobowy minimalny poziom wody"
+      },
+      "daily_max_water_level": {
+        "name": "Dobowy maksymalny poziom wody"
+      },
+      "water_level_trend": {
+        "name": "Trend poziomu wody"
+      },
+      "discharge": {
+        "name": "Przepływ"
+      },
+      "water_temperature": {
+        "name": "Temperatura wody"
+      },
+      "air_temperature": {
+        "name": "Temperatura powietrza"
+      },
+      "oxygen": {
+        "name": "Tlen"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Prędkość wody"
+      },
+      "clearance_height": {
+        "name": "Wysokość skrajni"
+      },
+      "ice_cover": {
+        "name": "Pokrywa lodowa"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Pokrywa roślinności zanurzonej"
+      },
+      "floating_vegetation_cover": {
+        "name": "Pokrywa roślinności pływającej"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Pokrywa roślinności wynurzonej"
+      },
+      "downstream_water_level": {
+        "name": "Poziom wody poniżej"
+      },
+      "groundwater_level": {
+        "name": "Poziom wód gruntowych"
+      },
+      "conductivity": {
+        "name": "Przewodność"
+      },
+      "turbidity": {
+        "name": "Mętność"
+      },
+      "wind_speed": {
+        "name": "Prędkość wiatru"
+      },
+      "wind_bearing": {
+        "name": "Kierunek wiatru"
+      },
+      "humidity": {
+        "name": "Wilgotność"
+      },
+      "rainfall": {
+        "name": "Opady"
+      },
+      "visibility": {
+        "name": "Widzialność"
+      },
+      "stored_volume": {
+        "name": "Zmagazynowana objętość"
+      },
+      "significant_wave_height": {
+        "name": "Znacząca wysokość fali"
+      },
+      "max_wave_height": {
+        "name": "Maksymalna wysokość fali"
+      },
+      "wave_period": {
+        "name": "Okres fali"
+      },
+      "backup_temperature": {
+        "name": "Zapasowa temperatura"
+      },
+      "backup_battery_voltage": {
+        "name": "Zapasowe napięcie baterii"
+      },
+      "salinity": {
+        "name": "Zasolenie"
+      },
+      "flow_percentile": {
+        "name": "Percentyl przepływu"
+      },
+      "flood_stage": {
+        "name": "Stan powodziowy",
+        "state": {
+          "normal": "Normalny",
+          "watch": "Czuwanie",
+          "alert": "Alarm",
+          "serious": "Poważny"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Poziom czuwania"
+          },
+          "alert_level_m": {
+            "name": "Poziom alarmowy"
+          },
+          "serious_level_m": {
+            "name": "Poziom poważny"
+          },
+          "typical_level_m": {
+            "name": "Typowy poziom"
+          },
+          "record_daily_mean_m": {
+            "name": "Rekordowa średnia dobowa"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Ostatni odczyt"
+      },
+      "data_age": {
+        "name": "Wiek danych"
+      },
+      "station_info": {
+        "name": "Informacje o stacji",
+        "state": {
+          "alarm_levels": "Stany alarmowe",
+          "history": "Historia stacji",
+          "fallback": "Wartości zastępcze",
+          "stage_scale": "Skala stanów",
+          "flood_stages": "Stany powodziowe",
+          "gauge_marks": "Znaki wodowskazu",
+          "flood_degrees": "Stopnie powodzi"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Poziom przekraczany przez 1% czasu"
+          },
+          "median_annual_maximum_m": {
+            "name": "Mediana rocznego maksimum"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Najwyższe roczne maksimum"
+          },
+          "default_watch_level_m": {
+            "name": "Domyślny poziom czuwania"
+          },
+          "default_alert_level_m": {
+            "name": "Domyślny poziom alarmowy"
+          },
+          "default_serious_level_m": {
+            "name": "Domyślny poziom poważny"
+          },
+          "action_stage_m": {
+            "name": "Stan działania"
+          },
+          "minor_stage_m": {
+            "name": "Stan powodzi niewielkiej"
+          },
+          "moderate_stage_m": {
+            "name": "Stan powodzi umiarkowanej"
+          },
+          "major_stage_m": {
+            "name": "Stan powodzi dużej"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Poziom stopnia powodzi 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Poziom stopnia powodzi 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Poziom stopnia powodzi 3"
+          },
+          "warning_level_m": {
+            "name": "Stan ostrzegawczy"
+          },
+          "alarm_level_m": {
+            "name": "Stan alarmowy"
+          },
+          "mean_high_water_level_m": {
+            "name": "Średni poziom wysokiej wody"
+          },
+          "mark_i_level_m": {
+            "name": "Poziom znaku I"
+          },
+          "mark_ii_level_m": {
+            "name": "Poziom znaku II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Najwyższy poziom żeglowny"
+          },
+          "highest_recorded_level_m": {
+            "name": "Najwyższy zarejestrowany poziom"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Alarm powodziowy"
+      },
+      "data_stale": {
+        "name": "Dane nieaktualne",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Ostatni odczyt"
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Poziom czuwania",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Sugerowana wartość"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Poziom alarmowy",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Sugerowana wartość"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Poziom poważny",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Sugerowana wartość"
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Czuwanie",
+        "alert": "Alarm",
+        "serious": "Poważny"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "Stacja {station} przestała raportować",
+      "description": "Stacja {station} nie wysłała odczytu od {days} dni, więc najprawdopodobniej została wycofana lub przeniesiona. Jej czujniki nadal pokazują ostatni wysłany odczyt. Jeśli stacja zniknęła na stałe, usuń ją z Water Levels w Ustawieniach, w Urządzeniach i usługach. Ten problem sam zniknie, gdy stacja znów zacznie raportować."
+    },
+    "migration_failed": {
+      "title": "Nie udało się przenieść stacji {station} pod jej kraj",
+      "description": "Water Levels trzyma teraz stacje każdego kraju w jednej pozycji. Stacji {station} nie udało się przenieść automatycznie, więc nadal działa jako osobna pozycja. Aby ją przenieść, usuń ją w Ustawieniach, w Urządzeniach i usługach, i dodaj ponownie. Dzienniki Home Assistant podają, dlaczego nie udało się jej przenieść."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Nie udało się odczytać żadnych ostatnich danych stacji {station} z jej źródła danych: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels nie ma źródła dla kraju {country}. Zainstaluj integrację ponownie lub ją zaktualizuj."
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "initiate_flow": {
+        "user": "Dodaj stację"
+      },
+      "entry_type": "Stacja",
+      "step": {
+        "user": {
+          "title": "Znajdź stacje w kraju {country}",
+          "description": "Wybierz miejsce i promień wyszukiwania, aby znaleźć wodowskazy w kraju {country}. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.",
+          "data": {
+            "location": "Lokalizacja"
+          },
+          "data_description": {
+            "location": "Przeciągnij pinezkę lub zmień okrąg, aby przeszukać inny obszar."
+          }
+        },
+        "station": {
+          "title": "Wybierz stację w kraju {country}",
+          "description": "Wodowskazy na tym obszarze, od najbliższych. Stacje, które już dodałeś, nie są wyświetlane.",
+          "data": {
+            "station": "Stacja"
+          },
+          "data_description": {
+            "station": "Stacja wodowskazowa do dodania. Stanie się osobnym urządzeniem w pozycji dla kraju {country}."
+          }
+        }
+      },
+      "error": {
+        "country_unreachable": "Nie można połączyć się ze źródłem danych kraju. Sprawdź połączenie z internetem i spróbuj ponownie.",
+        "no_nearby_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tym obszarze. Spróbuj większego promienia.",
+        "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną."
+      }
+    }
+  }
+}
