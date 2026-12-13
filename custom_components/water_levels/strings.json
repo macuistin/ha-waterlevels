@@ -8,6 +8,7 @@
           "ireland": "Ireland",
           "england": "England",
           "scotland": "Scotland",
+          "canada": "Canada",
           "anywhere": "Search all countries"
         }
       },
@@ -110,6 +111,26 @@
           "station": "The gauge station to add. Each station becomes its own device."
         }
       },
+      "canada": {
+        "title": "Find stations in Canada",
+        "description": "Choose a location and search radius to look for river gauges run by Environment and Climate Change Canada. It starts at your home location. Data Source: Environment and Climate Change Canada.",
+        "data": {
+          "location": "Location"
+        },
+        "data_description": {
+          "location": "Drag the pin or change the circle to search a different area."
+        }
+      },
+      "canada_station": {
+        "title": "Choose a station",
+        "description": "Gauge stations in that area that have reported a water level in the last few hours, closest first. Stations you have already added are not listed.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "The gauge station to add. Each station becomes its own device."
+        }
+      },
       "anywhere": {
         "title": "Find stations anywhere",
         "description": "Choose a location and search radius to look for stations in Ireland, England and Scotland at once. It starts at your home location. Please note: SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15.",
@@ -143,7 +164,9 @@
       "england_station_silent": "No recent reading was found for that station. Its gauge may be out of service, so try another.",
       "scotland_unreachable": "Could not reach SEPA's time series service. Check your internet connection and try again. SEPA limits anonymous requests each day, so it may also have reached its limit.",
       "scotland_station_not_found": "No water level data was found for that station.",
-      "anywhere_unreachable": "Could not reach any of the three countries' services. Check your internet connection and try again."
+      "anywhere_unreachable": "Could not reach any of the three countries' services. Check your internet connection and try again.",
+      "canada_unreachable": "Could not reach Environment and Climate Change Canada's hydrometric service. Check your internet connection and try again.",
+      "canada_station_not_found": "No recent water level reading was found for that station. Its gauge may be out of service, so try another."
     },
     "abort": {
       "already_configured": "This station is already configured.",

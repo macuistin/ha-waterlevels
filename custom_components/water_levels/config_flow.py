@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
+from datetime import timedelta
 import logging
+import math
 import re
 from typing import Any
 
@@ -29,6 +31,7 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
+from homeassistant.util import dt as dt_util
 from homeassistant.util.location import distance
 
 # Home Assistant 2026.10 replaced voluptuous with probatio, which has the same API.
@@ -61,12 +64,14 @@ from .const import (
     FLOOD_STAGES,
     GROUP_LIST_URL,
     SOURCE_EA,
+    SOURCE_ECCC,
     SOURCE_OPW,
     SOURCE_SEPA,
     WATER_LEVEL,
 )
 from .coordinator import StationCoordinator
 from .ea_api import EnvironmentAgencyApi
+from .eccc_api import EcccApi
 from .providers import provider_for
 from .sepa_api import SepaApi
 
@@ -109,6 +114,9 @@ class Found:
     data: dict[str, Any] = field(default_factory=dict)
     distance: float = 0.0
 
+
+# A Canadian station must have reported a level this recently to be added
+ECCC_PROBE_PERIOD = timedelta(hours=6)
 
 # English names of the countries, for the list that mixes them
 COUNTRY_NAMES = {SOURCE_OPW: "Ireland", SOURCE_EA: "England", SOURCE_SEPA: "Scotland"}
@@ -165,6 +173,21 @@ async def _search_scotland(
     """Scottish stations near a location. Raises WaterlevelError if SEPA is down."""
     stations = await SepaApi(async_get_clientsession(hass)).stations()
     return _found_nearby(location, configured, (_found(SOURCE_SEPA, item) for item in stations))
+
+
+async def _search_canada(
+    hass: HomeAssistant, location: dict[str, Any], configured: set[str | None]
+) -> list[Found]:
+    """Canadian stations near a location. Raises WaterlevelError if ECCC is down."""
+    lat, lon = location[CONF_LATITUDE], location[CONF_LONGITUDE]
+    radius_km = location[CONF_RADIUS] / 1000
+    # A degree of latitude is about 111 km; a degree of longitude shrinks with latitude
+    d_lat = radius_km / 111
+    d_lon = radius_km / (111 * max(math.cos(math.radians(lat)), 0.01))
+    stations = await EcccApi(async_get_clientsession(hass)).stations_in(
+        lon - d_lon, lat - d_lat, lon + d_lon, lat + d_lat
+    )
+    return _found_nearby(location, configured, (_found(SOURCE_ECCC, item) for item in stations))
 
 
 def _found(country: str, station: dict[str, Any]) -> Found:
@@ -248,6 +271,19 @@ def _scotland_entry_data(
     }
 
 
+def _canada_entry_data(station: dict[str, Any], *, has_flow: bool) -> dict[str, Any]:
+    """The config entry data for an ECCC station, and whether it reports a discharge."""
+    return {
+        CONF_SOURCE: SOURCE_ECCC,
+        CONF_STATION: station["station"],
+        CONF_STATION_NAME: station["name"],
+        CONF_AVAILABLE_SENSORS: [WATER_LEVEL] + (["discharge"] if has_flow else []),
+        CONF_LATITUDE: station["latitude"],
+        CONF_LONGITUDE: station["longitude"],
+        CONF_STATION_INFO: {"details": {"province": station["river"]} if station["river"] else {}},
+    }
+
+
 class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Config flow: choose how to find a station, then add it."""
 
@@ -269,7 +305,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask which country the station is in."""
         return self.async_show_menu(
-            step_id="user", menu_options=["ireland", "england", "scotland", "anywhere"]
+            step_id="user", menu_options=["ireland", "england", "scotland", "canada", "anywhere"]
         )
 
     async def async_step_ireland(
@@ -424,6 +460,35 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return result
         return self._station_form("scotland_station", errors)
 
+    async def async_step_canada(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Pick a location and radius to look for ECCC stations in Canada."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                found = await _search_canada(
+                    self.hass, user_input[CONF_LOCATION], self._async_current_ids()
+                )
+            except WaterlevelError as err:
+                _LOGGER.warning("Failed to fetch the ECCC station list: %s", err)
+                errors["base"] = "canada_unreachable"
+            else:
+                if found:
+                    self._found = {item.ref: item for item in found}
+                    return await self.async_step_canada_station()
+                errors["base"] = "no_nearby_stations"
+        return self._location_form("canada", user_input, errors)
+
+    async def async_step_canada_station(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick one of the ECCC stations found nearby, closest first."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            result = await self._async_add_canada(self._found[user_input[CONF_STATION]], errors)
+            if result is not None:
+                return result
+        return self._station_form("canada_station", errors)
+
     async def async_step_anywhere(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -523,6 +588,27 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         else:
             return self.async_create_entry(
                 title=found.name, data=_scotland_entry_data(found.data, level_ts, flow_ts)
+            )
+        return None
+
+    async def _async_add_canada(
+        self, found: Found, errors: dict[str, str]
+    ) -> ConfigFlowResult | None:
+        """Read the Canadian station's recent level and create its entry; on failure fill errors."""
+        await self.async_set_unique_id(_unique_id(SOURCE_ECCC, found.ref))
+        self._abort_if_unique_id_configured()
+        try:
+            readings = await EcccApi(async_get_clientsession(self.hass)).probe(
+                found.ref, dt_util.utcnow() - ECCC_PROBE_PERIOD
+            )
+        except StationNotFound:
+            errors[CONF_STATION] = "canada_station_not_found"
+        except WaterlevelError:
+            errors["base"] = "canada_unreachable"
+        else:
+            return self.async_create_entry(
+                title=found.name,
+                data=_canada_entry_data(found.data, has_flow=bool(readings["discharge"])),
             )
         return None
 

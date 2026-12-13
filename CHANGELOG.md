@@ -5,6 +5,7 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
+- **Canada**: add river gauges from Environment and Climate Change Canada's real-time hydrometric data (about 2,100 stations) with a new **Canada** choice when adding a station. Each station has the same entities as a Scottish one, with thresholds suggested from its own daily record, and updates every 15 minutes. Canada is not part of **Search all countries**. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 - A repair issue when a station has sent no reading for 30 days, suggesting you remove it. It clears itself if the station reports again. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 
 **Changed**
