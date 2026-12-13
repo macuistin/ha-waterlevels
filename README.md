@@ -424,56 +424,19 @@ automation:
 
 ## Data & Attribution
 
-Every reading comes from a public service run by someone else. This integration is not made, endorsed or supported by any of them, and it does not use their logos. Each provider has its own licence and rules, summarised here. Check the linked terms before relying on them, because providers can change them.
+All readings come from public services run by others. This integration is unofficial, uses none of their logos, and none of them needs an account or key. Providers can change their terms, so check the links.
 
-| Country | Provider | Licence | Account or key | Attribution asked | Request limits | Use limits |
-| --- | --- | --- | --- | --- | --- | --- |
-| Ireland | waterlevel.ie (OPW) | CC BY 4.0 | None | Yes | Poll no more than every 15 minutes | None stated beyond the API terms |
-| England | Environment Agency | Open Government Licence v3.0 | None | Yes | One shared latest-readings call every 15 minutes | Beta service, no guarantee of availability, not for safety-critical use |
-| Scotland | SEPA | Open Government Licence | None | Yes (copyright line) | 5,000 credits a day per IP address without a key | Unvalidated data |
-| Germany | PEGELONLINE (WSV) | Data licence Germany, Zero, version 2.0 | None | No | None published | None. Only about the last 31 days are served |
-| Poland | IMGW-PIB | IMGW terms of use | None | Yes, on every entity, and a note that the data is processed | None published | Free to use for any purpose under the terms |
-| Canada | Environment and Climate Change Canada | ECCC Data Services End-use Licence v2.1.1 | None | Yes | None published | Real-time data is provisional and may be revised |
+| Country and provider | Licence | Attribution | Limits |
+| --- | --- | --- | --- |
+| **Ireland**: [waterlevel.ie](https://waterlevel.ie), Office of Public Works | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | *Contains Irish Public Sector Information licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence (source http://waterlevel.ie — provided by the Office of Public Works.)* | Poll at most every 15 minutes. [API terms](https://waterlevel.ie/page/api/) |
+| **England**: [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) | [OGL v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | *This uses Environment Agency flood and river level data from the real-time data API (Beta).* © Environment Agency copyright and/or database right. | One shared call every 15 minutes. Beta, not for safety-critical use. |
+| **Scotland**: [SEPA](https://timeseriesdoc.sepa.org.uk/) | [OGL](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | *Contains SEPA data © Scottish Environment Protection Agency and database right.* | 5,000 credits a day per IP address, so updates every 30 minutes. Unvalidated data. [Terms](https://timeseriesdoc.sepa.org.uk/api-documentation/before-you-start/what-controls-there-are-on-access) |
+| **Germany**: [PEGELONLINE](https://www.pegelonline.wsv.de/) (WSV) | [DL-DE Zero 2.0](https://www.govdata.de/dl-de/zero-2-0) | None needed. | No limit published. About the last 31 days only. [Terms](https://www.pegelonline.wsv.de/gast/nutzungsbedingungen) |
+| **Poland**: [IMGW-PIB](https://danepubliczne.imgw.pl/) | IMGW terms of use | *Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy.* Shown on every Polish entity. | No limit published. The data is processed (units, trend, flood stage), as the terms ask us to say. |
+| **Canada**: [Environment and Climate Change Canada](https://api.weather.gc.ca/) | [End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/) | *Data Source: Environment and Climate Change Canada* | No limit published, so updates every 15 minutes. Data is provisional. |
+| **France**: [Hub'Eau](https://hubeau.eaufrance.fr/) (Eaufrance, Vigicrues) | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) | *Source: Hub'Eau, Eaufrance and the Vigicrues flood forecasting service.* | No limit published. One request for all French stations every 15 minutes. |
 
-None of these need an account or key today, so there is nothing to sign up for. **Wales** is not supported: Natural Resources Wales needs a per-user key and does not publish a public endpoint.
-
-### Ireland
-
-Data provided by [waterlevel.ie](https://waterlevel.ie), operated by the [Office of Public Works (OPW)](https://www.opw.ie), Ireland. Licensed under [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
-
-Suggested attribution: *Contains Irish Public Sector Information licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence (source http://waterlevel.ie — provided by the Office of Public Works.)*
-
-Please do not poll more frequently than every 15 minutes, which is what this integration does. See [waterlevel.ie/page/api](https://waterlevel.ie/page/api/) for the full API terms.
-
-### England
-
-This uses Environment Agency flood and river level data from the real-time data API (Beta). © Environment Agency copyright and/or database right. Licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
-
-The API asks clients to read the latest-readings feed once every 15 minutes rather than crawl every station, which is what this integration does. It is a beta service with no guarantee of availability, and not for safety-critical use. See the [API reference](https://environment.data.gov.uk/flood-monitoring/doc/reference).
-
-### Scotland
-
-Contains SEPA data © Scottish Environment Protection Agency and database right. Licensed under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
-
-SEPA gives anonymous access a daily allowance of 5,000 credits per IP address, so stations update every 30 minutes. Many stations, or other users of the same address, can use it up. The data is not validated. See [SEPA's time series API terms](https://timeseriesdoc.sepa.org.uk/api-documentation/before-you-start/what-controls-there-are-on-access).
-
-### Germany
-
-Data from PEGELONLINE, provided by the Wasserstraßen- und Schifffahrtsverwaltung des Bundes (WSV). Licensed under the [Data licence Germany, Zero, version 2.0](https://www.govdata.de/dl-de/zero-2-0), which needs no attribution. See [PEGELONLINE's terms of use](https://www.pegelonline.wsv.de/gast/nutzungsbedingungen). Levels are converted from centimetres to metres.
-
-### Poland
-
-Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy. (The source of the data is the Institute of Meteorology and Water Management – National Research Institute.)
-
-IMGW's terms ask for this sentence wherever its data is shown, so every Polish entity carries it, and for a note when the data is processed. The integration processes it: it converts levels from centimetres to metres, and works out the trend and the flood stage itself. See [IMGW-PIB's public data terms](https://danepubliczne.imgw.pl/).
-
-### Canada
-
-Data Source: Environment and Climate Change Canada. Real-time hydrometric data is used under the [ECCC Data Services End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/), which allows worldwide, royalty-free use and asks for that attribution. The data is provisional and unverified.
-
-The service publishes no rate limit, so stations update every 15 minutes to keep requests low.
-
-**France.** Source: Hub'Eau, Eaufrance and the Vigicrues flood forecasting service. Licensed under the [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Hub'Eau updates its data every few minutes. This integration reads one request for all your French stations every 15 minutes.
+Wales is not supported: Natural Resources Wales needs a per-user key and has no public endpoint.
 
 **United States.** Credit: U.S. Geological Survey. Licence: Public domain (US government work). USGS-authored data are in the public domain, and the [National Weather Service](https://www.weather.gov/disclaimer) says its information is too, as long as it is not presented as official or as endorsed by NOAA. USGS data are provisional and subject to revision. This integration reads one request for all your US stations every 15 minutes.
 
