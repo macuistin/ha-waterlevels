@@ -8,6 +8,7 @@
           "ireland": "Éire",
           "england": "Sasana",
           "scotland": "Albain",
+          "canada": "Ceanada",
           "anywhere": "Cuardaigh gach tír"
         }
       },
@@ -110,6 +111,26 @@
           "station": "An stáisiún tomhais le cur leis. Is gléas ar leith gach stáisiún."
         }
       },
+      "canada": {
+        "title": "Aimsigh stáisiúin i gCeanada",
+        "description": "Roghnaigh suíomh agus ga cuardaigh chun gaiste abhann a aimsiú a reáchtálann Environment and Climate Change Canada. Tosaíonn sé ag do shuíomh baile. Data Source: Environment and Climate Change Canada.",
+        "data": {
+          "location": "Suíomh"
+        },
+        "data_description": {
+          "location": "Tarraing an biorán nó athraigh an ciorcal chun limistéar eile a chuardach."
+        }
+      },
+      "canada_station": {
+        "title": "Roghnaigh stáisiún",
+        "description": "Stáisiúin ghaiste sa limistéar sin a thug tuairisc ar leibhéal uisce le roinnt uaireanta an chloig anuas, an ceann is gaire ar dtús. Níl na stáisiúin a bhí curtha leis agat ar an liosta.",
+        "data": {
+          "station": "Stáisiún"
+        },
+        "data_description": {
+          "station": "An stáisiún gaiste le cur leis. Éiríonn gach stáisiún ina ghléas óna chuid féin."
+        }
+      },
       "anywhere": {
         "title": "Aimsigh stáisiúin in aon áit",
         "description": "Roghnaigh áit agus ga cuardaigh chun stáisiúin in Éirinn, i Sasana agus in Albain a aimsiú in éineacht. Tosaíonn sé ag suíomh do bhaile. Tabhair faoi deara: cuireann SEPA teorainn leis an méid sonraí a fhéadann úsáideoirí gan chlárú a léamh gach lá, roinnte ag gach rud ar do sheoladh idirlín, agus ní deir sé an bhfuil fáilte roimh pholladh rialta. Mar sin nuashonraítear stáisiúin na hAlban gach 30 nóiméad, seachas gach 15.",
@@ -143,7 +164,9 @@
       "england_station_silent": "Níor aimsíodh aon léamh le déanaí don stáisiún sin. B’fhéidir go bhfuil a thomhsaire as seirbhís, mar sin bain triail as ceann eile.",
       "scotland_unreachable": "Níorbh fhéidir teacht ar sheirbhís sraitheanna ama SEPA. Seiceáil do cheangal idirlín agus bain triail eile as. Cuireann SEPA teorainn laethúil le hiarratais gan chlárú, mar sin b'fhéidir go bhfuil an teorainn sroichte.",
       "scotland_station_not_found": "Ní bhfuarthas aon sonraí leibhéal uisce don stáisiún sin.",
-      "anywhere_unreachable": "Níorbh fhéidir teacht ar aon cheann de sheirbhísí na dtrí thír. Seiceáil do cheangal idirlín agus bain triail eile as."
+      "anywhere_unreachable": "Níorbh fhéidir teacht ar aon cheann de sheirbhísí na dtrí thír. Seiceáil do cheangal idirlín agus bain triail eile as.",
+      "canada_unreachable": "Níorbh fhéidir teacht ar sheirbhís hidriméadrach Environment and Climate Change Canada. Seiceáil do cheangal idirlín agus bain triail eile as.",
+      "canada_station_not_found": "Ní bhfuarthas aon léamh leibhéal uisce le déanaí don stáisiún sin. B'fhéidir go bhfuil a ghaiste as seirbhís, mar sin bain triail as ceann eile."
     },
     "abort": {
       "already_configured": "Tá an stáisiún seo cumraithe cheana.",
