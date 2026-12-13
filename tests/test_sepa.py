@@ -26,7 +26,7 @@ from custom_components.water_levels.sepa_api import (
     parse_values,
 )
 
-from .common import coordinator as station_coordinator, station
+from .common import coordinator as station_coordinator, device as station_device, station
 
 PKG = Path(__file__).parents[1] / "custom_components" / "water_levels"
 LEVEL_TS = "57759010"
@@ -211,7 +211,7 @@ async def test_setup_creates_a_device_with_the_same_entity_names(
     assert entry.state is ConfigEntryState.LOADED
 
     # The device registry's lookups are deprecated in newer Home Assistant releases
-    device = device_registry.async_get_device(identifiers={(DOMAIN, "sepa_234253")})
+    device = station_device(hass, "sepa_234253")
     assert device is not None
     assert device.manufacturer == "SEPA"
     assert device.model == "River gauge station"

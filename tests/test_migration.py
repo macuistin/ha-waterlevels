@@ -15,7 +15,7 @@ from custom_components.water_levels.country_flow import async_configured_ids
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
 from custom_components.water_levels.migration import async_migrate_station_entries
 
-from .common import coordinator as station_coordinator
+from .common import coordinator as station_coordinator, device as station_device
 from .test_england import _entry as england_entry, _mock_api as mock_england
 from .test_init import LATEST, _mock_station
 
@@ -90,8 +90,7 @@ async def test_stations_move_under_their_country(  # noqa: PLR0915
 
     # Devices and entities kept their ids, and belong to the country and their station
     entities = er.async_get(hass)
-    devices = dr.async_get(hass)
-    country_device = devices.async_get_device(identifiers={(DOMAIN, "country_opw")})
+    country_device = station_device(hass, "country_opw")
     assert country_device is not None
     for station, subentry in (("14029", graig), ("14019", levitstown)):
         entity = entities.async_get(f"sensor.my_{station}_level")
@@ -99,7 +98,7 @@ async def test_stations_move_under_their_country(  # noqa: PLR0915
         assert entity.unique_id == f"{DOMAIN}_{station}_0001"
         assert entity.config_entry_id == ireland.entry_id
         assert entity.config_subentry_id == subentry.subentry_id
-        device = devices.async_get_device(identifiers={(DOMAIN, station)})
+        device = station_device(hass, station)
         assert device is not None
         assert device.id == entity.device_id
         assert device.config_entries == {ireland.entry_id}

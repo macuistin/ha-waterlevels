@@ -33,7 +33,7 @@ from custom_components.water_levels.ea_api import (
 )
 from custom_components.water_levels.thresholds import stage_scale_thresholds
 
-from .common import coordinator as station_coordinator, station
+from .common import coordinator as station_coordinator, device as station_device, station
 
 BASE = "http://environment.data.gov.uk/flood-monitoring/id/measures/"
 LEVEL = "3400TH-level-stage-i-15_min-mASD"
@@ -331,7 +331,7 @@ async def test_setup_creates_a_device_with_the_same_entity_names(
     assert entry.state is ConfigEntryState.LOADED
 
     # The device registry's lookups are deprecated in newer Home Assistant releases
-    device = device_registry.async_get_device(identifiers={(DOMAIN, "ea_3400TH")})
+    device = station_device(hass, "ea_3400TH")
     assert device is not None
     assert device.manufacturer == "Environment Agency"
     assert device.model == "River gauge station"

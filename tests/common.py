@@ -5,7 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 
+from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.coordinator import StationCoordinator
 
 
@@ -17,3 +20,15 @@ def station(entry: ConfigEntry[Any], index: int = 0) -> ConfigSubentry:
 def coordinator(entry: ConfigEntry[Any], index: int = 0) -> StationCoordinator:
     """The coordinator of one of a loaded country entry's stations, the first by default."""
     return list(entry.runtime_data.coordinators.values())[index]
+
+
+def device(hass: HomeAssistant, key: str) -> dr.DeviceEntry | None:
+    """The device with a key, a station's or a country's.
+
+    The registry's own lookup by identifier is deprecated in newer Home Assistant releases
+    and its replacement is missing from the oldest one supported.
+    """
+    for entry in dr.async_get(hass).devices.values():
+        if (DOMAIN, key) in entry.identifiers:
+            return entry
+    return None
