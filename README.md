@@ -402,21 +402,54 @@ automation:
 
 ## Data & Attribution
 
-**Ireland.** Data provided by [waterlevel.ie](https://waterlevel.ie), operated by the [Office of Public Works (OPW)](https://www.opw.ie), Ireland.
+Every reading comes from a public service run by someone else. This integration is not made, endorsed or supported by any of them, and it does not use their logos. Each provider has its own licence and rules, summarised here. Check the linked terms before relying on them, because providers can change them.
 
-Licensed under [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+| Country | Provider | Licence | Account or key | Attribution asked | Request limits | Use limits |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ireland | waterlevel.ie (OPW) | CC BY 4.0 | None | Yes | Poll no more than every 15 minutes | None stated beyond the API terms |
+| England | Environment Agency | Open Government Licence v3.0 | None | Yes | One shared latest-readings call every 15 minutes | Beta service, no guarantee of availability, not for safety-critical use |
+| Scotland | SEPA | Open Government Licence | None | Yes (copyright line) | 5,000 credits a day per IP address without a key | Unvalidated data |
+| Germany | PEGELONLINE (WSV) | Data licence Germany, Zero, version 2.0 | None | No | None published | None. Only about the last 31 days are served |
+| Poland | IMGW-PIB | IMGW terms of use | None | Yes, on every entity, and a note that the data is processed | None published | Free to use for any purpose under the terms |
+| Canada | Environment and Climate Change Canada | ECCC Data Services End-use Licence v2.1.1 | None | Yes | None published | Real-time data is provisional and may be revised |
+
+None of these need an account or key today, so there is nothing to sign up for. **Wales** is not supported: Natural Resources Wales needs a per-user key and does not publish a public endpoint.
+
+### Ireland
+
+Data provided by [waterlevel.ie](https://waterlevel.ie), operated by the [Office of Public Works (OPW)](https://www.opw.ie), Ireland. Licensed under [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 
 Suggested attribution: *Contains Irish Public Sector Information licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence (source http://waterlevel.ie — provided by the Office of Public Works.)*
 
-Please do not poll more frequently than every 15 minutes. See [waterlevel.ie/page/api](https://waterlevel.ie/page/api/) for full API terms.
+Please do not poll more frequently than every 15 minutes, which is what this integration does. See [waterlevel.ie/page/api](https://waterlevel.ie/page/api/) for the full API terms.
 
-**Scotland.** Contains SEPA data © Scottish Environment Protection Agency and database right. Licensed under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See [SEPA's time series API terms](https://timeseriesdoc.sepa.org.uk/api-documentation/before-you-start/what-controls-there-are-on-access).
+### England
 
-**Germany.** Data from PEGELONLINE, provided by the Wasserstraßen- und Schifffahrtsverwaltung des Bundes (WSV). Licensed under the [Data licence Germany, Zero, version 2.0](https://www.govdata.de/dl-de/zero-2-0), which needs no attribution. See [PEGELONLINE's terms of use](https://www.pegelonline.wsv.de/gast/nutzungsbedingungen). Levels are converted from centimetres to metres.
+This uses Environment Agency flood and river level data from the real-time data API (Beta). © Environment Agency copyright and/or database right. Licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 
-**Poland.** Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy. (The source of the data is the Institute of Meteorology and Water Management – National Research Institute.) The integration processes the data: it converts levels from centimetres to metres, works out the trend and the flood stage itself, and shows them on every IMGW station's entities. See [IMGW-PIB's public data terms](https://danepubliczne.imgw.pl/).
+The API asks clients to read the latest-readings feed once every 15 minutes rather than crawl every station, which is what this integration does. It is a beta service with no guarantee of availability, and not for safety-critical use. See the [API reference](https://environment.data.gov.uk/flood-monitoring/doc/reference).
 
-**England.** This uses Environment Agency flood and river level data from the real-time data API (Beta). Licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). © Environment Agency copyright and/or database right. The API asks clients to read the latest-readings feed once every 15 minutes rather than crawling every station, which is what this integration does.
+### Scotland
+
+Contains SEPA data © Scottish Environment Protection Agency and database right. Licensed under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+SEPA gives anonymous access a daily allowance of 5,000 credits per IP address, so stations update every 30 minutes. Many stations, or other users of the same address, can use it up. The data is not validated. See [SEPA's time series API terms](https://timeseriesdoc.sepa.org.uk/api-documentation/before-you-start/what-controls-there-are-on-access).
+
+### Germany
+
+Data from PEGELONLINE, provided by the Wasserstraßen- und Schifffahrtsverwaltung des Bundes (WSV). Licensed under the [Data licence Germany, Zero, version 2.0](https://www.govdata.de/dl-de/zero-2-0), which needs no attribution. See [PEGELONLINE's terms of use](https://www.pegelonline.wsv.de/gast/nutzungsbedingungen). Levels are converted from centimetres to metres.
+
+### Poland
+
+Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy. (The source of the data is the Institute of Meteorology and Water Management – National Research Institute.)
+
+IMGW's terms ask for this sentence wherever its data is shown, so every Polish entity carries it, and for a note when the data is processed. The integration processes it: it converts levels from centimetres to metres, and works out the trend and the flood stage itself. See [IMGW-PIB's public data terms](https://danepubliczne.imgw.pl/).
+
+### Canada
+
+Data Source: Environment and Climate Change Canada. Real-time hydrometric data is used under the [ECCC Data Services End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/), which allows worldwide, royalty-free use and asks for that attribution. The data is provisional and unverified.
+
+The service publishes no rate limit, so stations update every 15 minutes to keep requests low.
 
 ---
 
