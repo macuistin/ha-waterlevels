@@ -13,7 +13,6 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 
 from custom_components.water_levels.const import LATEST_GEOJSON_URL
 
-from .common import coordinator as coordinator_of
 from .test_init import LATEST, _entry, _feature, _mock_station
 
 
@@ -41,7 +40,7 @@ async def test_keeps_last_reading_and_flags_stale(
     aioclient_mock.get("https://waterlevel.ie/data/day/14029_0002.csv", status=503)
     aioclient_mock.get("https://waterlevel.ie/data/week/14029_0002.csv", status=503)
     freezer.tick(timedelta(hours=2))
-    await coordinator_of(entry).async_refresh()
+    await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
 
     level = hass.states.get("sensor.graiguenamanagh_water_level")
@@ -77,7 +76,7 @@ async def test_station_with_only_old_data_sets_up_as_stale(
     assert last.state == "2026-10-18T18:00:00+00:00"
 
     # It keeps polling, and recovers when the gauge reports again
-    coordinator = coordinator_of(entry)
+    coordinator = entry.runtime_data
     assert coordinator._unsub_refresh is not None
     aioclient_mock.clear_requests()
     _mock_station(aioclient_mock)

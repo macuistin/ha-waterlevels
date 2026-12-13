@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 import logging
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -63,14 +62,7 @@ TREND_WINDOW = timedelta(hours=3)
 # ...and needs readings spanning at least this long
 TREND_MIN_SPAN = timedelta(minutes=45)
 
-type WaterlevelConfigEntry = ConfigEntry[CountryRuntime]
-
-
-@dataclass
-class CountryRuntime:
-    """What a country's config entry holds while loaded: a coordinator per station subentry."""
-
-    coordinators: dict[str, StationCoordinator] = field(default_factory=dict)
+type WaterlevelConfigEntry = ConfigEntry[StationCoordinator]
 
 
 def trend_rate(readings: list[Reading]) -> float | None:
@@ -150,36 +142,28 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     # Whether the options can look the station's sensors up again (a source's sensors may be fixed)
     supports_redetect: bool = False
 
-    # What the source puts before its station reference in device keys (none for OPW)
-    key_prefix: str = ""
-
-    def __init__(
-        self, hass: HomeAssistant, entry: WaterlevelConfigEntry, subentry: ConfigSubentry
-    ) -> None:
-        # The station is a subentry of its country's entry, and its settings are kept there
-        self.subentry = subentry
-        conf = subentry.data
-        self.station: str = conf[CONF_STATION]
-        self.station_name: str = conf[CONF_STATION_NAME]
-        self.available_sensors: list[str] = conf.get(CONF_AVAILABLE_SENSORS, [])
-        self.latitude: float | None = conf.get(CONF_LATITUDE)
-        self.longitude: float | None = conf.get(CONF_LONGITUDE)
+    def __init__(self, hass: HomeAssistant, entry: WaterlevelConfigEntry) -> None:
+        self.station: str = entry.data[CONF_STATION]
+        self.station_name: str = entry.data[CONF_STATION_NAME]
+        self.available_sensors: list[str] = entry.data.get(CONF_AVAILABLE_SENSORS, [])
+        self.latitude: float | None = entry.data.get(CONF_LATITUDE)
+        self.longitude: float | None = entry.data.get(CONF_LONGITUDE)
         # Thresholds suggested from the station's history: None until looked up,
         # {} when the station has no usable history
-        self.suggested: dict[str, float] | None = conf.get(CONF_SUGGESTED_THRESHOLDS)
+        self.suggested: dict[str, float] | None = entry.data.get(CONF_SUGGESTED_THRESHOLDS)
         # What the source publishes about the station, None until looked up: its
         # details, and reference levels in the same units as the Water Level sensor
-        self.station_info: dict[str, Any] | None = conf.get(CONF_STATION_INFO)
+        self.station_info: dict[str, Any] | None = entry.data.get(CONF_STATION_INFO)
         # The station's flow percentiles ({"p50": m³/s, ...}): None until looked up,
         # {} when the source publishes none
-        self.flow_percentiles: dict[str, float] | None = conf.get(CONF_FLOW_PERCENTILES)
+        self.flow_percentiles: dict[str, float] | None = entry.data.get(CONF_FLOW_PERCENTILES)
         # Flood thresholds start at the defaults (see default_thresholds) and are
         # overridden by the number entities
         self._thresholds: dict[str, float | None] = dict(self.default_thresholds()[0])
         # Thresholds set by the user (or restored from a previous run)
         self._user_thresholds: set[str] = set()
         # Lowest flood stage that turns Flood Alert on
-        self.alert_stage: str = conf.get(CONF_ALERT_STAGE, DEFAULT_ALERT_STAGE)
+        self.alert_stage: str = entry.options.get(CONF_ALERT_STAGE, DEFAULT_ALERT_STAGE)
         # Extra per-sensor metadata (e.g. last_reported, week_min/max, trend)
         self.sensor_attrs: dict[str, dict[str, Any]] = {}
         # Last good reading per sensor, kept across updates so a short outage doesn't
@@ -187,7 +171,7 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._readings: dict[str, Reading] = {}
         # A station counts as stale (likely offline) after this long without a reading.
         # Readings are kept through any outage; stale ones are flagged, not hidden.
-        self.stale_after = timedelta(hours=conf.get(CONF_STALE_HOURS, DEFAULT_STALE_HOURS))
+        self.stale_after = timedelta(hours=entry.options.get(CONF_STALE_HOURS, DEFAULT_STALE_HOURS))
         super().__init__(
             hass,
             _LOGGER,
@@ -205,15 +189,7 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         OPW stations use their 5-digit number, which has never changed. Every other
         source prefixes its own station reference, so the keys can't collide.
         """
-        return f"{self.key_prefix}{self.station}"
-
-    def _async_store(self, **changes: Any) -> None:
-        """Keep something looked up about the station in its subentry."""
-        # The entry's own copy, in case Home Assistant replaced the subentry since setup
-        subentry = self.config_entry.subentries[self.subentry.subentry_id]
-        self.hass.config_entries.async_update_subentry(
-            self.config_entry, subentry, data={**subentry.data, **changes}
-        )
+        return self.station
 
     @property
     def device_model(self) -> str:
@@ -320,10 +296,8 @@ class WaterlevelCoordinator(StationCoordinator):
 
     supports_redetect = True
 
-    def __init__(
-        self, hass: HomeAssistant, entry: WaterlevelConfigEntry, subentry: ConfigSubentry
-    ) -> None:
-        super().__init__(hass, entry, subentry)
+    def __init__(self, hass: HomeAssistant, entry: WaterlevelConfigEntry) -> None:
+        super().__init__(hass, entry)
         self.api = WaterlevelApi(async_get_clientsession(hass))
         self._latest = async_get_latest(hass)
         # The last good week of water levels, kept across updates like the readings
@@ -375,7 +349,10 @@ class WaterlevelCoordinator(StationCoordinator):
         offset = datum_offset(self._week.get(WATER_LEVEL, []), recent)
         self.suggested = (suggest_thresholds(history, offset) if offset is not None else None) or {}
         _LOGGER.debug("Suggested thresholds for station %s: %s", self.station, self.suggested)
-        self._async_store(**{CONF_SUGGESTED_THRESHOLDS: self.suggested})
+        self.hass.config_entries.async_update_entry(
+            self.config_entry,
+            data={**self.config_entry.data, CONF_SUGGESTED_THRESHOLDS: self.suggested},
+        )
         self._apply_default_thresholds()
         self.async_update_listeners()
 
@@ -384,7 +361,7 @@ class WaterlevelCoordinator(StationCoordinator):
 
         The alarm levels are on Hydro-Data's absolute datum, so they are shifted onto
         the staff gauge the Water Level sensor reads, the same way the threshold
-        suggestions are. The result is kept in the station's subentry.
+        suggestions are. The result is kept in the config entry.
         """
         if self.station_info is not None:
             return
@@ -409,14 +386,17 @@ class WaterlevelCoordinator(StationCoordinator):
             levels = {name: round(value + offset, 2) for name, value in absolute.items()}
         self.station_info = {"details": info, "levels": levels}
         _LOGGER.debug("Details for station %s: %s", self.station, self.station_info)
-        self._async_store(**{CONF_STATION_INFO: self.station_info})
+        self.hass.config_entries.async_update_entry(
+            self.config_entry,
+            data={**self.config_entry.data, CONF_STATION_INFO: self.station_info},
+        )
         self._apply_default_thresholds()
         self.async_update_listeners()
 
     async def async_load_flow_percentiles(self) -> None:
         """Look up the station's flow percentiles from Hydro-Data, once.
 
-        They describe the station's whole record, so the result is kept in the station's subentry.
+        They describe the station's whole record, so the result is kept in the config entry.
         """
         if self.flow_percentiles is not None or "discharge" not in self.available_sensors:
             return
@@ -429,7 +409,10 @@ class WaterlevelCoordinator(StationCoordinator):
             _LOGGER.debug("Could not fetch flow percentiles for station %s: %s", self.station, err)
             return
         self.flow_percentiles = percentiles
-        self._async_store(**{CONF_FLOW_PERCENTILES: percentiles})
+        self.hass.config_entries.async_update_entry(
+            self.config_entry,
+            data={**self.config_entry.data, CONF_FLOW_PERCENTILES: percentiles},
+        )
 
     async def _async_update_data(self) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915
         data: dict[str, Any] = {}

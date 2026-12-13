@@ -2,19 +2,14 @@
 
 from __future__ import annotations
 
-from types import MappingProxyType
-
 import aiohttp
-from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.water_levels.const import DOMAIN, GEOJSON_URL, LATEST_GEOJSON_URL
-
-from .common import coordinator, country_entry
 
 DAY_CSV = "datetime,value\n2026-10-19T18:00:00Z,1.30\n2026-10-19T18:15:00Z,1.42\n"
 WEEK_CSV = (
@@ -91,7 +86,7 @@ def _entry(
     }
     if coords:
         data.update(latitude=52.54, longitude=-6.95)
-    entry = MockConfigEntry(domain=DOMAIN, unique_id=f"{DOMAIN}_{station}", title=name, data=data)
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=f"{DOMAIN}_{station}", data=data)
     entry.add_to_hass(hass)
     return entry
 
@@ -177,105 +172,3 @@ async def test_falls_back_to_csv_when_feed_fails(
 
     assert hass.states.get("sensor.graiguenamanagh_water_level").state == "1.42"
     assert hass.states.get("sensor.graiguenamanagh_temperature").state == "11.5"
-
-
-# --- A country with several stations ------------------------------------------------------
-
-
-def _station_data(station: str, name: str) -> dict:
-    return {
-        "station": station,
-        "station_name": name,
-        "available_sensors": ["0001"],
-        "latitude": 52.54,
-        "longitude": -6.95,
-    }
-
-
-def _mock_dead_station(aioclient_mock: AiohttpClientMocker, station: str) -> None:
-    """A station nothing can be read from."""
-    for url in (
-        f"https://waterlevel.ie/data/day/{station}_0001.csv",
-        f"https://waterlevel.ie/data/week/{station}_0001.csv",
-        f"https://waterlevel.ie/{station.zfill(10)}/0001/summary/download/data.csv",
-    ):
-        aioclient_mock.get(url, exc=aiohttp.ClientError())
-    for param in ("S", "Q"):
-        for period in ("week", "year", "alarmlevel"):
-            aioclient_mock.get(
-                HYDRO_URL.format(station=station, param=param, period=period), status=404
-            )
-
-
-async def test_one_unreadable_station_does_not_stop_its_country(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    _mock_station(aioclient_mock, "14029")
-    _mock_dead_station(aioclient_mock, "25001")
-    aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = country_entry(
-        hass, _station_data("14029", "Graiguenamanagh"), _station_data("25001", "Gone")
-    )
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-
-    assert entry.state is ConfigEntryState.LOADED
-    assert hass.states.get("sensor.graiguenamanagh_water_level").state == "1.42"
-    # The unreadable station has its entities, unavailable until it can be read
-    assert hass.states.get("sensor.gone_water_level").state == "unavailable"
-    assert coordinator(entry, 1).update_interval is not None
-
-
-async def test_a_country_with_no_readable_station_retries(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    _mock_dead_station(aioclient_mock, "25001")
-    _mock_dead_station(aioclient_mock, "25002")
-    aioclient_mock.get(LATEST_GEOJSON_URL, exc=aiohttp.ClientError())
-    entry = country_entry(hass, _station_data("25001", "Gone"), _station_data("25002", "Away"))
-    assert not await hass.config_entries.async_setup(entry.entry_id)
-    assert entry.state is ConfigEntryState.SETUP_RETRY
-
-
-async def test_a_country_with_no_stations_sets_up(hass: HomeAssistant) -> None:
-    entry = country_entry(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    assert entry.state is ConfigEntryState.LOADED
-    assert await hass.config_entries.async_unload(entry.entry_id)
-
-
-async def test_adding_and_removing_a_station_reloads_the_country(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    _mock_station(aioclient_mock, "14029")
-    _mock_station(aioclient_mock, "14019")
-    aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = country_entry(hass, _station_data("14029", "Graiguenamanagh"))
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    assert hass.states.get("sensor.levitstown_water_level") is None
-
-    added = ConfigSubentry(
-        data=MappingProxyType(_station_data("14019", "Levitstown")),
-        subentry_type="station",
-        title="Levitstown",
-        unique_id="14019",
-    )
-    hass.config_entries.async_add_subentry(entry, added)
-    await hass.async_block_till_done()
-    assert hass.states.get("sensor.levitstown_water_level").state == "0.75"
-    devices = dr.async_get(hass)
-    device = devices.async_get_device(identifiers={(DOMAIN, "14019")})
-    assert device.config_entries_subentries == {entry.entry_id: {added.subentry_id}}
-
-    # Removing the station removes its device and entities, and leaves the other
-    hass.config_entries.async_remove_subentry(entry, added.subentry_id)
-    await hass.async_block_till_done()
-    assert hass.states.get("sensor.levitstown_water_level") is None
-    assert devices.async_get_device(identifiers={(DOMAIN, "14019")}) is None
-    assert hass.states.get("sensor.graiguenamanagh_water_level").state == "1.42"
-    assert len(coordinator_of_all(entry)) == 1
-
-
-def coordinator_of_all(entry: MockConfigEntry) -> dict:
-    return entry.runtime_data.coordinators

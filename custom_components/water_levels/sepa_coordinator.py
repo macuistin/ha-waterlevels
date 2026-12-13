@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import UpdateFailed
@@ -41,15 +40,15 @@ class SepaCoordinator(StationCoordinator):
     default_scan_interval = SEPA_SCAN_INTERVAL
     min_scan_interval = SEPA_SCAN_INTERVAL
 
-    key_prefix = "sepa_"
-
-    def __init__(
-        self, hass: HomeAssistant, entry: WaterlevelConfigEntry, subentry: ConfigSubentry
-    ) -> None:
-        super().__init__(hass, entry, subentry)
+    def __init__(self, hass: HomeAssistant, entry: WaterlevelConfigEntry) -> None:
+        super().__init__(hass, entry)
         self.api = SepaApi(async_get_clientsession(hass))
-        self.level_ts: str = subentry.data[CONF_LEVEL_TS]
-        self.flow_ts: str | None = subentry.data.get(CONF_FLOW_TS)
+        self.level_ts: str = entry.data[CONF_LEVEL_TS]
+        self.flow_ts: str | None = entry.data.get(CONF_FLOW_TS)
+
+    @property
+    def device_key(self) -> str:
+        return f"sepa_{self.station}"
 
     @property
     def device_model(self) -> str:
@@ -76,7 +75,7 @@ class SepaCoordinator(StationCoordinator):
     async def async_load_suggested_thresholds(self) -> None:
         """Look up thresholds from the station's daily record, once.
 
-        The result is kept in the station's subentry, so the long history is only read once.
+        The result is kept in the config entry, so the long history is only read once.
         """
         if self.suggested is not None:
             return
@@ -88,7 +87,10 @@ class SepaCoordinator(StationCoordinator):
             return
         # SEPA's levels are on one datum, so no offset is needed
         self.suggested = suggest_thresholds(history, 0.0) or {}
-        self._async_store(**{CONF_SUGGESTED_THRESHOLDS: self.suggested})
+        self.hass.config_entries.async_update_entry(
+            self.config_entry,
+            data={**self.config_entry.data, CONF_SUGGESTED_THRESHOLDS: self.suggested},
+        )
         self._apply_default_thresholds()
         self.async_update_listeners()
 

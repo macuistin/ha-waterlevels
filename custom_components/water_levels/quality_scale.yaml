@@ -12,7 +12,7 @@ rules:
   brands: done                 # icon and logo (light and dark) in brand/
   common-modules: done         # coordinator.py, entity.py, const.py
   config-flow-test-coverage: done  # every step, error and abort in tests/test_config_flow.py
-  config-flow: done            # map search, country, river and station number steps, shared with the Add station subentry flow; each field with data_description
+  config-flow: done            # menu, river, select_station and station_number steps, each field with data_description
   dependency-transparency: done  # requirements: []
   docs-actions:
     status: exempt
@@ -25,10 +25,10 @@ rules:
     comment: No entity subscribes to events; the number entities only restore their last value
   entity-unique-id: done       # f"{DOMAIN}_{station}_{key}", unchanged since 1.0
   has-entity-name: done        # WaterlevelEntity sets _attr_has_entity_name
-  runtime-data: done           # entry.runtime_data holds a coordinator per station subentry
+  runtime-data: done           # entry.runtime_data holds the coordinator
   test-before-configure: done  # the flow probes the station before creating the entry
-  test-before-setup: done      # ConfigEntryNotReady when none of the country's stations can be read; a station with old readings sets up stale
-  unique-config-entry: done    # one entry per country (country_<source>); a station's device key is unique across every country
+  test-before-setup: done      # first refresh raises ConfigEntryNotReady unless the station has old readings
+  unique-config-entry: done    # unique id is the station number
 
   # ── Silver ──────────────────────────────────────────────────────────────────
   action-exceptions:
@@ -64,9 +64,7 @@ rules:
   docs-use-cases: done  # README: Use cases
   dynamic-devices:
     status: exempt
-    comment: >-
-      Stations are added by the user, as subentries of their country. Nothing appears on its
-      own, so there is no device to discover after setup
+    comment: Each config entry is one station, so there is exactly one device per entry
   entity-category: done        # battery and signal are diagnostic, thresholds are config
   entity-device-class: done    # distance, temperature, voltage, signal strength, enum, safety
   entity-disabled-by-default: done  # temperature, battery voltage and signal strength
@@ -75,15 +73,11 @@ rules:
   icon-translations: done      # icons.json, with state icons for the flood stage and alert
   reconfiguration-flow:
     status: exempt
-    comment: >-
-      A country entry holds only its source, which is its identity. Each station subentry
-      has a reconfigure step (Station settings) for its own settings
+    comment: The station is the entry's identity; a different station is a new entry
   repair-issues: done  # issues.py: a station silent for 30 days; README: How the data is updated
   stale-devices:
     status: exempt
-    comment: >-
-      A station's device is removed with its subentry, and every device with the country's
-      entry. The source never removes a station on its own
+    comment: The single device is removed with its config entry
 
   # ── Platinum ────────────────────────────────────────────────────────────────
   async-dependency:

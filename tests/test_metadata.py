@@ -64,17 +64,13 @@ def test_manifest_and_project_versions_match() -> None:
 
 
 def _shared_strings(strings: dict) -> list[str]:
-    """Strings every source reaches: the options, station settings and failure messages."""
+    """Strings every source reaches: the options form and the update failure message."""
     options = strings["options"]
-    settings = strings["config_subentries"]["station"]["step"]["reconfigure"]
     return [
         options["step"]["init"]["description"],
         options["step"]["init"]["data_description"]["scan_interval"],
-        settings["description"],
-        settings["data_description"]["stale_hours"],
-        settings["data_description"]["alert_stage"],
+        *options["error"].values(),
         strings["exceptions"]["update_failed"]["message"],
-        strings["exceptions"]["country_unreachable"]["message"],
     ]
 
 

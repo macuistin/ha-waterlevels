@@ -35,10 +35,7 @@ def frozen_now(freezer):
 @pytest.fixture
 def mock_setup_entry() -> Generator[AsyncMock]:
     """Stop a finished config flow from setting the entry up for real."""
-    with (
-        patch("custom_components.water_levels.async_setup_entry", return_value=True) as mock_setup,
-        patch("custom_components.water_levels.async_unload_entry", return_value=True),
-    ):
+    with patch("custom_components.water_levels.async_setup_entry", return_value=True) as mock_setup:
         yield mock_setup
 
 

@@ -3,29 +3,12 @@
     "step": {
       "user": {
         "title": "Add a station",
-        "description": "How would you like to find the station?",
-        "menu_options": {
-          "anywhere": "Find stations near a location",
-          "country": "Choose a country"
-        }
-      },
-      "country": {
-        "title": "Choose a country",
-        "description": "Which country is the station in? Ireland's stations come from waterlevel.ie (OPW), England's from the Environment Agency and Scotland's from SEPA. Water Levels is not made or endorsed by any of them.",
+        "description": "Which country is the station in?",
         "menu_options": {
           "ireland": "Ireland",
           "england": "England",
-          "scotland": "Scotland"
-        }
-      },
-      "anywhere": {
-        "title": "Find stations near a location",
-        "description": "Choose a location and search radius to look for stations in Ireland, England and Scotland at once. It starts at your home location. Please note: SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15.",
-        "data": {
-          "location": "Location"
-        },
-        "data_description": {
-          "location": "Drag the pin or change the circle to search a different area. All three countries are searched, so a border isn't a problem."
+          "scotland": "Scotland",
+          "anywhere": "Search all countries"
         }
       },
       "ireland": {
@@ -45,6 +28,16 @@
         },
         "data_description": {
           "location": "Drag the pin or change the circle to search a different area."
+        }
+      },
+      "nearby_station": {
+        "title": "Choose a station",
+        "description": "Gauge stations in that area, closest first. Stations you have already added are not listed.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "The gauge station to add. Each station becomes its own device."
         }
       },
       "river": {
@@ -87,6 +80,16 @@
           "location": "Drag the pin or change the circle to search a different area."
         }
       },
+      "england_station": {
+        "title": "Choose a station",
+        "description": "Environment Agency gauge stations in that area, closest first. Stations you have already added are not listed.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "The gauge station to add. Each station becomes its own device."
+        }
+      },
       "scotland": {
         "title": "Find stations in Scotland",
         "description": "Choose a location and search radius to look for SEPA river gauges. It starts at your home location. Please note: SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15. If the limit is reached, the stations keep their last readings and mark them stale until it resets.",
@@ -97,9 +100,29 @@
           "location": "Drag the pin or change the circle to search a different area."
         }
       },
-      "pick": {
+      "scotland_station": {
         "title": "Choose a station",
-        "description": "Gauge stations in that area, closest first. Stations you have already added are not listed. Stations in Scotland update every 30 minutes because of SEPA's daily data limit, which every Scottish station you add counts towards.",
+        "description": "SEPA gauge stations in that area, closest first. Stations you have already added are not listed. Each updates every 30 minutes because of SEPA's daily data limit, which every station you add counts towards.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "The gauge station to add. Each station becomes its own device."
+        }
+      },
+      "anywhere": {
+        "title": "Find stations anywhere",
+        "description": "Choose a location and search radius to look for stations in Ireland, England and Scotland at once. It starts at your home location. Please note: SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15.",
+        "data": {
+          "location": "Location"
+        },
+        "data_description": {
+          "location": "Drag the pin or change the circle to search a different area. All three countries are searched, so a border isn't a problem."
+        }
+      },
+      "anywhere_station": {
+        "title": "Choose a station",
+        "description": "Gauge stations in Ireland, England and Scotland in that area, closest first, each with its country. Stations you have already added are not listed. Scottish stations update every 30 minutes because of SEPA's daily data limit.",
         "data": {
           "station": "Station"
         },
@@ -124,144 +147,31 @@
     },
     "abort": {
       "already_configured": "This station is already configured.",
-      "cannot_load_rivers": "Could not load the river list from waterlevel.ie. Try again later, or add the station by its number instead.",
-      "station_added": "{station} was added to {country}."
-    }
-  },
-  "config_subentries": {
-    "station": {
-      "step": {
-        "ireland": {
-          "title": "Add a station in Ireland",
-          "description": "How would you like to find the station? Irish stations come from waterlevel.ie (OPW).",
-          "menu_options": {
-            "nearby": "Find stations near a location",
-            "river": "Browse by river",
-            "station_number": "Enter a station number"
-          }
-        },
-        "nearby": {
-          "title": "Find stations nearby",
-          "description": "Choose a location and search radius. It starts at your home location.",
-          "data": {
-            "location": "Location"
-          },
-          "data_description": {
-            "location": "Drag the pin or change the circle to search a different area."
-          }
-        },
-        "england": {
-          "title": "Find stations in England",
-          "description": "Choose a location and search radius to look for Environment Agency river gauges. It starts at your home location.",
-          "data": {
-            "location": "Location"
-          },
-          "data_description": {
-            "location": "Drag the pin or change the circle to search a different area."
-          }
-        },
-        "scotland": {
-          "title": "Find stations in Scotland",
-          "description": "Choose a location and search radius to look for SEPA river gauges. It starts at your home location. Please note: SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15. If the limit is reached, the stations keep their last readings and mark them stale until it resets.",
-          "data": {
-            "location": "Location"
-          },
-          "data_description": {
-            "location": "Drag the pin or change the circle to search a different area."
-          }
-        },
-        "pick": {
-          "title": "Choose a station",
-          "description": "Gauge stations in that area, closest first. Stations you have already added are not listed. Stations in Scotland update every 30 minutes because of SEPA's daily data limit, which every Scottish station you add counts towards.",
-          "data": {
-            "station": "Station"
-          },
-          "data_description": {
-            "station": "The gauge station to add. Each station becomes its own device."
-          }
-        },
-        "river": {
-          "title": "Choose a river",
-          "description": "Pick the river or catchment the gauge is on.",
-          "data": {
-            "group": "River"
-          },
-          "data_description": {
-            "group": "The river or catchment the gauge is on, as listed on waterlevel.ie."
-          }
-        },
-        "select_station": {
-          "title": "Choose a station",
-          "description": "Gauge stations on the {river_name}. Stations you have already added are not listed.",
-          "data": {
-            "station": "Station"
-          },
-          "data_description": {
-            "station": "The gauge station to add. Each station becomes its own device."
-          }
-        },
-        "station_number": {
-          "title": "Enter a station number",
-          "description": "Enter the station number (for example {example}) or paste the station's page address. You can look stations up at {stations_url}",
-          "data": {
-            "station": "Station number or address"
-          },
-          "data_description": {
-            "station": "The number shown on the station's waterlevel.ie page, or the page's address."
-          }
-        },
-        "reconfigure": {
-          "title": "Station settings",
-          "description": "Settings for {station}. The update interval is set for the whole country, under Configure.",
-          "data": {
-            "stale_hours": "Mark data as stale after",
-            "alert_stage": "Turn Flood Alert on from",
-            "redetect_sensors": "Check the station for new sensors"
-          },
-          "data_description": {
-            "stale_hours": "When the station hasn't sent a reading for this long, Data Stale turns on. The other entities keep showing the last reading, with a stale attribute.",
-            "alert_stage": "The lowest flood stage that turns the Flood Alert binary sensor on.",
-            "redetect_sensors": "Looks up which sensors the station has now and adds any new ones."
-          }
-        }
-      },
-      "error": {
-        "cannot_connect": "Could not reach waterlevel.ie. Check your internet connection and try again.",
-        "invalid_station": "That doesn't look like a station number. Enter digits only, or paste the station's page address.",
-        "station_not_found": "No sensor data found for that station. Check it exists on waterlevel.ie.",
-        "no_stations": "No stations that you haven't already added were found on this river.",
-        "no_nearby_stations": "No stations that you haven't already added were found in that area. Try a larger radius.",
-        "unknown": "Unexpected error. Check the Home Assistant logs.",
-        "england_unreachable": "Could not reach the Environment Agency flood-monitoring service. Check your internet connection and try again.",
-        "england_station_not_found": "No water level data was found for that station.",
-        "england_station_silent": "No recent reading was found for that station. Its gauge may be out of service, so try another.",
-        "scotland_unreachable": "Could not reach SEPA's time series service. Check your internet connection and try again. SEPA limits anonymous requests each day, so it may also have reached its limit.",
-        "scotland_station_not_found": "No water level data was found for that station."
-      },
-      "abort": {
-        "already_configured": "This station is already configured.",
-        "cannot_load_rivers": "Could not load the river list from waterlevel.ie. Try again later, or add the station by its number instead.",
-        "reconfigure_successful": "The station's settings were saved."
-      },
-      "initiate_flow": {
-        "user": "Add station",
-        "reconfigure": "Station settings"
-      },
-      "entry_type": "Station"
+      "cannot_load_rivers": "Could not load the river list from waterlevel.ie. Try again later, or add the station by its number instead."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Country options",
+        "title": "Station options",
         "description": "Stations in Ireland and England update about every 15 minutes, and their publishers ask that they aren't polled more often than that. Stations in Scotland update every 30 minutes, to stay within SEPA's daily limit.",
         "data": {
-          "scan_interval": "Update interval"
+          "scan_interval": "Update interval",
+          "stale_hours": "Mark data as stale after",
+          "alert_stage": "Turn Flood Alert on from",
+          "redetect_sensors": "Check the station for new sensors"
         },
         "data_description": {
-          "scan_interval": "How often to read new data from the station's source. The shortest allowed is 15 minutes, or 30 minutes for a station in Scotland."
+          "scan_interval": "How often to read new data from the station's source. The shortest allowed is 15 minutes, or 30 minutes for a station in Scotland.",
+          "stale_hours": "When the station hasn't sent a reading for this long, Data Stale turns on. The other entities keep showing the last reading, with a stale attribute.",
+          "alert_stage": "The lowest flood stage that turns the Flood Alert binary sensor on.",
+          "redetect_sensors": "Looks up which sensors the station has now and adds any new ones."
         }
       }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the station's data source. Check your internet connection and try again.",
+      "station_not_found": "The station's data source no longer lists any sensor data for this station."
     }
   },
   "entity": {
@@ -417,18 +327,11 @@
     "station_not_reporting": {
       "title": "{station} has stopped reporting",
       "description": "Station {station} has sent no reading for {days} days, so it has most likely been decommissioned or moved. Its sensors still show the last reading it sent. If the station is gone for good, remove it from Water Levels in Settings, Devices & services. This issue clears itself if the station reports again."
-    },
-    "migration_failed": {
-      "title": "{station} could not be moved to the new setup",
-      "description": "Water Levels now groups stations by country. Station {station} could not be moved automatically. Remove its old entry in Settings, Devices & services, then add the station again."
     }
   },
   "exceptions": {
     "update_failed": {
       "message": "Could not read any recent data for station {station} from its data source: {error}"
-    },
-    "country_unreachable": {
-      "message": "Could not read any station in {country} from its data source."
     }
   }
 }

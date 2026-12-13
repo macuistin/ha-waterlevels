@@ -11,7 +11,6 @@ import json
 from pathlib import Path
 import re
 import tomllib
-from typing import Any
 
 from homeassistant.helpers.entity import Entity
 import pytest
@@ -142,41 +141,18 @@ def test_docs_rules_name_a_readme_heading() -> None:
         assert match.group(1).strip() in headings, name
 
 
-def _flow_steps() -> dict[str, dict[str, Any]]:
-    """Every step of the config flow, the options flow and the Add station flow."""
-    strings = _load(PKG / "strings.json")
-    flows = {
-        "config": strings["config"],
-        "options": strings["options"],
-        **{f"config_subentries.{key}": flow for key, flow in strings["config_subentries"].items()},
-    }
-    return {
-        f"{flow}.{step_id}": step
-        for flow, steps in flows.items()
-        for step_id, step in steps["step"].items()
-    }
-
-
-def test_every_flow_field_has_a_description() -> None:
-    for step_id, step in _flow_steps().items():
+@pytest.mark.parametrize("flow", ["config", "options"])
+def test_every_flow_field_has_a_description(flow: str) -> None:
+    for step_id, step in _load(PKG / "strings.json")[flow]["step"].items():
         assert set(step.get("data", {})) == set(step.get("data_description", {})), step_id
 
 
 def test_every_config_flow_step_is_tested() -> None:
     tests = (ROOT / "tests" / "test_config_flow.py").read_text(encoding="utf-8")
-    for name in _flow_steps():
-        step_id = name.rsplit(".", 1)[1]
-        # Every flow starts at the user step, and the options flow's only step is init
-        if step_id not in ("user", "init"):
-            assert f'"{step_id}"' in tests, name
-
-
-def test_the_add_station_flow_has_its_button_labels() -> None:
-    for name in ("strings.json", "translations/ga.json"):
-        station = _load(PKG / name)["config_subentries"]["station"]
-        assert station["initiate_flow"]["user"], name
-        assert station["initiate_flow"]["reconfigure"], name
-        assert station["entry_type"], name
+    for step_id in _load(PKG / "strings.json")["config"]["step"]:
+        # Every flow starts at the user step
+        if step_id != "user":
+            assert f'"{step_id}"' in tests, step_id
 
 
 @pytest.mark.parametrize("platform", PLATFORMS)
@@ -216,7 +192,9 @@ def test_brand_assets_exist() -> None:
 
 def test_readme_documents_every_setup_field_and_option() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for step in _flow_steps().values():
+    strings = _load(PKG / "strings.json")
+    steps = [*strings["config"]["step"].values(), *strings["options"]["step"].values()]
+    for step in steps:
         for label in step.get("data", {}).values():
             assert f"| {label} |" in readme, label
 

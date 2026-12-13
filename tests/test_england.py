@@ -33,8 +33,6 @@ from custom_components.water_levels.ea_api import (
 )
 from custom_components.water_levels.thresholds import stage_scale_thresholds
 
-from .common import coordinator as coordinator_of, start_station_settings, station as station_of
-
 BASE = "http://environment.data.gov.uk/flood-monitoring/id/measures/"
 LEVEL = "3400TH-level-stage-i-15_min-mASD"
 FLOW = "3400TH-flow--i-15_min-m3_s"
@@ -362,7 +360,7 @@ async def test_station_without_flow_has_no_discharge(
     entry = _entry(hass, available_sensors=["0001"], flow_measure=None, rloi_id="")
     await _setup(hass, entry)
     assert hass.states.get("sensor.kingston_discharge") is None
-    assert coordinator_of(entry).configuration_url is None
+    assert entry.runtime_data.configuration_url is None
 
 
 async def test_flow_missing_from_the_feed_is_unknown(
@@ -441,7 +439,7 @@ async def test_a_saved_retired_measure_is_replaced_by_the_live_one(
     entry = _entry(hass, level_measure=DEAD, flow_measure=None)
     await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
-    assert station_of(entry).data["level_measure"] == LEVEL
+    assert entry.data["level_measure"] == LEVEL
     assert hass.states.get("sensor.kingston_water_level").state == "5.5"
 
 
@@ -455,7 +453,7 @@ async def test_a_silent_measure_with_no_better_one_still_retries_setup(
     entry = _entry(hass)
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_RETRY
-    assert station_of(entry).data["level_measure"] == LEVEL
+    assert entry.data["level_measure"] == LEVEL
 
 
 async def test_a_failed_station_lookup_is_not_fatal(
@@ -473,11 +471,9 @@ async def test_diagnostics(hass: HomeAssistant, aioclient_mock: AiohttpClientMoc
     entry = _entry(hass)
     await _setup(hass, entry)
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
-    assert diagnostics["entry"]["data"] == {"source": "ea"}
-    (diagnosed,) = diagnostics["stations"]
-    assert diagnosed["default_thresholds_source"] == "stage_scale"
-    assert diagnosed["data"]["station"] == "3400TH"
-    assert diagnosed["flood_stage"] == "watch"
+    assert diagnostics["default_thresholds_source"] == "stage_scale"
+    assert diagnostics["entry"]["data"]["station"] == "3400TH"
+    assert diagnostics["flood_stage"] == "watch"
 
 
 async def test_options_do_not_offer_redetect(
@@ -487,24 +483,17 @@ async def test_options_do_not_offer_redetect(
     entry = _entry(hass)
     await _setup(hass, entry)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert {str(key) for key in result["data_schema"].schema} == {"scan_interval"}
+    assert {str(key) for key in result["data_schema"].schema} == {
+        "scan_interval",
+        "stale_hours",
+        "alert_stage",
+    }
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"scan_interval": 30}
+        result["flow_id"], {"scan_interval": 30, "stale_hours": 3, "alert_stage": "alert"}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options["scan_interval"] == 30
-
-    # Only Irish stations can be checked for new sensors
-    result = await start_station_settings(hass, entry)
-    assert {str(key) for key in result["data_schema"].schema} == {"stale_hours", "alert_stage"}
-    result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {"stale_hours": 3, "alert_stage": "alert"}
-    )
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "reconfigure_successful"
-    await hass.async_block_till_done()
-    assert coordinator_of(entry).alert_stage == "alert"
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
@@ -519,7 +508,7 @@ async def test_keeps_last_reading_and_flags_stale_through_an_outage(
     # The Environment Agency goes down for four hours, longer than the stale limit
     _mock_api(aioclient_mock, fail=True)
     frozen_now.tick(timedelta(hours=4))
-    await coordinator_of(entry).async_refresh()
+    await entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
 
     level = hass.states.get("sensor.kingston_water_level")

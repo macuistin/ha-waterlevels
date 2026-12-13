@@ -1,11 +1,7 @@
 # Design: countries, credentials and the shared station search
 
-Status: revision 2 (after an architecture and UX review). Rollout steps 1 and 2 are built for
-Ireland, England and Scotland: country entries, station subentries, the migration, the shared
-search and pick steps and the map-first menu. Not built yet: credentials and reauth, picking
-several stations at once, the note naming countries that were not searched, and a client per
-country (the shared feeds still live in `hass.data`). The minimum Home Assistant is 2025.4.0,
-not 2025.3.0, because the subentry flow API changed in 2025.4.
+Status: proposal, revision 2 (after an architecture and UX review). Nothing here is implemented.
+Ireland, England and Scotland keep working throughout.
 
 This page is for maintainers. Water Levels is unofficial and is not made or endorsed by the OPW
 (waterlevel.ie), the Environment Agency, SEPA or any other publisher named below.
@@ -216,8 +212,7 @@ place with a repair issue asking the user to remove it and add the station again
 
 ## Standards touched
 
-- **Minimum Home Assistant.** Subentries arrived in 2025.3.0, and the subentry flow API used here
-  in 2025.4.0, which is the floor. `hacs.json` and `tests.yml` move together.
+- **Minimum Home Assistant.** Subentries need 2025.3.0. `hacs.json` and `tests.yml` move together.
   Consider a later floor: the integration page's handling of subentries improved in the releases
   after 2025.3, and the current floor is almost two years old. Check the page on the candidate floor
   before choosing.

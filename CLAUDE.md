@@ -23,13 +23,11 @@ and don't claim a rule the code doesn't meet.
 | --- | --- |
 | `api.py` | `WaterlevelApi` and pure `parse_*` functions: every request to waterlevel.ie and all parsing |
 | `ea_api.py` | `EnvironmentAgencyApi` and its pure `parse_*` functions: every request to the Environment Agency API and its parsing |
-| `providers.py` | `PROVIDERS`: one coordinator class per country, keyed by the entry's `source`; a country says its own update interval, station settings (`supports_redetect`), device key prefix (`key_prefix`) and extra sensors (`extra_sensors()`) on its coordinator. Also the country names and the helpers that find a country's entry and every station added. Adding a country touches its own files, this registry and `COUNTRIES` in `search.py` |
-| `search.py` | `COUNTRIES`: each country's `bounds`, `search` (stations near a location) and `probe` (read a station before it is added), and the map search every country shares |
-| `migration.py` | Moves the one-station entries of version 1 into country entries (version 2), keeping devices, entities and ids |
-| `coordinator.py` | `CountryRuntime` (a country entry's coordinators, one per station subentry), `StationCoordinator`, what every source shares (kept readings, thresholds, `flood_stage()`, device hooks), and the OPW `WaterlevelCoordinator`: it reads the shared latest-readings feed (`LatestReadings`) and each station's CSVs every 15 minutes |
+| `providers.py` | `PROVIDERS`: one coordinator class per country, keyed by the entry's `source`; a country says its own update interval, options (`supports_redetect`) and extra sensors (`extra_sensors()`) on its coordinator, and adds config flow steps. Adding a country touches its own files and this registry |
+| `coordinator.py` | `StationCoordinator`, what every source shares (kept readings, thresholds, `flood_stage()`, device hooks), and the OPW `WaterlevelCoordinator`: it reads the shared latest-readings feed (`LatestReadings`) and each station's CSVs every 15 minutes |
 | `ea_coordinator.py` | `EnvironmentAgencyCoordinator`: the shared English latest-readings feed and a station's recent level; thresholds from its stage scale |
 | `sepa_api.py`, `sepa_coordinator.py` | `SepaApi` and `SepaCoordinator`: SEPA's KiWIS time series API, one request per station per update; thresholds from the station's daily record |
-| `config_flow.py` | `StationSteps`, the steps both flows share (a search step per country, `pick`, Ireland's river and station number); the config flow (map first, or choose a country); `StationSubentryFlow` (a country's Add station, a station's settings); the options flow (update interval) |
+| `config_flow.py` | Menu: find nearby, browse by river or enter a station number (Ireland), or find stations in England or Scotland |
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
 | `sensor.py` | `SENSOR_DESCRIPTIONS`, keyed by OPW sensor code or summary key |
 | `binary_sensor.py`, `number.py` | Flood Alert and the three threshold numbers |
@@ -84,29 +82,18 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   names don't change either, because new installs derive entity ids from them.
 - Every entity subclasses `WaterlevelEntity`, which sets `has_entity_name`
   [`test_entities_use_the_shared_base`].
-- A config entry is a country (`unique_id` `country_<source>`, version 2) and each station is a
-  `station` subentry whose unique id is the station's `device_key`. A station's data and its own
-  settings live in the subentry; only the update interval is an entry option. Entities and
-  devices are added with their `config_subentry_id`.
-- Use `entry.runtime_data` (`CountryRuntime`), never `hass.data[DOMAIN]`. Only the shared
-  latest-readings feeds live in `hass.data`.
-- `migration.py` moves version 1 entries (one station each) into country entries. It must keep
-  working for every stored shape since 1.0.0 [`tests/test_migration.py`]; a new field stored
-  in a subentry needs no migration, a changed one does.
+- Use `entry.runtime_data`, never `hass.data[DOMAIN]`. Only the shared latest-readings feed,
+  used by every entry, lives in `hass.data`.
 - Don't poll waterlevel.ie more often than every 15 minutes (their API terms). The Environment
   Agency asks for one shared latest-readings call every 15 minutes, not one per station. SEPA
   allows a daily credit allowance per IP address, so its stations update every 30 minutes
   (the default and the options' minimum) and the setup steps warn about the limit.
-- Both flows read the station (`probe`) before adding it, and check its `device_key` against
-  every station of every country, so a station can't be added twice. Subentry unique ids are
-  only unique within one entry, so that check is ours (`configured_stations`). Setup raises
-  `ConfigEntryNotReady` when none of a country's stations can be read; one unreadable station
-  leaves the others running.
-- Every step, error and abort of the config flow and the Add station flow has a test in
-  `tests/test_config_flow.py` [`test_every_config_flow_step_is_tested` checks each step], and
-  every flow field has a `data_description` [`test_every_flow_field_has_a_description`]. The
-  steps both flows share have their strings under `config` and `config_subentries.station`:
-  change both, in every translation.
+- The config flow tests the station before it creates an entry, and the entry's unique id is
+  the station, so a station can't be added twice. Setup raises `ConfigEntryNotReady` when the
+  station can't be read at all.
+- Every config flow step, error and abort has a test in `tests/test_config_flow.py`
+  [`test_every_config_flow_step_is_tested` checks each step], and every flow field has a
+  `data_description` [`test_every_flow_field_has_a_description`].
 - `manifest.json` `requirements` stays empty; a dependency must be a pinned public PyPI
   package built in CI [`test_requirements_are_pinned_pypi_packages`].
 - There are no actions. Adding one means registering it in `async_setup`, documenting it in
@@ -130,11 +117,10 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   outage logs once and the recovery once. Setup retries only when the station can't be read
   at all; a station with only old readings sets up stale.
 - Unloading an entry unloads every platform, and anything an entry starts is stopped on unload.
-- Every setup field, option and station setting is a row in the README's Configuration tables,
-  by its English label [`test_readme_documents_every_setup_field_and_option`].
+- Every setup field and option is a row in the README's Configuration tables, by its English
+  label [`test_readme_documents_every_setup_field_and_option`].
 - `manifest.json` `codeowners` names the owner [`test_integration_has_an_owner`].
-- No source needs an account yet. Credentials belong in the country entry's `data`, need a
-  reauth flow, and must be redacted from diagnostics (`docs/design/setup-flow.md`).
+- waterlevel.ie needs no account. Anything that adds credentials needs a reauth flow.
 
 ### Gold
 
@@ -151,13 +137,12 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   fluent speaker.
 - One device per station. Diagnostics hold only public station data; anything else added
   to them must be redacted.
-- Two repair issues exist. `issues.py` raises "station not reporting" when a station's
+- One repair issue exists: `issues.py` raises "station not reporting" when a station's
   newest reading is 30 days old, and clears it when the station reports again or the entry
-  unloads [`tests/test_repairs.py`]. `migration.py` raises "migration failed" for a version 1
-  entry it could not move. Neither is fixable (the user removes the station), so a new repair
-  issue needs its own translation under `issues` in `strings.json`.
-- The exemptions hold while stations are only added and removed by the user, with nothing on
-  the network to discover. Revisit dynamic-devices, stale-devices and discovery if that changes.
+  unloads [`tests/test_repairs.py`]. It is not fixable (the user removes the entry), so a
+  new repair issue needs its own translation under `issues` in `strings.json`.
+- The exemptions hold while each entry is one station with nothing on the network to
+  discover. Revisit dynamic-devices, stale-devices and discovery if that changes.
 
 ### Platinum
 
@@ -180,9 +165,8 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   [`test_hacs_manifest_keys`].
 - `water_levels` stays the only integration under `custom_components/`
   [`test_one_integration_in_the_repo`].
-- The minimum Home Assistant version is in `hacs.json` (2025.4.0, the first with the subentry
-  flow API used here), and `.github/workflows/tests.yml` tests it with the
-  `pytest-homeassistant-custom-component` release that pins it. Change both together [`test_ci_tests_the_minimum_home_assistant`].
+- The minimum Home Assistant version is in `hacs.json`, and `.github/workflows/tests.yml`
+  tests it. Change both together [`test_ci_tests_the_minimum_home_assistant`].
 - Keep the version in `manifest.json` and `pyproject.toml` the same
   [`test_manifest_and_project_versions_match`]. Every release is a published GitHub release
   from a `vX.Y.Z` tag, as above.
@@ -207,7 +191,4 @@ pytest --cov
 ```
 
 The latest Home Assistant needs Python 3.14. CI also runs the floor in `hacs.json` on
-Python 3.13, plus hassfest and the HACS action. To run the floor locally, install
-`requirements_test.txt` with the plugin pin from `tests.yml` in a second virtualenv. A config
-flow does not run `async_setup`, so a flow test that starts from a version 1 entry gets it
-migrated by the flow's first step, not by setup.
+Python 3.13, plus hassfest and the HACS action.

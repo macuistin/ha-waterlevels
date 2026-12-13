@@ -5,17 +5,9 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
-- **Add station** on each country, and **Station settings** on each station.
-- A repair issue for a station from an earlier version that could not be moved into its country, saying how to add it again.
 - A repair issue when a station has sent no reading for 30 days, suggesting you remove it. It clears itself if the station reports again. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 
 **Changed**
-- Stations are grouped by country. The Water Levels page now lists **Ireland**, **England** and **Scotland**, each with its stations under it, instead of one entry per station.
-- Adding a station starts with **Find stations near a location**, which searches every country the search area reaches. **Choose a country** is the second option, and leads to the country's own steps (Ireland keeps browse by river and station number).
-- A search only asks the countries its area reaches, so a search in one country no longer contacts the other two.
-- **Mark data as stale after**, **Turn Flood Alert on from** and **Check the station for new sensors** moved from the options to each station's **Station settings**. **Update interval** is now set once per country.
-- If one station of a country can't be read at all when Home Assistant starts, the country's other stations still load. Before, each station was on its own.
-- Diagnostics are downloaded per country and list each of its stations.
 - The README has a **Support the project** section with a Buy Me a Coffee link.
 - The Water Level `trend` attribute (Ireland) now compares the level with a reading from about two hours earlier in the station's last 7 days, instead of yesterday's daily mean, so a river that rose overnight and is now falling no longer reads as rising all day. There is no trend when the week has no reading near two hours earlier.
 
@@ -23,9 +15,6 @@ What each release changed, newest first.
 - Flood Stage and Flood Alert now sort the thresholds you have set, so a Watch level set above Alert or Serious no longer gives odd stages: the lowest value acts as Watch, the next as Alert and the highest as Serious.
 
 **Upgrading**
-- Needs Home Assistant 2025.4.0 or newer (it was 2025.2.0).
-- The stations you already have are moved into their country automatically the first time this version starts. Devices, entities, entity ids, history, dashboards and automations are unchanged. A country takes the shortest update interval its stations had; each station keeps its stale limit and Flood Alert stage.
-- Going back to an earlier version afterwards needs a restore from a backup taken before the upgrade, because earlier versions can't read the new entries.
 - The trend can differ from before for the same river, because it now reflects the last two hours. An automation on `trend` needs no change.
 
 ## v1.0.0
@@ -45,9 +34,6 @@ The first stable release since 0.1.0, and the first for HACS's default store. It
 - An English station that has stopped reporting is refused when adding it, with a clear message.
 
 **Upgrading**
-- Needs Home Assistant 2025.4.0 or newer (it was 2025.2.0).
-- The stations you already have are moved into their country automatically the first time this version starts. Devices, entities, entity ids, history, dashboards and automations are unchanged. A country takes the shortest update interval its stations had; each station keeps its stale limit and Flood Alert stage.
-- Going back to an earlier version afterwards needs a restore from a backup taken before the upgrade, because earlier versions can't read the new entries.
 - Stable installs move from 0.1.0 straight to 1.0.0. Beta testers on 0.2.0b2 get the same code plus the README section.
 
 ## v0.2.0b2
@@ -86,7 +72,4 @@ The first release of Water Levels: live water levels and flows from public gover
 - Each country is a provider with its own coordinator, update interval, options and optional extra sensors, so another country can be added without touching the others.
 
 **Upgrading**
-- Needs Home Assistant 2025.4.0 or newer (it was 2025.2.0).
-- The stations you already have are moved into their country automatically the first time this version starts. Devices, entities, entity ids, history, dashboards and automations are unchanged. A country takes the shortest update interval its stations had; each station keeps its stale limit and Flood Alert stage.
-- Going back to an earlier version afterwards needs a restore from a backup taken before the upgrade, because earlier versions can't read the new entries.
 - This is the first release. It is not a flood warning service: see the README.
