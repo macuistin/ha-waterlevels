@@ -234,6 +234,20 @@ EXTRA_SERIES_JSON = [
     _series("VA", "m/s", 0.8),
     _series("DFH", "cm", 830.0),
 ]
+# What a few gauges, on the coast and in the Bight, have besides
+MORE_SERIES_JSON = [
+    _series("LF", "µS/cm", 1565.0),
+    _series("TR", "TE/F", 75.8),
+    _series("WG", "m/s", 6.5),
+    _series("WR", "Grad", 270.0),
+    _series("HL", "%", 88.0),
+    _series("SW", "m", 19976.0),
+    _series("GRU", "m+NHN", -0.76),
+    _series("V", "m³", 10622697.0),
+    _series("SIGH", "cm", 152.2),
+    _series("MAXH", "cm", 230.1),
+    _series("TP", "1/100s", 573.6),
+]
 
 
 def test_parse_station_lists_every_extra_measurement_it_has() -> None:
@@ -249,6 +263,43 @@ def test_parse_station_lists_every_extra_measurement_it_has() -> None:
         "water_speed",
         "clearance_height",
     ]
+
+
+def test_parse_current_reads_the_coastal_and_weather_series() -> None:
+    item = station_json()
+    item["timeseries"] = [*item["timeseries"], *MORE_SERIES_JSON]
+    station = parse_station(item)
+    assert station is not None
+    assert station["extras"] == [
+        "water_temperature",
+        "conductivity",
+        "turbidity",
+        "wind_speed",
+        "wind_bearing",
+        "humidity",
+        "visibility",
+        "groundwater_level",
+        "stored_volume",
+        "significant_wave_height",
+        "max_wave_height",
+        "wave_period",
+    ]
+    current = parse_current(item)
+    assert {key: reading.value for key, reading in current.items() if key.islower()} == {
+        "water_temperature": 4.7,
+        "conductivity": 1565.0,
+        "turbidity": 75.8,
+        "wind_speed": 6.5,
+        "wind_bearing": 270.0,
+        "humidity": 88.0,
+        "visibility": 19976.0,
+        "groundwater_level": -0.76,
+        "stored_volume": 10622697.0,
+        # Centimetres as metres, and hundredths of a second as seconds
+        "significant_wave_height": 1.522,
+        "max_wave_height": 2.301,
+        "wave_period": 5.736,
+    }
 
 
 def test_parse_current_reads_extras_in_the_sensors_units() -> None:
