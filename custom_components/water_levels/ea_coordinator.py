@@ -15,6 +15,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import Reading, WaterlevelError
 from .const import (
+    CONF_EXTRA_MEASURES,
     CONF_FLOW_MEASURE,
     CONF_LEVEL_MEASURE,
     CONF_RLOI_ID,
@@ -97,6 +98,8 @@ class EnvironmentAgencyCoordinator(StationCoordinator):
         self._latest = async_get_ea_latest(hass)
         self.level_measure: str = self.entry_data[CONF_LEVEL_MEASURE]
         self.flow_measure: str | None = self.entry_data.get(CONF_FLOW_MEASURE)
+        # Other measures the station has (rainfall, wind, temperature, ...), by sensor key
+        self.extra_measures: dict[str, str] = dict(self.entry_data.get(CONF_EXTRA_MEASURES) or {})
         self.rloi_id: str | None = self.entry_data.get(CONF_RLOI_ID) or None
         # A station is looked up again at most once per session, if its measure is silent
         self._measures_rechecked = False
@@ -155,6 +158,14 @@ class EnvironmentAgencyCoordinator(StationCoordinator):
         )
         return await self._latest.get(self.level_measure)
 
+    async def _async_read_extras(self) -> dict[str, float | None]:
+        """The station's other measures (rainfall, wind, temperature, ...) from the shared feed."""
+        return {
+            key: self._keep_reading(key, await self._latest.get(notation))
+            for key, notation in self.extra_measures.items()
+            if key in self.available_sensors
+        }
+
     async def _async_update_data(self) -> dict[str, Any]:
         data: dict[str, Any] = {}
         # Reset per-update metadata, so stale attributes don't survive a failed fetch
@@ -179,6 +190,8 @@ class EnvironmentAgencyCoordinator(StationCoordinator):
             data["discharge"] = self._keep_reading(
                 "discharge", await self._latest.get(self.flow_measure)
             )
+
+        data.update(await self._async_read_extras())
 
         if self.last_reading_time is None:
             # Nothing has ever been read, so there is no last value to show. Entities

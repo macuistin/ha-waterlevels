@@ -12,15 +12,17 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import StationNotFound, WaterlevelApi
+from .api import StationNotFound, WaterlevelApi, WaterlevelError
 from .const import (
     CONF_AVAILABLE_SENSORS,
+    CONF_EXTRA_MEASURES,
     CONF_FLOW_MEASURE,
     CONF_FLOW_TS,
     CONF_LATITUDE,
     CONF_LEVEL_MEASURE,
     CONF_LEVEL_TS,
     CONF_LONGITUDE,
+    CONF_RAIN_TS,
     CONF_RLOI_ID,
     CONF_SOURCE,
     CONF_STATION,
@@ -63,7 +65,11 @@ async def detect_station(
 
 def england_station_data(station: dict[str, Any]) -> dict[str, Any]:
     """The subentry data for an Environment Agency station from EnvironmentAgencyApi."""
-    available = [WATER_LEVEL] + (["discharge"] if station["flow_measure"] else [])
+    available = (
+        [WATER_LEVEL]
+        + (["discharge"] if station["flow_measure"] else [])
+        + list(station["extra_measures"])
+    )
     details = {"status": "active"}
     if station["catchment"]:
         details["catchment"] = station["catchment"]
@@ -76,6 +82,7 @@ def england_station_data(station: dict[str, Any]) -> dict[str, Any]:
         CONF_LONGITUDE: station["longitude"],
         CONF_LEVEL_MEASURE: station["level_measure"],
         CONF_FLOW_MEASURE: station["flow_measure"],
+        CONF_EXTRA_MEASURES: station["extra_measures"],
         CONF_RLOI_ID: station["rloi_id"],
         # The stage scale becomes the default flood thresholds (see thresholds.py)
         CONF_STATION_INFO: {"details": details, "levels": station["stage_scale"]},
@@ -83,18 +90,21 @@ def england_station_data(station: dict[str, Any]) -> dict[str, Any]:
 
 
 def scotland_station_data(
-    station: dict[str, Any], level_ts: str, flow_ts: str | None
+    station: dict[str, Any], level_ts: str, flow_ts: str | None, rain_ts: str | None = None
 ) -> dict[str, Any]:
     """The subentry data for a SEPA station and its time series."""
     return {
         CONF_SOURCE: SOURCE_SEPA,
         CONF_STATION: station["station"],
         CONF_STATION_NAME: station["name"],
-        CONF_AVAILABLE_SENSORS: [WATER_LEVEL] + (["discharge"] if flow_ts else []),
+        CONF_AVAILABLE_SENSORS: [WATER_LEVEL]
+        + (["discharge"] if flow_ts else [])
+        + (["rainfall"] if rain_ts else []),
         CONF_LATITUDE: station["latitude"],
         CONF_LONGITUDE: station["longitude"],
         CONF_LEVEL_TS: level_ts,
         CONF_FLOW_TS: flow_ts,
+        CONF_RAIN_TS: rain_ts,
         CONF_STATION_INFO: {"details": {"river": station["river"]} if station["river"] else {}},
     }
 
@@ -198,4 +208,9 @@ class ScotlandProvider(CountryProvider):
 
     async def async_subentry_data(self, found: Found) -> dict[str, Any]:
         level_ts, flow_ts = await self.api.station_series(found.ref)
-        return scotland_station_data(found.data, level_ts, flow_ts)
+        try:
+            rain_ts = await self.api.rain_series(found.ref)
+        except WaterlevelError:
+            # The rain gauge is a bonus: a station is still added without it
+            rain_ts = None
+        return scotland_station_data(found.data, level_ts, flow_ts, rain_ts)

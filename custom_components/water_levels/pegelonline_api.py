@@ -25,7 +25,6 @@ from .const import (
 TIMEOUT = aiohttp.ClientTimeout(total=30)
 LEVEL_SERIES = "W"
 FLOW_SERIES = "Q"
-# The gauge marks kept in the config entry, by PEGELONLINE's short name. See thresholds.py.
 # Extra measurements a gauge may have, by PEGELONLINE's short name: the sensor key, the unit
 # the series must have (None for pH, which has none), and the factor to the sensor's unit.
 # Only these are read; a series in another unit is left out rather than shown wrongly.
@@ -36,7 +35,20 @@ EXTRA_SERIES: dict[str, tuple[str, str | None, float]] = {
     "PH": ("ph", None, 1.0),
     "VA": ("water_speed", "m/s", 1.0),
     "DFH": ("clearance_height", "cm", 0.01),
+    "LF": ("conductivity", "µS/cm", 1.0),
+    "TR": ("turbidity", "TE/F", 1.0),
+    "WG": ("wind_speed", "m/s", 1.0),
+    "WR": ("wind_bearing", "Grad", 1.0),
+    "HL": ("humidity", "%", 1.0),
+    "SW": ("visibility", "m", 1.0),
+    "GRU": ("groundwater_level", "m+NHN", 1.0),
+    "V": ("stored_volume", "m³", 1.0),
+    "SIGH": ("significant_wave_height", "cm", 0.01),
+    "MAXH": ("max_wave_height", "cm", 0.01),
+    # Hundredths of a second, as a period in seconds
+    "TP": ("wave_period", "1/100s", 0.01),
 }
+# The gauge marks kept in the config entry, by PEGELONLINE's short name. See thresholds.py.
 GAUGE_MARKS = {"MHW": "mhw", "M_I": "m_i", "M_II": "m_ii", "HSW": "hsw", "HHW": "hhw"}
 # Query that makes the station list carry each station's series, and their latest values
 _FULL = {

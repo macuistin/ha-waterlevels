@@ -319,3 +319,35 @@ async def test_station_without_water_level(
     ]
     assert hass.states.async_entity_ids("number") == []
     assert hass.states.get("sensor.graiguenamanagh_flood_stage") is None
+
+
+async def test_backup_and_salinity_sensors(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, entity_registry: er.EntityRegistry
+) -> None:
+    _mock_readings(aioclient_mock)
+    for sensor, value in (("0012", "9.4"), ("0013", "13.1"), ("0015", "28.1")):
+        for period in ("day", "week"):
+            aioclient_mock.get(DATA_URL.format(period=period, sensor=sensor), text=_csv(value))
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=f"{DOMAIN}_{STATION}",
+        title="Graiguenamanagh",
+        data={
+            "station": STATION,
+            "station_name": "Graiguenamanagh",
+            "available_sensors": [*SENSORS[:1], "0012", "0013", "0015"],
+        },
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    # Salinity is on by default; the back-up gauge's readings are not
+    assert hass.states.get("sensor.graiguenamanagh_salinity").state == "28.1"
+    assert station_coordinator(entry).data["0012"] == 9.4
+    assert station_coordinator(entry).data["0013"] == 13.1
+    for key, category in (("0012", None), ("0013", EntityCategory.DIAGNOSTIC)):
+        entity_id = entity_registry.async_get_entity_id("sensor", DOMAIN, f"{DOMAIN}_14029_{key}")
+        reg = entity_registry.async_get(entity_id)
+        assert reg.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        assert reg.entity_category is category

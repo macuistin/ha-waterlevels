@@ -21,6 +21,7 @@ from custom_components.water_levels.const import (
     EA_STATION_URL,
     EA_STATIONS_URL,
     GEOJSON_URL,
+    SENSOR_TYPES,
 )
 
 from .fake_country import FakeProvider, country_entry
@@ -221,7 +222,7 @@ async def test_station_number_not_found(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get("https://waterlevel.ie/0000099999/", status=404)
-    for sensor in ("0001", "0011", "OD", "0002", "0003", "0014"):
+    for sensor in SENSOR_TYPES:
         aioclient_mock.get(f"https://waterlevel.ie/data/day/99999_{sensor}.csv", status=404)
     result = await _start_ireland(hass, "station_number")
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"station": "99999"})
@@ -309,7 +310,7 @@ async def test_river_station_that_cannot_be_read_stays_on_the_step(
     aioclient_mock.get("https://waterlevel.ie/group/list/", text=GROUP_LIST_HTML)
     aioclient_mock.get("https://waterlevel.ie/group/7/", text=GROUP_7_HTML)
     aioclient_mock.get("https://waterlevel.ie/0000014029/", exc=aiohttp.ClientError())
-    for sensor in ("0001", "0011", "OD", "0002", "0003", "0014"):
+    for sensor in SENSOR_TYPES:
         aioclient_mock.get(
             f"https://waterlevel.ie/data/day/14029_{sensor}.csv", exc=aiohttp.ClientError()
         )
@@ -324,7 +325,7 @@ async def test_station_number_cannot_connect(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get("https://waterlevel.ie/0000014029/", exc=aiohttp.ClientError())
-    for sensor in ("0001", "0011", "OD", "0002", "0003", "0014"):
+    for sensor in SENSOR_TYPES:
         aioclient_mock.get(
             f"https://waterlevel.ie/data/day/14029_{sensor}.csv", exc=aiohttp.ClientError()
         )
@@ -440,7 +441,11 @@ async def test_england_flow_creates_the_country_and_its_station(
     station = _added(result)
     assert station.title == "Kingston, River Thames"
     assert station.unique_id == "ea_3400TH"
-    assert station.data["available_sensors"] == ["0001", "discharge"]
+    # The test station also has a downstream level measure
+    assert station.data["available_sensors"] == ["0001", "discharge", "downstream_water_level"]
+    assert station.data["extra_measures"] == {
+        "downstream_water_level": "3400TH-level-downstage-i-15_min-mASD"
+    }
     assert station.data["level_measure"] == LEVEL
     assert station.data["station_info"]["levels"] == SCALE
 
@@ -569,6 +574,41 @@ async def test_scotland_flow_creates_the_country_and_its_station(
     assert station.unique_id == "sepa_234253"
     assert station.data["station_name"] == "Kilphedir"
     assert station.data["level_ts"] == "57759010"
+
+
+async def _add_scottish_station(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, **rain: Any
+) -> Any:
+    """Add Kilphedir, with the given answer to the rain gauge lookup."""
+    aioclient_mock.get(sepa_url("getStationList"), json=SEPA_STATIONS)
+    flow_id = await _start_scotland(hass)
+    await hass.config_entries.flow.async_configure(flow_id, SEPA_LOCATION)
+
+    aioclient_mock.clear_requests()
+    levels = [["ts_id", "station_no"], ["57759010", "234253"]]
+    aioclient_mock.get(sepa_url("getTimeseriesList") + "&parametertype_name=S", json=levels)
+    aioclient_mock.get(sepa_url("getTimeseriesList") + "&parametertype_name=Q", json=[["ts_id"]])
+    aioclient_mock.get(sepa_url("getTimeseriesList") + "&parametertype_name=Precip", **rain)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["234253"]})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    return _added(result)
+
+
+async def test_scotland_flow_adds_the_rain_gauge_a_station_has(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    rain = [["ts_id", "station_no"], ["52454010", "234253"]]
+    station = await _add_scottish_station(hass, aioclient_mock, json=rain)
+    assert station.data["rain_ts"] == "52454010"
+    assert station.data["available_sensors"] == ["0001", "rainfall"]
+
+
+async def test_scotland_flow_survives_a_rain_gauge_lookup_failure(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    station = await _add_scottish_station(hass, aioclient_mock, status=500)
+    assert station.data["rain_ts"] is None
+    assert station.data["available_sensors"] == ["0001"]
 
 
 async def test_scotland_flow_skips_configured_stations(

@@ -11,7 +11,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -31,6 +31,7 @@ from .common import coordinator as station_coordinator, device as station_device
 PKG = Path(__file__).parents[1] / "custom_components" / "water_levels"
 LEVEL_TS = "57759010"
 FLOW_TS = "67777010"
+RAIN_TS = "52454010"
 STATIONS = [
     ["station_no", "station_name", "station_latitude", "station_longitude", "river_name"],
     ["234253", "Kilphedir", "58.14", "-3.70", "Helmsdale"],
@@ -382,3 +383,44 @@ async def test_station_with_only_old_readings_sets_up_stale(
     assert entry.state is ConfigEntryState.LOADED
     assert hass.states.get("sensor.kilphedir_water_level").attributes["stale"] is True
     assert hass.states.get("binary_sensor.kilphedir_data_stale").state == "on"
+
+
+async def test_api_rain_series(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    api = SepaApi(async_get_clientsession(hass))
+    aioclient_mock.get(
+        _url("getTimeseriesList") + "&parametertype_name=Precip",
+        json=[["ts_id", "station_no"], [RAIN_TS, "234253"]],
+    )
+    assert await api.rain_series("234253") == RAIN_TS
+    assert await api.rain_series("999") is None
+
+
+async def test_rainfall_comes_with_the_levels_in_one_request(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    now = "2026-10-19T18:15:00.000Z"
+    rain = {"ts_id": RAIN_TS, "columns": "Timestamp,Value", "data": [[now, 0.6]]}
+    _mock_api(aioclient_mock)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(_url("getTimeseriesValues"), json=[*_values(RECENT, [(now, 7.5)]), rain])
+    aioclient_mock.get(_url("getTimeseriesList"), json=[["ts_id", "station_no"]])
+    entry = _entry(hass, available_sensors=["0001", "discharge", "rainfall"], rain_ts=RAIN_TS)
+    await _setup(hass, entry)
+    assert station_coordinator(entry).data["rainfall"] == 0.6
+    entity_id = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{DOMAIN}_sepa_234253_rainfall"
+    )
+    assert entity_registry.async_get(entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    value_calls = [call for call in aioclient_mock.mock_calls if "getTimeseriesValues" in str(call)]
+    assert len(value_calls) == 1
+
+
+async def test_rainfall_missing_from_the_reply_is_unknown(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_api(aioclient_mock)
+    entry = _entry(hass, available_sensors=["0001", "discharge", "rainfall"], rain_ts=RAIN_TS)
+    await _setup(hass, entry)
+    assert station_coordinator(entry).data["rainfall"] is None

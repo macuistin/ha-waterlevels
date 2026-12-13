@@ -27,7 +27,7 @@ HYDRO_ALARM_URL = (
 # Live 15-minute sensors (fetched from the day/week CSV), by OPW sensor code.
 # Names, units and device classes are in sensor.py, names and icons in strings.json
 # and icons.json.
-SENSOR_TYPES = ("0001", "0011", "OD", "0002", "0003", "0014")
+SENSOR_TYPES = ("0001", "0011", "OD", "0002", "0003", "0014", "0012", "0013", "0015")
 
 # The sensor code that carries the main water level and drives the flood stage
 WATER_LEVEL = "0001"
@@ -93,6 +93,8 @@ SOURCE_EA = "ea"
 # warning pages use, and its stage scale
 CONF_LEVEL_MEASURE = "level_measure"
 CONF_FLOW_MEASURE = "flow_measure"
+# Other measures a station has, by sensor key (rainfall, wind, temperature, ...)
+CONF_EXTRA_MEASURES = "extra_measures"
 CONF_RLOI_ID = "rloi_id"
 
 EA_BASE_URL = "https://environment.data.gov.uk/flood-monitoring"
@@ -110,6 +112,8 @@ SOURCE_SEPA = "sepa"
 SEPA_SCAN_INTERVAL = 30
 CONF_LEVEL_TS = "level_ts"
 CONF_FLOW_TS = "flow_ts"
+# SEPA: the station's rainfall series, where it has a rain gauge
+CONF_RAIN_TS = "rain_ts"
 SEPA_BASE_URL = "https://timeseries.sepa.org.uk/KiWIS/KiWIS"
 # The station's page on SEPA's water levels website, by its station number
 SEPA_STATION_PAGE_URL = "https://waterlevels.sepa.org.uk/Station/{station}"

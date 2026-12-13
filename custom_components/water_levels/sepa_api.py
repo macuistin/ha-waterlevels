@@ -17,6 +17,8 @@ from .const import SEPA_BASE_URL, SEPA_PARAMS
 TIMEOUT = aiohttp.ClientTimeout(total=30)
 # The 15-minute series: S is stage (level, m) and Q is flow (m³/s)
 LIVE_SERIES = "15m.Cmd"
+# The rain gauge series: the rainfall in each 15 minutes, in millimetres
+RAIN_SERIES = "15m.Total"
 
 
 def _rows(payload: object) -> list[dict[str, Any]]:
@@ -113,14 +115,20 @@ class SepaApi:
             )
         )
 
-    async def series_ids(self, parameter: str, station: str | None = None) -> dict[str, str]:
-        """The 15-minute series of stations for a parameter, "S" or "Q": all, or one station."""
+    async def series_ids(
+        self, parameter: str, station: str | None = None, series: str = LIVE_SERIES
+    ) -> dict[str, str]:
+        """The 15-minute series of stations for a parameter, "S", "Q" or "Precip".
+
+        All stations, or one. `series` is the series' short name, 15m.Cmd for levels and
+        flows and 15m.Total for rain.
+        """
         params = {"station_no": station} if station else {}
         return parse_series_ids(
             await self._get_json(
                 "getTimeseriesList",
                 parametertype_name=parameter,
-                ts_shortname=LIVE_SERIES,
+                ts_shortname=series,
                 returnfields="ts_id,station_no",
                 **params,
             )
@@ -151,6 +159,10 @@ class SepaApi:
         if station not in ids:
             return []
         return (await self.values([ids[station]], "complete")).get(ids[station], [])
+
+    async def rain_series(self, station: str) -> str | None:
+        """A station's rainfall series id, or None when it has no rain gauge."""
+        return (await self.series_ids("Precip", station, RAIN_SERIES)).get(station)
 
     async def station_series(self, station: str) -> tuple[str, str | None]:
         """A station's level and flow series ids. Raises StationNotFound without a level."""
