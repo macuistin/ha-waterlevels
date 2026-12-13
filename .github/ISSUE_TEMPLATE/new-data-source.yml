@@ -1,0 +1,56 @@
+name: New data source
+description: Suggest a river or water level data source for another country or region.
+title: "Source: "
+labels: ["new source"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for pointing us to a source. Water Levels is unofficial, so we can only use data that its publisher makes openly available. A partial answer is fine.
+  - type: input
+    id: region
+    attributes:
+      label: Country or region
+      placeholder: e.g. Wales, or the Netherlands
+    validations:
+      required: true
+  - type: input
+    id: operator
+    attributes:
+      label: Operator and website
+      placeholder: Organisation name and link to its water level pages
+    validations:
+      required: true
+  - type: dropdown
+    id: auth
+    attributes:
+      label: Does it need a key or account?
+      options:
+        - No
+        - Yes, free self-service key or account
+        - Yes, needs approval from the operator
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: licence
+    attributes:
+      label: Licence and link
+      description: Where the terms of use are published.
+    validations:
+      required: true
+  - type: input
+    id: attribution
+    attributes:
+      label: Attribution wording
+      description: The credit the licence asks for, if any.
+  - type: textarea
+    id: limits
+    attributes:
+      label: Rate limits or use restrictions
+      description: For example a polling limit, or no commercial use.
+  - type: textarea
+    id: example
+    attributes:
+      label: Example endpoint or station
+      description: A link to the API documentation, an example request, or a station that reports a level.

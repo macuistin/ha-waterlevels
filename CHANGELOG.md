@@ -12,6 +12,18 @@ What each release changed, newest first.
 **Changed**
 - **Other countries** in the add flow: pick a country, read who publishes its data and its licence, search near a location and tick one or more stations. A country's stations share one entry, and **Add station** on that entry adds more. **Search all countries** includes them. 
 - The integration is now a service, so Home Assistant's button reads **Add service** instead of **Add hub**.
+- Country entries, the groundwork for adding countries that share one connection. A country is one entry with each station as a station under it, and each station's device sits under the country's device. Nothing uses it yet, and the stations you have added are unchanged.
+- **Germany**, from PEGELONLINE, the federal waterways authority's river gauge API (Data licence Germany, Zero 2.0, no account): find stations within 100 km of a location. A German station has Water Level, Discharge where the gauge measures flow, Water Level Trend and the usual flood, freshness and threshold entities. Its default thresholds come from the gauge's navigation marks (Marke I, Marke II or the highest navigable level), where it has them. About one gauge in ten does, so the rest start with the flood entities unknown until you set thresholds.
+- **Poland**, from IMGW-PIB's public hydrological data (no account): find stations near a location. A Polish station has the same entities, with default Watch and Alert thresholds from IMGW's warning and alarm levels (about two thirds of gauges publish them; Serious has no default). Every Polish entity shows IMGW's required attribution, and the README's Data & Attribution section says the data is processed.
+- **More measurements for Germany and Poland**, where the gauge publishes them, so you no longer need Home Assistant's own PEGELONLINE and IMGW-PIB integrations beside this one for them. Germany: Water Temperature, Air Temperature, Oxygen, pH, Water Speed and Clearance Height. Poland: Water Temperature, Ice Cover and Submerged, Floating and Emergent Vegetation Cover. Each station gets only the ones it has, none needs another request, and rarely wanted ones (air temperature, water speed, clearance height, ice, vegetation) are disabled by default. They keep their last value through an outage and flag it `stale` like the level. Ice and vegetation show unknown once their observation is older than 2 and 30 days. An Irish translation of the names (machine-drafted, needs a fluent speaker's review).
+- **Search all countries** now also searches Germany and Poland.
+- Station Information has the state `gauge_marks`, and attributes for the warning, alarm and gauge-mark levels a source publishes. An Irish translation of the new strings (a machine-drafted first version that needs a fluent speaker's review).
+- **Canada**: add river gauges from Environment and Climate Change Canada's real-time hydrometric data (about 2,100 stations) with a new **Canada** choice when adding a station. Each station has the same entities as a Scottish one, with thresholds suggested from its own daily record, and updates every 15 minutes. Canada is not part of **Search all countries**. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
+- A repair issue when a station has sent no reading for 30 days, suggesting you remove it. It clears itself if the station reports again. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
+
+**Changed**
+- Issue templates for suggesting a new data source and for requesting a feature, linked from the README's Contributing section.
+- The README's **Data & Attribution** section now has a table of every provider's licence, account needs, attribution wording and request limits, then a short entry for each, including Canada.
 - The README has a **Support the project** section with a Buy Me a Coffee link.
 - The Water Level `trend` attribute (Ireland) now compares the level with a reading from about two hours earlier in the station's last 7 days, instead of yesterday's daily mean, so a river that rose overnight and is now falling no longer reads as rising all day. There is no trend when the week has no reading near two hours earlier.
 
@@ -20,6 +32,7 @@ What each release changed, newest first.
 
 **Upgrading**
 - Home Assistant 2025.3 or newer is now required, because country entries use config subentries.
+- Nothing changes for stations you have already added. `hacs.json` now lists Germany and Poland as countries.
 - The trend can differ from before for the same river, because it now reflects the last two hours. An automation on `trend` needs no change.
 
 ## v1.0.0
