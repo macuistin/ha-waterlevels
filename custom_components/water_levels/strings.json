@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Find stations on the map",
-        "description": "Choose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location. Scottish stations update every 30 minutes, not 15, because SEPA limits how much data anonymous users can read each day.",
+        "description": "Choose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.\n\n**Countries you can search:** {countries}. A circle that reaches none of them finds nothing.\n\nScottish stations update every 30 minutes, not 15, because SEPA limits how much data anonymous users can read each day.",
         "data": {
           "location": "Location"
         },

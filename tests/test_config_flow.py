@@ -671,6 +671,10 @@ async def _start_anywhere(hass: HomeAssistant) -> str:
         result["flow_id"], {"next_step_id": "anywhere"}
     )
     assert result["step_id"] == "anywhere"
+    # The map can't be shaded, so the step names the countries it searches
+    countries = result["description_placeholders"]["countries"].split(", ")
+    assert {"England", "Ireland", "Scotland"} <= set(countries)
+    assert countries == sorted(countries)
     return result["flow_id"]
 
 

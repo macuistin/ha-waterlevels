@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Aimsigh stáisiúin ar an léarscáil",
-        "description": "Roghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile. Nuashonraítear stáisiúin na hAlban gach 30 nóiméad, seachas gach 15, mar gheall ar theorainn laethúil sonraí SEPA.",
+        "description": "Roghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile.\n\n**Tíortha is féidir a chuardach:** {countries}. Ní aimsíonn ciorcal nach sroicheann aon cheann acu rud ar bith.\n\nNuashonraítear stáisiúin na hAlban gach 30 nóiméad, seachas gach 15, mar gheall ar theorainn laethúil sonraí SEPA.",
         "data": {
           "location": "Suíomh"
         },

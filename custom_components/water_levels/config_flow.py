@@ -359,7 +359,11 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return await self.async_step_anywhere_station()
             else:
                 errors["base"] = "no_nearby_stations"
-        return self._location_form("anywhere", user_input, errors)
+        # The map can't shade countries, so the step names the ones it can search
+        countries = sorted(cls.country_name for cls in COUNTRY_PROVIDERS.values())
+        return self._location_form(
+            "anywhere", user_input, errors, {"countries": ", ".join(countries)}
+        )
 
     async def _async_search_everywhere(self, location: dict[str, Any]) -> list[Found] | None:
         """The stations near a location in every country it can reach, closest first.
