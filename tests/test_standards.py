@@ -308,5 +308,6 @@ def test_every_country_is_in_the_readme() -> None:
     for provider in REGISTERED_COUNTRIES.values():
         assert provider.publisher in opening, provider.source
         assert f"**{provider.country_name}.**" in supported, provider.source
-        assert f"**{provider.country_name}.**" in attribution, provider.source
+        # Data & Attribution is a table with a row per country
+        assert f"| **{provider.country_name}**" in attribution, provider.source
         assert provider.licence.split(" 2")[0] in attribution, provider.source
