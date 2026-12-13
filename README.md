@@ -19,9 +19,9 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland, from [PEGELONLINE](https://www.pegelonline.wsv.de/) of the German federal waterways authority (WSV) for Germany, from [IMGW-PIB](https://danepubliczne.imgw.pl/) for Poland, from [Environment and Climate Change Canada](https://api.weather.gc.ca/) for Canada, from [Hub'Eau (Eaufrance)](https://hubeau.eaufrance.fr/) for France, and from [USGS](https://waterdata.usgs.gov/) for the United States.
+A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland, from [PEGELONLINE](https://www.pegelonline.wsv.de/) of the German federal waterways authority (WSV) for Germany, from [IMGW-PIB](https://danepubliczne.imgw.pl/) for Poland, from [Environment and Climate Change Canada](https://api.weather.gc.ca/) for Canada, from [Hub'Eau (Eaufrance)](https://hubeau.eaufrance.fr/) for France, from [USGS](https://waterdata.usgs.gov/) for the United States, and from [ČHMÚ](https://www.chmi.cz/) for Czechia.
 
-> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada or Hub'Eau (Eaufrance), USGS or NOAA; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to them.
+> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada or Hub'Eau (Eaufrance), USGS, NOAA or ČHMÚ; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to them.
 
 Each gauge station becomes a **device** in Home Assistant with all its sensors, flood alerts, and threshold controls grouped underneath.
 
@@ -165,6 +165,7 @@ All entities expose `latitude` and `longitude` as state attributes. Stations app
 | [Canada](#canada) | [Environment and Climate Change Canada](https://api.weather.gc.ca/collections/hydrometric-realtime) | About 2,100 | 15 min | The station's record | [Weather alerts](https://weather.gc.ca/warnings/index_e.html), your province |
 | [France](#france) | [Hub'Eau (Eaufrance)](https://hubeau.eaufrance.fr/page/api-hydrometrie) | Vigicrues network | 15 min | None published | [Vigicrues](https://www.vigicrues.gouv.fr/) |
 | [United States](#united-states) | [USGS](https://api.waterdata.usgs.gov/), flood stages from [NOAA](https://water.noaa.gov/) | Stream gauges | 15 min | NOAA flood stages, where the gauge has them | [National Weather Service](https://www.weather.gov/) |
+| [Czechia](#czechia) | [ČHMÚ](https://opendata.chmi.cz/hydrology/now/) | River gauges | 30 min | ČHMÚ flood activity degrees | [ČHMÚ](https://hydro.chmi.cz/hpps/) |
 
 Every station is a device of type River gauge station (manufacturer: its source) with Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age and Data Stale, plus Discharge where the gauge measures flow. Irish stations also have the extra sensors in the [sensor table](#sensors). Levels are in metres on each gauge's own datum unless a country says otherwise. Where the station's record gives no default thresholds, Flood Stage and Flood Alert show unknown until you set your own. Outages and stale readings behave as in [How the data is updated](#how-the-data-is-updated).
 
@@ -225,6 +226,13 @@ Every station is a device of type River gauge station (manufacturer: its source)
 - **Updates:** every 15 minutes, one request for all your US stations.
 - **Thresholds:** where NOAA's National Water Prediction Service has flood stages for the same USGS site, the first three of its action, minor, moderate and major stages that the gauge defines become Watch, Alert and Serious, and all four show on Station Information. Other gauges have none.
 - **Limits:** USGS data are provisional and can be revised.
+
+### Czechia
+
+- **Stations:** any river gauge in ČHMÚ's open hydrology data. Add them from **Other countries**; each station's device sits under a Czechia device. Levels are converted from centimetres.
+- **Updates:** every 30 minutes, one file per station. The files change every 10 minutes at most.
+- **Thresholds:** ČHMÚ's flood activity degrees 1, 2 and 3 become Watch, Alert and Serious where the station has all three.
+- **Limits:** ČHMÚ asks for no excessive downloading, so 30 minutes is the minimum. Its terms don't allow using the data to issue warnings.
 
 ### Coastal and tidal stations
 
@@ -471,6 +479,7 @@ All readings come from public services run by others. This integration is unoffi
 | **Canada**: [Environment and Climate Change Canada](https://api.weather.gc.ca/) | [End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/) | *Data Source: Environment and Climate Change Canada* | No limit published, so updates every 15 minutes. Data is provisional. |
 | **France**: [Hub'Eau](https://hubeau.eaufrance.fr/) (Eaufrance, Vigicrues) | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) | *Source: Hub'Eau, Eaufrance and the Vigicrues flood forecasting service.* | No limit published. One request for all French stations every 15 minutes. |
 | **United States**: [USGS](https://waterdata.usgs.gov/), with flood stages from [NOAA](https://water.noaa.gov/) | Public domain (US government work) | *Credit: U.S. Geological Survey.* Never present the data as official or as endorsed by NOAA, as the [National Weather Service](https://www.weather.gov/disclaimer) asks. | One request for all US stations every 15 minutes. Data are provisional. |
+| **Czechia**: [Czech Hydrometeorological Institute (ČHMÚ)](https://www.chmi.cz/) | CC BY 4.0 and ČHMÚ's terms of use ([PDF](https://www.chmi.cz/files/portal/docs/hydro/denni_data/Podminky_uziti.pdf)) | *Source: Czech Hydrometeorological Institute (ČHMÚ).* Don't change the data's meaning or suggest ČHMÚ's endorsement. | No excessive downloading, so updates every 30 minutes. Not to be used to issue warnings. |
 
 Wales is not supported: Natural Resources Wales needs a per-user key and has no public endpoint.
 

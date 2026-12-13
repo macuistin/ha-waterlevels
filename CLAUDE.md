@@ -28,6 +28,7 @@ and don't claim a rule the code doesn't meet.
 | `search.py`, `country_flow.py` | The map search every country shares (`search_country`, `found_nearby`, the location form, labels) and a country entry's **Add station** subentry flow. A country supplies only `CountryProvider.async_search` and `async_subentry_data` |
 | `hubeau_api.py`, `hubeau_coordinator.py` | France: `HubeauApi` and `FranceProvider`/`FranceCoordinator` (one request for every station of the entry, through `SharedFetch`) |
 | `usgs_api.py`, `usgs_coordinator.py` | USA: `UsgsApi` (USGS OGC API readings, NOAA NWPS flood stages) and `UsaProvider`/`UsaCoordinator`; the first three NOAA stages a gauge defines become Watch, Alert and Serious |
+| `chmi_api.py`, `chmi_coordinator.py` | Czechia: `ChmiApi` (one file per station, metadata with flood degrees) and `CzechiaProvider`/`CzechiaCoordinator`; stations read every 30 minutes at most |
 | `providers.py` | `PROVIDERS`: one coordinator class per country, keyed by the entry's `source`; a country says its own update interval, options (`supports_redetect`) and extra sensors (`extra_sensors()`) on its coordinator, and adds config flow steps. Adding a country touches its own files and this registry |
 | `coordinator.py` | `StationCoordinator`, what every source shares (kept readings, thresholds, `flood_stage()`, device hooks), and the OPW `WaterlevelCoordinator`: it reads the shared latest-readings feed (`LatestReadings`) and each station's CSVs every 15 minutes |
 | `ea_coordinator.py` | `EnvironmentAgencyCoordinator`: the shared English latest-readings feed and a station's recent level; thresholds from its stage scale |
@@ -192,7 +193,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - The HACS action, hassfest and the tests run on every pull request and must pass; never
   skip or weaken them [`test_validation_runs_on_every_pull_request`].
 - `manifest.json` keeps `domain`, `name`, `documentation`, `issue_tracker`, `codeowners`
-  and `version`, and `hacs.json` keeps the same `name`, `country` (`IE`, `GB`, `DE`, `PL`, `CA`, `FR` and `US`, as the sources cover Ireland, England, Scotland, Germany, Poland, Canada, France and the United States; add a country when a source for it ships) and the minimum Home Assistant
+  and `version`, and `hacs.json` keeps the same `name`, `country` (`IE`, `GB`, `DE`, `PL`, `CA`, `FR`, `US` and `CZ`, as the sources cover Ireland, England, Scotland, Germany, Poland, Canada, France, the United States and Czechia; add a country when a source for it ships) and the minimum Home Assistant
   [`test_hacs_manifest_keys`].
 - `water_levels` stays the only integration under `custom_components/`
   [`test_one_integration_in_the_repo`].

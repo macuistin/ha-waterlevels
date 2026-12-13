@@ -1,0 +1,123 @@
+"""Czechia: stations read from the Czech Hydrometeorological Institute's open data."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
+
+from .api import WaterlevelError
+from .chmi_api import FLOW, LEVEL, OBJECT_PREFIX, ChmiApi
+from .const import (
+    CONF_AVAILABLE_SENSORS,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    CONF_OBJECT_ID,
+    CONF_STATION,
+    CONF_STATION_INFO,
+    CONF_STATION_NAME,
+    SOURCE_CZ,
+    TREND_RATE,
+    WATER_LEVEL,
+)
+from .coordinator import trend_rate
+from .country import CountryProvider, CountryStationCoordinator, Found
+
+_LOGGER = logging.getLogger(__name__)
+# The files change every 10 minutes at most and CHMI asks for no excessive downloading,
+# so a station is read every 30 minutes
+CHMI_SCAN_INTERVAL = 30
+
+
+class CzechiaCoordinator(CountryStationCoordinator):
+    """Coordinator for one Czech station's Water Level and Discharge."""
+
+    source = SOURCE_CZ
+    manufacturer = "ČHMÚ"
+    threshold_limits = (0.0, 20.0)
+    default_scan_interval = CHMI_SCAN_INTERVAL
+    min_scan_interval = CHMI_SCAN_INTERVAL
+    provider: CzechiaProvider
+
+    def default_thresholds(self) -> tuple[dict[str, float | None], str]:
+        """CHMI's flood activity degrees 1 to 3 as Watch, Alert and Serious, where it has them."""
+        levels = (self.station_info or {}).get("levels", {})
+        if all(key in levels for key in ("spa1", "spa2", "spa3")):
+            return {
+                "watch": levels["spa1"],
+                "alert": levels["spa2"],
+                "serious": levels["spa3"],
+            }, "flood_stages"
+        return super().default_thresholds()
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        self.sensor_attrs = {}
+        try:
+            mine = await self.provider.api.readings(self.entry_data[CONF_OBJECT_ID])
+        except WaterlevelError as err:
+            _LOGGER.debug("Failed to fetch station %s: %s", self.station, err)
+            mine = {}
+        levels = mine.get(LEVEL, [])
+        data: dict[str, Any] = {}
+        if WATER_LEVEL in self.available_sensors:
+            data[WATER_LEVEL] = self._keep_reading(WATER_LEVEL, levels[-1] if levels else None)
+        if "discharge" in self.available_sensors:
+            flows = mine.get(FLOW, [])
+            data["discharge"] = self._keep_reading("discharge", flows[-1] if flows else None)
+        if self.last_reading_time is None:
+            raise self.no_reading()
+        if levels:
+            data[TREND_RATE] = trend_rate(levels)
+        return data
+
+
+class CzechiaProvider(CountryProvider):
+    """Czechia, from CHMI's open data. A station is one file."""
+
+    source = SOURCE_CZ
+    country_name = "Czechia"
+    country_code = "CZ"
+    publisher = "ČHMÚ"
+    attribution = (
+        "Source: Czech Hydrometeorological Institute (ČHMÚ). "
+        "The data may not be used to issue flood warnings."
+    )
+    licence = "CC BY 4.0 and ČHMÚ's terms of use"
+    coordinator_class = CzechiaCoordinator
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        super().__init__(hass)
+        self.api = ChmiApi(async_get_clientsession(hass))
+
+    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
+        return [
+            Found(
+                SOURCE_CZ,
+                s["station"],
+                s["name"],
+                s["latitude"],
+                s["longitude"],
+                s["river"],
+                data=s,
+            )
+            for s in await self.api.stations()
+        ]
+
+    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+        object_id = found.data.get("object_id") or f"{OBJECT_PREFIX}{found.ref}"
+        available = await self.api.sensors(object_id, dt_util.utcnow())
+        return {
+            CONF_STATION: found.ref,
+            CONF_STATION_NAME: found.name,
+            CONF_OBJECT_ID: object_id,
+            CONF_AVAILABLE_SENSORS: available,
+            CONF_LATITUDE: found.latitude,
+            CONF_LONGITUDE: found.longitude,
+            CONF_STATION_INFO: {
+                "details": {"river": found.river} if found.river else {},
+                "levels": found.data.get("levels", {}),
+            },
+        }
