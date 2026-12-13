@@ -25,10 +25,12 @@ def coordinator(entry: ConfigEntry[Any], index: int = 0) -> StationCoordinator:
 def device(hass: HomeAssistant, key: str) -> dr.DeviceEntry | None:
     """The device with a key, a station's or a country's.
 
-    The registry's own lookup by identifier is deprecated in newer Home Assistant releases
-    and its replacement is missing from the oldest one supported.
+    Through each entry's devices: the registry's lookup by identifier and its mapping are
+    both deprecated in newer Home Assistant releases.
     """
-    for entry in dr.async_get(hass).devices.values():
-        if (DOMAIN, key) in entry.identifiers:
-            return entry
+    registry = dr.async_get(hass)
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        for found in dr.async_entries_for_config_entry(registry, entry.entry_id):
+            if (DOMAIN, key) in found.identifiers:
+                return found
     return None
