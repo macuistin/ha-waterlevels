@@ -136,6 +136,8 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     config_entry: ConfigEntry[Any]
     # How the station appears in Home Assistant's device registry
     manufacturer: str = "OPW Ireland"
+    # The credit a source's terms ask to be shown with its data; shown on every entity
+    attribution: str | None = None
     # Limits of the flood threshold number entities, in metres
     threshold_limits: tuple[float, float] = (0.0, 15.0)
     # Update interval in minutes: the default, and the shortest the options allow

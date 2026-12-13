@@ -5,24 +5,36 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 from homeassistant.components.sensor import SensorEntity
+import pytest
 
 from custom_components.water_levels import sensor
 from custom_components.water_levels.const import (
     SEPA_SCAN_INTERVAL,
     SOURCE_EA,
+    SOURCE_ECCC,
+    SOURCE_IMGW,
     SOURCE_OPW,
+    SOURCE_PEGELONLINE,
     SOURCE_SEPA,
 )
 from custom_components.water_levels.coordinator import StationCoordinator, WaterlevelCoordinator
 from custom_components.water_levels.ea_coordinator import EnvironmentAgencyCoordinator
+from custom_components.water_levels.eccc_coordinator import EcccCoordinator
+from custom_components.water_levels.imgw_coordinator import ImgwCoordinator
+from custom_components.water_levels.pegelonline_coordinator import PegelonlineCoordinator
 from custom_components.water_levels.providers import PROVIDERS, provider_for
 from custom_components.water_levels.sepa_coordinator import SepaCoordinator
 
 
+@pytest.mark.usefixtures("real_countries")
 def test_each_source_has_its_own_provider() -> None:
     assert provider_for(SOURCE_OPW) is WaterlevelCoordinator
     assert provider_for(SOURCE_EA) is EnvironmentAgencyCoordinator
     assert provider_for(SOURCE_SEPA) is SepaCoordinator
+    assert provider_for(SOURCE_PEGELONLINE) is PegelonlineCoordinator
+    assert provider_for(SOURCE_IMGW) is ImgwCoordinator
+    assert provider_for(SOURCE_ECCC) is EcccCoordinator
+    # What a station that could not be moved under its country falls back to
     assert set(PROVIDERS) == {SOURCE_OPW, SOURCE_EA, SOURCE_SEPA}
 
 

@@ -271,7 +271,14 @@ def test_hacs_json_uses_only_keys_hacs_knows() -> None:
 def test_readme_says_the_integration_is_unofficial() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "**Unofficial.**" in readme
-    for source in ["waterlevel.ie", "Environment Agency", "SEPA"]:
+    for source in [
+        "waterlevel.ie",
+        "Environment Agency",
+        "SEPA",
+        "PEGELONLINE",
+        "IMGW-PIB",
+        "Environment and Climate Change Canada",
+    ]:
         assert source in readme.split("## ", 1)[0], source
 
 
@@ -295,5 +302,6 @@ def test_every_country_is_in_the_readme() -> None:
     for provider in REGISTERED_COUNTRIES.values():
         assert provider.publisher in opening, provider.source
         assert f"**{provider.country_name}.**" in supported, provider.source
-        assert f"**{provider.country_name}.**" in attribution, provider.source
+        named = (f"**{provider.country_name}.**", f"### {provider.country_name}\n")
+        assert any(name in attribution for name in named), provider.source
         assert provider.licence.split(" 2")[0] in attribution, provider.source

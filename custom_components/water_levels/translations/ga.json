@@ -128,7 +128,7 @@
     "step": {
       "init": {
         "title": "Roghanna an stáisiúin",
-        "description": "Nuashonraítear stáisiúin in Éirinn agus i Sasana thart ar gach 15 nóiméad, agus iarrann a bhfoilsitheoirí gan iad a cheistiú níos minice ná sin. Nuashonraítear stáisiúin na hAlban gach 30 nóiméad, chun fanacht laistigh de theorainn laethúil SEPA.",
+        "description": "Nuashonraítear stáisiúin in Éirinn, i Sasana, sa Ghearmáin agus sa Pholainn thart ar gach 15 nóiméad, agus iarrann a bhfoilsitheoirí gan iad a cheistiú níos minice ná sin. Nuashonraítear stáisiúin na hAlban gach 30 nóiméad, chun fanacht laistigh de theorainn laethúil SEPA.",
         "data": {
           "scan_interval": "Eatramh nuashonraithe",
           "stale_hours": "Marcáil na sonraí as dáta tar éis",
@@ -183,6 +183,36 @@
       "discharge": {
         "name": "Sceitheadh"
       },
+      "water_temperature": {
+        "name": "Teocht an Uisce"
+      },
+      "air_temperature": {
+        "name": "Teocht an Aeir"
+      },
+      "oxygen": {
+        "name": "Ocsaigin"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Luas an Uisce"
+      },
+      "clearance_height": {
+        "name": "Airde Imréitigh"
+      },
+      "ice_cover": {
+        "name": "Clúdach Oighir"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Clúdach Fásra Báite"
+      },
+      "floating_vegetation_cover": {
+        "name": "Clúdach Fásra Snámha"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Clúdach Fásra Ardaithe"
+      },
       "flow_percentile": {
         "name": "Céatadán Sreafa"
       },
@@ -225,7 +255,8 @@
           "history": "Stair an stáisiúin",
           "fallback": "Luachanna cúltaca",
           "stage_scale": "Scála céime",
-          "flood_stages": "Céimeanna tuile"
+          "flood_stages": "Céimeanna tuile",
+          "gauge_marks": "Marcanna tomhsaire"
         },
         "state_attributes": {
           "exceeded_1_percent_level_m": {
@@ -257,6 +288,27 @@
           },
           "major_stage_m": {
             "name": "Céim tuile mhór"
+          },
+          "warning_level_m": {
+            "name": "Leibhéal foláirimh"
+          },
+          "alarm_level_m": {
+            "name": "Leibhéal aláraim"
+          },
+          "mean_high_water_level_m": {
+            "name": "Meánleibhéal ard uisce"
+          },
+          "mark_i_level_m": {
+            "name": "Leibhéal Marc I"
+          },
+          "mark_ii_level_m": {
+            "name": "Leibhéal Marc II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Leibhéal is airde inseolta"
+          },
+          "highest_recorded_level_m": {
+            "name": "Leibhéal is airde a taifeadadh"
           }
         }
       }

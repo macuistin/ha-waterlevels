@@ -22,6 +22,7 @@ class WaterlevelEntity(CoordinatorEntity[StationCoordinator]):
         station = coordinator.device_key
         # Unique ids are f"{DOMAIN}_{station}_{suffix}" and must never change once released
         self._attr_unique_id = f"{DOMAIN}_{station}_{unique_suffix}"
+        self._attr_attribution = coordinator.attribution
         info = DeviceInfo(
             identifiers={(DOMAIN, station)},
             name=coordinator.station_name,

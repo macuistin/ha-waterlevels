@@ -233,8 +233,9 @@ place with a repair issue asking the user to remove it and add the station again
 Built on the country entries of the provider stack (France, the United States, Czechia and
 Luxembourg):
 
-- Ireland, England and Scotland are country providers (`first_countries.py`), so every country is
-  one entry with station subentries.
+- Ireland, England and Scotland are country providers (`first_countries.py`), and so are Germany,
+  Poland and Canada (in their coordinator files), so every country is one entry with station
+  subentries.
 - `migration.py` moves existing one-station entries under their country when Home Assistant
   starts, and when a flow starts. A station that can't be moved keeps working as its own entry,
   with a repair issue.

@@ -15,8 +15,11 @@ from .const import SOURCE_EA, SOURCE_OPW, SOURCE_SEPA
 from .coordinator import StationCoordinator, WaterlevelCoordinator
 from .country import COUNTRY_PROVIDERS
 from .ea_coordinator import EnvironmentAgencyCoordinator
+from .eccc_coordinator import CanadaProvider
 from .first_countries import EnglandProvider, IrelandProvider, ScotlandProvider
 from .hubeau_coordinator import FranceProvider
+from .imgw_coordinator import PolandProvider
+from .pegelonline_coordinator import GermanyProvider
 from .sepa_coordinator import SepaCoordinator
 from .usgs_coordinator import UsaProvider
 
@@ -32,6 +35,9 @@ PROVIDERS: dict[str, type[StationCoordinator]] = {
 COUNTRY_PROVIDERS[IrelandProvider.source] = IrelandProvider
 COUNTRY_PROVIDERS[EnglandProvider.source] = EnglandProvider
 COUNTRY_PROVIDERS[ScotlandProvider.source] = ScotlandProvider
+COUNTRY_PROVIDERS[GermanyProvider.source] = GermanyProvider
+COUNTRY_PROVIDERS[PolandProvider.source] = PolandProvider
+COUNTRY_PROVIDERS[CanadaProvider.source] = CanadaProvider
 COUNTRY_PROVIDERS[FranceProvider.source] = FranceProvider
 COUNTRY_PROVIDERS[UsaProvider.source] = UsaProvider
 COUNTRY_PROVIDERS[CzechiaProvider.source] = CzechiaProvider
