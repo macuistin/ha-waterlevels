@@ -1,319 +1,268 @@
 # Design: countries, credentials and the shared station search
 
-Status: proposal, for review. Nothing here is implemented. Ireland, England and Scotland keep
-working exactly as they do today.
+Status: proposal, revision 2 (after an architecture and UX review). Nothing here is implemented.
+Ireland, England and Scotland keep working throughout.
 
-This page is for maintainers. It is generic by design: no household, no personal station.
-Water Levels is unofficial and is not made or endorsed by the OPW (waterlevel.ie), the
-Environment Agency, SEPA or any other publisher named below.
+This page is for maintainers. Water Levels is unofficial and is not made or endorsed by the OPW
+(waterlevel.ie), the Environment Agency, SEPA or any other publisher named below.
 
-## Why
+## What the review changed
 
-Today every station is its own config entry, shown by Home Assistant as a "hub" with one gauge
-device under it. That works for sources with no sign-in. It does not work for the countries we want
-next:
+Revision 1 kept two kinds of entry for good and added a country device, an intro step and a
+country menu. The review found these weaker than they need to be:
 
-- Wales (NRW), Norway (NVE), Flanders (HIC) and Switzerland (FOEN) need the user's own key or
-  account. Entering it once per station is wrong, and one expired key should be fixed once.
-- Flanders has a daily credit allowance and a token that may be requested once a day. Switzerland
-  wants 10 minutes between downloads. These limits belong to the account, so every station of that
-  country must share one client and one budget.
-- A growing list of countries needs a place in the add flow that does not become a 15 item menu.
-
-## Decisions to confirm
-
-1. **Entry kinds.** Keep today's one-station entry for the sources that exist (a "station entry").
-   Add a "country entry" that owns the credentials and a shared client, with each station as a
-   config subentry. Section "Model".
-2. **Which sources use a country entry.** Every credentialed country, and every new keyless
-   country added after this lands. The existing station entries stay supported for good.
-3. **Minimum Home Assistant 2025.3.** Config subentries arrived in 2025.3, so `hacs.json` and the
-   CI matrix move up from 2025.2.0. Section "Standards touched".
-4. **The top button.** Home Assistant builds "Add hub" from `integration_type: "hub"` in
-   `manifest.json`. It is not a string we control. We can change the type (recommended:
-   `service`, as this is a cloud API integration) and so change the word, but not write our own.
-   The label per type needs checking on the minimum version before we commit (see Open questions).
-5. **The station button.** A subentry type gives us a free label. Recommended "Add station".
-   Kevin's "Add river location" is the alternative. About 6% of Irish stations are coastal, harbour
-   or pier gauges, which is why the name "Water Levels" avoids "river". The label can change later
-   without touching ids.
+| # | Finding | Change |
+| --- | --- | --- |
+| 1 | Two entry kinds for good means two user experiences: an Irish station is a card of its own, a French one sits inside a France card. It also keeps two code paths in every platform | One model for every country. Existing station entries are moved into country entries by a tested migration that keeps every device, entity id, unique id and history. Section "Migration" |
+| 2 | The first question was "Which country?". Most users want "gauges near me" and do not know the publisher | The map is the first step. Countries are worked out from the search circle. Choosing a country is the second option, for browsing by river, entering a station number or setting up credentials |
+| 3 | A credentialed country the user has not set up was silently missing from "Search all countries" | The results step names each country that covers the area but was not searched, and why ("Wales needs a free key") |
+| 4 | The intro step had no fields: one more click on every country | Notices and "how to get access" live in the description of the step that already exists (credentials, or the search for keyless countries), as Scotland does today |
+| 5 | The country device with a Connection sensor duplicated what Home Assistant already shows (reauth banner, entry error state) and added a device nobody asked for | No country device by default. A provider with a published budget may add one diagnostic sensor, on a service device, and only then |
+| 6 | One unreadable station could have stopped a whole country setting up | Setup fails only when the country cannot be reached or signed in to at all. One bad station leaves the others running |
+| 7 | `config_flow.py` repeats the same search and pick steps per country (three copies now, more in the open PRs) | Two shared steps, `search` and `pick`, driven by the provider. A country adds a step only for what is its own |
+| 8 | Stale hours and Flood Alert's stage were about to become country settings, which loses per-station choices on migration | They stay per station, on the subentry. Only the update interval is per country |
+| 9 | Revision 1 left the subentry API unchecked | Checked against the Home Assistant 2025.3.0 source. Section "Verified" |
 
 ## Model
 
 ```
 Water Levels (integration)
-├── Station entry, one per station          legacy kind: Ireland, England, Scotland, and any
-│   └── Device: station                     station entry already shipped. Unchanged.
-└── Country entry, one per country          new kind
-    │   data: country, credentials, intervals
-    ├── Device: country (the service)       connection health only, via no parent
-    └── Subentry "station", one per station
-        └── Device: station                 via_device = the country device
+└── Country entry, one per country           title "Ireland", "Wales", ...
+    │   data: source, credentials (if any)   options: update interval
+    │   runtime_data: one client, one coordinator per station
+    └── Subentry "station", one per station  title: station name
+        │   data: what a station entry stores today, plus stale hours and alert stage
+        └── Device: station                  identifiers (DOMAIN, device_key), as now
 ```
 
-### Config entries
+The integration page then reads as a list of countries, each with its stations under it and an
+"Add station" button. That replaces today's list of stations, each shown as a hub.
 
-| Kind | `data` | Unique id | Holds |
-| --- | --- | --- | --- |
-| Station entry (today) | `source`, `station`, `station_name`, ... as now | `water_levels_<device_key>` as now | One coordinator in `runtime_data`, as now |
-| Country entry (new) | `source` (the country's key, for example `nrw`), `credentials` (when the source has them), `entry_kind: "country"` | `country_<source>` | A `CountryRuntime`: the shared client and one coordinator per station subentry |
+| Thing | Unique id | Notes |
+| --- | --- | --- |
+| Country entry | `country_<source>` (`country_opw`, `country_nrw`) | One per country, so one credential set per country |
+| Station subentry | the station's `device_key` (`14029`, `ea_3400TH`, `nrw_1234`) | A station is unique across the whole integration |
+| Entity | `f"{DOMAIN}_{device_key}_{key}"` | Unchanged. No released unique id changes |
 
-A country entry has one unique id per country, so a user cannot add Wales twice. A second Welsh
-account is not supported: one country, one credential set.
+Settings:
 
-An entry with no `entry_kind` is a station entry, so every stored entry stays valid and no
-migration runs.
+| Setting | Lives on | Edited through |
+| --- | --- | --- |
+| Credentials | Country entry `data` | Reconfigure, or reauth when they fail |
+| Update interval | Country entry `options` | Configure. Clamped to the source's minimum |
+| Stale hours, Flood Alert stage, look for sensors again | Station subentry `data` | The station's Reconfigure |
+| Watch, Alert and Serious levels | Number entities | As now |
 
-### Subentries
+No country device. A station device belongs to its subentry, so removing the station removes its
+device and entities. Removing the last station leaves the country entry, which keeps the credentials.
 
-One subentry type, `station`.
+### One client per country
 
-| Field | Value |
+The country entry's `runtime_data` holds one client and a coordinator per station. The client owns
+everything that belongs to the account or the publisher, so a station cannot overrun it:
+
+| Limit | Handled by the client |
 | --- | --- |
-| `unique_id` | the station's `device_key`, for example `nrw_1234` |
-| `title` | the station name, with the river when the source gives one |
-| `data` | what a station entry stores today: `station`, `station_name`, `available_sensors`, `latitude`, `longitude`, `level_measure`, and so on |
+| One bulk call for all stations (Ireland, England, Hub'Eau) | One latest-readings fetch shared by the coordinators. This replaces the feed kept in `hass.data` |
+| Minimum gap between downloads (Switzerland, 10 minutes) | Serves the cached response to a coordinator that asks early |
+| Daily allowance (SEPA, Flanders) | Counts use, stretches the interval as stations are added, and the pick step states the cost |
+| Token lifetime (Flanders, 24 h, one request a day) | Stores the token in the entry, reuses it across restarts |
+| Rate limit headers (Norway) | Backs off on 429, logs once |
 
-Station level settings (Flood Alert's lowest stage) sit on the subentry, edited through its
-reconfigure flow. Country level settings (update interval, stale hours) sit in the country entry's
-options. The interval is clamped to the source's minimum, as `min_scan_interval` does now.
+`StationCoordinator` keeps its role (kept readings, thresholds, flood stage, stale tracking). It
+takes its station from a subentry instead of an entry. A helper, `station_coordinators(entry)`, is
+all the platforms need.
 
-### Devices
+Failure rules:
 
-- **Station device.** Identifiers `(DOMAIN, device_key)`, exactly as now. For a country entry the
-  device also sets `via_device` to the country device and is linked to its subentry, so removing
-  the subentry removes the station's device and entities.
-- **Country device.** Identifiers `(DOMAIN, "country_<source>")`, `entry_type=SERVICE`, named for the
-  country and its publisher. It carries a small number of diagnostic entities: Connection (is the
-  service reachable and the credentials accepted), and Requests remaining where the API reports a
-  budget. Station entries have no country device, so nothing about them changes.
-- A user sees: the Water Levels page, each country entry as one card, and its stations as devices
-  nested under it.
+- The country cannot be reached or signed in to: `ConfigEntryNotReady` or `ConfigEntryAuthFailed`
+  for the entry.
+- One station cannot be read: that station follows today's rules (kept readings, stale, or
+  unavailable if never read) and retries. The other stations are unaffected.
+- A 401 or 403 after setup starts one reauth for the country. Stations keep their last readings and
+  show stale. A failed token request is not retried until the next scheduled update.
 
-### Unique ids
-
-Entity unique ids stay `f"{DOMAIN}_{device_key}_{key}"`. New sources prefix their key (`nrw_`, `nve_`,
-`hic_`, `foen_`) as the others do, so nothing collides. Entry and subentry ids are new and nothing
-refers to them from existing entities.
-
-### Why not turn the existing station entries into subentries
-
-It would let a user hold all Irish stations under one card. It would also mean moving each
-existing device and entity to a new entry in the registries, for no new capability: the existing
-sources have no credentials and no shared budget beyond what `hass.data` already shares. The risk
-is a broken entity history. Not worth it now. If asked for, add an opt-in "Group my stations by
-country" action later, as its own design.
-
-## Buttons and what they open
+## Buttons
 
 | Where | Label | Opens |
 | --- | --- | --- |
-| Integration page, top | "Add service" (see decision 4) | The country step |
-| Country entry card | "Add station" (subentry type `station`) | Station search for that country, behind that country's credentials |
-| Station entry (legacy) | none | Nothing new. Users add another station from the top button |
-| Country entry, Configure | "Configure" | Options: update interval, stale hours |
-| Country entry, "Reconfigure" | "Reconfigure" | Credentials, using the same step as setup |
-| Banner when credentials fail | "Reauthenticate" | The credentials step, prefilled but for the secret |
+| Integration page, top | Built by Home Assistant from `integration_type`. See Open questions | The start step |
+| Country entry | "Add station" (`config_subentries.station.initiate_flow.user`) | Search inside that country, using its stored credentials |
+| Station | "Reconfigure station" (`initiate_flow.reconfigure`) | Stale hours, alert stage, look for sensors again |
+| Country entry | Configure | Update interval |
+| Country entry | Reconfigure | Credentials. Only for countries that have them |
+| Banner when sign-in fails | Reauthenticate | The same credentials step |
 
-### The country step
+"Add station" rather than "Add river location": some Irish stations are coastal, harbour or
+pier gauges, and the word matches the device and every existing string. The subentry's type label
+(`entry_type`) is "Station".
 
-Replaces the first menu. While there are six or fewer sources, a menu stays. After that it is a
-searchable dropdown, grouped by region, so the list can grow without a new design.
+## Flows
+
+### Start step (the top button)
+
+A menu of two:
 
 ```
-Add service
-  Which country?
-    Ireland            → today's Ireland menu (nearby, river, station number)
-    England            → today's flow
-    Scotland           → today's flow
-    Wales              → guided country flow, credentials
-    Norway             → guided country flow, credentials
-    Flanders (Belgium) → guided country flow, credentials
-    Switzerland        → guided country flow, credentials
-    France ...         → guided country flow, no credentials
-    Search all countries → shared map search (below)
+Add a station
+  ▸ Find stations near a location      (default, first)
+  ▸ Choose a country                   (browse by river, station number, or set up access)
 ```
 
-Ireland, England and Scotland keep their steps, errors and tests untouched. Only the entry point
-moves.
+### Find stations near a location
 
-## The guided country flow
+1. **`search`.** The map and radius, starting at the home location, as now.
+2. The flow works out which countries the circle touches, from a bounding box each provider
+   declares. Only those are asked. Today all three are asked every time; with 15 countries that
+   would be 15 requests for one search.
+3. **`pick`.** Stations closest first, with river, reference, distance, and country when more than
+   one is listed. Multi-select. Stations already added are hidden. The description lists what was
+   not searched and why:
+   - "Wales also covers this area. It needs a free key from Natural Resources Wales. Choose
+     Wales under Choose a country to set it up."
+   - "Scotland could not be reached and was skipped."
+4. Each picked station is probed (the existing test-before-configure). A station that fails is named
+   in the error and unticked. The rest stay ticked.
+5. Each station goes to its country: a new country entry with the station as its first subentry, or a
+   new subentry on the country entry that exists. A country that has a notice to show (SEPA's
+   allowance) shows it on a confirm step the first time that country is added.
 
-Every country entry runs the same skeleton. A provider fills in the parts that differ, as the existing
-providers already add their own config flow steps.
+### Choose a country
 
-1. **`country_intro`.** Shows, from the provider's translations: who publishes the data, the
-   licence and attribution wording, the unofficial notice, the "not for flood warnings" notice, and
-   how to get access (a link and the plain steps). Has no fields, so it is a read and "Next".
-   Skipped by nobody: the notices are required.
-2. **`country_credentials`.** Only for providers with credentials. Fields come from the provider.
-   The step validates with one real request before it moves on. Errors: `invalid_auth`,
-   `cannot_connect`, `rate_limited`, `unknown`.
-3. **`country_location`.** The shared map search (below).
-4. **`country_station`.** Pick one or more stations from the results.
-5. **Create.** The entry is created with its first station subentries in the same call. A second
-   station later goes through "Add station", which starts at step 3, because the credentials are
-   already stored.
+A dropdown of countries, with what each needs ("no account", "free key", "approval by the
+agency"). Then one step per country, only where the country has something of its own:
 
-If a user opens "Add station" on a country whose credentials now fail, the flow aborts into
-reauth rather than showing an empty list.
+| Country | Its own step | Then |
+| --- | --- | --- |
+| Ireland | Menu: near a location, by river, by station number (today's steps) | `pick` |
+| England, Scotland, keyless newcomers | None. The publisher, licence and limits are in the `search` description | `search`, `pick` |
+| Wales, Norway, Flanders, Switzerland | Credentials (below). Skipped when the country entry exists | `search`, `pick` |
+
+Every country also accepts a station reference typed in, where the API can look one up. It is the
+way out when a station has no coordinates.
+
+### Credentials step
+
+One step per credentialed country, so its text is translated like any other step. The description
+carries: who publishes the data, the unofficial notice, the licence and attribution, "not for flood
+warnings", and how to get access in numbered steps with the link. The same step serves setup,
+Reconfigure and Reauthenticate. It makes one real request before it accepts the input. Errors:
+`invalid_auth`, `cannot_connect`, `rate_limited`, `unknown`.
+
+The entry is created as soon as the credentials are accepted, even with no station yet. Approval can
+take days for two of these countries, and a user who has finally got a key should not lose it to a
+search that finds nothing.
+
+| Country | The description tells the user | Fields | Notes |
+| --- | --- | --- | --- |
+| **Wales** (NRW) | Sign up at the NRW API portal (free), subscribe, copy the key. OGL attribution. Not for safety-critical use | `api_key` | Header name to confirm. NRW asks that data is not stored over a year; the integration keeps the latest values and the week it keeps today |
+| **Norway** (NVE HydAPI) | Create a key on the HydAPI users page. It is shown once. Credit NVE (NLOD) | `api_key` | Sent as `X-API-Key`. Level is parameter 1000 |
+| **Flanders** (HIC) | Email the HIC to register for automated access (type 3) and wait for approval. Personal, non-commercial use | `client_id`, `client_secret` | Token for 24 h, requested at most once a day, kept in the entry. Daily allowance |
+| **Switzerland** (FOEN) | Ask the FOEN Hydrology division for an account. Credentials are personal | To confirm | At least 10 minutes between downloads. The signed-in endpoint is not known yet, so this provider waits for a sample from an account holder |
+
+Rules for credentials: sent only to the publisher's host through Home Assistant's shared session;
+the `credentials` block, tokens and any URL carrying a key are redacted from diagnostics and logs,
+with a standards test that checks it.
+
+### "Add station" on a country
+
+`search` and `pick`, limited to that country, starting from the home location. For Ireland the
+first step is its find menu. If the stored credentials fail, the flow aborts and points to
+Reauthenticate.
 
 ### What a provider supplies
 
 ```python
 class CountryProvider:
-    source: str                      # "nrw"; prefix of device_key
-    credential_fields: dict[...]     # empty for keyless countries
-    min_scan_interval: int           # shortest the options allow, in minutes
-    async def async_validate(self, session, credentials) -> None
-    async def async_search(self, client, location, radius_km) -> list[Found]
-    async def async_station_data(self, client, found) -> dict   # what a subentry stores
+    source: str                  # "nrw"; also the device_key prefix (OPW has none)
+    bounds: tuple[float, ...]    # south, west, north, east: where it has stations
+    needs: str                   # "none", "key" or "approval", shown in the country list
+    min_scan_interval: int       # minutes
+    def client(self, hass, entry) -> CountryClient
+    async def async_search(self, client, location) -> list[Found]
+    async def async_station(self, client, found) -> dict   # probe it; the subentry's data
     def coordinator(self, runtime, subentry) -> StationCoordinator
 ```
 
-`providers.py` gains a `COUNTRY_PROVIDERS` registry beside `PROVIDERS`. A provider with
-unusual steps (a token request, a terms checkbox) adds its own `async_step_*` methods.
+`Found`, `_found_nearby` and the labels in today's `config_flow.py` already have this shape. They
+move to `search.py`. The per-country steps `england`, `england_station`, `scotland`,
+`scotland_station`, `anywhere` and `anywhere_station` collapse into `search` and `pick`. Step ids
+are not stored, so this changes tests and strings, not users' data.
 
-### Credentialed countries
+## Migration
 
-Sources are from `research/new-country-shortlist.md`. Items marked "to confirm" were not read from the
-publisher and must be checked with a real account before that provider ships.
+Moving the existing one-station entries into country entries is what makes the model single. Core
+integrations made the same move when subentries arrived, so the registry calls exist for it.
 
-| Country | Intro tells the user | Credential fields | Stored as | Validation request | Notes |
-| --- | --- | --- | --- | --- | --- |
-| **Wales** (NRW) | Sign up at the NRW API portal (free), subscribe, copy the subscription key. OGL attribution wording. Not for safety critical use or flood warnings | `api_key` | `credentials.api_key` | List stations. 401/403 is `invalid_auth` | Header name to confirm. Readings every 15 minutes. NRW asks that data is not stored over a year, so the integration keeps only the latest values and the week it keeps today |
-| **Norway** (NVE HydAPI) | Create a key at the NVE HydAPI users page. It is shown once, so copy it now. Credit NVE (NLOD) | `api_key` | `credentials.api_key` | Station list. Sent as `X-API-Key` | Read the `x-rate-limit-*` headers and back off; numbers not published. Level is parameter 1000 |
-| **Flanders** (HIC) | Email the HIC to register for automated access (type 3), wait for approval, then paste the client id and secret. Say clearly that approval is by the agency and can take time, and that use is personal and non commercial | `client_id`, `client_secret` | `credentials.*`, plus `token` and `token_expires` | Request a token, then one cheap data call | Token lasts 24 h and may be requested at most once per 24 h, so it is stored in the entry and reused across restarts. A daily credit allowance: see "Budgets" |
-| **Switzerland** (FOEN) | Ask the FOEN Hydrology division for an account (a published address), then paste the credentials. Credentials are personal and must not be shared | to confirm (account name and password, or a key) | `credentials.*` | to confirm | At least 10 minutes between downloads. The authenticated endpoint and format are **not yet known**; someone with an account must show one sample before this provider is designed. Everything else here is ready for it |
+- On setup of an old station entry: find or create the country entry for its `source`, add a
+  subentry with the entry's `data` plus its stale hours and alert stage, move the device and its
+  entities to the country entry and subentry in the registries, then remove the old entry.
+- Unique ids, entity ids, device identifiers, names, areas, history and automations are untouched.
+- The country's update interval is the shortest among its migrated stations, never below the
+  source's minimum.
+- It runs once, by itself, and is idempotent. A test fixture holds every stored shape since 1.0.0
+  (OPW with no `source`, EA, SEPA, and the open provider PRs' shapes).
+- Downgrading afterwards is not supported. The release notes say so under **Upgrading**, and the
+  release is a major version.
 
-Rules for every credentialed provider:
-
-- Credentials go only to that publisher's host, through the shared `aiohttp` session.
-- Diagnostics and logs redact the whole `credentials` block, tokens, and any URL that carries a key.
-  `test_standards.py` gets a check that no diagnostics output contains a credential.
-- A 401 or 403 after setup starts reauth (`ConfigEntryAuthFailed`). Entities keep their last reading
-  and show stale, as they do for any outage. Reauth flow fixes the secret and reloads the entry.
-- Reauth must not loop. One failed token request does not retry until the next scheduled update.
-
-### Keyless countries
-
-The same skeleton minus step 2. The entry holds no secrets, so there is no reauth. France,
-Luxembourg, Czechia, USA and the other keyless sources in the shortlist go this way. A keyless
-provider still gets the shared client, which matters for one bulk call serving every station (Hub'Eau
-and the English feed already work like that).
-
-## Shared map search
-
-Today `config_flow.py` has one search function per country that returns `Found` (country, reference,
-name, coordinates). The map search is the same location selector for every country. The design
-makes that explicit.
-
-- **`async_search(client, location, radius_km) -> list[Found]`** is the one thing a provider must
-  provide. The flow does the rest: the selector, sorting by distance, hiding stations already
-  added, labelling with the country when more than one is searched.
-- **Search all countries** calls every keyless provider, plus the legacy ones, in parallel and merges
-  the results. It never calls a credentialed provider the user has not set up, because it cannot
-  list stations without their key. If the user has already added a credentialed country, that
-  country is searched too, using its stored key.
-- **Adding a result** depends on where it came from:
-
-| Result's country | An entry for it exists | Result |
-| --- | --- | --- |
-| Legacy source (IE, England, Scotland) | not applicable | A station entry, as today |
-| Keyless country entry kind | yes | A subentry on the existing country entry |
-| Keyless country entry kind | no | A new country entry with this station as its first subentry |
-| Credentialed | yes | A subentry |
-| Credentialed | no | The flow continues into `country_intro` and `country_credentials` for that country, remembers the chosen station, then creates the entry with it |
-
-- **Grouping.** Country is the only grouping Home Assistant shows, through the country entry and
-  `via_device`. A river or catchment appears in the station's name and in the picker's label, for
-  example "Coolroe (River Slaney)", not as a device. A river is a property of a station, not a
-  place a user manages.
-- **Duplicates.** A station is unique by `device_key` across every entry and subentry. The search
-  hides stations that exist in either kind, and setup aborts with `already_configured` if the same
-  key arrives another way.
-- **Multiple stations at once.** The station step becomes a multi select for country entries, since
-  creating several subentries in one call is cheap. Station entries keep the single select.
-
-## Runtime
-
-- `entry.runtime_data` for a country entry is a `CountryRuntime`: the client, the budget and
-  `coordinators: dict[subentry_id, StationCoordinator]`. For a station entry it stays the coordinator.
-  A helper, `station_coordinators(entry)`, returns `(subentry_id | None, coordinator)` pairs and is
-  all the platforms need to learn.
-- Each platform adds a station's entities with `config_subentry_id=` for a country entry.
-- Adding or removing a subentry does not reload the whole entry. An update listener adds or drops that
-  one coordinator and its entities. Options and credential changes reload the entry, as options do
-  today.
-- The station issue ("not reporting for 30 days") works per station, keyed by `device_key`, so it is
-  unchanged.
-- One country, one client, one scheduler. The update interval is the country's, and the client
-  decides when a request may go out.
-
-### Budgets
-
-A country's client enforces the publisher's limits, so a station's coordinator cannot overrun them:
-
-| Limit | Where it lives |
-| --- | --- |
-| Minimum gap between downloads (Switzerland, 10 min) | Client waits, then serves the cached response to coordinators that ask early |
-| Daily credit allowance (Flanders, SEPA style) | Client tracks credits used, stretches the interval as stations are added, and the intro and the station step state the cost |
-| Token lifetime (Flanders) | Client refreshes inside the 24 h window, persists the token, never asks twice a day |
-| Rate limit headers (Norway) | Client backs off on 429 and logs once |
-| One bulk call for all stations (England, Hub'Eau) | Client keeps one latest readings fetch, as `LatestReadings` does now |
+Until that release, both kinds load. The migration ships after at least one new country has run on
+the new model in a release, so the model is proven before existing users are moved.
 
 ## Standards touched
 
-These change together in the implementation PRs, per the rules in `CLAUDE.md`.
-
-- **`hacs.json` and `tests.yml`**: minimum Home Assistant to 2025.3.0, together
-  (`test_ci_tests_the_minimum_home_assistant`).
-- **`manifest.json`**: `integration_type` per decision 4.
-- **`quality_scale.yaml`**:
-  - `reauthentication-flow` moves from exempt to done with the first credentialed country.
-  - `reconfiguration-flow` becomes done (credentials need it).
-  - `dynamic-devices` and `stale-devices` are revisited. Stations are added by the user, not
-    discovered, so exempt may still hold. Say so with the reason, or move them to done.
-  - `unique-config-entry` and `entity-unique-id` comments mention the new entry kind.
-- **`CLAUDE.md`**: the Layout table (new `country.py`, `search.py`), "each entry is one station"
-  reworded to two kinds, the Gold line "one device per station", and the Silver line on credentials.
-- **Tests**:
-  - `test_every_config_flow_step_is_tested` already covers the new steps.
-  - `test_entities_use_the_shared_base` accepts the country diagnostic entity through a
-    `CountryEntity(WaterlevelEntity)`.
-  - A credentials redaction check.
-  - Legacy entries load unchanged: a fixture of each stored shape from the 1.0.0 release.
-- **README**: an "Adding a country" section, a table of what each country needs, its attribution and
-  its limits, and the same for reauth.
-- **Strings**: every new step, error and `data_description` in `strings.json`, `en.json` and
-  `ga.json`.
+- **Minimum Home Assistant.** Subentries need 2025.3.0. `hacs.json` and `tests.yml` move together.
+  Consider a later floor: the integration page's handling of subentries improved in the releases
+  after 2025.3, and the current floor is almost two years old. Check the page on the candidate floor
+  before choosing.
+- **`quality_scale.yaml`.** `reauthentication-flow` and `reconfiguration-flow` become done with the
+  first credentialed country. `unique-config-entry` and `runtime-data` comments change. `stale-devices`
+  and `dynamic-devices` stay exempt (stations are added and removed by the user) with the reason
+  reworded.
+- **`CLAUDE.md`.** Layout (`search.py`, the client per country), "each entry is one station", the
+  `hass.data` exception (it goes away), the Silver line on credentials, and the unique id rule's
+  wording for entries.
+- **Tests.** Every new step in `tests/test_config_flow.py`; a redaction check; the migration
+  fixtures; one bad station does not stop a country.
+- **README and strings.** Configuration tables by the new labels, a table of what each country
+  needs, `strings.json`, `en.json` and `ga.json` together.
 
 ## Rollout
 
-A stacked series of draft PRs, each with tests, each leaving main releasable.
+Stacked draft PRs, each with tests, each leaving `main` releasable.
 
-1. **Country entries and subentries**, with a fake provider in tests only. Raises the minimum Home
-   Assistant. No new country.
-2. **Credentials step, reconfigure and reauth**, with redaction. Still tested against the fake.
-3. **Shared map search refactor**: `search.py`, the same behaviour for Ireland, England and
-   Scotland, a new country step and the renamed buttons.
-4. **First keyless country** on the new model (France is the largest and has no key).
-5. **Wales**, then **Norway**.
-6. **Flanders** (needs a real client id to test) and **Switzerland** (needs the endpoint).
+1. `search.py` and the shared `search` and `pick` steps for the three existing countries, with
+   bounding boxes. Entries are still one per station. No data changes.
+2. Country entries and station subentries, behind a test-only provider. Raises the minimum Home
+   Assistant.
+3. Credentials, Reconfigure and Reauthenticate, with redaction. Test-only provider.
+4. The first keyless country on the new model (France), then Wales and Norway.
+5. Migration of existing station entries. Major release.
+6. Flanders and Switzerland, when a client id and a sample are available.
 
-The open provider PRs (Canada #30, Germany and Poland #31, extra sensors #32) are built as station
-entries. They can merge as they are, because station entries stay supported. Only countries added
-after step 3 use country entries. Moving them is optional and can wait.
+The open provider PRs (Canada #30, Germany and Poland #31, extra sensors #32) can merge as station
+entries before step 2 and are migrated in step 5 with the rest.
+
+## Verified
+
+Read from the Home Assistant 2025.3.0 source for this revision:
+
+- `ConfigFlow.async_get_supported_subentry_types` and `ConfigSubentryFlow` exist.
+- `async_create_entry(..., subentries=[...])` creates subentries with the entry, and
+  `hass.config_entries.async_add_subentry` adds one to an existing entry.
+- `async_add_entities(..., config_subentry_id=...)` and the device registry's
+  `add_config_subentry_id` link a station's entities and device to its subentry.
+- A subentry unique id is unique within its entry only, so the flow checks across entries itself.
+- The strings are `config_subentries.<type>.initiate_flow.user`, `.initiate_flow.reconfigure`
+  and `.entry_type`.
 
 ## Open questions
 
-- Which word for the top button, once the label for each `integration_type` is checked on 2025.3?
-  The developer docs did not list them when this was written.
-- "Add station" or "Add river location"?
-- Should a new keyless country use a country entry (recommended, for one shared client and a country
-  device) or stay a station entry (less new code)?
-- The exact `strings.json` keys for the subentry button label and the call that creates subentries with
-  the entry were not read from the docs for this page. Confirm both in step 1 against 2025.3.
-- Switzerland: what is the authenticated endpoint, and what is the credential?
-- Flanders: a client id for testing, or a user willing to run the check?
-- Wales: the subscription key header name, and whether a bulk call exists.
+- The top button's word. Home Assistant builds it from `integration_type` (`hub` today, shown as
+  "Add hub"). `service` fits a cloud data source better. The words per type are in the frontend and
+  were not read, so check on a running instance before changing the manifest.
+- When the top button adds a station to a country that already exists, the flow ends with a
+  message ("Added to Ireland") rather than the usual success dialog with the area picker. Later
+  Home Assistant versions can hand over to a subentry flow instead. Decide with the version floor.
+- Switzerland: the signed-in endpoint and what the credential is.
+- Flanders: a client id to test with.
+- Wales: the key's header name, and whether a bulk call exists.
