@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import timedelta
-from unittest.mock import patch
 
 import aiohttp
 from freezegun.api import FrozenDateTimeFactory
@@ -13,10 +12,10 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.water_levels.api import WaterlevelApi, WaterlevelError
-from custom_components.water_levels.config_flow import _detect_station
+from custom_components.water_levels.api import WaterlevelApi
 from custom_components.water_levels.const import DOMAIN, GEOJSON_URL, LATEST_GEOJSON_URL
 from custom_components.water_levels.coordinator import WaterlevelCoordinator
+from custom_components.water_levels.first_countries import detect_station as _detect_station
 
 DAY = "https://waterlevel.ie/data/day/14029_0001.csv"
 WEEK = "https://waterlevel.ie/data/week/14029_0001.csv"
@@ -183,43 +182,6 @@ async def test_detect_station_probes_csvs_when_page_fails(
         "station_name": "Station 14029",
         "available_sensors": ["0001"],
     }
-
-
-@pytest.mark.usefixtures("mock_setup_entry")
-async def test_flow_reports_unexpected_errors(hass: HomeAssistant) -> None:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "ireland"}
-    )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "station_number"}
-    )
-    with patch(
-        "custom_components.water_levels.config_flow._detect_station", side_effect=RuntimeError
-    ):
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"station": "14029"}
-        )
-    assert result["errors"] == {"base": "unknown"}
-
-
-@pytest.mark.usefixtures("mock_setup_entry")
-async def test_flow_reports_connection_errors_while_probing(hass: HomeAssistant) -> None:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "ireland"}
-    )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "station_number"}
-    )
-    with patch(
-        "custom_components.water_levels.config_flow._detect_station",
-        side_effect=WaterlevelError("down"),
-    ):
-        result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"station": "14029"}
-        )
-    assert result["errors"] == {"base": "cannot_connect"}
 
 
 async def test_other_sensors_use_today_without_week(

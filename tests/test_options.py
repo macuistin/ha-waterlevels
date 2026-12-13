@@ -14,6 +14,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 
 from custom_components.water_levels.const import LATEST_GEOJSON_URL, SENSOR_TYPES
 
+from .common import coordinator as station_coordinator, station
 from .test_init import LATEST, _entry, _mock_station
 
 STATION_PAGE_URL = "https://waterlevel.ie/0000014029/"
@@ -35,8 +36,8 @@ async def _setup(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> Mo
 
 async def test_defaults(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
     entry = await _setup(hass, aioclient_mock)
-    assert entry.runtime_data.update_interval == timedelta(minutes=15)
-    assert entry.runtime_data.stale_after == timedelta(hours=3)
+    assert station_coordinator(entry).update_interval == timedelta(minutes=15)
+    assert station_coordinator(entry).stale_after == timedelta(hours=3)
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
@@ -63,8 +64,8 @@ async def test_change_interval_and_stale_limit(
     await hass.async_block_till_done()
 
     # The station reloaded with the new settings
-    assert entry.runtime_data.update_interval == timedelta(minutes=30)
-    assert entry.runtime_data.stale_after == timedelta(hours=6)
+    assert station_coordinator(entry).update_interval == timedelta(minutes=30)
+    assert station_coordinator(entry).stale_after == timedelta(hours=6)
 
     # The form now shows the saved values
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -91,7 +92,7 @@ async def test_redetect_adds_new_sensors(
         await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
-    assert entry.data["available_sensors"] == [
+    assert station(entry).data["available_sensors"] == [
         "0001",
         "0002",
         "0001_daily_mean",
@@ -120,7 +121,7 @@ async def test_redetect_station_gone(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "station_not_found"}
-    assert entry.data["available_sensors"] == ["0001"]
+    assert station(entry).data["available_sensors"] == ["0001"]
     assert entry.options == {}
 
 
@@ -141,4 +142,4 @@ async def test_redetect_cannot_connect(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "cannot_connect"}
-    assert entry.data["available_sensors"] == ["0001"]
+    assert station(entry).data["available_sensors"] == ["0001"]

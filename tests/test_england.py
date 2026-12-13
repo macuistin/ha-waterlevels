@@ -33,6 +33,8 @@ from custom_components.water_levels.ea_api import (
 )
 from custom_components.water_levels.thresholds import stage_scale_thresholds
 
+from .common import coordinator as station_coordinator, station
+
 BASE = "http://environment.data.gov.uk/flood-monitoring/id/measures/"
 LEVEL = "3400TH-level-stage-i-15_min-mASD"
 FLOW = "3400TH-flow--i-15_min-m3_s"
@@ -329,8 +331,8 @@ async def test_setup_creates_a_device_with_the_same_entity_names(
     assert entry.state is ConfigEntryState.LOADED
 
     # The device registry's lookups are deprecated in newer Home Assistant releases
-    (device,) = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
-    assert device.identifiers == {(DOMAIN, "ea_3400TH")}
+    device = device_registry.async_get_device(identifiers={(DOMAIN, "ea_3400TH")})
+    assert device is not None
     assert device.manufacturer == "Environment Agency"
     assert device.model == "River gauge station"
     assert device.configuration_url == "https://check-for-flooding.service.gov.uk/station/7267"
@@ -360,7 +362,7 @@ async def test_station_without_flow_has_no_discharge(
     entry = _entry(hass, available_sensors=["0001"], flow_measure=None, rloi_id="")
     await _setup(hass, entry)
     assert hass.states.get("sensor.kingston_discharge") is None
-    assert entry.runtime_data.configuration_url is None
+    assert station_coordinator(entry).configuration_url is None
 
 
 async def test_flow_missing_from_the_feed_is_unknown(
@@ -439,7 +441,7 @@ async def test_a_saved_retired_measure_is_replaced_by_the_live_one(
     entry = _entry(hass, level_measure=DEAD, flow_measure=None)
     await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.data["level_measure"] == LEVEL
+    assert station(entry).data["level_measure"] == LEVEL
     assert hass.states.get("sensor.kingston_water_level").state == "5.5"
 
 
@@ -453,7 +455,7 @@ async def test_a_silent_measure_with_no_better_one_still_retries_setup(
     entry = _entry(hass)
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_RETRY
-    assert entry.data["level_measure"] == LEVEL
+    assert station(entry).data["level_measure"] == LEVEL
 
 
 async def test_a_failed_station_lookup_is_not_fatal(
@@ -470,9 +472,9 @@ async def test_diagnostics(hass: HomeAssistant, aioclient_mock: AiohttpClientMoc
     _mock_api(aioclient_mock)
     entry = _entry(hass)
     await _setup(hass, entry)
-    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    diagnostics = (await async_get_config_entry_diagnostics(hass, entry))["stations"]["ea_3400TH"]
     assert diagnostics["default_thresholds_source"] == "stage_scale"
-    assert diagnostics["entry"]["data"]["station"] == "3400TH"
+    assert station(entry).data["station"] == "3400TH"
     assert diagnostics["flood_stage"] == "watch"
 
 
@@ -508,7 +510,7 @@ async def test_keeps_last_reading_and_flags_stale_through_an_outage(
     # The Environment Agency goes down for four hours, longer than the stale limit
     _mock_api(aioclient_mock, fail=True)
     frozen_now.tick(timedelta(hours=4))
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
 
     level = hass.states.get("sensor.kingston_water_level")

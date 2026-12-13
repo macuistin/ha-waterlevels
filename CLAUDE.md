@@ -33,7 +33,9 @@ and don't claim a rule the code doesn't meet.
 | `coordinator.py` | `StationCoordinator`, what every source shares (kept readings, thresholds, `flood_stage()`, device hooks), and the OPW `WaterlevelCoordinator`: it reads the shared latest-readings feed (`LatestReadings`) and each station's CSVs every 15 minutes |
 | `ea_coordinator.py` | `EnvironmentAgencyCoordinator`: the shared English latest-readings feed and a station's recent level; thresholds from its stage scale |
 | `sepa_api.py`, `sepa_coordinator.py` | `SepaApi` and `SepaCoordinator`: SEPA's KiWIS time series API, one request per station per update; thresholds from the station's daily record |
-| `config_flow.py` | Menu: find nearby, browse by river or enter a station number (Ireland), or find stations in England or Scotland |
+| `config_flow.py` | Menu: find stations on the map (every country the circle reaches) or choose a country. Every country adds stations through the same country steps; Ireland adds browse by river and enter a station number, and Scotland a step on SEPA's daily limit. The options flow is per country |
+| `first_countries.py` | Ireland, England and Scotland as `CountryProvider`s around their unchanged coordinators and clients |
+| `migration.py` | Moves a station that is still its own entry (every station before country entries) under its country's entry, keeping devices, entities and ids. Runs in `async_setup` and when a flow starts. A station that can't be moved keeps working as a station entry, with the `migration_failed` repair issue |
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
 | `sensor.py` | `SENSOR_DESCRIPTIONS`, keyed by OPW sensor code or summary key |
 | `binary_sensor.py`, `number.py` | Flood Alert and the three threshold numbers |
@@ -89,8 +91,13 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - Every entity subclasses `WaterlevelEntity`, which sets `has_entity_name`
   [`test_entities_use_the_shared_base`].
 - A country entry has the unique id `country_<source>`, and each station subentry's unique id
-  is its `device_key`. Platforms and diagnostics get stations through `station_coordinators(entry)`,
-  which hides the two entry kinds. A new country is a `CountryProvider` in `COUNTRY_PROVIDERS`,
+  is `<source>_<station>` (`station_unique_id`), which is its `device_key` for every country
+  but Ireland, whose device key stays the bare station number. Platforms and diagnostics get
+  stations through `station_coordinators(entry)`, which hides the two entry kinds: every country
+  is a country entry, and a station entry is only one the migration could not move. A station
+  stores what it looks up about itself with `StationCoordinator._async_store`, never
+  `async_update_entry`. Tests run with Ireland, England and Scotland registered and add the
+  others with the `real_countries` fixture. A new country is a `CountryProvider` in `COUNTRY_PROVIDERS`,
   and tests use `tests/fake_country.py` for what any country shares. A country's `publisher`
   and `country_name` appear in the README's opening, **Supported stations** and its `licence` under
   **Data & Attribution** [`test_every_country_is_in_the_readme`]; its attribution is read from the
@@ -101,8 +108,8 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   Agency asks for one shared latest-readings call every 15 minutes, not one per station. SEPA
   allows a daily credit allowance per IP address, so its stations update every 30 minutes
   (the default and the options' minimum) and the setup steps warn about the limit.
-- The config flow tests the station before it creates an entry, and the entry's unique id is
-  the station, so a station can't be added twice. Setup raises `ConfigEntryNotReady` when the
+- The config flow tests the station before it adds it, and a search leaves out the stations
+  already added (`async_configured_ids`), so a station can't be added twice. Setup raises `ConfigEntryNotReady` when the
   station can't be read at all.
 - Every config flow step, error and abort has a test in `tests/test_config_flow.py`
   [`test_every_config_flow_step_is_tested` checks each step], and every flow field has a
@@ -151,7 +158,8 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - One device per station. A country entry also has one device for the country, and its
   stations' devices sit under it (`via_device`) and belong to their subentry. Diagnostics hold
   only public station data; anything else added to them must be redacted.
-- One repair issue exists: `issues.py` raises "station not reporting" when a station's
+- Two repair issues exist. `migration.py` raises "migration failed" for a station it could not
+  move under its country [`tests/test_migration.py`]. `issues.py` raises "station not reporting" when a station's
   newest reading is 30 days old, and clears it when the station reports again or the entry
   unloads [`tests/test_repairs.py`]. It is not fixable (the user removes the entry), so a
   new repair issue needs its own translation under `issues` in `strings.json`.

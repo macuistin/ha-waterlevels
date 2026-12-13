@@ -47,6 +47,7 @@ class LuxembourgCoordinator(CountryStationCoordinator):
 
 
 class LuxembourgProvider(CountryProvider):
+    bounds = (49.4, 5.7, 50.2, 6.6)
     """Luxembourg, from the AGE's levels file. One download serves every station."""
 
     source = SOURCE_LU

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import replace
+import math
 from typing import Any
 
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS
@@ -23,23 +24,34 @@ try:
 except ImportError:  # pragma: no cover - Home Assistant before 2026.10
     import voluptuous as vol  # type: ignore[no-redef]
 
-from .const import CONF_LATITUDE, CONF_LONGITUDE, DOMAIN, SOURCE_OPW
-from .country import COUNTRY_PROVIDERS, CountryProvider, Found
+from .const import CONF_LATITUDE, CONF_LONGITUDE
+from .country import CountryProvider, Found
 
 DEFAULT_NEARBY_RADIUS = 15000  # metres
 # A list longer than this is unusable in a dropdown, and a wider search is rarely wanted
 MAX_RESULTS = 200
+METRES_PER_DEGREE = 111_000
 
 
 def station_unique_id(country: str, ref: str) -> str:
-    """The unique id of a station's entry or subentry, to tell which are already added.
+    """The unique id of a station's subentry, to tell which stations are already added."""
+    return f"{country}_{ref}"
 
-    Irish entries have no country in theirs. A country entry's stations are subentries
-    and use their device key.
-    """
-    if country in COUNTRY_PROVIDERS:
-        return f"{country}_{ref}"
-    return f"{DOMAIN}_{ref}" if country == SOURCE_OPW else f"{DOMAIN}_{country}_{ref}"
+
+def reaches(provider: type[CountryProvider], location: dict[str, Any]) -> bool:
+    """Whether a search circle can touch a country, so a far-off country isn't asked."""
+    if provider.bounds is None:
+        return True
+    south, west, north, east = provider.bounds
+    latitude: float = location[CONF_LATITUDE]
+    longitude: float = location[CONF_LONGITUDE]
+    reach: float = location[CONF_RADIUS] / METRES_PER_DEGREE
+    # A degree of longitude shrinks towards the poles
+    reach_east = reach / max(math.cos(math.radians(latitude)), 0.01)
+    return (
+        south - reach <= latitude <= north + reach
+        and west - reach_east <= longitude <= east + reach_east
+    )
 
 
 def found_nearby(

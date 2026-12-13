@@ -15,14 +15,18 @@ from custom_components.water_levels.country import COUNTRY_PROVIDERS
 
 from .fake_country import fake_country  # noqa: F401  (registers the fake country)
 
-# The countries the integration registers, which tests leave out unless they ask for them
+# The countries the integration registers
 REGISTERED_COUNTRIES = dict(COUNTRY_PROVIDERS)
+# The three every test has. The others join when a test asks for `real_countries`, so a
+# search of every country only needs their mocks in the tests about them.
+FIRST_COUNTRIES = ("opw", "ea", "sepa")
 
 
 @pytest.fixture(autouse=True)
 def no_countries() -> Generator[None]:
-    """Start every test with no country entries' countries, so the menu is the original one."""
+    """Start every test with Ireland, England and Scotland only."""
     COUNTRY_PROVIDERS.clear()
+    COUNTRY_PROVIDERS.update({key: REGISTERED_COUNTRIES[key] for key in FIRST_COUNTRIES})
     yield
     COUNTRY_PROVIDERS.clear()
     COUNTRY_PROVIDERS.update(REGISTERED_COUNTRIES)

@@ -144,13 +144,13 @@ All entities expose `latitude` and `longitude` as state attributes. Stations app
 
 **Scotland.** Any river gauge in [SEPA's time series service](https://timeseriesdoc.sepa.org.uk/) that reports a river level. Each is a device of type River gauge station (manufacturer SEPA) with the same entities as an England station: Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age, Data Stale, and Discharge where SEPA derives a flow for the gauge. Levels are metres above Ordnance Datum. **Wales** is not supported. Natural Resources Wales's river levels API needs a per-user key from its developer portal and its endpoints aren't public, so it is left out for now.
 
-**France.** Any in-service river gauge in [Hub'Eau's hydrometry API](https://hubeau.eaufrance.fr/page/api-hydrometrie), which publishes the Vigicrues network's real-time readings. Add them from **Other countries**. Each is a device under a France device, with Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age and Data Stale, and Discharge where the gauge measures flow. Hub'Eau publishes no flood thresholds, so the flood entities stay unknown until you set your own. Levels are on each gauge's own zero.
+**France.** Any in-service river gauge in [Hub'Eau's hydrometry API](https://hubeau.eaufrance.fr/page/api-hydrometrie), which publishes the Vigicrues network's real-time readings. Each is a device under a France device, with Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age and Data Stale, and Discharge where the gauge measures flow. Hub'Eau publishes no flood thresholds, so the flood entities stay unknown until you set your own. Levels are on each gauge's own zero.
 
-**United States.** Any stream gauge in [USGS's real-time water data](https://api.waterdata.usgs.gov/) that reports a gage height or discharge, added from **Other countries**. Each is a device under a United States device, with the same entities as a French station. Heights and flows are converted from feet and cubic feet per second. Where [NOAA's National Water Prediction Service](https://water.noaa.gov/) has a gauge on the same USGS site with flood stages, the flood thresholds start from them: the first three of its action, minor, moderate and major stages that the gauge defines become Watch, Alert and Serious, and all four show on Station Information. Without NOAA stages the flood entities stay unknown until you set your own. USGS data are provisional.
+**United States.** Any stream gauge in [USGS's real-time water data](https://api.waterdata.usgs.gov/) that reports a gage height or discharge. Each is a device under a United States device, with the same entities as a French station. Heights and flows are converted from feet and cubic feet per second. Where [NOAA's National Water Prediction Service](https://water.noaa.gov/) has a gauge on the same USGS site with flood stages, the flood thresholds start from them: the first three of its action, minor, moderate and major stages that the gauge defines become Watch, Alert and Serious, and all four show on Station Information. Without NOAA stages the flood entities stay unknown until you set your own. USGS data are provisional.
 
-**Czechia.** Any river gauge in [ČHMÚ's open hydrology data](https://opendata.chmi.cz/hydrology/now/), added from **Other countries**. Each is a device under a Czechia device, with the same entities as a French station. Levels are converted from centimetres. ČHMÚ's flood activity degrees 1, 2 and 3 become the starting Watch, Alert and Serious levels where the station has all three. The files change every 10 minutes at most, and ČHMÚ asks for no excessive downloading, so Czech stations update every 30 minutes and can't go faster.
+**Czechia.** Any river gauge in [ČHMÚ's open hydrology data](https://opendata.chmi.cz/hydrology/now/). Each is a device under a Czechia device, with the same entities as a French station. Levels are converted from centimetres. ČHMÚ's flood activity degrees 1, 2 and 3 become the starting Watch, Alert and Serious levels where the station has all three. The files change every 10 minutes at most, and ČHMÚ asks for no excessive downloading, so Czech stations update every 30 minutes and can't go faster.
 
-**Luxembourg.** The river gauges in the [Administration de la gestion de l'eau's measured water levels](https://data.public.lu/en/datasets/niveau-deau/), added from **Other countries**. Each is a device under a Luxembourg device, with Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age and Data Stale. The file's times are Luxembourg local time and are converted. The levels file publishes no flood thresholds, so the flood entities stay unknown until you set your own. A gauge is left out of the search where the geoportail's station layer gives no position for it.
+**Luxembourg.** The river gauges in the [Administration de la gestion de l'eau's measured water levels](https://data.public.lu/en/datasets/niveau-deau/). Each is a device under a Luxembourg device, with Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age and Data Stale. The file's times are Luxembourg local time and are converted. The levels file publishes no flood thresholds, so the flood entities stay unknown until you set your own. A gauge is left out of the search where the geoportail's station layer gives no position for it.
 
 ### Coastal and tidal stations
 
@@ -196,38 +196,36 @@ After installation and restart:
 
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Water Levels**
-3. Choose the country: **Ireland**, **England**, **Scotland**, **Other countries** or **Search all countries**
-   - **Ireland**: choose how to find the station:
-     - **Find stations near a location**: starts at your home location; drag the pin or change the radius, then pick from the stations in that area, closest first
-     - **Browse by river**: pick a river, then a station on it. Stations you've already added are left out of the list.
-     - **Enter a station number**: type the number (e.g. `14029`) or paste the station's page address from waterlevel.ie (e.g. `https://waterlevel.ie/0000014029/`)
-   - **England**: the same pin and radius, then pick from the Environment Agency river gauges in that area, closest first
-   - **Scotland**: the same, with SEPA's river gauges
-   - **Other countries**: pick the country and read who publishes its data and under what licence. Then use the same pin and radius and tick one or more stations. All of a country's stations sit under one entry for that country, and its stations' devices sit under the country's device. To add another station later, use **Add station** on that country's entry. Each country entry has one set of options, which apply to all its stations
-   - **Search all countries**: the same pin and radius, searching Ireland, England, Scotland and every other country together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
-4. The integration detects available sensors and creates a device
+3. Choose how to find stations:
+   - **Find stations on the map**: starts at your home location; drag the pin or change the radius. Every country the circle reaches is searched together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
+   - **Choose a country**: pick the country and read who publishes its data and under what licence. Then use the same pin and radius and tick one or more stations
+     - **Ireland** also offers **Browse by river** (pick a river, then a station on it) and **Enter a station number**: type the number (e.g. `14029`) or paste the station's page address from waterlevel.ie (e.g. `https://waterlevel.ie/0000014029/`)
+     - **Scotland** first explains SEPA's daily limit
+4. The integration detects available sensors and creates a device for each station
 
-To add more stations, repeat from step 1. Each Irish, English or Scottish station is a separate integration entry and device. A station in another country is added to that country's entry.
+All of a country's stations sit under one entry for that country, and its stations' devices sit under the country's device. The first station you add in a country creates the country's entry. To add another station later, use **Add station** on that country's entry, or repeat from step 1. Each country entry has one set of options, which apply to all its stations.
+
+Stations added before country entries, when each was an entry of its own, move under their country's entry the first time Home Assistant starts with this version. Their devices, entities, entity ids, history and thresholds are kept. If a station can't be moved it keeps working as it was, and a repair issue says how to move it.
 
 | Setup field | What to enter |
 |---|---|
-| Country | One of the other countries, which keep all their stations under one entry |
+| Country | The country to look in. Each keeps all its stations under one entry |
 | Location | The area to search for stations. Starts at your home location with a 15 km radius |
 | River | The river or catchment the gauge is on, as waterlevel.ie lists it |
-| Station | A gauge on that river, or in that area. Stations you've already added are left out |
-| Stations | One or more gauges in that area, for another country's entry. Stations you've already added are left out |
+| Station | A gauge on that river, or one found on the map. Stations you've already added are left out |
+| Stations | One or more gauges in that area, for the country you chose. Stations you've already added are left out |
 | Station number or address | The number from the station's waterlevel.ie page (`14029`, or `0000014029`), or the page's address |
 
-The flood thresholds are set on the device page after setup. Each station also has options, under **Settings → Devices & Services → Water Levels → Configure**:
+The flood thresholds are set on the device page after setup. Each country also has options for its stations, under **Settings → Devices & Services → Water Levels → Configure**:
 
 | Option | Default | What it does |
 |---|---|---|
 | Update interval | 15 min (30 min for Scotland) | How often the station reads new data. 15 minutes is the shortest allowed for Irish and English stations, as the OPW and Environment Agency ask; Scottish stations can't go below 30 minutes, because of SEPA's daily allowance |
 | Mark data as stale after | 3 h | How long without a reading before Data Stale turns on and each reading's `stale` attribute becomes `true` |
 | Turn Flood Alert on from | Watch | The lowest flood stage that turns Flood Alert on: Watch, Alert or Serious |
-| Check the station for new sensors | off | Looks up the station's sensors again and adds any new ones, for example after the OPW adds a temperature probe. Irish stations only |
+| Check the station for new sensors | off | Looks up the sensors of every station in the entry again and adds any new ones, for example after the OPW adds a temperature probe. Ireland only |
 
-Saving the options reloads the station.
+Saving the options reloads the country's stations.
 
 Find station numbers and rivers at [waterlevel.ie/group/list](https://waterlevel.ie/group/list/).
 

@@ -75,6 +75,7 @@ class CzechiaCoordinator(CountryStationCoordinator):
 
 
 class CzechiaProvider(CountryProvider):
+    bounds = (48.4, 12.0, 51.2, 19.0)
     """Czechia, from CHMI's open data. A station is one file."""
 
     source = SOURCE_CZ

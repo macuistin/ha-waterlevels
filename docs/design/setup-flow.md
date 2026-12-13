@@ -1,6 +1,6 @@
 # Design: countries, credentials and the shared station search
 
-Status: proposal, revision 2 (after an architecture and UX review). Nothing here is implemented.
+Status: revision 2 (after an architecture and UX review), partly built. See "What is built".
 Ireland, England and Scotland keep working throughout.
 
 This page is for maintainers. Water Levels is unofficial and is not made or endorsed by the OPW
@@ -227,6 +227,30 @@ place with a repair issue asking the user to remove it and add the station again
   fixtures; one bad station does not stop a country.
 - **README and strings.** Configuration tables by the new labels, a table of what each country
   needs, `strings.json`, `en.json` and `ga.json` together.
+
+## What is built
+
+Built on the country entries of the provider stack (France, the United States, Czechia and
+Luxembourg):
+
+- Ireland, England and Scotland are country providers (`first_countries.py`), so every country is
+  one entry with station subentries.
+- `migration.py` moves existing one-station entries under their country when Home Assistant
+  starts, and when a flow starts. A station that can't be moved keeps working as its own entry,
+  with a repair issue.
+- The add flow starts at the map or at a country. The map asks only the countries the circle
+  reaches (`CountryProvider.bounds`). Ireland keeps its river and station number steps.
+
+Differences from this design, and what is left:
+
+- Stale hours, the Flood Alert stage and "look for sensors again" are options of the country, as
+  the provider stack built them, not settings of each station. The migration keeps the first
+  station's values. A per-station Reconfigure step would restore finding 8.
+- One station is still picked from the map list, and several from a country's list.
+- Credentials, Reconfigure and Reauthenticate (rollout step 3) are not built. Nor are Wales,
+  Norway, Flanders and Switzerland.
+- France and the United States have no bounding box, because of their overseas stations, so the
+  map always asks them.
 
 ## Rollout
 

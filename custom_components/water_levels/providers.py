@@ -1,10 +1,10 @@
 """The sources of Water Levels, one provider per country.
 
-A provider is a coordinator class. It reads its own API, says how its station appears as a
-device, and may add its own sensors and options by overriding the hooks on
-`StationCoordinator`. Everything else (platforms, entities, thresholds, stale tracking) is
-shared. To add a country, subclass `StationCoordinator`, add its source key here and give
-it config flow steps.
+A country is a `CountryProvider` and a coordinator class. The coordinator reads its own
+API, says how its station appears as a device, and may add its own sensors and options by
+overriding the hooks on `StationCoordinator`. Everything else (the setup steps, platforms,
+entities, thresholds, stale tracking) is shared. To add a country, write its provider and
+coordinator and register the provider here.
 """
 
 from __future__ import annotations
@@ -15,18 +15,23 @@ from .const import SOURCE_EA, SOURCE_OPW, SOURCE_SEPA
 from .coordinator import StationCoordinator, WaterlevelCoordinator
 from .country import COUNTRY_PROVIDERS
 from .ea_coordinator import EnvironmentAgencyCoordinator
+from .first_countries import EnglandProvider, IrelandProvider, ScotlandProvider
 from .hubeau_coordinator import FranceProvider
 from .sepa_coordinator import SepaCoordinator
 from .usgs_coordinator import UsaProvider
 
-# An entry with no source is OPW (Ireland), as every entry made before other countries was
+# The coordinator of a station that is still its own entry, because it could not be moved
+# under its country. An entry with no source is OPW (Ireland).
 PROVIDERS: dict[str, type[StationCoordinator]] = {
     SOURCE_OPW: WaterlevelCoordinator,
     SOURCE_EA: EnvironmentAgencyCoordinator,
     SOURCE_SEPA: SepaCoordinator,
 }
 
-# The countries that have a country entry, one shared client each
+# Every country, one entry and one shared client each
+COUNTRY_PROVIDERS[IrelandProvider.source] = IrelandProvider
+COUNTRY_PROVIDERS[EnglandProvider.source] = EnglandProvider
+COUNTRY_PROVIDERS[ScotlandProvider.source] = ScotlandProvider
 COUNTRY_PROVIDERS[FranceProvider.source] = FranceProvider
 COUNTRY_PROVIDERS[UsaProvider.source] = UsaProvider
 COUNTRY_PROVIDERS[CzechiaProvider.source] = CzechiaProvider

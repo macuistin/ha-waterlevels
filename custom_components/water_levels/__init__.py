@@ -9,6 +9,8 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_AVAILABLE_SENSORS, CONF_SOURCE, DOMAIN
 from .coordinator import StationCoordinator, WaterlevelConfigEntry
@@ -23,14 +25,23 @@ from .country import (
     station_subentries,
 )
 from .issues import async_delete_station_issue, async_update_station_issue
+from .migration import async_migrate_station_entries
 from .providers import provider_for
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Move stations that are still their own entry under their country's entry."""
+    await async_migrate_station_entries(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: AnyConfigEntry) -> bool:
     if is_country_entry(entry):
         return await _async_setup_country(hass, cast(CountryConfigEntry, entry))
+    # Only a station that could not be moved under its country is still its own entry
     return await _async_setup_station(hass, cast(WaterlevelConfigEntry, entry))
 
 
@@ -122,10 +133,14 @@ def _async_listen_for_changes(entry: AnyConfigEntry) -> None:
 
 
 def _reload_key(entry: ConfigEntry[Any]) -> tuple[Any, ...]:
+    # A station's sensors, not all its data: it also stores what it looks up about itself
     return (
         dict(entry.options),
         tuple(entry.data.get(CONF_AVAILABLE_SENSORS, [])),
-        {sub.subentry_id: dict(sub.data) for sub in station_subentries(entry)},
+        {
+            sub.subentry_id: tuple(sub.data.get(CONF_AVAILABLE_SENSORS, []))
+            for sub in station_subentries(entry)
+        },
     )
 
 

@@ -22,20 +22,37 @@ except ImportError:  # pragma: no cover - Home Assistant before 2026.10
     import voluptuous as vol  # type: ignore[no-redef]
 
 from .api import StationNotFound, WaterlevelError
-from .const import CONF_SOURCE, CONF_STATION, DOMAIN
-from .country import COUNTRY_PROVIDERS, CountryProvider, Found, station_subentries
+from .const import CONF_SOURCE, CONF_STATION, CONF_STATION_NAME, DOMAIN, SOURCE_OPW
+from .country import (
+    COUNTRY_PROVIDERS,
+    CountryProvider,
+    Found,
+    is_country_entry,
+    station_subentries,
+)
 from .search import location_schema, search_country, station_label, station_unique_id
 
 _LOGGER = logging.getLogger(__name__)
 
 
 def async_configured_ids(hass: HomeAssistant) -> set[str | None]:
-    """The unique ids of every station already added, as an entry or as a subentry."""
+    """The unique ids of every station already added, as `station_unique_id` gives them."""
     ids: set[str | None] = set()
     for entry in hass.config_entries.async_entries(DOMAIN):
-        ids.add(entry.unique_id)
         ids.update(sub.unique_id for sub in station_subentries(entry))
+        if not is_country_entry(entry):
+            # A station that could not be moved under its country is still its own entry
+            ids.add(
+                station_unique_id(entry.data.get(CONF_SOURCE, SOURCE_OPW), entry.data[CONF_STATION])
+            )
     return ids
+
+
+def station_title(found: Found, data: dict[str, Any]) -> str:
+    """A station's title in its country's list: its name, with its river when known."""
+    # A station typed in by its number has no name until the source is asked
+    name = found.name or data[CONF_STATION_NAME]
+    return f"{name}, {found.river}" if found.river else name
 
 
 class StationSubentryFlow(ConfigSubentryFlow):
@@ -94,7 +111,7 @@ class StationSubentryFlow(ConfigSubentryFlow):
                 errors["base"] = "country_unreachable"
             else:
                 return self.async_create_entry(
-                    title=f"{found.name}, {found.river}" if found.river else found.name,
+                    title=station_title(found, data),
                     data=data,
                     unique_id=station_unique_id(provider.source, found.ref),
                 )
