@@ -87,7 +87,10 @@ async def test_each_station_is_a_device_under_the_country(hass: HomeAssistant) -
     assert station.via_device_id == country.id
     # The device belongs to its station's subentry, so removing that removes the device
     upper = next(sid for sid, c in entry.runtime_data.coordinators.items() if c.station == "A1")
-    assert station.config_entries_subentries[entry.entry_id] == {upper}
+    if hasattr(station, "config_subentry_id"):  # a device has one subentry from 2026.10
+        assert station.config_subentry_id == upper
+    else:
+        assert station.config_entries_subentries[entry.entry_id] == {upper}
 
 
 async def test_entity_unique_ids_use_the_source_prefix(hass: HomeAssistant) -> None:
