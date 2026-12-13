@@ -9,6 +9,7 @@ it config flow steps.
 
 from __future__ import annotations
 
+from .age_coordinator import LuxembourgProvider
 from .chmi_coordinator import CzechiaProvider
 from .const import (
     SOURCE_EA,
@@ -42,6 +43,7 @@ PROVIDERS: dict[str, type[StationCoordinator]] = {
 COUNTRY_PROVIDERS[FranceProvider.source] = FranceProvider
 COUNTRY_PROVIDERS[UsaProvider.source] = UsaProvider
 COUNTRY_PROVIDERS[CzechiaProvider.source] = CzechiaProvider
+COUNTRY_PROVIDERS[LuxembourgProvider.source] = LuxembourgProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:
