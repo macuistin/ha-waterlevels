@@ -49,7 +49,9 @@ class StationSubentryFlow(ConfigSubentryFlow):
         self._found: dict[str, Found] = {}
 
     def _provider(self) -> CountryProvider:
-        return COUNTRY_PROVIDERS[self._get_entry().data[CONF_SOURCE]](self.hass)
+        # `handler` is (entry id, subentry type); `_get_entry()` only exists from 2025.4
+        entry = self.hass.config_entries.async_get_known_entry(self.handler[0])
+        return COUNTRY_PROVIDERS[entry.data[CONF_SOURCE]](self.hass)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Pick a location and radius (the home location by default)."""
