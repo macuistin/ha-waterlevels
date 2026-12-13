@@ -16,10 +16,13 @@ from homeassistant.const import (
     PERCENTAGE,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
+    UnitOfConductivity,
     UnitOfElectricPotential,
     UnitOfLength,
+    UnitOfSpeed,
     UnitOfTemperature,
     UnitOfTime,
+    UnitOfVolume,
     UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant
@@ -56,7 +59,21 @@ class WaterlevelSensorEntityDescription(SensorEntityDescription):
     """Describes a sensor; key is the OPW sensor code or summary key it reads."""
 
 
-def _level(key: str, translation_key: str) -> WaterlevelSensorEntityDescription:
+def _percent(key: str, *, enabled: bool = False) -> WaterlevelSensorEntityDescription:
+    """A cover or share in per cent that a source reports now and then."""
+    return WaterlevelSensorEntityDescription(
+        key=key,
+        translation_key=key,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        entity_registry_enabled_default=enabled,
+    )
+
+
+def _level(
+    key: str, translation_key: str, *, enabled: bool = True
+) -> WaterlevelSensorEntityDescription:
     return WaterlevelSensorEntityDescription(
         key=key,
         translation_key=translation_key,
@@ -64,6 +81,7 @@ def _level(key: str, translation_key: str) -> WaterlevelSensorEntityDescription:
         device_class=SensorDeviceClass.DISTANCE,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=3,
+        entity_registry_enabled_default=enabled,
     )
 
 
@@ -99,6 +117,168 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             state_class=SensorStateClass.MEASUREMENT,
             entity_category=EntityCategory.DIAGNOSTIC,
             entity_registry_enabled_default=False,
+        ),
+        # Extra measurements some German and Polish gauges have. A gauge only gets the ones
+        # it reports, and the rarely wanted ones are disabled by default
+        WaterlevelSensorEntityDescription(
+            key="water_temperature",
+            translation_key="water_temperature",
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            device_class=SensorDeviceClass.TEMPERATURE,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="air_temperature",
+            translation_key="air_temperature",
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            device_class=SensorDeviceClass.TEMPERATURE,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="oxygen",
+            translation_key="oxygen",
+            native_unit_of_measurement="mg/L",
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="ph",
+            translation_key="ph",
+            device_class=SensorDeviceClass.PH,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="water_speed",
+            translation_key="water_speed",
+            native_unit_of_measurement=UnitOfSpeed.METERS_PER_SECOND,
+            device_class=SensorDeviceClass.SPEED,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=2,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="clearance_height",
+            translation_key="clearance_height",
+            native_unit_of_measurement=UnitOfLength.METERS,
+            device_class=SensorDeviceClass.DISTANCE,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=2,
+            entity_registry_enabled_default=False,
+        ),
+        _level("downstream_water_level", "downstream_water_level"),
+        _level("groundwater_level", "groundwater_level", enabled=False),
+        WaterlevelSensorEntityDescription(
+            key="conductivity",
+            translation_key="conductivity",
+            native_unit_of_measurement=UnitOfConductivity.MICROSIEMENS_PER_CM,
+            device_class=SensorDeviceClass.CONDUCTIVITY,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=0,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="turbidity",
+            translation_key="turbidity",
+            native_unit_of_measurement="FNU",
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="wind_speed",
+            translation_key="wind_speed",
+            native_unit_of_measurement=UnitOfSpeed.METERS_PER_SECOND,
+            device_class=SensorDeviceClass.WIND_SPEED,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="wind_bearing",
+            translation_key="wind_bearing",
+            native_unit_of_measurement="°",
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=0,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="humidity",
+            translation_key="humidity",
+            native_unit_of_measurement=PERCENTAGE,
+            device_class=SensorDeviceClass.HUMIDITY,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=0,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="rainfall",
+            translation_key="rainfall",
+            native_unit_of_measurement="mm",
+            device_class=SensorDeviceClass.PRECIPITATION,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="visibility",
+            translation_key="visibility",
+            native_unit_of_measurement=UnitOfLength.METERS,
+            device_class=SensorDeviceClass.DISTANCE,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=0,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="stored_volume",
+            translation_key="stored_volume",
+            native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
+            device_class=SensorDeviceClass.VOLUME_STORAGE,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=0,
+            entity_registry_enabled_default=False,
+        ),
+        _level("significant_wave_height", "significant_wave_height", enabled=False),
+        _level("max_wave_height", "max_wave_height", enabled=False),
+        WaterlevelSensorEntityDescription(
+            key="wave_period",
+            translation_key="wave_period",
+            native_unit_of_measurement=UnitOfTime.SECONDS,
+            device_class=SensorDeviceClass.DURATION,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+            entity_registry_enabled_default=False,
+        ),
+        _percent("ice_cover"),
+        _percent("submerged_vegetation_cover"),
+        _percent("floating_vegetation_cover"),
+        _percent("emergent_vegetation_cover"),
+        WaterlevelSensorEntityDescription(
+            key="0012",
+            translation_key="backup_temperature",
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            device_class=SensorDeviceClass.TEMPERATURE,
+            state_class=SensorStateClass.MEASUREMENT,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="0013",
+            translation_key="backup_battery_voltage",
+            native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+            device_class=SensorDeviceClass.VOLTAGE,
+            state_class=SensorStateClass.MEASUREMENT,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="0015",
+            translation_key="salinity",
+            native_unit_of_measurement="psu",
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
         ),
         _level("0001_daily_mean", "daily_mean_water_level"),
         _level("0001_daily_min", "daily_min_water_level"),

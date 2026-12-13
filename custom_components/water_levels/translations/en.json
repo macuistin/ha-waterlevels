@@ -280,6 +280,84 @@
       "discharge": {
         "name": "Discharge"
       },
+      "water_temperature": {
+        "name": "Water Temperature"
+      },
+      "air_temperature": {
+        "name": "Air Temperature"
+      },
+      "oxygen": {
+        "name": "Oxygen"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Water Speed"
+      },
+      "clearance_height": {
+        "name": "Clearance Height"
+      },
+      "ice_cover": {
+        "name": "Ice Cover"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Submerged Vegetation Cover"
+      },
+      "floating_vegetation_cover": {
+        "name": "Floating Vegetation Cover"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Emergent Vegetation Cover"
+      },
+      "downstream_water_level": {
+        "name": "Downstream Water Level"
+      },
+      "groundwater_level": {
+        "name": "Groundwater Level"
+      },
+      "conductivity": {
+        "name": "Conductivity"
+      },
+      "turbidity": {
+        "name": "Turbidity"
+      },
+      "wind_speed": {
+        "name": "Wind Speed"
+      },
+      "wind_bearing": {
+        "name": "Wind Direction"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "rainfall": {
+        "name": "Rainfall"
+      },
+      "visibility": {
+        "name": "Visibility"
+      },
+      "stored_volume": {
+        "name": "Stored Volume"
+      },
+      "significant_wave_height": {
+        "name": "Significant Wave Height"
+      },
+      "max_wave_height": {
+        "name": "Maximum Wave Height"
+      },
+      "wave_period": {
+        "name": "Wave Period"
+      },
+      "backup_temperature": {
+        "name": "Backup Temperature"
+      },
+      "backup_battery_voltage": {
+        "name": "Backup Battery Voltage"
+      },
+      "salinity": {
+        "name": "Salinity"
+      },
       "flow_percentile": {
         "name": "Flow Percentile"
       },

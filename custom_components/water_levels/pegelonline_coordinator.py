@@ -12,12 +12,13 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 from .api import Reading, WaterlevelError
 from .const import DOMAIN, PEGELONLINE_STATION_PAGE_URL, TREND_RATE, WATER_LEVEL
 from .coordinator import StationCoordinator, WaterlevelConfigEntry, trend_rate
-from .pegelonline_api import FLOW_SERIES, LEVEL_SERIES, PegelonlineApi
+from .pegelonline_api import EXTRA_SERIES, FLOW_SERIES, LEVEL_SERIES, PegelonlineApi
 from .thresholds import gauge_mark_thresholds
 
 _LOGGER = logging.getLogger(__name__)
 # Each update reads this much history: enough for the trend
 RECENT_PERIOD = "PT3H"
+EXTRA_KEYS = {key for key, _, _ in EXTRA_SERIES.values()}
 
 
 class PegelonlineCoordinator(StationCoordinator):
@@ -75,6 +76,8 @@ class PegelonlineCoordinator(StationCoordinator):
         data[WATER_LEVEL] = self._keep_reading(WATER_LEVEL, level)
         if "discharge" in self.available_sensors:
             data["discharge"] = self._keep_reading("discharge", current.get(FLOW_SERIES))
+        for key in (k for k in self.available_sensors if k in EXTRA_KEYS):
+            data[key] = self._keep_reading(key, current.get(key))
 
         if self.last_reading_time is None:
             # Nothing has ever been read, so there is no last value to show. Entities

@@ -280,6 +280,84 @@
       "discharge": {
         "name": "Sceitheadh"
       },
+      "water_temperature": {
+        "name": "Teocht an Uisce"
+      },
+      "air_temperature": {
+        "name": "Teocht an Aeir"
+      },
+      "oxygen": {
+        "name": "Ocsaigin"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Luas an Uisce"
+      },
+      "clearance_height": {
+        "name": "Airde Imréitigh"
+      },
+      "ice_cover": {
+        "name": "Clúdach Oighir"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Clúdach Fásra Báite"
+      },
+      "floating_vegetation_cover": {
+        "name": "Clúdach Fásra Snámha"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Clúdach Fásra Ardaithe"
+      },
+      "downstream_water_level": {
+        "name": "Leibhéal Uisce Anuas"
+      },
+      "groundwater_level": {
+        "name": "Leibhéal Screamhuisce"
+      },
+      "conductivity": {
+        "name": "Seoltacht"
+      },
+      "turbidity": {
+        "name": "Scamallacht"
+      },
+      "wind_speed": {
+        "name": "Luas na Gaoithe"
+      },
+      "wind_bearing": {
+        "name": "Treo na Gaoithe"
+      },
+      "humidity": {
+        "name": "Taise"
+      },
+      "rainfall": {
+        "name": "Báisteach"
+      },
+      "visibility": {
+        "name": "Infheictheacht"
+      },
+      "stored_volume": {
+        "name": "Toirt Stóraithe"
+      },
+      "significant_wave_height": {
+        "name": "Airde Suntasach na dTonn"
+      },
+      "max_wave_height": {
+        "name": "Uasairde na dTonn"
+      },
+      "wave_period": {
+        "name": "Tréimhse na dTonn"
+      },
+      "backup_temperature": {
+        "name": "Teocht Chúltaca"
+      },
+      "backup_battery_voltage": {
+        "name": "Voltas Ceallraí Cúltaca"
+      },
+      "salinity": {
+        "name": "Salandacht"
+      },
       "flow_percentile": {
         "name": "Céatadán Sreafa"
       },

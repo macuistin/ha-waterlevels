@@ -42,11 +42,50 @@ def _reading(value: object, time: object, factor: float = 1.0) -> Reading | None
     return Reading(when, round(number * factor, 3))
 
 
+# What each digit of IMGW's vegetation code means, as a share of the bed or surface covered
+_COVER = {0: 0.0, 1: 33.0, 2: 67.0, 3: 100.0}
+# Sensor keys of the vegetation cover, from the code's hundreds, tens and units digit
+VEGETATION_KEYS = (
+    "submerged_vegetation_cover",
+    "floating_vegetation_cover",
+    "emergent_vegetation_cover",
+)
+
+
+def parse_ice(value: object, time: object) -> Reading | None:
+    """IMGW's ice code (0 to 10, tenths of the surface) as a reading in per cent."""
+    reading = _reading(value, time, 10)
+    return reading if reading and 0 <= reading.value <= 100 else None
+
+
+def parse_vegetation(value: object, time: object) -> dict[str, Reading]:
+    """IMGW's three-digit vegetation code as covers in per cent, by sensor key.
+
+    The hundreds digit is submerged, the tens floating and the units emergent vegetation,
+    each 0 (none) to 3 (full). A code that doesn't fit gives nothing.
+    """
+    when = parse_time(str(time or ""))
+    text = (
+        str(value).strip() if isinstance(value, str | int) and not isinstance(value, bool) else ""
+    )
+    if when is None or not text.isdigit() or len(text) > 3:
+        return {}
+    digits = [int(digit) for digit in text.zfill(3)]
+    if any(digit not in _COVER for digit in digits):
+        return {}
+    return {
+        key: Reading(when, _COVER[digit])
+        for key, digit in zip(VEGETATION_KEYS, digits, strict=True)
+    }
+
+
 def parse_station(item: object) -> dict[str, Any] | None:
     """Turn one station from the API into what the config entry keeps, or None.
 
     None when it has no id or coordinates. `level` and `flow` are the newest readings
     (None where the station has none), the level in metres and the flow in m³/s.
+    `extras` holds the other measurements by sensor key: water temperature in °C, ice in
+    per cent and the three vegetation covers in per cent, for those the station has.
     """
     if not isinstance(item, dict):
         return None
@@ -59,6 +98,18 @@ def parse_station(item: object) -> dict[str, Any] | None:
         value = _float(item.get(key))
         if value is not None and value > 0:
             levels[name] = round(value / 100, 2)
+    extras: dict[str, Reading] = {}
+    if temperature := _reading(
+        item.get("temperatura_wody"), item.get("temperatura_wody_data_pomiaru")
+    ):
+        extras["water_temperature"] = temperature
+    if ice := parse_ice(item.get("zjawisko_lodowe"), item.get("zjawisko_lodowe_data_pomiaru")):
+        extras["ice_cover"] = ice
+    extras.update(
+        parse_vegetation(
+            item.get("zjawisko_zarastania"), item.get("zjawisko_zarastania_data_pomiaru")
+        )
+    )
     return {
         "station": ref,
         "name": str(item.get("stacja") or f"Station {ref}").strip(),
@@ -69,6 +120,7 @@ def parse_station(item: object) -> dict[str, Any] | None:
         "levels": levels,
         "level": _reading(item.get("stan_wody"), item.get("stan_wody_data_pomiaru"), 0.01),
         "flow": _reading(item.get("przeplyw"), item.get("przeplyw_data")),
+        "extras": extras,
     }
 
 
