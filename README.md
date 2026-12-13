@@ -463,9 +463,9 @@ What each release changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 
-Issues and PRs welcome. Open an issue at the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
+Bug reports, station problems and ideas are welcome on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues). Please open an issue rather than a pull request: the maintainer makes the changes.
 
-Run the same checks as CI before opening a PR:
+The checks CI runs, for maintainers:
 
 ```bash
 pip install -r requirements_test.txt
