@@ -257,6 +257,36 @@
       "discharge": {
         "name": "Sceitheadh"
       },
+      "water_temperature": {
+        "name": "Teocht an Uisce"
+      },
+      "air_temperature": {
+        "name": "Teocht an Aeir"
+      },
+      "oxygen": {
+        "name": "Ocsaigin"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Luas an Uisce"
+      },
+      "clearance_height": {
+        "name": "Airde Imréitigh"
+      },
+      "ice_cover": {
+        "name": "Clúdach Oighir"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Clúdach Fásra Báite"
+      },
+      "floating_vegetation_cover": {
+        "name": "Clúdach Fásra Snámha"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Clúdach Fásra Ardaithe"
+      },
       "flow_percentile": {
         "name": "Céatadán Sreafa"
       },

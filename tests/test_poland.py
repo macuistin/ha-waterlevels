@@ -9,7 +9,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -22,7 +22,13 @@ from custom_components.water_levels.const import (
     IMGW_BASE_URL,
     IMGW_STATION_URL,
 )
-from custom_components.water_levels.imgw_api import ImgwApi, parse_station, parse_stations
+from custom_components.water_levels.imgw_api import (
+    ImgwApi,
+    parse_ice,
+    parse_station,
+    parse_stations,
+    parse_vegetation,
+)
 from custom_components.water_levels.thresholds import imgw_alarm_thresholds
 
 REF = "151140030"
@@ -93,6 +99,7 @@ def test_parse_station_converts_the_level_to_metres() -> None:
     # IMGW's timestamps are read as UTC
     assert station["level"].time.isoformat() == "2026-10-19T18:00:00+00:00"
     assert station["flow"].value == 0.07
+    assert station["extras"] == {}
 
 
 def test_parse_station_without_levels_or_flow() -> None:
@@ -110,6 +117,63 @@ def test_parse_station_without_levels_or_flow() -> None:
     assert station["flow"] is None
     assert station["level"] is None
     assert station["river"] == ""
+
+
+EXTRAS = {
+    "temperatura_wody": "4.5",
+    "temperatura_wody_data_pomiaru": "2026-10-19 18:10:00",
+    "zjawisko_lodowe": "3",
+    "zjawisko_lodowe_data_pomiaru": "2026-10-19 08:00:00",
+    "zjawisko_zarastania": "120",
+    "zjawisko_zarastania_data_pomiaru": "2026-10-10 12:00:00",
+}
+
+
+def test_parse_station_reads_water_temperature_ice_and_vegetation() -> None:
+    station = parse_station(station_json(**EXTRAS))
+    assert station is not None
+    extras = {key: reading.value for key, reading in station["extras"].items()}
+    assert extras == {
+        "water_temperature": 4.5,
+        # Code 3 is three tenths of the surface
+        "ice_cover": 30.0,
+        # Code 120: submerged a third, floating two thirds, emergent none
+        "submerged_vegetation_cover": 33.0,
+        "floating_vegetation_cover": 67.0,
+        "emergent_vegetation_cover": 0.0,
+    }
+    assert station["extras"]["ice_cover"].time.isoformat() == "2026-10-19T08:00:00+00:00"
+
+
+@pytest.mark.parametrize("code", ["0", "10"])
+def test_ice_code_is_tenths_of_the_surface(code: str) -> None:
+    assert parse_ice(code, "2026-10-19 08:00:00").value == int(code) * 10
+
+
+@pytest.mark.parametrize("value", ["11", "-1", "ice", None, True])
+def test_odd_ice_codes_give_nothing(value: object) -> None:
+    assert parse_ice(value, "2026-10-19 08:00:00") is None
+    assert parse_ice("1", "never") is None
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        ("0", (0, 0, 0)),
+        (0, (0, 0, 0)),
+        ("23", (0, 67, 100)),
+        ("301", (100, 0, 33)),
+    ],
+)
+def test_vegetation_code_digits_are_covers(code: object, expected: tuple[float, ...]) -> None:
+    covers = parse_vegetation(code, "2026-10-10 12:00:00")
+    assert tuple(reading.value for reading in covers.values()) == expected
+
+
+@pytest.mark.parametrize("code", ["400", "1000", "x", "", None, True, 1.5])
+def test_odd_vegetation_codes_give_nothing(code: object) -> None:
+    assert parse_vegetation(code, "2026-10-10 12:00:00") == {}
+    assert parse_vegetation("100", "never") == {}
 
 
 @pytest.mark.parametrize(
@@ -299,6 +363,86 @@ async def test_keeps_last_reading_and_flags_stale_through_an_outage(
     assert level.attributes["last_reported"] == "2026-10-19T18:00:00+00:00"
     assert level.attributes["stale"] is True
     assert hass.states.get("binary_sensor.przewozniki_data_stale").state == "on"
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_extra_measurements_are_sensors(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_api(aioclient_mock, station_json(**EXTRAS))
+    extras = [
+        "water_temperature",
+        "ice_cover",
+        "submerged_vegetation_cover",
+        "floating_vegetation_cover",
+        "emergent_vegetation_cover",
+    ]
+    await _setup(hass, _entry(hass, available_sensors=["0001", "discharge", *extras]))
+    # ice is from 10 hours before the frozen time, vegetation from nine days
+    assert hass.states.get("sensor.przewozniki_water_temperature").state == "4.5"
+    assert hass.states.get("sensor.przewozniki_ice_cover").state == "30.0"
+    assert hass.states.get("sensor.przewozniki_submerged_vegetation_cover").state == "33.0"
+    assert hass.states.get("sensor.przewozniki_floating_vegetation_cover").state == "67.0"
+    assert hass.states.get("sensor.przewozniki_emergent_vegetation_cover").state == "0.0"
+    # IMGW's attribution is on the new entities too
+    assert (
+        hass.states.get("sensor.przewozniki_water_temperature").attributes["attribution"]
+        == IMGW_ATTRIBUTION
+    )
+
+
+async def test_rarely_wanted_extras_are_disabled_by_default(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    _mock_api(aioclient_mock, station_json(**EXTRAS))
+    await _setup(hass, _entry(hass, available_sensors=["0001", "water_temperature", "ice_cover"]))
+    assert hass.states.get("sensor.przewozniki_water_temperature").state == "4.5"
+    entity_id = entity_registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{DOMAIN}_pl_{REF}_ice_cover"
+    )
+    assert entity_registry.async_get(entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+
+
+async def test_old_ice_and_vegetation_observations_show_unknown(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now
+) -> None:
+    _mock_api(aioclient_mock, station_json(**EXTRAS))
+    entry = _entry(hass, available_sensors=["0001", "ice_cover", "floating_vegetation_cover"])
+    await _setup(hass, entry)
+    assert entry.runtime_data.data["ice_cover"] == 30.0
+
+    # Three days on: past the two days an ice observation is good for, inside the 30 for plants
+    frozen_now.tick(timedelta(days=3))
+    await entry.runtime_data.async_refresh()
+    assert entry.runtime_data.data["ice_cover"] is None
+    assert entry.runtime_data.data["floating_vegetation_cover"] == 67.0
+
+    frozen_now.tick(timedelta(days=30))
+    await entry.runtime_data.async_refresh()
+    assert entry.runtime_data.data["floating_vegetation_cover"] is None
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_extras_are_kept_and_flagged_stale_through_an_outage(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now
+) -> None:
+    _mock_api(aioclient_mock, station_json(**EXTRAS))
+    entry = _entry(hass, available_sensors=["0001", "water_temperature", "ice_cover"])
+    await _setup(hass, entry)
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(STATION_URL, exc=aiohttp.ClientError("down"))
+    frozen_now.tick(timedelta(hours=4))
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    temperature = hass.states.get("sensor.przewozniki_water_temperature")
+    assert temperature.state == "4.5"
+    assert temperature.attributes["stale"] is True
+    # An outage is not a reason to drop an observation that is still current
+    assert hass.states.get("sensor.przewozniki_ice_cover").state == "30.0"
 
 
 async def test_poland_updates_every_15_minutes(

@@ -274,7 +274,9 @@ def _germany_entry_data(station: dict[str, Any]) -> dict[str, Any]:
         CONF_SOURCE: SOURCE_PEGELONLINE,
         CONF_STATION: station["station"],
         CONF_STATION_NAME: station["name"],
-        CONF_AVAILABLE_SENSORS: [WATER_LEVEL] + (["discharge"] if station["has_flow"] else []),
+        CONF_AVAILABLE_SENSORS: [WATER_LEVEL]
+        + (["discharge"] if station["has_flow"] else [])
+        + station["extras"],
         CONF_LATITUDE: station["latitude"],
         CONF_LONGITUDE: station["longitude"],
         # The gauge marks become the default flood thresholds (see thresholds.py)
@@ -292,7 +294,9 @@ def _poland_entry_data(station: dict[str, Any]) -> dict[str, Any]:
         CONF_SOURCE: SOURCE_IMGW,
         CONF_STATION: station["station"],
         CONF_STATION_NAME: station["name"],
-        CONF_AVAILABLE_SENSORS: [WATER_LEVEL] + (["discharge"] if station["flow"] else []),
+        CONF_AVAILABLE_SENSORS: [WATER_LEVEL]
+        + (["discharge"] if station["flow"] else [])
+        + list(station["extras"]),
         CONF_LATITUDE: station["latitude"],
         CONF_LONGITUDE: station["longitude"],
         # IMGW's warning and alarm levels become the default flood thresholds

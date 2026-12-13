@@ -68,6 +68,14 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 | Water Level Trend | m/h | How fast the level is rising (positive) or falling (negative), fitted over the last 3 hours of readings |
 | Discharge | m³/s | River flow, from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/). Only at stations where the OPW still reports flow |
 | Flow Percentile | % | Where the current discharge sits in the station's flow record: 50 is the median, 90 means the river is flowing more than it does on 90% of days. See [Flow percentile](#flow-percentile). Only at stations with a flow record |
+| Water Temperature | °C | The water's temperature. Germany and Poland, at gauges that measure it |
+| Air Temperature | °C | Germany, at gauges with an air probe. Disabled by default |
+| Oxygen | mg/L | Dissolved oxygen. Germany, at gauges that measure it |
+| pH | — | Acidity of the water. Germany, at gauges that measure it |
+| Water Speed | m/s | How fast the water flows past the gauge. Germany, at a few gauges. Disabled by default |
+| Clearance Height | m | Height under a bridge or lock above the water, for shipping. Germany, at a few gauges. Disabled by default |
+| Ice Cover | % | How much of the surface IMGW's observer reports as ice, in tenths. Poland. Disabled by default |
+| Submerged, Floating and Emergent Vegetation Cover | % | How much of the river bed, surface and bank edge plants cover, from IMGW's observation code (none, about a third, about two thirds or full). Poland. Disabled by default |
 | Last Reading | — | Time of the station's newest reading from any sensor |
 | Data Age | min | Minutes since that reading. Diagnostic |
 
@@ -144,9 +152,9 @@ All entities expose `latitude` and `longitude` as state attributes. Stations app
 
 **Scotland.** Any river gauge in [SEPA's time series service](https://timeseriesdoc.sepa.org.uk/) that reports a river level. Each is a device of type River gauge station (manufacturer SEPA) with the same entities as an England station: Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age, Data Stale, and Discharge where SEPA derives a flow for the gauge. Levels are metres above Ordnance Datum. **Wales** is not supported. Natural Resources Wales's river levels API needs a per-user key from its developer portal and its endpoints aren't public, so it is left out for now.
 
-**Germany.** Any gauge on the federal waterways in [PEGELONLINE](https://www.pegelonline.wsv.de/webservice/ueberblick) that reports a water level in centimetres. These are the rivers, canals and coasts the WSV runs for shipping; state-run gauges on smaller rivers are not in PEGELONLINE. Each is a device of type River gauge station (manufacturer WSV (PEGELONLINE)) with the same entities as an England station: Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age, Data Stale, and Discharge where the gauge measures flow. Levels are metres above the gauge's own zero.
+**Germany.** Any gauge on the federal waterways in [PEGELONLINE](https://www.pegelonline.wsv.de/webservice/ueberblick) that reports a water level in centimetres. These are the rivers, canals and coasts the WSV runs for shipping; state-run gauges on smaller rivers are not in PEGELONLINE. Each is a device of type River gauge station (manufacturer WSV (PEGELONLINE)) with the same entities as an England station: Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age, Data Stale, and Discharge where the gauge measures flow. It also gets Water Temperature, Air Temperature, Oxygen, pH, Water Speed and Clearance Height where PEGELONLINE publishes them for it (water temperature at about one gauge in five when this was written, the others at a handful), read in the same request as the level. Levels are metres above the gauge's own zero.
 
-**Poland.** Any gauge in the [public hydrological data](https://danepubliczne.imgw.pl/) of the Institute of Meteorology and Water Management (IMGW-PIB) that reports a water level. Each is a device of type River gauge station (manufacturer IMGW-PIB) with the same entities as an England station, and Discharge where IMGW publishes a flow for the gauge. Levels are metres above the gauge's own zero. IMGW publishes in centimetres, and the integration converts to metres like every other country.
+**Poland.** Any gauge in the [public hydrological data](https://danepubliczne.imgw.pl/) of the Institute of Meteorology and Water Management (IMGW-PIB) that reports a water level. Each is a device of type River gauge station (manufacturer IMGW-PIB) with the same entities as an England station, and Discharge where IMGW publishes a flow for the gauge. It also gets Water Temperature where IMGW publishes one (about one gauge in eight when this was written), and Ice Cover and the three Vegetation Cover sensors where a gauge has an observation. Levels are metres above the gauge's own zero. IMGW publishes in centimetres, and the integration converts to metres like every other country.
 
 ### Coastal and tidal stations
 
@@ -357,10 +365,11 @@ automation:
 
 - Levels are relative to each station's own datum, so 2 m at one station says nothing about 2 m at another. Use Water Level OD to compare stations (Irish stations only).
 - Scotland stations have no Flow Percentile or daily summaries. SEPA's anonymous access has a daily allowance, shared by everything on your IP address, and SEPA has not said whether regular polling is welcome, so Scottish stations update every 30 minutes; if you hit the limit, the sensors keep their last readings and flag them stale.
-- German and Polish stations have no Flow Percentile, daily summary sensors, battery or signal sensors, and no water temperature, ice or vegetation sensors, which Home Assistant's own PEGELONLINE and IMGW-PIB integrations offer. Use them beside this one if you want those. Few German gauges, and about a third of Polish ones, have default thresholds.
+- German and Polish stations have no Flow Percentile, daily summary sensors, battery or signal sensors. Home Assistant's own IMGW-PIB integration also has a hydrological alert entity, which this one doesn't. Use it beside this one if you want that. Few German gauges, and about a third of Polish ones, have default thresholds.
+- Ice and vegetation cover come from IMGW's observers, who record them now and then, not every hour. Ice Cover shows unknown when its observation is over 2 days old and the vegetation covers when theirs is over 30 days old. The ice code is read as tenths of the surface, as Home Assistant's own IMGW-PIB integration does; IMGW's own legend has not been checked.
 - England stations have no Flow Percentile, daily summary sensors, battery or signal sensors, because the Environment Agency doesn't publish them in the real-time API. The service is in beta, comes with no guarantee and must not be used where safety depends on it.
 - Suggested thresholds come from daily means and the station's own record, and stations with less than a year of history fall back to defaults from one River Barrow station. Check them before relying on Flood Alert.
-- Temperature is the gauge housing's temperature, not the water's.
+- Temperature (Ireland) is the gauge housing's temperature, not the water's. Water Temperature (Germany and Poland) is the water's.
 - Gauges report every 15 minutes, and readings can arrive late or be revised by the OPW, so the latest value can be up to about half an hour old.
 - The river and station lists during setup are read from waterlevel.ie's web pages. If the site's layout changes, browsing by river can fail; adding by station number still works.
 - Each station with a Water Level still downloads its own week of readings every 15 minutes (plus its summary hourly). The latest readings themselves are shared across all stations.

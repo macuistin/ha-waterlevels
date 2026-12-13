@@ -9,7 +9,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -146,6 +146,7 @@ def test_parse_station_converts_marks_to_metres() -> None:
         "agency": "STANDORT KÖLN",
         "has_flow": True,
         "reporting": True,
+        "extras": ["water_temperature"],
         "gauge_marks": {"m_i": 6.2, "m_ii": 8.3, "mhw": 7.25, "hhw": 10.69},
     }
 
@@ -158,6 +159,7 @@ def test_parse_station_without_flow_or_reading() -> None:
     assert not station["has_flow"]
     assert not station["reporting"]
     assert station["gauge_marks"] == {}
+    assert station["extras"] == []
 
 
 def test_parse_station_keeps_mixed_case_names() -> None:
@@ -214,6 +216,72 @@ def test_parse_current_reads_level_in_metres() -> None:
         timeseries=[{"shortname": "W", "currentMeasurement": {"value": 1.0, "timestamp": "x"}}]
     )
     assert parse_current(odd) == {}
+
+
+def _series(short_name: str, unit: str, value: float) -> dict[str, Any]:
+    return {
+        "shortname": short_name,
+        "unit": unit,
+        "currentMeasurement": {"timestamp": "2026-10-19T20:15:00+02:00", "value": value},
+    }
+
+
+EXTRA_SERIES_JSON = [
+    _series("WT", "°C", 4.7),
+    _series("LT", "°C", 11.2),
+    _series("O2", "mg/l", 9.4),
+    _series("PH", "--", 8.1),
+    _series("VA", "m/s", 0.8),
+    _series("DFH", "cm", 830.0),
+]
+
+
+def test_parse_station_lists_every_extra_measurement_it_has() -> None:
+    item = station_json()
+    item["timeseries"] = [*item["timeseries"], *EXTRA_SERIES_JSON]
+    station = parse_station(item)
+    assert station is not None
+    assert station["extras"] == [
+        "water_temperature",
+        "air_temperature",
+        "oxygen",
+        "ph",
+        "water_speed",
+        "clearance_height",
+    ]
+
+
+def test_parse_current_reads_extras_in_the_sensors_units() -> None:
+    item = station_json()
+    item["timeseries"] = [*item["timeseries"], *EXTRA_SERIES_JSON]
+    current = parse_current(item)
+    assert {key: reading.value for key, reading in current.items() if key.islower()} == {
+        "water_temperature": 4.7,
+        "air_temperature": 11.2,
+        "oxygen": 9.4,
+        "ph": 8.1,
+        "water_speed": 0.8,
+        # 830 cm, as a height in metres
+        "clearance_height": 8.3,
+    }
+
+
+def test_extras_in_another_unit_are_left_out() -> None:
+    item = station_json()
+    # Fahrenheit, or no reading at all, would be shown wrongly or not at all
+    item["timeseries"] = [
+        *item["timeseries"],
+        _series("LT", "°F", 52.0),
+        {"shortname": "O2", "unit": "mg/l"},
+        _series("DFH", "m", 8.3),
+    ]
+    station = parse_station(item)
+    assert station is not None
+    assert station["extras"] == ["water_temperature", "oxygen"]
+    current = parse_current(item)
+    assert "air_temperature" not in current
+    assert "oxygen" not in current
+    assert "clearance_height" not in current
 
 
 def test_parse_measurements() -> None:
@@ -411,3 +479,66 @@ async def test_germany_updates_every_15_minutes(
     await _setup(hass, entry)
     assert entry.runtime_data.update_interval == timedelta(minutes=15)
     assert not entry.runtime_data.supports_redetect
+
+
+async def test_extra_measurements_come_from_the_same_request(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    item = station_json()
+    item["timeseries"] = [*item["timeseries"], *EXTRA_SERIES_JSON[1:]]
+    _mock_api(aioclient_mock, station=item)
+    extras = ["water_temperature", "air_temperature", "oxygen", "ph", "water_speed"]
+    entry = _entry(
+        hass,
+        available_sensors=["0001", "discharge", *extras, "clearance_height"],
+    )
+    await _setup(hass, entry)
+
+    # Water temperature, oxygen and pH are on by default
+    assert hass.states.get("sensor.koln_water_temperature").state == "4.7"
+    assert hass.states.get("sensor.koln_oxygen").state == "9.4"
+    assert hass.states.get("sensor.koln_ph").state == "8.1"
+    # The rest are disabled until the user wants them
+    for key in ("air_temperature", "water_speed", "clearance_height"):
+        entity_id = entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{DOMAIN}_de_{NUMBER}_{key}"
+        )
+        assert entity_id, key
+        assert (
+            entity_registry.async_get(entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
+        )
+    data = entry.runtime_data.data
+    assert data["air_temperature"] == 11.2
+    assert data["clearance_height"] == 8.3
+    # No extra request: the station, then the level history
+    assert aioclient_mock.call_count == 2
+
+
+async def test_station_without_extras_has_no_extra_sensors(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_api(aioclient_mock)
+    await _setup(hass, _entry(hass))
+    assert hass.states.get("sensor.koln_water_temperature") is None
+
+
+async def test_extras_are_kept_and_flagged_stale_through_an_outage(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now
+) -> None:
+    _mock_api(aioclient_mock)
+    entry = _entry(hass, available_sensors=["0001", "discharge", "water_temperature"])
+    await _setup(hass, entry)
+    assert hass.states.get("sensor.koln_water_temperature").state == "4.7"
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(STATION_URL, exc=aiohttp.ClientError("down"))
+    aioclient_mock.get(LEVELS_URL, exc=aiohttp.ClientError("down"))
+    frozen_now.tick(timedelta(hours=4))
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    temperature = hass.states.get("sensor.koln_water_temperature")
+    assert temperature.state == "4.7"
+    assert temperature.attributes["stale"] is True

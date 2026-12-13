@@ -26,6 +26,17 @@ TIMEOUT = aiohttp.ClientTimeout(total=30)
 LEVEL_SERIES = "W"
 FLOW_SERIES = "Q"
 # The gauge marks kept in the config entry, by PEGELONLINE's short name. See thresholds.py.
+# Extra measurements a gauge may have, by PEGELONLINE's short name: the sensor key, the unit
+# the series must have (None for pH, which has none), and the factor to the sensor's unit.
+# Only these are read; a series in another unit is left out rather than shown wrongly.
+EXTRA_SERIES: dict[str, tuple[str, str | None, float]] = {
+    "WT": ("water_temperature", "°C", 1.0),
+    "LT": ("air_temperature", "°C", 1.0),
+    "O2": ("oxygen", "mg/l", 1.0),
+    "PH": ("ph", None, 1.0),
+    "VA": ("water_speed", "m/s", 1.0),
+    "DFH": ("clearance_height", "cm", 0.01),
+}
 GAUGE_MARKS = {"MHW": "mhw", "M_I": "m_i", "M_II": "m_ii", "HSW": "hsw", "HHW": "hhw"}
 # Query that makes the station list carry each station's series, and their latest values
 _FULL = {
@@ -71,6 +82,13 @@ def _latest(series: dict[str, Any] | None, factor: float = 1.0) -> Reading | Non
     return Reading(time.astimezone(UTC), round(value * factor, 3))
 
 
+def _extra_unit_ok(series: dict[str, Any] | None, unit: str | None) -> bool:
+    """Whether an extra series is there in the unit its sensor expects. pH has no unit."""
+    if series is None:
+        return False
+    return unit is None or series.get("unit") == unit
+
+
 def parse_gauge_marks(series: dict[str, Any]) -> dict[str, float]:
     """A level series' characteristic values that set thresholds, in metres by name."""
     marks: dict[str, float] = {}
@@ -110,6 +128,12 @@ def parse_station(item: object) -> dict[str, Any] | None:
         "agency": str(item.get("agency") or "").strip(),
         "has_flow": flow is not None and flow.get("unit") == "m³/s",
         "reporting": _latest(level) is not None,
+        # Sensor keys of the extra measurements this gauge has, in a fixed order
+        "extras": [
+            key
+            for code, (key, unit, _) in EXTRA_SERIES.items()
+            if _extra_unit_ok(_series(item, code), unit)
+        ],
         "gauge_marks": parse_gauge_marks(level),
     }
 
@@ -121,7 +145,11 @@ def parse_stations(payload: object) -> list[dict[str, Any]]:
 
 
 def parse_current(payload: object) -> dict[str, Reading]:
-    """A station's newest readings: "W" in metres and "Q" in m³/s, for those it has."""
+    """A station's newest readings by short name, for those it has.
+
+    "W" is in metres and "Q" in m³/s. Each extra measurement is under its sensor key (see
+    EXTRA_SERIES), in the sensor's unit.
+    """
     current: dict[str, Reading] = {}
     if not isinstance(payload, dict):
         return current
@@ -129,6 +157,10 @@ def parse_current(payload: object) -> dict[str, Reading]:
         current[LEVEL_SERIES] = reading
     if reading := _latest(_series(payload, FLOW_SERIES)):
         current[FLOW_SERIES] = reading
+    for code, (key, unit, factor) in EXTRA_SERIES.items():
+        series = _series(payload, code)
+        if _extra_unit_ok(series, unit) and (reading := _latest(series, factor)):
+            current[key] = reading
     return current
 
 
@@ -180,7 +212,7 @@ class PegelonlineApi:
         return station
 
     async def current(self, number: str) -> dict[str, Reading]:
-        """A station's newest water level (metres) and flow (m³/s)."""
+        """A station's newest water level (metres), flow (m³/s) and extra measurements."""
         params = {"includeTimeseries": "true", "includeCurrentMeasurement": "true"}
         payload = await self._get_json(PEGELONLINE_STATION_URL.format(station=number), params)
         return parse_current(payload)

@@ -890,7 +890,8 @@ async def test_germany_flow_creates_an_entry(
     assert result["title"] == "Köln"
     data = result["data"]
     assert data["source"] == "pegelonline"
-    assert data["available_sensors"] == ["0001", "discharge"]
+    # The test station also has a water temperature series
+    assert data["available_sensors"] == ["0001", "discharge", "water_temperature"]
     assert data["station_info"]["levels"]["m_i"] == 6.2
     assert data["station_info"]["details"] == {
         "river": "Rhein",
@@ -1010,6 +1011,28 @@ async def test_poland_flow_without_flow(
     await hass.config_entries.flow.async_configure(flow_id, PRZEWOZNIKI)
     result = await hass.config_entries.flow.async_configure(flow_id, {"station": PL_REF})
     assert result["data"]["available_sensors"] == ["0001"]
+
+
+async def test_poland_flow_adds_the_extra_measurements_the_station_has(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    item = pl_station_json(
+        temperatura_wody="4.5",
+        temperatura_wody_data_pomiaru="2026-10-19 18:10:00",
+        zjawisko_lodowe="0",
+        zjawisko_lodowe_data_pomiaru="2026-10-19 08:00:00",
+    )
+    aioclient_mock.get(IMGW_BASE_URL, json=[item])
+    aioclient_mock.get(IMGW_STATION_URL.format(station=PL_REF), json=[item])
+    flow_id = await _start_country(hass, "poland")
+    await hass.config_entries.flow.async_configure(flow_id, PRZEWOZNIKI)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": PL_REF})
+    assert result["data"]["available_sensors"] == [
+        "0001",
+        "discharge",
+        "water_temperature",
+        "ice_cover",
+    ]
 
 
 async def test_poland_flow_nothing_nearby(

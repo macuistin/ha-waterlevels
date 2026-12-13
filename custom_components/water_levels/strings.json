@@ -257,6 +257,36 @@
       "discharge": {
         "name": "Discharge"
       },
+      "water_temperature": {
+        "name": "Water Temperature"
+      },
+      "air_temperature": {
+        "name": "Air Temperature"
+      },
+      "oxygen": {
+        "name": "Oxygen"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Water Speed"
+      },
+      "clearance_height": {
+        "name": "Clearance Height"
+      },
+      "ice_cover": {
+        "name": "Ice Cover"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Submerged Vegetation Cover"
+      },
+      "floating_vegetation_cover": {
+        "name": "Floating Vegetation Cover"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Emergent Vegetation Cover"
+      },
       "flow_percentile": {
         "name": "Flow Percentile"
       },
