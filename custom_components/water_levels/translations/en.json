@@ -8,6 +8,9 @@
           "ireland": "Ireland",
           "england": "England",
           "scotland": "Scotland",
+          "germany": "Germany",
+          "poland": "Poland",
+          "canada": "Canada",
           "anywhere": "Search all countries"
         }
       },
@@ -110,19 +113,79 @@
           "station": "The gauge station to add. Each station becomes its own device."
         }
       },
-      "anywhere": {
-        "title": "Find stations anywhere",
-        "description": "Choose a location and search radius to look for stations in Ireland, England and Scotland at once. It starts at your home location. Please note: SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15.",
+      "canada": {
+        "title": "Find stations in Canada",
+        "description": "Choose a location and search radius to look for river gauges run by Environment and Climate Change Canada. It starts at your home location. Data Source: Environment and Climate Change Canada.",
         "data": {
           "location": "Location"
         },
         "data_description": {
-          "location": "Drag the pin or change the circle to search a different area. All three countries are searched, so a border isn't a problem."
+          "location": "Drag the pin or change the circle to search a different area."
+        }
+      },
+      "canada_station": {
+        "title": "Choose a station",
+        "description": "Gauge stations in that area that have reported a water level in the last few hours, closest first. Stations you have already added are not listed.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "The gauge station to add. Each station becomes its own device."
+        }
+      },
+      "germany": {
+        "title": "Find stations in Germany",
+        "description": "Choose a location and search radius to look for river gauges of the German federal waterways authority (WSV), published on PEGELONLINE. It starts at your home location.",
+        "data": {
+          "location": "Location"
+        },
+        "data_description": {
+          "location": "Drag the pin or change the circle to search a different area."
+        }
+      },
+      "germany_station": {
+        "title": "Choose a station",
+        "description": "PEGELONLINE gauge stations in that area, closest first. Stations you have already added are not listed.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "The gauge station to add. Each station becomes its own device."
+        }
+      },
+      "poland": {
+        "title": "Find stations in Poland",
+        "description": "Choose a location and search radius to look for river gauges of the Polish Institute of Meteorology and Water Management (IMGW-PIB). It starts at your home location.",
+        "data": {
+          "location": "Location"
+        },
+        "data_description": {
+          "location": "Drag the pin or change the circle to search a different area."
+        }
+      },
+      "poland_station": {
+        "title": "Choose a station",
+        "description": "IMGW-PIB gauge stations in that area, closest first. Stations you have already added are not listed.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "The gauge station to add. Each station becomes its own device."
+        }
+      },
+      "anywhere": {
+        "title": "Find stations anywhere",
+        "description": "Choose a location and search radius to look for stations in Ireland, England, Scotland, Germany and Poland at once. It starts at your home location. Please note: SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15.",
+        "data": {
+          "location": "Location"
+        },
+        "data_description": {
+          "location": "Drag the pin or change the circle to search a different area. All five countries are searched, so a border isn't a problem."
         }
       },
       "anywhere_station": {
         "title": "Choose a station",
-        "description": "Gauge stations in Ireland, England and Scotland in that area, closest first, each with its country. Stations you have already added are not listed. Scottish stations update every 30 minutes because of SEPA's daily data limit.",
+        "description": "Gauge stations in Ireland, England, Scotland, Germany and Poland in that area, closest first, each with its country. Stations you have already added are not listed. Scottish stations update every 30 minutes because of SEPA's daily data limit.",
         "data": {
           "station": "Station"
         },
@@ -143,7 +206,15 @@
       "england_station_silent": "No recent reading was found for that station. Its gauge may be out of service, so try another.",
       "scotland_unreachable": "Could not reach SEPA's time series service. Check your internet connection and try again. SEPA limits anonymous requests each day, so it may also have reached its limit.",
       "scotland_station_not_found": "No water level data was found for that station.",
-      "anywhere_unreachable": "Could not reach any of the three countries' services. Check your internet connection and try again."
+      "germany_unreachable": "Could not reach PEGELONLINE. Check your internet connection and try again.",
+      "germany_station_not_found": "No water level data was found for that station.",
+      "germany_station_silent": "No recent reading was found for that station. Its gauge may be out of service, so try another.",
+      "poland_unreachable": "Could not reach IMGW-PIB's public data service. Check your internet connection and try again.",
+      "poland_station_not_found": "No water level data was found for that station.",
+      "poland_station_silent": "No recent reading was found for that station. Its gauge may be out of service, so try another.",
+      "anywhere_unreachable": "Could not reach any of the countries' services. Check your internet connection and try again.",
+      "canada_unreachable": "Could not reach Environment and Climate Change Canada's hydrometric service. Check your internet connection and try again.",
+      "canada_station_not_found": "No recent water level reading was found for that station. Its gauge may be out of service, so try another."
     },
     "abort": {
       "already_configured": "This station is already configured.",
@@ -154,7 +225,7 @@
     "step": {
       "init": {
         "title": "Station options",
-        "description": "Stations in Ireland and England update about every 15 minutes, and their publishers ask that they aren't polled more often than that. Stations in Scotland update every 30 minutes, to stay within SEPA's daily limit.",
+        "description": "Stations in Ireland, England, Germany and Poland update about every 15 minutes, and their publishers ask that they aren't polled more often than that. Stations in Scotland update every 30 minutes, to stay within SEPA's daily limit.",
         "data": {
           "scan_interval": "Update interval",
           "stale_hours": "Mark data as stale after",
@@ -209,6 +280,36 @@
       "discharge": {
         "name": "Discharge"
       },
+      "water_temperature": {
+        "name": "Water Temperature"
+      },
+      "air_temperature": {
+        "name": "Air Temperature"
+      },
+      "oxygen": {
+        "name": "Oxygen"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Water Speed"
+      },
+      "clearance_height": {
+        "name": "Clearance Height"
+      },
+      "ice_cover": {
+        "name": "Ice Cover"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Submerged Vegetation Cover"
+      },
+      "floating_vegetation_cover": {
+        "name": "Floating Vegetation Cover"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Emergent Vegetation Cover"
+      },
       "flow_percentile": {
         "name": "Flow Percentile"
       },
@@ -250,7 +351,8 @@
           "alarm_levels": "Alarm levels",
           "history": "Station history",
           "fallback": "Fallback values",
-          "stage_scale": "Stage scale"
+          "stage_scale": "Stage scale",
+          "gauge_marks": "Gauge marks"
         },
         "state_attributes": {
           "exceeded_1_percent_level_m": {
@@ -270,6 +372,27 @@
           },
           "default_serious_level_m": {
             "name": "Default serious level"
+          },
+          "warning_level_m": {
+            "name": "Warning level"
+          },
+          "alarm_level_m": {
+            "name": "Alarm level"
+          },
+          "mean_high_water_level_m": {
+            "name": "Mean high water level"
+          },
+          "mark_i_level_m": {
+            "name": "Mark I level"
+          },
+          "mark_ii_level_m": {
+            "name": "Mark II level"
+          },
+          "highest_navigable_level_m": {
+            "name": "Highest navigable level"
+          },
+          "highest_recorded_level_m": {
+            "name": "Highest recorded level"
           }
         }
       }
