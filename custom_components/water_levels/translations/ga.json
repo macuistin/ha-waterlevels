@@ -180,7 +180,8 @@
       "scotland_station_not_found": "Ní bhfuarthas aon sonraí leibhéal uisce don stáisiún sin.",
       "anywhere_unreachable": "Níorbh fhéidir teacht ar aon cheann de sheirbhísí na dtrí thír. Seiceáil do cheangal idirlín agus bain triail eile as.",
       "country_unreachable": "Níorbh fhéidir foinse sonraí na tíre a shroicheadh. Seiceáil do cheangal idirlín agus bain triail eile as.",
-      "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad."
+      "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad.",
+      "station_no_data": "Níor aimsíodh léamh le déanaí don stáisiún sin. B'fhéidir go bhfuil a thomhaiseoir as seirbhís, mar sin roghnaigh ceann eile."
     },
     "abort": {
       "already_configured": "Tá an stáisiún seo cumraithe cheana.",
@@ -405,7 +406,8 @@
       },
       "error": {
         "country_unreachable": "Níorbh fhéidir foinse sonraí na tíre a shroicheadh. Seiceáil do cheangal idirlín agus bain triail eile as.",
-        "no_nearby_stations": "Níor aimsíodh aon stáisiún nár chuir tú leis cheana sa cheantar sin. Bain triail as ga níos mó."
+        "no_nearby_stations": "Níor aimsíodh aon stáisiún nár chuir tú leis cheana sa cheantar sin. Bain triail as ga níos mó.",
+        "station_no_data": "Níor aimsíodh léamh le déanaí don stáisiún sin. B'fhéidir go bhfuil a thomhaiseoir as seirbhís, mar sin roghnaigh ceann eile."
       }
     }
   }

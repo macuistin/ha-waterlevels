@@ -1010,3 +1010,53 @@ async def test_only_a_country_entry_has_an_add_station_button(hass: HomeAssistan
     flow = WaterlevelConfigFlow
     assert set(flow.async_get_supported_subentry_types(country_entry(hass))) == {"station"}
     assert flow.async_get_supported_subentry_types(_entry(hass)) == {}
+
+
+@pytest.mark.usefixtures("fake_country")
+@pytest.mark.parametrize(
+    ("no_data", "down", "error"),
+    [(True, False, "station_no_data"), (False, True, "country_unreachable")],
+)
+async def test_a_station_that_cannot_be_read_stays_on_the_step(
+    hass: HomeAssistant, no_data: bool, down: bool, error: str
+) -> None:
+    flow_id = await _start_fakeland_search(hass)
+    await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    FakeProvider.no_data = {"A1"} if no_data else set()
+    FakeProvider.down = down
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["A1"]})
+    assert result["step_id"] == "country_stations"
+    assert result["errors"] == {"base": error}
+
+
+@pytest.mark.usefixtures("fake_country")
+@pytest.mark.parametrize(
+    ("no_data", "down", "error"),
+    [(True, False, "station_no_data"), (False, True, "country_unreachable")],
+)
+async def test_add_station_for_a_station_that_cannot_be_read(
+    hass: HomeAssistant, no_data: bool, down: bool, error: str
+) -> None:
+    entry = country_entry(hass)
+    flow_id = await _start_add_station(hass, entry)
+    await hass.config_entries.subentries.async_configure(flow_id, FAKELAND)
+    FakeProvider.no_data = {"A1"} if no_data else set()
+    FakeProvider.down = down
+    result = await hass.config_entries.subentries.async_configure(flow_id, {"station": "A1"})
+    assert result["step_id"] == "station"
+    assert result["errors"] == {"base": error}
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_anywhere_station_that_cannot_be_read_stays_on_the_step(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get("https://waterlevel.ie/geojson/latest/", json={"features": []})
+    aioclient_mock.get(EA_STATIONS_URL, json={"items": []})
+    aioclient_mock.get(sepa_url("getStationList"), json=[["station_no"]])
+    flow_id = await _start_anywhere(hass)
+    await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    FakeProvider.no_data = {"A1"}
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": "fake:A1"})
+    assert result["step_id"] == "anywhere_station"
+    assert result["errors"] == {"base": "station_no_data"}

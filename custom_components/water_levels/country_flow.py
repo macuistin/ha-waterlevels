@@ -21,7 +21,7 @@ try:
 except ImportError:  # pragma: no cover - Home Assistant before 2026.10
     import voluptuous as vol  # type: ignore[no-redef]
 
-from .api import WaterlevelError
+from .api import StationNotFound, WaterlevelError
 from .const import CONF_SOURCE, CONF_STATION, DOMAIN
 from .country import COUNTRY_PROVIDERS, CountryProvider, Found, station_subentries
 from .search import location_schema, search_country, station_label, station_unique_id
@@ -79,14 +79,23 @@ class StationSubentryFlow(ConfigSubentryFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
         """Pick one of the stations found, closest first."""
+        errors: dict[str, str] = {}
         provider = self._provider()
         if user_input is not None:
             found = self._found[user_input[CONF_STATION]]
-            return self.async_create_entry(
-                title=f"{found.name}, {found.river}" if found.river else found.name,
-                data=provider.subentry_data(found),
-                unique_id=station_unique_id(provider.source, found.ref),
-            )
+            try:
+                data = await provider.async_subentry_data(found)
+            except StationNotFound:
+                errors["base"] = "station_no_data"
+            except WaterlevelError as err:
+                _LOGGER.warning("Failed to read %s station %s: %s", provider.source, found.ref, err)
+                errors["base"] = "country_unreachable"
+            else:
+                return self.async_create_entry(
+                    title=f"{found.name}, {found.river}" if found.river else found.name,
+                    data=data,
+                    unique_id=station_unique_id(provider.source, found.ref),
+                )
         return self.async_show_form(
             step_id="station",
             data_schema=vol.Schema(
@@ -102,5 +111,6 @@ class StationSubentryFlow(ConfigSubentryFlow):
                     ),
                 }
             ),
+            errors=errors,
             description_placeholders={"country": provider.country_name},
         )

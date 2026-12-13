@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.water_levels.api import Reading, WaterlevelError
+from custom_components.water_levels.api import Reading, StationNotFound, WaterlevelError
 from custom_components.water_levels.const import (
     CONF_AVAILABLE_SENSORS,
     CONF_ENTRY_KIND,
@@ -76,6 +76,8 @@ class FakeProvider(CountryProvider):
     coordinator_class = FakeCoordinator
     # Set by a test to make the country's source fail
     down: ClassVar[bool] = False
+    # Stations the fake source has nothing to read for
+    no_data: ClassVar[set[str]] = set()
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(hass)
@@ -86,7 +88,11 @@ class FakeProvider(CountryProvider):
             raise WaterlevelError("Fakeland is down")
         return list(STATIONS.values())
 
-    def subentry_data(self, found: Found) -> dict[str, Any]:
+    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+        if found.ref in self.no_data:
+            raise StationNotFound(found.ref)
+        if self.down:
+            raise WaterlevelError("Fakeland is down")
         return station_data(found)
 
 
@@ -96,6 +102,7 @@ def fake_country() -> Generator[None]:
     COUNTRY_PROVIDERS["fake"] = FakeProvider
     levels = dict(LEVELS)
     FakeProvider.down = False
+    FakeProvider.no_data = set()
     yield
     LEVELS.clear()
     LEVELS.update(levels)

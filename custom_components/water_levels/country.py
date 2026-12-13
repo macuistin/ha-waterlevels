@@ -124,8 +124,13 @@ class CountryProvider:
         """
         raise NotImplementedError
 
-    def subentry_data(self, found: Found) -> dict[str, Any]:
-        """What a station's subentry stores, from a search result."""
+    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+        """What a station's subentry stores, from a search result.
+
+        A country can look the station up here to learn which sensors it has. Raises
+        StationNotFound when the station has nothing to read, and WaterlevelError if the
+        source can't be read.
+        """
         raise NotImplementedError
 
     def create_coordinator(
