@@ -90,8 +90,8 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   Agency asks for one shared latest-readings call every 15 minutes, not one per station. SEPA
   allows a daily credit allowance per IP address, so its stations update every 30 minutes
   (the default and the options' minimum) and the setup steps warn about the limit. ECCC
-  publishes no rate limit and was not reachable when its provider was written, so its stations
-  update every 15 minutes, one request each; confirm against the live API before relaxing that.
+  publishes no rate limit (checked against the live API on 2026-12-13: no rate-limit headers),
+  so its stations update every 15 minutes, one request each.
 - The config flow tests the station before it creates an entry, and the entry's unique id is
   the station, so a station can't be added twice. Setup raises `ConfigEntryNotReady` when the
   station can't be read at all.
