@@ -461,11 +461,13 @@ What each release changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## Contributing
+## Suggest a source or feature
 
-Please open an issue rather than a pull request: the maintainer makes the changes. Do you know a river or water level data source we don't cover yet? [Suggest a data source](https://github.com/macuistin/ha-waterlevels/issues/new?template=new-data-source.yml), or [request a feature](https://github.com/macuistin/ha-waterlevels/issues/new?template=feature-request.yml). Other reports go on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
+Do you know a river or water level data source we don't cover yet? [Suggest a data source](https://github.com/macuistin/ha-waterlevels/issues/new?template=new-data-source.yml), or [request a feature](https://github.com/macuistin/ha-waterlevels/issues/new?template=feature-request.yml). Other reports go on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
-The maintainer runs the same checks as CI before each change:
+## Development
+
+The checks CI runs:
 
 ```bash
 pip install -r requirements_test.txt

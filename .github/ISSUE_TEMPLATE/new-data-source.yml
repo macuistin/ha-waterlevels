@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for pointing us to a source. Water Levels is unofficial, so we can only use data that its publisher makes openly available. A partial answer is fine. Please open an issue only: pull requests are not accepted.
+        Thanks for pointing us to a source. Water Levels is unofficial, so we can only use data that its publisher makes openly available. A partial answer is fine.
   - type: input
     id: region
     attributes:

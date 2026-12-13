@@ -5,7 +5,7 @@ labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
-      value: Please open an issue only. Pull requests are not accepted.
+      value: Thanks for the suggestion.
   - type: textarea
     id: problem
     attributes:
