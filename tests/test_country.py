@@ -37,9 +37,10 @@ from .fake_country import (
 pytestmark = pytest.mark.usefixtures("fake_country")
 
 
-def _device(registry, identifiers):
+def _device(hass, entry, identifiers):
     """Find a device by identifier, on every supported Home Assistant version."""
-    return next((d for d in registry.devices.values() if identifiers <= d.identifiers), None)
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    return next((d for d in devices if identifiers <= d.identifiers), None)
 
 
 async def _setup(hass: HomeAssistant, *stations: str):
@@ -73,15 +74,14 @@ async def test_stations_share_one_provider(hass: HomeAssistant) -> None:
 
 async def test_each_station_is_a_device_under_the_country(hass: HomeAssistant) -> None:
     entry = await _setup(hass, "A1", "B2")
-    devices = dr.async_get(hass)
 
-    country = _device(devices, {(DOMAIN, country_device_key("fake"))})
+    country = _device(hass, entry, {(DOMAIN, country_device_key("fake"))})
     assert country is not None
     assert country.name == "Fakeland"
     assert country.manufacturer == "Fakeland Water Agency"
     assert country.entry_type is dr.DeviceEntryType.SERVICE
 
-    station = _device(devices, {(DOMAIN, "fake_A1")})
+    station = _device(hass, entry, {(DOMAIN, "fake_A1")})
     assert station is not None
     assert station.name == "Upper Weir"
     assert station.via_device_id == country.id
@@ -178,7 +178,7 @@ async def test_adding_a_station_adds_its_device_and_entities(hass: HomeAssistant
 
     assert entry.state is ConfigEntryState.LOADED
     assert hass.states.get("sensor.lower_bridge_water_level").state == "0.5"
-    assert _device(dr.async_get(hass), {(DOMAIN, "fake_B2")}) is not None
+    assert _device(hass, entry, {(DOMAIN, "fake_B2")}) is not None
 
 
 async def test_removing_a_station_removes_its_device_and_entities(hass: HomeAssistant) -> None:
@@ -189,10 +189,10 @@ async def test_removing_a_station_removes_its_device_and_entities(hass: HomeAssi
     await hass.async_block_till_done()
 
     assert hass.states.get("sensor.lower_bridge_water_level") is None
-    assert _device(dr.async_get(hass), {(DOMAIN, "fake_B2")}) is None
+    assert _device(hass, entry, {(DOMAIN, "fake_B2")}) is None
     # The other station and the country stay
     assert hass.states.get("sensor.upper_weir_water_level").state == "1.25"
-    assert _device(dr.async_get(hass), {(DOMAIN, "country_fake")}) is not None
+    assert _device(hass, entry, {(DOMAIN, "country_fake")}) is not None
 
 
 async def test_options_are_the_countrys_and_apply_to_every_station(hass: HomeAssistant) -> None:
