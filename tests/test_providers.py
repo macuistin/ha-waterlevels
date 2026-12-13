@@ -10,11 +10,15 @@ from custom_components.water_levels import sensor
 from custom_components.water_levels.const import (
     SEPA_SCAN_INTERVAL,
     SOURCE_EA,
+    SOURCE_IMGW,
     SOURCE_OPW,
+    SOURCE_PEGELONLINE,
     SOURCE_SEPA,
 )
 from custom_components.water_levels.coordinator import StationCoordinator, WaterlevelCoordinator
 from custom_components.water_levels.ea_coordinator import EnvironmentAgencyCoordinator
+from custom_components.water_levels.imgw_coordinator import ImgwCoordinator
+from custom_components.water_levels.pegelonline_coordinator import PegelonlineCoordinator
 from custom_components.water_levels.providers import PROVIDERS, provider_for
 from custom_components.water_levels.sepa_coordinator import SepaCoordinator
 
@@ -23,7 +27,9 @@ def test_each_source_has_its_own_provider() -> None:
     assert provider_for(SOURCE_OPW) is WaterlevelCoordinator
     assert provider_for(SOURCE_EA) is EnvironmentAgencyCoordinator
     assert provider_for(SOURCE_SEPA) is SepaCoordinator
-    assert set(PROVIDERS) == {SOURCE_OPW, SOURCE_EA, SOURCE_SEPA}
+    assert provider_for(SOURCE_PEGELONLINE) is PegelonlineCoordinator
+    assert provider_for(SOURCE_IMGW) is ImgwCoordinator
+    assert set(PROVIDERS) == {SOURCE_OPW, SOURCE_EA, SOURCE_SEPA, SOURCE_PEGELONLINE, SOURCE_IMGW}
 
 
 def test_an_entry_with_no_source_is_ireland() -> None:

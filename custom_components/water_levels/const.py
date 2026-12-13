@@ -1,4 +1,4 @@
-"""Constants for the Waterlevel.ie integration."""
+"""Constants for the Water Levels integration."""
 
 DOMAIN = "water_levels"
 
@@ -115,3 +115,25 @@ SEPA_BASE_URL = "https://timeseries.sepa.org.uk/KiWIS/KiWIS"
 SEPA_STATION_PAGE_URL = "https://waterlevels.sepa.org.uk/Station/{station}"
 # Sent with every request: the KiWIS service, as JSON
 SEPA_PARAMS = {"service": "kisters", "type": "queryServices", "datasource": "0", "format": "json"}
+
+# PEGELONLINE (Germany, the federal waterways authority WSV): stations by their Pegelnummer
+SOURCE_PEGELONLINE = "pegelonline"
+PEGELONLINE_BASE_URL = "https://www.pegelonline.wsv.de/webservices/rest-api/v2"
+PEGELONLINE_STATIONS_URL = f"{PEGELONLINE_BASE_URL}/stations.json"
+PEGELONLINE_STATION_URL = f"{PEGELONLINE_BASE_URL}/stations/{{station}}.json"
+PEGELONLINE_MEASUREMENTS_URL = (
+    f"{PEGELONLINE_BASE_URL}/stations/{{station}}/{{series}}/measurements.json"
+)
+# The station's page on PEGELONLINE, by its Pegelnummer
+PEGELONLINE_STATION_PAGE_URL = "https://www.pegelonline.wsv.de/gast/stammdaten?pegelnr={station}"
+
+# IMGW-PIB (Poland): stations by their id_stacji
+SOURCE_IMGW = "imgw"
+IMGW_BASE_URL = "https://danepubliczne.imgw.pl/api/data/hydro"
+IMGW_STATION_URL = f"{IMGW_BASE_URL}/id/{{station}}"
+IMGW_STATION_PAGE_URL = "https://hydro.imgw.pl/#/station/hydro/{station}"
+# IMGW's terms of use require this wording wherever its data is shown
+IMGW_ATTRIBUTION = (
+    "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – "  # noqa: RUF001
+    "Państwowy Instytut Badawczy"
+)

@@ -20,9 +20,18 @@ from custom_components.water_levels.const import (
     EA_STATION_URL,
     EA_STATIONS_URL,
     GEOJSON_URL,
+    IMGW_BASE_URL,
+    IMGW_STATION_URL,
+    PEGELONLINE_STATIONS_URL,
 )
 
 from .test_england import LEVEL, MEASURES, SCALE, _entry, _reading, station_json
+from .test_germany import (
+    NUMBER as DE_NUMBER,
+    STATION_URL as DE_STATION_URL,
+    station_json as de_station_json,
+)
+from .test_poland import REF as PL_REF, station_json as pl_station_json
 from .test_sepa import LOCATION as SEPA_LOCATION, STATIONS as SEPA_STATIONS, _url as sepa_url
 
 pytestmark = pytest.mark.usefixtures("mock_setup_entry")
@@ -84,7 +93,14 @@ async def test_menu(hass: HomeAssistant) -> None:
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["ireland", "england", "scotland", "anywhere"]
+    assert result["menu_options"] == [
+        "ireland",
+        "england",
+        "scotland",
+        "germany",
+        "poland",
+        "anywhere",
+    ]
 
 
 async def test_ireland_offers_the_ways_to_find_a_station(hass: HomeAssistant) -> None:
@@ -656,16 +672,19 @@ async def test_scotland_station_errors_stay_on_the_step(
     assert result["errors"] == errors
 
 
-# --- Anywhere: all three countries from one location -------------------------------------
+# --- Anywhere: every country from one location -------------------------------------
 
-# The middle of the Irish Sea, with a radius that reaches stations in all three countries
-EVERYWHERE = {CONF_LOCATION: {"latitude": 53.5, "longitude": -4.5, CONF_RADIUS: 800000}}
+# The middle of the Irish Sea, with a radius that reaches stations in every country: the
+# German and Polish test stations are far away, so they are placed by the mocks below
+EVERYWHERE = {CONF_LOCATION: {"latitude": 53.5, "longitude": -4.5, CONF_RADIUS: 2000000}}
 
 
 def _mock_all_countries(aioclient_mock: AiohttpClientMocker) -> None:
     aioclient_mock.get("https://waterlevel.ie/geojson/latest/", json=LATEST_STATIONS)
     aioclient_mock.get(EA_STATIONS_URL, json={"items": [station_json()]})
     aioclient_mock.get(sepa_url("getStationList"), json=SEPA_STATIONS)
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[de_station_json()])
+    aioclient_mock.get(IMGW_BASE_URL, json=[pl_station_json()])
 
 
 async def _start_anywhere(hass: HomeAssistant) -> str:
@@ -688,12 +707,20 @@ async def test_anywhere_lists_every_country_closest_first(
     assert result["step_id"] == "anywhere_station"
     options = result["data_schema"].schema["station"].config["options"]
     values = [option["value"] for option in options]
-    assert {value.split(":")[0] for value in values} == {"opw", "ea", "sepa"}
+    assert {value.split(":")[0] for value in values} == {
+        "opw",
+        "ea",
+        "sepa",
+        "pegelonline",
+        "imgw",
+    }
     # Each label names its country
     labels = {option["value"].split(":")[0]: option["label"] for option in options}
     assert labels["opw"].endswith("Ireland")
     assert labels["ea"].endswith("England")
     assert labels["sepa"].endswith("Scotland")
+    assert labels["pegelonline"].endswith("Germany")
+    assert labels["imgw"].endswith("Poland")
     # Closest first
     distances = [float(option["label"].split(", ")[-2].removesuffix(" km")) for option in options]
     assert distances == sorted(distances)
@@ -748,10 +775,12 @@ async def test_anywhere_skips_a_country_that_is_down(
     aioclient_mock.get("https://waterlevel.ie/geojson/latest/", exc=aiohttp.ClientError("down"))
     aioclient_mock.get(EA_STATIONS_URL, json={"items": [station_json()]})
     aioclient_mock.get(sepa_url("getStationList"), json=SEPA_STATIONS)
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[de_station_json()])
+    aioclient_mock.get(IMGW_BASE_URL, exc=aiohttp.ClientError("down"))
     flow_id = await _start_anywhere(hass)
     result = await hass.config_entries.flow.async_configure(flow_id, EVERYWHERE)
     options = result["data_schema"].schema["station"].config["options"]
-    assert {option["value"].split(":")[0] for option in options} == {"ea", "sepa"}
+    assert {option["value"].split(":")[0] for option in options} == {"ea", "sepa", "pegelonline"}
 
 
 async def test_anywhere_all_countries_down(
@@ -760,6 +789,8 @@ async def test_anywhere_all_countries_down(
     aioclient_mock.get("https://waterlevel.ie/geojson/latest/", exc=aiohttp.ClientError("down"))
     aioclient_mock.get(EA_STATIONS_URL, exc=aiohttp.ClientError("down"))
     aioclient_mock.get(sepa_url("getStationList"), exc=aiohttp.ClientError("down"))
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, exc=aiohttp.ClientError("down"))
+    aioclient_mock.get(IMGW_BASE_URL, exc=aiohttp.ClientError("down"))
     flow_id = await _start_anywhere(hass)
     result = await hass.config_entries.flow.async_configure(flow_id, EVERYWHERE)
     assert result["step_id"] == "anywhere"
@@ -798,3 +829,227 @@ async def test_anywhere_station_errors_stay_on_the_step(
     result = await hass.config_entries.flow.async_configure(flow_id, {"station": "ea:3400TH"})
     assert result["step_id"] == "anywhere_station"
     assert result["errors"] == {"station": "england_station_not_found"}
+
+
+async def test_anywhere_creates_a_german_entry(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_all_countries(aioclient_mock)
+    aioclient_mock.get(DE_STATION_URL, json=de_station_json())
+    flow_id = await _start_anywhere(hass)
+    await hass.config_entries.flow.async_configure(flow_id, EVERYWHERE)
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"station": f"pegelonline:{DE_NUMBER}"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["source"] == "pegelonline"
+
+
+async def test_anywhere_creates_a_polish_entry(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_all_countries(aioclient_mock)
+    aioclient_mock.get(IMGW_STATION_URL.format(station=PL_REF), json=[pl_station_json()])
+    flow_id = await _start_anywhere(hass)
+    await hass.config_entries.flow.async_configure(flow_id, EVERYWHERE)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": f"imgw:{PL_REF}"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["source"] == "imgw"
+
+
+# --- Germany (PEGELONLINE) -----------------------------------------------------------------
+
+COLOGNE = {CONF_LOCATION: {"latitude": 50.94, "longitude": 6.96, CONF_RADIUS: 5000}}
+
+
+async def _start_country(hass: HomeAssistant, country: str) -> str:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": country}
+    )
+    assert result["step_id"] == country
+    return result["flow_id"]
+
+
+async def test_germany_flow_creates_an_entry(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[de_station_json()])
+    aioclient_mock.get(DE_STATION_URL, json=de_station_json())
+    flow_id = await _start_country(hass, "germany")
+    result = await hass.config_entries.flow.async_configure(flow_id, COLOGNE)
+    assert result["step_id"] == "germany_station"
+    options = result["data_schema"].schema["station"].config["options"]
+    assert [o["value"] for o in options] == [DE_NUMBER]
+    assert "Rhein" in options[0]["label"]
+
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": DE_NUMBER})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Köln"
+    data = result["data"]
+    assert data["source"] == "pegelonline"
+    assert data["available_sensors"] == ["0001", "discharge"]
+    assert data["station_info"]["levels"]["m_i"] == 6.2
+    assert data["station_info"]["details"] == {
+        "river": "Rhein",
+        "agency": "STANDORT KÖLN",
+        "river_km": 688.0,
+    }
+    assert result["result"].unique_id == f"{DOMAIN}_pegelonline_{DE_NUMBER}"
+
+
+async def test_germany_flow_without_flow_or_river_km(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    item = de_station_json(km=None)
+    item["timeseries"] = [item["timeseries"][1]]
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[item])
+    aioclient_mock.get(DE_STATION_URL, json=item)
+    flow_id = await _start_country(hass, "germany")
+    await hass.config_entries.flow.async_configure(flow_id, COLOGNE)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": DE_NUMBER})
+    assert result["data"]["available_sensors"] == ["0001"]
+    assert "river_km" not in result["data"]["station_info"]["details"]
+
+
+async def test_germany_flow_skips_configured_stations(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    MockConfigEntry(domain=DOMAIN, unique_id=f"{DOMAIN}_pegelonline_{DE_NUMBER}").add_to_hass(hass)
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[de_station_json()])
+    flow_id = await _start_country(hass, "germany")
+    result = await hass.config_entries.flow.async_configure(flow_id, COLOGNE)
+    assert result["errors"] == {"base": "no_nearby_stations"}
+
+
+async def test_germany_flow_cannot_connect(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, exc=aiohttp.ClientError("down"))
+    flow_id = await _start_country(hass, "germany")
+    result = await hass.config_entries.flow.async_configure(flow_id, COLOGNE)
+    assert result["step_id"] == "germany"
+    assert result["errors"] == {"base": "germany_unreachable"}
+
+
+@pytest.mark.parametrize(
+    ("mock", "errors"),
+    [
+        ({"status": 404}, {"station": "germany_station_not_found"}),
+        ({"exc": aiohttp.ClientError("down")}, {"base": "germany_unreachable"}),
+    ],
+)
+async def test_germany_station_errors_stay_on_the_step(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    mock: dict[str, Any],
+    errors: dict[str, str],
+) -> None:
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[de_station_json()])
+    aioclient_mock.get(DE_STATION_URL, **mock)
+    flow_id = await _start_country(hass, "germany")
+    await hass.config_entries.flow.async_configure(flow_id, COLOGNE)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": DE_NUMBER})
+    assert result["step_id"] == "germany_station"
+    assert result["errors"] == errors
+
+
+async def test_germany_station_that_has_stopped_reporting_is_refused(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    silent = de_station_json()
+    silent["timeseries"][1].pop("currentMeasurement")
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[de_station_json()])
+    aioclient_mock.get(DE_STATION_URL, json=silent)
+    flow_id = await _start_country(hass, "germany")
+    await hass.config_entries.flow.async_configure(flow_id, COLOGNE)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": DE_NUMBER})
+    assert result["step_id"] == "germany_station"
+    assert result["errors"] == {"station": "germany_station_silent"}
+
+
+# --- Poland (IMGW-PIB) -----------------------------------------------------------------------
+
+PRZEWOZNIKI = {CONF_LOCATION: {"latitude": 51.53, "longitude": 14.82, CONF_RADIUS: 5000}}
+
+
+async def test_poland_flow_creates_an_entry(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    far = pl_station_json(id_stacji="2", stacja="Far away", lat="53.0", lon="20.0")
+    aioclient_mock.get(IMGW_BASE_URL, json=[pl_station_json(), far])
+    aioclient_mock.get(IMGW_STATION_URL.format(station=PL_REF), json=[pl_station_json()])
+    flow_id = await _start_country(hass, "poland")
+    result = await hass.config_entries.flow.async_configure(flow_id, PRZEWOZNIKI)
+    assert result["step_id"] == "poland_station"
+    # The station outside the radius is not listed
+    options = result["data_schema"].schema["station"].config["options"]
+    assert [o["value"] for o in options] == [PL_REF]
+    assert "Skroda" in options[0]["label"]
+
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": PL_REF})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Przewoźniki"
+    data = result["data"]
+    assert data["source"] == "imgw"
+    assert data["available_sensors"] == ["0001", "discharge"]
+    assert data["station_info"]["levels"] == {"warning": 3.0, "alarm": 3.4}
+    assert data["station_info"]["details"] == {"river": "Skroda", "voivodeship": "lubuskie"}
+    assert result["result"].unique_id == f"{DOMAIN}_imgw_{PL_REF}"
+
+
+async def test_poland_flow_without_flow(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    item = pl_station_json(przeplyw=None)
+    aioclient_mock.get(IMGW_BASE_URL, json=[item])
+    aioclient_mock.get(IMGW_STATION_URL.format(station=PL_REF), json=[item])
+    flow_id = await _start_country(hass, "poland")
+    await hass.config_entries.flow.async_configure(flow_id, PRZEWOZNIKI)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": PL_REF})
+    assert result["data"]["available_sensors"] == ["0001"]
+
+
+async def test_poland_flow_nothing_nearby(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(IMGW_BASE_URL, json=[pl_station_json()])
+    flow_id = await _start_country(hass, "poland")
+    far = {CONF_LOCATION: {"latitude": 0.0, "longitude": 0.0, CONF_RADIUS: 1000}}
+    result = await hass.config_entries.flow.async_configure(flow_id, far)
+    assert result["errors"] == {"base": "no_nearby_stations"}
+
+
+async def test_poland_flow_cannot_connect(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(IMGW_BASE_URL, exc=aiohttp.ClientError("down"))
+    flow_id = await _start_country(hass, "poland")
+    result = await hass.config_entries.flow.async_configure(flow_id, PRZEWOZNIKI)
+    assert result["step_id"] == "poland"
+    assert result["errors"] == {"base": "poland_unreachable"}
+
+
+@pytest.mark.parametrize(
+    ("mock", "errors"),
+    [
+        ({"status": 404}, {"station": "poland_station_not_found"}),
+        ({"exc": aiohttp.ClientError("down")}, {"base": "poland_unreachable"}),
+        ({"json": [pl_station_json(stan_wody=None)]}, {"station": "poland_station_silent"}),
+    ],
+)
+async def test_poland_station_errors_stay_on_the_step(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    mock: dict[str, Any],
+    errors: dict[str, str],
+) -> None:
+    aioclient_mock.get(IMGW_BASE_URL, json=[pl_station_json()])
+    aioclient_mock.get(IMGW_STATION_URL.format(station=PL_REF), **mock)
+    flow_id = await _start_country(hass, "poland")
+    await hass.config_entries.flow.async_configure(flow_id, PRZEWOZNIKI)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": PL_REF})
+    assert result["step_id"] == "poland_station"
+    assert result["errors"] == errors

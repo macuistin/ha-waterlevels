@@ -138,7 +138,18 @@ FLOOD_STAGE_DESCRIPTION = SensorEntityDescription(
 )
 
 # Where the default thresholds came from, best source first
-STATION_INFO_SOURCES = ["alarm_levels", "stage_scale", "history", "fallback"]
+STATION_INFO_SOURCES = ["alarm_levels", "stage_scale", "gauge_marks", "history", "fallback"]
+
+# Reference levels a station's source publishes, by name in the entry and attribute shown
+PUBLISHED_LEVELS = {
+    "warning": "warning_level_m",
+    "alarm": "alarm_level_m",
+    "mhw": "mean_high_water_level_m",
+    "m_i": "mark_i_level_m",
+    "m_ii": "mark_ii_level_m",
+    "hsw": "highest_navigable_level_m",
+    "hhw": "highest_recorded_level_m",
+}
 
 STATION_INFO_DESCRIPTION = SensorEntityDescription(
     key="station_info",
@@ -306,6 +317,10 @@ class StationInfoSensor(WaterlevelEntity, SensorEntity):
             attrs["median_annual_maximum_m"] = levels["annual_max_median"]
         if "annual_max_highest" in levels:
             attrs["highest_annual_maximum_m"] = levels["annual_max_highest"]
+        # Levels other countries publish, in metres on the same scale as the Water Level
+        attrs.update(
+            {label: levels[name] for name, label in PUBLISHED_LEVELS.items() if name in levels}
+        )
         attrs.update(
             {
                 f"default_{key}_level_m": value

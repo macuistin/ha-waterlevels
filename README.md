@@ -19,14 +19,14 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, and from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland.
+A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland, from [PEGELONLINE](https://www.pegelonline.wsv.de/) of the German federal waterways authority (WSV) for Germany, and from [IMGW-PIB](https://danepubliczne.imgw.pl/) for Poland.
 
-> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency or SEPA; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to the OPW.
+> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE) or IMGW-PIB; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to them.
 
 Each gauge station becomes a **device** in Home Assistant with all its sensors, flood alerts, and threshold controls grouped underneath.
 
 > [!WARNING]
-> **This is not a flood warning service.** Readings can be late, missing or wrong, and the flood stages here come from thresholds you set (or ones suggested from past data), not from any official assessment. For flood warnings, check [floodinfo.ie](https://www.floodinfo.ie/) and [Met Éireann warnings](https://www.met.ie/warnings) in Ireland, [GOV.UK check for flooding](https://check-for-flooding.service.gov.uk/) in England or [SEPA flood warnings](https://www.sepa.org.uk/environment/water/flooding/) in Scotland, and follow advice from your local authority.
+> **This is not a flood warning service.** Readings can be late, missing or wrong, and the flood stages here come from thresholds you set (or ones suggested from past data), not from any official assessment. For flood warnings, check [floodinfo.ie](https://www.floodinfo.ie/) and [Met Éireann warnings](https://www.met.ie/warnings) in Ireland, [GOV.UK check for flooding](https://check-for-flooding.service.gov.uk/) in England, [SEPA flood warnings](https://www.sepa.org.uk/environment/water/flooding/) in Scotland, your state's flood centre (listed at [hochwasserzentralen.de](https://www.hochwasserzentralen.de/)) in Germany or [IMGW-PIB's hydrological warnings](https://hydro.imgw.pl/) in Poland, and follow advice from your local authority.
 
 ## Use cases
 
@@ -39,7 +39,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 
 ## Features
 
-- Browse and add any of the ~500+ Irish river gauge stations, any Environment Agency river gauge in England, or any SEPA river gauge in Scotland
+- Browse and add any of the ~500+ Irish river gauge stations, any Environment Agency river gauge in England, any SEPA river gauge in Scotland, any PEGELONLINE gauge in Germany, or any IMGW-PIB gauge in Poland
 - Find stations near your home (or any location), search by river (Barrow, Shannon, Boyne, etc.) then pick a station, or enter a station number directly
 - Auto-detects which sensors are available for each station
 - Sensors poll every 15 minutes (matching the gauge update frequency), reading one shared OPW latest-readings file for all your stations to keep requests to waterlevel.ie low
@@ -63,7 +63,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 | Daily Mean Water Level | m | Rolling daily mean from the OPW summary CSV |
 | Daily Min Water Level | m | Rolling daily minimum |
 | Daily Max Water Level | m | Rolling daily maximum |
-| Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes |
+| Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `stage_scale`, `gauge_marks`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes |
 | Flood Stage | — | Current flood stage: `normal`, `watch`, `alert`, or `serious` |
 | Water Level Trend | m/h | How fast the level is rising (positive) or falling (negative), fitted over the last 3 hours of readings |
 | Discharge | m³/s | River flow, from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/). Only at stations where the OPW still reports flow |
@@ -144,6 +144,10 @@ All entities expose `latitude` and `longitude` as state attributes. Stations app
 
 **Scotland.** Any river gauge in [SEPA's time series service](https://timeseriesdoc.sepa.org.uk/) that reports a river level. Each is a device of type River gauge station (manufacturer SEPA) with the same entities as an England station: Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age, Data Stale, and Discharge where SEPA derives a flow for the gauge. Levels are metres above Ordnance Datum. **Wales** is not supported. Natural Resources Wales's river levels API needs a per-user key from its developer portal and its endpoints aren't public, so it is left out for now.
 
+**Germany.** Any gauge on the federal waterways in [PEGELONLINE](https://www.pegelonline.wsv.de/webservice/ueberblick) that reports a water level in centimetres. These are the rivers, canals and coasts the WSV runs for shipping; state-run gauges on smaller rivers are not in PEGELONLINE. Each is a device of type River gauge station (manufacturer WSV (PEGELONLINE)) with the same entities as an England station: Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age, Data Stale, and Discharge where the gauge measures flow. Levels are metres above the gauge's own zero.
+
+**Poland.** Any gauge in the [public hydrological data](https://danepubliczne.imgw.pl/) of the Institute of Meteorology and Water Management (IMGW-PIB) that reports a water level. Each is a device of type River gauge station (manufacturer IMGW-PIB) with the same entities as an England station, and Discharge where IMGW publishes a flow for the gauge. Levels are metres above the gauge's own zero. IMGW publishes in centimetres, and the integration converts to metres like every other country.
+
 ### Coastal and tidal stations
 
 Some stations measure the sea, not a river: Irish stations named as ports, piers, quays or docks, such as Youghal Quay or Limerick Dock, and English gauges that report a tidal level. They work like any other station, but the level rises and falls with the tide twice a day.
@@ -188,21 +192,23 @@ After installation and restart:
 
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Water Levels**
-3. Choose the country: **Ireland**, **England**, **Scotland** or **Search all countries**
+3. Choose the country: **Ireland**, **England**, **Scotland**, **Germany**, **Poland** or **Search all countries**
    - **Ireland**: choose how to find the station:
      - **Find stations near a location**: starts at your home location; drag the pin or change the radius, then pick from the stations in that area, closest first
      - **Browse by river**: pick a river, then a station on it. Stations you've already added are left out of the list.
      - **Enter a station number**: type the number (e.g. `14029`) or paste the station's page address from waterlevel.ie (e.g. `https://waterlevel.ie/0000014029/`)
    - **England**: the same pin and radius, then pick from the Environment Agency river gauges in that area, closest first
    - **Scotland**: the same, with SEPA's river gauges
-   - **Search all countries**: the same pin and radius, searching Ireland, England and Scotland together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
+   - **Germany**: the same, with PEGELONLINE's gauges (the search reaches up to 100 km)
+   - **Poland**: the same, with IMGW-PIB's gauges
+   - **Search all countries**: the same pin and radius, searching all five countries together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
 4. The integration detects available sensors and creates a device
 
 To add more stations, repeat from step 1 — each station is a separate integration entry and device.
 
 | Setup field | What to enter |
 |---|---|
-| Location | The area to search, for Irish, English or Scottish stations. Starts at your home location with a 15 km radius |
+| Location | The area to search, for stations outside Ireland's browse and number options. Starts at your home location with a 15 km radius |
 | River | The river or catchment the gauge is on, as waterlevel.ie lists it |
 | Station | A gauge on that river, or in that area. Stations you've already added are left out |
 | Station number or address | The number from the station's waterlevel.ie page (`14029`, or `0000014029`), or the page's address |
@@ -211,7 +217,7 @@ The flood thresholds are set on the device page after setup. Each station also h
 
 | Option | Default | What it does |
 |---|---|---|
-| Update interval | 15 min (30 min for Scotland) | How often the station reads new data. 15 minutes is the shortest allowed for Irish and English stations, as the OPW and Environment Agency ask; Scottish stations can't go below 30 minutes, because of SEPA's daily allowance |
+| Update interval | 15 min (30 min for Scotland) | How often the station reads new data. 15 minutes is the shortest allowed for Irish, English, German and Polish stations, as the OPW and Environment Agency ask and as the German and Polish gauges report; Scottish stations can't go below 30 minutes, because of SEPA's daily allowance |
 | Mark data as stale after | 3 h | How long without a reading before Data Stale turns on and each reading's `stale` attribute becomes `true` |
 | Turn Flood Alert on from | Watch | The lowest flood stage that turns Flood Alert on: Watch, Alert or Serious |
 | Check the station for new sensors | off | Looks up the station's sensors again and adds any new ones, for example after the OPW adds a temperature probe. Irish stations only |
@@ -227,6 +233,10 @@ Find station numbers and rivers at [waterlevel.ie/group/list](https://waterlevel
 **England.** Every 15 minutes, the integration reads the Environment Agency's latest-readings feed, which holds the newest reading of every measure on every station. It is downloaded at most once every 15 minutes and shared by all your England stations, as the API asks, rather than one request per station. Each station also reads its last few hours of Water Level to work out the trend, and uses whichever reading is newer. Flood thresholds start from the stage scale the Environment Agency publishes for the station, read once when it is added: Watch and Alert sit halfway and four fifths of the way from the top of the station's typical range to its highest recent level, and Serious is that highest recent level. They are starting points; set your own on the device page. A station with no stage scale has no default thresholds, so Flood Stage and Flood Alert show unknown until you set them. Water levels are on the station's own datum, so the figures are not comparable between stations. Outages and stale readings behave as below.
 
 **Scotland.** Every 30 minutes (not 15, because of SEPA's daily allowance), each station reads its last 3 hours of Water Level (and Discharge, where it has it) from SEPA's time series service in one request, uses the newest reading and works out the trend from the rest. SEPA publishes no alarm levels, so flood thresholds start from the station's own record: the levels its daily mean exceeds 5%, 1% and 0.1% of the time become Watch, Alert and Serious. They are read once, from the station's whole daily record, and kept; if that fails it is tried again next time Home Assistant starts. A station with less than a year of history has no default thresholds, so Flood Stage and Flood Alert show unknown until you set them. SEPA limits anonymous access by IP address to a daily allowance of 5,000 credits; each update costs about one, so a station uses about 50 a day, but many stations or other users of the same address could use it up. The setup step for Scottish stations says so. Readings are then kept as stale, as below.
+
+**Germany.** Every 15 minutes, each station reads its newest Water Level and Discharge from PEGELONLINE in one request, and its last 3 hours of Water Level in another to work out the trend; it uses whichever Water Level is newer. PEGELONLINE reports in centimetres, which the integration converts to metres. Flood thresholds start from the gauge's navigation marks, read once when the station is added: Watch is Marke I (where high water starts to affect shipping), Serious is Marke II or the highest navigable level (where shipping stops), whichever is higher, and Alert is halfway between. They are starting points, not flood warnings; set your own on the device page. Few gauges have the marks (58 of 669 when this was written), so most have no default thresholds and Flood Stage and Flood Alert show unknown until you set them. PEGELONLINE states no request limit. Outages and stale readings behave as below.
+
+**Poland.** Every 15 minutes, each station reads its newest Water Level and Discharge from IMGW-PIB in one small request. IMGW publishes the newest reading only, so the trend is worked out from the readings seen since Home Assistant started, and shows unknown until there are enough of them (IMGW updates most gauges about hourly). IMGW's timestamps carry no time zone and are read as UTC, which matches their age in the winter data checked; if a gauge's readings look an hour or two old in summer, report it. Flood thresholds start from IMGW's warning level (Watch) and alarm level (Alert), read once when the station is added. IMGW has no third level, so Serious has no default. About two thirds of gauges publish both (599 of 890 when this was written); the others have no default thresholds, and Flood Stage and Flood Alert show unknown until you set them. Outages and stale readings behave as below.
 
 **Ireland.** Every 15 minutes, the integration reads OPW's latest-readings file, which holds the newest reading of every sensor on every station. It is downloaded at most once every 15 minutes and shared by all your stations, so adding more stations doesn't add more of these downloads. For Water Level, each station also reads its last 7 days to work out `week_min` and `week_max`, and uses whichever reading is newer. A sensor missing from the shared file falls back to that station's readings for today, then for the last 7 days. The daily mean, min and max come from the station's summary file, which waterlevel.ie updates once a day, so they describe yesterday; it is re-read at most once an hour. Discharge is read from the station's OPW Hydro-Data week of flow readings at each update, and Flow Percentile is worked out from it with the station's flow percentiles, which are read once when the station is set up. Coordinates come from the waterlevel.ie station map when the station is added. The station's Hydro-Data history, used to suggest thresholds, is read once when the station is added; if that fails it is tried again next time Home Assistant starts.
 
@@ -347,6 +357,7 @@ automation:
 
 - Levels are relative to each station's own datum, so 2 m at one station says nothing about 2 m at another. Use Water Level OD to compare stations (Irish stations only).
 - Scotland stations have no Flow Percentile or daily summaries. SEPA's anonymous access has a daily allowance, shared by everything on your IP address, and SEPA has not said whether regular polling is welcome, so Scottish stations update every 30 minutes; if you hit the limit, the sensors keep their last readings and flag them stale.
+- German and Polish stations have no Flow Percentile, daily summary sensors, battery or signal sensors, and no water temperature, ice or vegetation sensors, which Home Assistant's own PEGELONLINE and IMGW-PIB integrations offer. Use them beside this one if you want those. Few German gauges, and about a third of Polish ones, have default thresholds.
 - England stations have no Flow Percentile, daily summary sensors, battery or signal sensors, because the Environment Agency doesn't publish them in the real-time API. The service is in beta, comes with no guarantee and must not be used where safety depends on it.
 - Suggested thresholds come from daily means and the station's own record, and stations with less than a year of history fall back to defaults from one River Barrow station. Check them before relying on Flood Alert.
 - Temperature is the gauge housing's temperature, not the water's.
@@ -391,6 +402,10 @@ Suggested attribution: *Contains Irish Public Sector Information licensed under 
 Please do not poll more frequently than every 15 minutes. See [waterlevel.ie/page/api](https://waterlevel.ie/page/api/) for full API terms.
 
 **Scotland.** Contains SEPA data © Scottish Environment Protection Agency and database right. Licensed under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See [SEPA's time series API terms](https://timeseriesdoc.sepa.org.uk/api-documentation/before-you-start/what-controls-there-are-on-access).
+
+**Germany.** Data from PEGELONLINE, provided by the Wasserstraßen- und Schifffahrtsverwaltung des Bundes (WSV). Licensed under the [Data licence Germany, Zero, version 2.0](https://www.govdata.de/dl-de/zero-2-0), which needs no attribution. See [PEGELONLINE's terms of use](https://www.pegelonline.wsv.de/gast/nutzungsbedingungen). Levels are converted from centimetres to metres.
+
+**Poland.** Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy. (The source of the data is the Institute of Meteorology and Water Management – National Research Institute.) The integration processes the data: it converts levels from centimetres to metres, works out the trend and the flood stage itself, and shows them on every IMGW station's entities. See [IMGW-PIB's public data terms](https://danepubliczne.imgw.pl/).
 
 **England.** This uses Environment Agency flood and river level data from the real-time data API (Beta). Licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). © Environment Agency copyright and/or database right. The API asks clients to read the latest-readings feed once every 15 minutes rather than crawling every station, which is what this integration does.
 

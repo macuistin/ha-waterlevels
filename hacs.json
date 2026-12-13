@@ -1,6 +1,6 @@
 {
   "name": "Water Levels",
   "content_in_root": false,
-  "country": ["IE", "GB"],
+  "country": ["IE", "GB", "DE", "PL"],
   "homeassistant": "2025.2.0"
 }

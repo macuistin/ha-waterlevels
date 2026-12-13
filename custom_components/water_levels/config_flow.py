@@ -61,12 +61,16 @@ from .const import (
     FLOOD_STAGES,
     GROUP_LIST_URL,
     SOURCE_EA,
+    SOURCE_IMGW,
     SOURCE_OPW,
+    SOURCE_PEGELONLINE,
     SOURCE_SEPA,
     WATER_LEVEL,
 )
 from .coordinator import StationCoordinator
 from .ea_api import EnvironmentAgencyApi
+from .imgw_api import ImgwApi
+from .pegelonline_api import PegelonlineApi
 from .providers import provider_for
 from .sepa_api import SepaApi
 
@@ -75,6 +79,8 @@ CONF_GROUP = "group"
 DEFAULT_NEARBY_RADIUS = 15000  # metres
 # The Environment Agency search is limited to this distance, in km
 MAX_EA_DISTANCE_KM = 100
+# So is the PEGELONLINE search
+MAX_PEGELONLINE_DISTANCE_KM = 100
 
 
 def normalize_station(raw: str) -> str | None:
@@ -105,13 +111,19 @@ class Found:
     latitude: float | None
     longitude: float | None
     river: str = ""
-    # The Environment Agency or SEPA station as their API gave it; empty for Ireland
+    # The station as its country's API gave it; empty for Ireland
     data: dict[str, Any] = field(default_factory=dict)
     distance: float = 0.0
 
 
 # English names of the countries, for the list that mixes them
-COUNTRY_NAMES = {SOURCE_OPW: "Ireland", SOURCE_EA: "England", SOURCE_SEPA: "Scotland"}
+COUNTRY_NAMES = {
+    SOURCE_OPW: "Ireland",
+    SOURCE_EA: "England",
+    SOURCE_SEPA: "Scotland",
+    SOURCE_PEGELONLINE: "Germany",
+    SOURCE_IMGW: "Poland",
+}
 
 
 def _unique_id(country: str, ref: str) -> str:
@@ -167,8 +179,30 @@ async def _search_scotland(
     return _found_nearby(location, configured, (_found(SOURCE_SEPA, item) for item in stations))
 
 
+async def _search_germany(
+    hass: HomeAssistant, location: dict[str, Any], configured: set[str | None]
+) -> list[Found]:
+    """German stations near a location. Raises WaterlevelError if PEGELONLINE is down."""
+    stations = await PegelonlineApi(async_get_clientsession(hass)).stations_near(
+        location[CONF_LATITUDE],
+        location[CONF_LONGITUDE],
+        min(location[CONF_RADIUS] / 1000, MAX_PEGELONLINE_DISTANCE_KM),
+    )
+    return _found_nearby(
+        location, configured, (_found(SOURCE_PEGELONLINE, item) for item in stations)
+    )
+
+
+async def _search_poland(
+    hass: HomeAssistant, location: dict[str, Any], configured: set[str | None]
+) -> list[Found]:
+    """Polish stations near a location. Raises WaterlevelError if IMGW is down."""
+    stations = await ImgwApi(async_get_clientsession(hass)).stations()
+    return _found_nearby(location, configured, (_found(SOURCE_IMGW, item) for item in stations))
+
+
 def _found(country: str, station: dict[str, Any]) -> Found:
-    """A station from the Environment Agency or SEPA, as a Found."""
+    """A station from any country but Ireland, as its API gave it, as a Found."""
     return Found(
         country,
         station["station"],
@@ -231,6 +265,44 @@ def _england_entry_data(station: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _germany_entry_data(station: dict[str, Any]) -> dict[str, Any]:
+    """The config entry data for a PEGELONLINE station from PegelonlineApi."""
+    details: dict[str, Any] = {"river": station["river"], "agency": station["agency"]}
+    if station["river_km"] is not None:
+        details["river_km"] = station["river_km"]
+    return {
+        CONF_SOURCE: SOURCE_PEGELONLINE,
+        CONF_STATION: station["station"],
+        CONF_STATION_NAME: station["name"],
+        CONF_AVAILABLE_SENSORS: [WATER_LEVEL] + (["discharge"] if station["has_flow"] else []),
+        CONF_LATITUDE: station["latitude"],
+        CONF_LONGITUDE: station["longitude"],
+        # The gauge marks become the default flood thresholds (see thresholds.py)
+        CONF_STATION_INFO: {
+            "details": {key: value for key, value in details.items() if value},
+            "levels": station["gauge_marks"],
+        },
+    }
+
+
+def _poland_entry_data(station: dict[str, Any]) -> dict[str, Any]:
+    """The config entry data for an IMGW station from ImgwApi."""
+    details = {"river": station["river"], "voivodeship": station["voivodeship"]}
+    return {
+        CONF_SOURCE: SOURCE_IMGW,
+        CONF_STATION: station["station"],
+        CONF_STATION_NAME: station["name"],
+        CONF_AVAILABLE_SENSORS: [WATER_LEVEL] + (["discharge"] if station["flow"] else []),
+        CONF_LATITUDE: station["latitude"],
+        CONF_LONGITUDE: station["longitude"],
+        # IMGW's warning and alarm levels become the default flood thresholds
+        CONF_STATION_INFO: {
+            "details": {key: value for key, value in details.items() if value},
+            "levels": station["levels"],
+        },
+    }
+
+
 def _scotland_entry_data(
     station: dict[str, Any], level_ts: str, flow_ts: str | None
 ) -> dict[str, Any]:
@@ -269,7 +341,8 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask which country the station is in."""
         return self.async_show_menu(
-            step_id="user", menu_options=["ireland", "england", "scotland", "anywhere"]
+            step_id="user",
+            menu_options=["ireland", "england", "scotland", "germany", "poland", "anywhere"],
         )
 
     async def async_step_ireland(
@@ -424,10 +497,70 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return result
         return self._station_form("scotland_station", errors)
 
+    async def async_step_germany(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick a location and radius to look for PEGELONLINE stations in Germany."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                found = await _search_germany(
+                    self.hass, user_input[CONF_LOCATION], self._async_current_ids()
+                )
+            except WaterlevelError as err:
+                _LOGGER.warning("Failed to fetch the PEGELONLINE station list: %s", err)
+                errors["base"] = "germany_unreachable"
+            else:
+                if found:
+                    self._found = {item.ref: item for item in found}
+                    return await self.async_step_germany_station()
+                errors["base"] = "no_nearby_stations"
+        return self._location_form("germany", user_input, errors)
+
+    async def async_step_germany_station(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick one of the PEGELONLINE stations found nearby, closest first."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            result = await self._async_add_germany(user_input[CONF_STATION], errors)
+            if result is not None:
+                return result
+        return self._station_form("germany_station", errors)
+
+    async def async_step_poland(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Pick a location and radius to look for IMGW-PIB stations in Poland."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            try:
+                found = await _search_poland(
+                    self.hass, user_input[CONF_LOCATION], self._async_current_ids()
+                )
+            except WaterlevelError as err:
+                _LOGGER.warning("Failed to fetch the IMGW-PIB station list: %s", err)
+                errors["base"] = "poland_unreachable"
+            else:
+                if found:
+                    self._found = {item.ref: item for item in found}
+                    return await self.async_step_poland_station()
+                errors["base"] = "no_nearby_stations"
+        return self._location_form("poland", user_input, errors)
+
+    async def async_step_poland_station(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick one of the IMGW-PIB stations found nearby, closest first."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            result = await self._async_add_poland(user_input[CONF_STATION], errors)
+            if result is not None:
+                return result
+        return self._station_form("poland_station", errors)
+
     async def async_step_anywhere(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Search all three countries around a location, so a border isn't a problem."""
+        """Search every country around a location, so a border isn't a problem."""
         errors: dict[str, str] = {}
         if user_input is not None:
             found = await self._async_search_everywhere(user_input[CONF_LOCATION])
@@ -444,14 +577,16 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Every country's stations near a location, closest first.
 
         A country that is down is skipped and logged. None means every country failed.
-        For now all three are searched whatever the radius. Searching only the countries the
-        radius reaches would save two requests, and is a later optimisation.
+        For now every country is searched whatever the radius. Searching only the countries
+        the radius reaches would save requests, and is a later optimisation.
         """
         configured = self._async_current_ids()
         results = await asyncio.gather(
             _search_ireland(self.hass, location, configured),
             _search_england(self.hass, location, configured),
             _search_scotland(self.hass, location, configured),
+            _search_germany(self.hass, location, configured),
+            _search_poland(self.hass, location, configured),
             return_exceptions=True,
         )
         found: list[Found] = []
@@ -479,6 +614,10 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 result = await self._async_add_england(found.ref, errors)
             elif found.country == SOURCE_SEPA:
                 result = await self._async_add_scotland(found, errors)
+            elif found.country == SOURCE_PEGELONLINE:
+                result = await self._async_add_germany(found.ref, errors)
+            elif found.country == SOURCE_IMGW:
+                result = await self._async_add_poland(found.ref, errors)
             else:
                 result = await self._async_add_station(found.ref, errors, name_hint=found.name)
             if result is not None:
@@ -504,6 +643,42 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors[CONF_STATION] = "england_station_silent"
                 return None
             return self.async_create_entry(title=station["name"], data=_england_entry_data(station))
+        return None
+
+    async def _async_add_germany(self, ref: str, errors: dict[str, str]) -> ConfigFlowResult | None:
+        """Read the German station and create its entry; on failure fill errors."""
+        await self.async_set_unique_id(_unique_id(SOURCE_PEGELONLINE, ref))
+        self._abort_if_unique_id_configured()
+        try:
+            station = await PegelonlineApi(async_get_clientsession(self.hass)).station(ref)
+        except StationNotFound:
+            errors[CONF_STATION] = "germany_station_not_found"
+        except WaterlevelError:
+            errors["base"] = "germany_unreachable"
+        else:
+            # A station can stay listed long after its gauge stops reporting
+            if not station["reporting"]:
+                errors[CONF_STATION] = "germany_station_silent"
+                return None
+            return self.async_create_entry(title=station["name"], data=_germany_entry_data(station))
+        return None
+
+    async def _async_add_poland(self, ref: str, errors: dict[str, str]) -> ConfigFlowResult | None:
+        """Read the Polish station and create its entry; on failure fill errors."""
+        await self.async_set_unique_id(_unique_id(SOURCE_IMGW, ref))
+        self._abort_if_unique_id_configured()
+        try:
+            station = await ImgwApi(async_get_clientsession(self.hass)).station(ref)
+        except StationNotFound:
+            errors[CONF_STATION] = "poland_station_not_found"
+        except WaterlevelError:
+            errors["base"] = "poland_unreachable"
+        else:
+            # A station can stay listed long after its gauge stops reporting
+            if station["level"] is None:
+                errors[CONF_STATION] = "poland_station_silent"
+                return None
+            return self.async_create_entry(title=station["name"], data=_poland_entry_data(station))
         return None
 
     async def _async_add_scotland(
