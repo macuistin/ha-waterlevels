@@ -130,3 +130,9 @@ HUBEAU_URL = "https://hubeau.eaufrance.fr/api/v2/hydrometrie"
 SOURCE_US = "us"
 USGS_URL = "https://api.waterdata.usgs.gov/ogcapi/v0"
 NWPS_URL = "https://api.water.noaa.gov/nwps/v1"
+
+# Czechia: the Czech Hydrometeorological Institute's (CHMI) open data
+SOURCE_CZ = "cz"
+CHMI_URL = "https://opendata.chmi.cz/hydrology/now"
+# The station's file name in CHMI's open data, which its station number is part of
+CONF_OBJECT_ID = "object_id"

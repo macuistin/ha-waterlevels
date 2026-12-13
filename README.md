@@ -19,14 +19,14 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland, from [Hub'Eau (Eaufrance)](https://hubeau.eaufrance.fr/) for France, and from [USGS](https://waterdata.usgs.gov/) for the United States.
+A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland, from [Hub'Eau (Eaufrance)](https://hubeau.eaufrance.fr/) for France, from [USGS](https://waterdata.usgs.gov/) for the United States, and from [ČHMÚ](https://www.chmi.cz/) for Czechia.
 
-> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, Hub'Eau (Eaufrance), USGS or NOAA; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to the OPW.
+> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, Hub'Eau (Eaufrance), USGS, NOAA or ČHMÚ; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to the OPW.
 
 Each gauge station becomes a **device** in Home Assistant with all its sensors, flood alerts, and threshold controls grouped underneath.
 
 > [!WARNING]
-> **This is not a flood warning service.** Readings can be late, missing or wrong, and the flood stages here come from thresholds you set (or ones suggested from past data), not from any official assessment. For flood warnings, check [floodinfo.ie](https://www.floodinfo.ie/) and [Met Éireann warnings](https://www.met.ie/warnings) in Ireland, [GOV.UK check for flooding](https://check-for-flooding.service.gov.uk/) in England or [SEPA flood warnings](https://www.sepa.org.uk/environment/water/flooding/) in Scotland, [Vigicrues](https://www.vigicrues.gouv.fr/) in France, [the National Weather Service](https://www.weather.gov/) in the United States, and follow advice from your local authority.
+> **This is not a flood warning service.** Readings can be late, missing or wrong, and the flood stages here come from thresholds you set (or ones suggested from past data), not from any official assessment. For flood warnings, check [floodinfo.ie](https://www.floodinfo.ie/) and [Met Éireann warnings](https://www.met.ie/warnings) in Ireland, [GOV.UK check for flooding](https://check-for-flooding.service.gov.uk/) in England or [SEPA flood warnings](https://www.sepa.org.uk/environment/water/flooding/) in Scotland, [Vigicrues](https://www.vigicrues.gouv.fr/) in France, [the National Weather Service](https://www.weather.gov/) in the United States, [ČHMÚ's flood warnings](https://hydro.chmi.cz/hpps/) in Czechia, and follow advice from your local authority.
 
 ## Use cases
 
@@ -147,6 +147,8 @@ All entities expose `latitude` and `longitude` as state attributes. Stations app
 **France.** Any in-service river gauge in [Hub'Eau's hydrometry API](https://hubeau.eaufrance.fr/page/api-hydrometrie), which publishes the Vigicrues network's real-time readings. Add them from **Other countries**. Each is a device under a France device, with Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age and Data Stale, and Discharge where the gauge measures flow. Hub'Eau publishes no flood thresholds, so the flood entities stay unknown until you set your own. Levels are on each gauge's own zero.
 
 **United States.** Any stream gauge in [USGS's real-time water data](https://api.waterdata.usgs.gov/) that reports a gage height or discharge, added from **Other countries**. Each is a device under a United States device, with the same entities as a French station. Heights and flows are converted from feet and cubic feet per second. Where [NOAA's National Water Prediction Service](https://water.noaa.gov/) has a gauge on the same USGS site with flood stages, the flood thresholds start from them: the first three of its action, minor, moderate and major stages that the gauge defines become Watch, Alert and Serious, and all four show on Station Information. Without NOAA stages the flood entities stay unknown until you set your own. USGS data are provisional.
+
+**Czechia.** Any river gauge in [ČHMÚ's open hydrology data](https://opendata.chmi.cz/hydrology/now/), added from **Other countries**. Each is a device under a Czechia device, with the same entities as a French station. Levels are converted from centimetres. ČHMÚ's flood activity degrees 1, 2 and 3 become the starting Watch, Alert and Serious levels where the station has all three. The files change every 10 minutes at most, and ČHMÚ asks for no excessive downloading, so Czech stations update every 30 minutes and can't go faster.
 
 ### Coastal and tidal stations
 
@@ -404,6 +406,8 @@ Please do not poll more frequently than every 15 minutes. See [waterlevel.ie/pag
 **France.** Source: Hub'Eau, Eaufrance and the Vigicrues flood forecasting service. Licensed under the [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Hub'Eau updates its data every few minutes. This integration reads one request for all your French stations every 15 minutes.
 
 **United States.** Credit: U.S. Geological Survey. Licence: Public domain (US government work). USGS-authored data are in the public domain, and the [National Weather Service](https://www.weather.gov/disclaimer) says its information is too, as long as it is not presented as official or as endorsed by NOAA. USGS data are provisional and subject to revision. This integration reads one request for all your US stations every 15 minutes.
+
+**Czechia.** Source: Czech Hydrometeorological Institute (ČHMÚ). Licence: CC BY 4.0 and ČHMÚ's terms of use, which ask for credit to ČHMÚ, not changing the meaning of the data, no suggestion of ČHMÚ's endorsement or use of its logos, no excessive automated downloading, and no use of the data to issue warnings. This integration shows readings for information only and is not a warning service. See ČHMÚ's [terms of use](https://www.chmi.cz/files/portal/docs/hydro/denni_data/Podminky_uziti.pdf).
 
 ---
 
