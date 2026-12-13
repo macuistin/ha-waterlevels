@@ -15,7 +15,7 @@ from custom_components.water_levels.country_flow import async_configured_ids
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
 from custom_components.water_levels.migration import async_migrate_station_entries
 
-from .common import coordinator as station_coordinator, device as station_device
+from .common import coordinator as station_coordinator, device as station_device, device_owner
 from .test_england import _entry as england_entry, _mock_api as mock_england
 from .test_init import LATEST, _mock_station
 
@@ -101,8 +101,7 @@ async def test_stations_move_under_their_country(  # noqa: PLR0915
         device = station_device(hass, station)
         assert device is not None
         assert device.id == entity.device_id
-        assert device.config_entries == {ireland.entry_id}
-        assert device.config_entries_subentries == {ireland.entry_id: {subentry.subentry_id}}
+        assert device_owner(device) == {ireland.entry_id: {subentry.subentry_id}}
         assert device.via_device_id == country_device.id
         # The station set up on its old entity, with a reading
         assert hass.states.get(f"sensor.my_{station}_level").state not in ("unknown", "unavailable")

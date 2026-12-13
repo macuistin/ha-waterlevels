@@ -34,3 +34,14 @@ def device(hass: HomeAssistant, key: str) -> dr.DeviceEntry | None:
             if (DOMAIN, key) in found.identifiers:
                 return found
     return None
+
+
+def device_owner(found: dr.DeviceEntry) -> dict[str, set[str | None]]:
+    """The entry and subentries a device belongs to.
+
+    Newer Home Assistant releases give a device one entry and one subentry, and raise on
+    the older mapping.
+    """
+    if hasattr(found, "config_subentry_id"):
+        return {found.config_entry_id: {found.config_subentry_id}}
+    return found.config_entries_subentries
