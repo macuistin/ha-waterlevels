@@ -1,10 +1,12 @@
 """Country entries: one config entry per country, with each station as a subentry.
 
-A station entry (Ireland, England, Scotland and the other first sources) is one station
-and its own client. A country entry is one country: it owns the client every station of
-that country shares, and each station is a config subentry with its own device, linked to
-the country's device. A country supplies a `CountryProvider`, and registers it in
-`COUNTRY_PROVIDERS`.
+A country entry is one country: it owns the client every station of that country shares,
+and each station is a config subentry with its own device, linked to the country's device.
+A country supplies a `CountryProvider`, and registers it in `COUNTRY_PROVIDERS`.
+
+Before country entries every station was its own entry. `migration.py` moves those under
+their country when Home Assistant starts, and one that can't be moved keeps working as a
+station entry.
 """
 
 from __future__ import annotations
@@ -169,7 +171,11 @@ class CountryProvider:
     # The attribution sentence the publisher asks for, and its licence, shown when adding
     attribution: ClassVar[str]
     licence: ClassVar[str]
-    coordinator_class: ClassVar[type[CountryStationCoordinator]]
+    # Ireland, England and Scotland keep the coordinators they had as station entries
+    coordinator_class: ClassVar[type[StationCoordinator]]
+    # (south, west, north, east) in degrees, a loose box around the country's stations. A
+    # search of every country skips one the search circle can't reach. None is always searched.
+    bounds: ClassVar[tuple[float, float, float, float] | None] = None
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
@@ -195,8 +201,11 @@ class CountryProvider:
         hass: HomeAssistant,
         entry: ConfigEntry[CountryRuntime],
         subentry: ConfigSubentry,
-    ) -> CountryStationCoordinator:
-        return self.coordinator_class(hass, entry, subentry, self)
+    ) -> StationCoordinator:
+        cls = self.coordinator_class
+        if issubclass(cls, CountryStationCoordinator):
+            return cls(hass, entry, subentry, self)
+        return cls(hass, entry, subentry)
 
 
 @dataclass
@@ -204,7 +213,7 @@ class CountryRuntime:
     """A loaded country entry: the shared provider and a coordinator per station subentry."""
 
     provider: CountryProvider
-    coordinators: dict[str, CountryStationCoordinator] = field(default_factory=dict)
+    coordinators: dict[str, StationCoordinator] = field(default_factory=dict)
 
 
 type CountryConfigEntry = ConfigEntry[CountryRuntime]

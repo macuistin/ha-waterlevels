@@ -5,19 +5,36 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from .api import Reading, WaterlevelError
-from .const import DOMAIN, PEGELONLINE_STATION_PAGE_URL, TREND_RATE, WATER_LEVEL
-from .coordinator import StationCoordinator, WaterlevelConfigEntry, trend_rate
+from .api import Reading, StationNotFound, WaterlevelError
+from .const import (
+    CONF_AVAILABLE_SENSORS,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    CONF_SOURCE,
+    CONF_STATION,
+    CONF_STATION_INFO,
+    CONF_STATION_NAME,
+    DOMAIN,
+    PEGELONLINE_STATION_PAGE_URL,
+    SOURCE_PEGELONLINE,
+    TREND_RATE,
+    WATER_LEVEL,
+)
+from .coordinator import StationCoordinator, trend_rate
+from .country import CountryProvider, Found
 from .pegelonline_api import EXTRA_SERIES, FLOW_SERIES, LEVEL_SERIES, PegelonlineApi
 from .thresholds import gauge_mark_thresholds
 
 _LOGGER = logging.getLogger(__name__)
 # Each update reads this much history: enough for the trend
 RECENT_PERIOD = "PT3H"
+# The PEGELONLINE search is limited to this distance, in km
+MAX_PEGELONLINE_DISTANCE_KM = 100
 EXTRA_KEYS = {key for key, _, _ in EXTRA_SERIES.values()}
 
 
@@ -28,8 +45,13 @@ class PegelonlineCoordinator(StationCoordinator):
     # Levels are in metres above the gauge's zero, and tidal gauges can read below it
     threshold_limits = (-10.0, 30.0)
 
-    def __init__(self, hass: HomeAssistant, entry: WaterlevelConfigEntry) -> None:
-        super().__init__(hass, entry)
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry[Any],
+        subentry: ConfigSubentry | None = None,
+    ) -> None:
+        super().__init__(hass, entry, subentry)
         self.api = PegelonlineApi(async_get_clientsession(hass))
 
     @property
@@ -97,3 +119,70 @@ class PegelonlineCoordinator(StationCoordinator):
             recent = [*recent, kept]
         data[TREND_RATE] = trend_rate(recent)
         return data
+
+
+def _found(station: dict[str, Any]) -> Found:
+    return Found(
+        SOURCE_PEGELONLINE,
+        station["station"],
+        station["name"],
+        station["latitude"],
+        station["longitude"],
+        station["river"],
+        station,
+    )
+
+
+def germany_station_data(station: dict[str, Any]) -> dict[str, Any]:
+    """The subentry data for a PEGELONLINE station from PegelonlineApi."""
+    details: dict[str, Any] = {"river": station["river"], "agency": station["agency"]}
+    if station["river_km"] is not None:
+        details["river_km"] = station["river_km"]
+    return {
+        CONF_SOURCE: SOURCE_PEGELONLINE,
+        CONF_STATION: station["station"],
+        CONF_STATION_NAME: station["name"],
+        CONF_AVAILABLE_SENSORS: [WATER_LEVEL]
+        + (["discharge"] if station["has_flow"] else [])
+        + station["extras"],
+        CONF_LATITUDE: station["latitude"],
+        CONF_LONGITUDE: station["longitude"],
+        # The gauge marks become the default flood thresholds (see thresholds.py)
+        CONF_STATION_INFO: {
+            "details": {key: value for key, value in details.items() if value},
+            "levels": station["gauge_marks"],
+        },
+    }
+
+
+class GermanyProvider(CountryProvider):
+    """Germany, from PEGELONLINE of the federal waterways authority (WSV)."""
+
+    source = SOURCE_PEGELONLINE
+    country_name = "Germany"
+    country_code = "DE"
+    publisher = "WSV (PEGELONLINE)"
+    attribution = (
+        "Data from PEGELONLINE, provided by the Wasserstraßen- und Schifffahrtsverwaltung"
+        " des Bundes (WSV)."
+    )
+    licence = "Data licence Germany, Zero, version 2.0"
+    bounds = (47.2, 5.8, 55.1, 15.1)
+    coordinator_class = PegelonlineCoordinator
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        super().__init__(hass)
+        self.api = PegelonlineApi(async_get_clientsession(hass))
+
+    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
+        stations = await self.api.stations_near(
+            latitude, longitude, min(radius / 1000, MAX_PEGELONLINE_DISTANCE_KM)
+        )
+        return [_found(item) for item in stations]
+
+    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+        station = await self.api.station(found.ref)
+        # A station can stay listed long after its gauge stops reporting
+        if not station["reporting"]:
+            raise StationNotFound(f"No recent reading for station {found.ref}")
+        return germany_station_data(station)

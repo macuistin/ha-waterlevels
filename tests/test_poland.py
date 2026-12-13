@@ -31,6 +31,10 @@ from custom_components.water_levels.imgw_api import (
 )
 from custom_components.water_levels.thresholds import imgw_alarm_thresholds
 
+from .common import coordinator as station_coordinator, device as station_device
+
+pytestmark = pytest.mark.usefixtures("real_countries")
+
 REF = "151140030"
 STATION_URL = IMGW_STATION_URL.format(station=REF)
 
@@ -256,8 +260,8 @@ async def test_setup_creates_a_device_with_the_same_entity_names(
     await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
 
-    (device,) = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
-    assert device.identifiers == {(DOMAIN, f"pl_{REF}")}
+    device = station_device(hass, f"pl_{REF}")
+    assert device is not None
     assert device.manufacturer == "IMGW-PIB"
     assert device.model == "River gauge station"
     assert device.configuration_url == f"https://hydro.imgw.pl/#/station/hydro/{REF}"
@@ -302,12 +306,12 @@ async def test_the_trend_is_worked_out_from_the_readings_seen(
             station_json(stan_wody=level, stan_wody_data_pomiaru=f"2026-10-19 {hour}:00:00"),
         )
         frozen_now.tick(timedelta(minutes=15))
-        await entry.runtime_data.async_refresh()
+        await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
     assert float(hass.states.get("sensor.przewozniki_water_level_trend").state) == pytest.approx(
         0.1
     )
-    assert len(entry.runtime_data._history) == 3
+    assert len(station_coordinator(entry)._history) == 3
 
 
 async def test_station_without_flow(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker):
@@ -355,7 +359,7 @@ async def test_keeps_last_reading_and_flags_stale_through_an_outage(
     aioclient_mock.clear_requests()
     aioclient_mock.get(STATION_URL, exc=aiohttp.ClientError("down"))
     frozen_now.tick(timedelta(hours=4))
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
 
     level = hass.states.get("sensor.przewozniki_water_level")
@@ -411,17 +415,17 @@ async def test_old_ice_and_vegetation_observations_show_unknown(
     _mock_api(aioclient_mock, station_json(**EXTRAS))
     entry = _entry(hass, available_sensors=["0001", "ice_cover", "floating_vegetation_cover"])
     await _setup(hass, entry)
-    assert entry.runtime_data.data["ice_cover"] == 30.0
+    assert station_coordinator(entry).data["ice_cover"] == 30.0
 
     # Three days on: past the two days an ice observation is good for, inside the 30 for plants
     frozen_now.tick(timedelta(days=3))
-    await entry.runtime_data.async_refresh()
-    assert entry.runtime_data.data["ice_cover"] is None
-    assert entry.runtime_data.data["floating_vegetation_cover"] == 67.0
+    await station_coordinator(entry).async_refresh()
+    assert station_coordinator(entry).data["ice_cover"] is None
+    assert station_coordinator(entry).data["floating_vegetation_cover"] == 67.0
 
     frozen_now.tick(timedelta(days=30))
-    await entry.runtime_data.async_refresh()
-    assert entry.runtime_data.data["floating_vegetation_cover"] is None
+    await station_coordinator(entry).async_refresh()
+    assert station_coordinator(entry).data["floating_vegetation_cover"] is None
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
@@ -435,7 +439,7 @@ async def test_extras_are_kept_and_flagged_stale_through_an_outage(
     aioclient_mock.clear_requests()
     aioclient_mock.get(STATION_URL, exc=aiohttp.ClientError("down"))
     frozen_now.tick(timedelta(hours=4))
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
 
     temperature = hass.states.get("sensor.przewozniki_water_temperature")
@@ -451,5 +455,5 @@ async def test_poland_updates_every_15_minutes(
     _mock_api(aioclient_mock)
     entry = _entry(hass)
     await _setup(hass, entry)
-    assert entry.runtime_data.update_interval == timedelta(minutes=15)
-    assert not entry.runtime_data.supports_redetect
+    assert station_coordinator(entry).update_interval == timedelta(minutes=15)
+    assert not station_coordinator(entry).supports_redetect

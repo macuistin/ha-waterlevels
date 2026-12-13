@@ -9,6 +9,7 @@ from custom_components.water_levels.api import parse_alarm_levels, parse_station
 from custom_components.water_levels.const import LATEST_GEOJSON_URL
 from custom_components.water_levels.thresholds import alarm_thresholds
 
+from .common import coordinator as station_coordinator, station
 from .test_init import HYDRO_URL, LATEST, _entry, _mock_station
 from .test_thresholds import HYDRO_WEEK, INDEX_URL, WEEK_CSV, WEEK_URL, YEAR_URL
 
@@ -89,7 +90,7 @@ async def test_station_details_and_alarm_levels_are_shown(
     entry = _entry(hass, sensors=["0001"])
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    coordinator = entry.runtime_data
+    coordinator = station_coordinator(entry)
 
     attrs = hass.states.get("sensor.graiguenamanagh_flood_stage").attributes
     assert attrs["catchment"] == "BARROW"
@@ -98,9 +99,9 @@ async def test_station_details_and_alarm_levels_are_shown(
     # Hydro-Data's levels, moved 48 m down onto the staff gauge
     assert attrs["median_annual_maximum_m"] == 2.5
     assert attrs["highest_annual_maximum_m"] == 3.25
-    assert entry.data["station_info"]["levels"]["p01"] == 1.5
+    assert station(entry).data["station_info"]["levels"]["p01"] == 1.5
     # Storing them didn't reload the station
-    assert entry.runtime_data is coordinator
+    assert station_coordinator(entry) is coordinator
 
     # A restart doesn't fetch them again
     calls = len(aioclient_mock.mock_calls)
@@ -125,7 +126,7 @@ async def test_levels_are_left_out_without_a_datum_offset(
     attrs = hass.states.get("sensor.graiguenamanagh_flood_stage").attributes
     assert attrs["catchment"] == "BARROW"
     assert "median_annual_maximum_m" not in attrs
-    assert entry.data["station_info"]["levels"] == {}
+    assert station(entry).data["station_info"]["levels"] == {}
 
 
 async def test_station_without_details(
@@ -137,7 +138,7 @@ async def test_station_without_details(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert entry.data["station_info"] == {"details": {}, "levels": {}}
+    assert station(entry).data["station_info"] == {"details": {}, "levels": {}}
     assert "catchment" not in hass.states.get("sensor.graiguenamanagh_flood_stage").attributes
 
 
@@ -151,7 +152,7 @@ async def test_details_unreachable_are_retried_next_setup(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert "station_info" not in entry.data
+    assert "station_info" not in station(entry).data
 
 
 def test_alarm_thresholds() -> None:
@@ -196,7 +197,7 @@ async def test_a_threshold_the_user_set_beats_the_alarm_levels(
     entry = _entry(hass, sensors=["0001"])
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    coordinator = entry.runtime_data
+    coordinator = station_coordinator(entry)
 
     coordinator.set_threshold("alert", 2.0)
     coordinator.station_info = None  # looked up again, as on a first setup
@@ -220,4 +221,4 @@ async def test_fallback_is_reported_without_alarm_levels(
     assert info.attributes["default_alert_level_m"] == 2.5
     assert info.attributes["default_serious_level_m"] == 3.5
     assert "median_annual_maximum_m" not in info.attributes
-    assert entry.runtime_data.default_thresholds()[1] == "fallback"
+    assert station_coordinator(entry).default_thresholds()[1] == "fallback"

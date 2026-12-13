@@ -19,6 +19,8 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 from custom_components.water_levels.const import DOMAIN, GEOJSON_URL, LATEST_GEOJSON_URL
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
 
+from .common import coordinator as station_coordinator
+
 STATION = "14029"
 DATA_URL = "https://waterlevel.ie/data/{period}/14029_{sensor}.csv"
 SUMMARY_URL = "https://waterlevel.ie/0000014029/0001/summary/download/data.csv"
@@ -172,7 +174,7 @@ async def test_short_outage_keeps_last_readings(
     entry = await _setup(hass)
 
     _mock_outage(aioclient_mock)
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
 
     # Within the stale limit the last good readings stay, with their own timestamps
@@ -192,7 +194,7 @@ async def test_long_outage_keeps_last_values_and_flags_them_stale(
 
     _mock_outage(aioclient_mock)
     frozen_now.tick(timedelta(hours=4))
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
 
     # The last known values stay, with when they were taken and that they are old
@@ -217,7 +219,7 @@ async def test_long_outage_keeps_last_values_and_flags_them_stale(
     )
 
     _mock_readings(aioclient_mock, time="2026-10-19T22:15:00Z")
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
     level = hass.states.get("sensor.graiguenamanagh_water_level")
     assert level.state == "1.42"
@@ -274,8 +276,9 @@ async def test_diagnostics(hass: HomeAssistant, aioclient_mock: AiohttpClientMoc
     _mock_readings(aioclient_mock)
     entry = await _setup(hass)
 
-    diag = await async_get_config_entry_diagnostics(hass, entry)
-    assert diag["entry"]["data"]["station"] == STATION
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics["entry"]["data"]["source"] == "opw"
+    diag = diagnostics["stations"][STATION]
     assert diag["coordinator"]["last_update_success"] is True
     assert diag["coordinator"]["update_interval_seconds"] == 900
     assert diag["data"]["0001"] == 1.42
@@ -341,8 +344,8 @@ async def test_backup_and_salinity_sensors(
 
     # Salinity is on by default; the back-up gauge's readings are not
     assert hass.states.get("sensor.graiguenamanagh_salinity").state == "28.1"
-    assert entry.runtime_data.data["0012"] == 9.4
-    assert entry.runtime_data.data["0013"] == 13.1
+    assert station_coordinator(entry).data["0012"] == 9.4
+    assert station_coordinator(entry).data["0013"] == 13.1
     for key, category in (("0012", None), ("0013", EntityCategory.DIAGNOSTIC)):
         entity_id = entity_registry.async_get_entity_id("sensor", DOMAIN, f"{DOMAIN}_14029_{key}")
         reg = entity_registry.async_get(entity_id)

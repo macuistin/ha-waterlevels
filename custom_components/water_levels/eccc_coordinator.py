@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
+import math
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import UpdateFailed
@@ -13,20 +15,31 @@ from homeassistant.util import dt as dt_util
 
 from .api import WaterlevelError
 from .const import (
+    CONF_AVAILABLE_SENSORS,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    CONF_SOURCE,
+    CONF_STATION,
+    CONF_STATION_INFO,
+    CONF_STATION_NAME,
     CONF_SUGGESTED_THRESHOLDS,
     DOMAIN,
     ECCC_STATION_PAGE_URL,
+    SOURCE_ECCC,
     THRESHOLD_ENTITIES,
     TREND_RATE,
     WATER_LEVEL,
 )
-from .coordinator import TREND_WINDOW, StationCoordinator, WaterlevelConfigEntry, trend_rate
+from .coordinator import TREND_WINDOW, StationCoordinator, trend_rate
+from .country import CountryProvider, Found
 from .eccc_api import EcccApi
 from .thresholds import suggest_thresholds
 
 _LOGGER = logging.getLogger(__name__)
 # Each update reads this much history: enough for the trend, and the latest reading
 RECENT_PERIOD = TREND_WINDOW + timedelta(minutes=30)
+# A Canadian station must have reported a level this recently to be added
+ECCC_PROBE_PERIOD = timedelta(hours=6)
 
 
 class EcccCoordinator(StationCoordinator):
@@ -36,8 +49,13 @@ class EcccCoordinator(StationCoordinator):
     # Levels are on the station's own datum, which can be well above sea level
     threshold_limits = (-50.0, 5000.0)
 
-    def __init__(self, hass: HomeAssistant, entry: WaterlevelConfigEntry) -> None:
-        super().__init__(hass, entry)
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry[Any],
+        subentry: ConfigSubentry | None = None,
+    ) -> None:
+        super().__init__(hass, entry, subentry)
         self.api = EcccApi(async_get_clientsession(hass))
 
     @property
@@ -80,10 +98,7 @@ class EcccCoordinator(StationCoordinator):
             _LOGGER.debug("Could not fetch history for station %s: %s", self.station, err)
             return
         self.suggested = suggest_thresholds(history, 0.0) or {}
-        self.hass.config_entries.async_update_entry(
-            self.config_entry,
-            data={**self.config_entry.data, CONF_SUGGESTED_THRESHOLDS: self.suggested},
-        )
+        self._async_store(**{CONF_SUGGESTED_THRESHOLDS: self.suggested})
         self._apply_default_thresholds()
         self.async_update_listeners()
 
@@ -115,3 +130,58 @@ class EcccCoordinator(StationCoordinator):
             )
         data[TREND_RATE] = trend_rate(level)
         return data
+
+
+def _found(station: dict[str, Any]) -> Found:
+    return Found(
+        SOURCE_ECCC,
+        station["station"],
+        station["name"],
+        station["latitude"],
+        station["longitude"],
+        station["river"],
+        station,
+    )
+
+
+def canada_station_data(station: dict[str, Any], readings: dict[str, Any]) -> dict[str, Any]:
+    """The subentry data for an ECCC station, with Discharge when it reports a flow."""
+    return {
+        CONF_SOURCE: SOURCE_ECCC,
+        CONF_STATION: station["station"],
+        CONF_STATION_NAME: station["name"],
+        CONF_AVAILABLE_SENSORS: [WATER_LEVEL] + (["discharge"] if readings["discharge"] else []),
+        CONF_LATITUDE: station["latitude"],
+        CONF_LONGITUDE: station["longitude"],
+        CONF_STATION_INFO: {"details": {"province": station["river"]} if station["river"] else {}},
+    }
+
+
+class CanadaProvider(CountryProvider):
+    """Canada, from Environment and Climate Change Canada's real-time hydrometric data."""
+
+    source = SOURCE_ECCC
+    country_name = "Canada"
+    country_code = "CA"
+    publisher = "Environment and Climate Change Canada"
+    attribution = "Data Source: Environment and Climate Change Canada."
+    licence = "ECCC Data Services End-use Licence"
+    bounds = (41.6, -141.1, 83.2, -52.5)
+    coordinator_class = EcccCoordinator
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        super().__init__(hass)
+        self.api = EcccApi(async_get_clientsession(hass))
+
+    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
+        # A degree of latitude is about 111 km; a degree of longitude shrinks with latitude
+        d_lat = radius / 1000 / 111
+        d_lon = d_lat / max(math.cos(math.radians(latitude)), 0.01)
+        stations = await self.api.stations_in(
+            longitude - d_lon, latitude - d_lat, longitude + d_lon, latitude + d_lat
+        )
+        return [_found(item) for item in stations]
+
+    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+        readings = await self.api.probe(found.ref, dt_util.utcnow() - ECCC_PROBE_PERIOD)
+        return canada_station_data(found.data, readings)

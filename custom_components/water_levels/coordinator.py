@@ -196,6 +196,19 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
         )
 
+    def _async_store(self, **changes: Any) -> None:
+        """Keep what was looked up about the station, in its subentry or its own entry."""
+        if self.subentry is None:
+            self.hass.config_entries.async_update_entry(
+                self.config_entry, data={**self.config_entry.data, **changes}
+            )
+            return
+        # The subentry object is replaced on every update, so read the current one
+        subentry = self.config_entry.subentries[self.subentry.subentry_id]
+        self.hass.config_entries.async_update_subentry(
+            self.config_entry, subentry, data={**subentry.data, **changes}
+        )
+
     @property
     def device_key(self) -> str:
         """The station's key in unique ids and device identifiers.
@@ -310,8 +323,13 @@ class WaterlevelCoordinator(StationCoordinator):
 
     supports_redetect = True
 
-    def __init__(self, hass: HomeAssistant, entry: WaterlevelConfigEntry) -> None:
-        super().__init__(hass, entry)
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry[Any],
+        subentry: ConfigSubentry | None = None,
+    ) -> None:
+        super().__init__(hass, entry, subentry)
         self.api = WaterlevelApi(async_get_clientsession(hass))
         self._latest = async_get_latest(hass)
         # The last good week of water levels, kept across updates like the readings
@@ -363,10 +381,7 @@ class WaterlevelCoordinator(StationCoordinator):
         offset = datum_offset(self._week.get(WATER_LEVEL, []), recent)
         self.suggested = (suggest_thresholds(history, offset) if offset is not None else None) or {}
         _LOGGER.debug("Suggested thresholds for station %s: %s", self.station, self.suggested)
-        self.hass.config_entries.async_update_entry(
-            self.config_entry,
-            data={**self.config_entry.data, CONF_SUGGESTED_THRESHOLDS: self.suggested},
-        )
+        self._async_store(**{CONF_SUGGESTED_THRESHOLDS: self.suggested})
         self._apply_default_thresholds()
         self.async_update_listeners()
 
@@ -400,10 +415,7 @@ class WaterlevelCoordinator(StationCoordinator):
             levels = {name: round(value + offset, 2) for name, value in absolute.items()}
         self.station_info = {"details": info, "levels": levels}
         _LOGGER.debug("Details for station %s: %s", self.station, self.station_info)
-        self.hass.config_entries.async_update_entry(
-            self.config_entry,
-            data={**self.config_entry.data, CONF_STATION_INFO: self.station_info},
-        )
+        self._async_store(**{CONF_STATION_INFO: self.station_info})
         self._apply_default_thresholds()
         self.async_update_listeners()
 
@@ -423,10 +435,7 @@ class WaterlevelCoordinator(StationCoordinator):
             _LOGGER.debug("Could not fetch flow percentiles for station %s: %s", self.station, err)
             return
         self.flow_percentiles = percentiles
-        self.hass.config_entries.async_update_entry(
-            self.config_entry,
-            data={**self.config_entry.data, CONF_FLOW_PERCENTILES: percentiles},
-        )
+        self._async_store(**{CONF_FLOW_PERCENTILES: percentiles})
 
     async def _async_update_data(self) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915
         data: dict[str, Any] = {}

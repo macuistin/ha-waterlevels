@@ -34,10 +34,12 @@ and don't claim a rule the code doesn't meet.
 | `coordinator.py` | `StationCoordinator`, what every source shares (kept readings, thresholds, `flood_stage()`, device hooks), and the OPW `WaterlevelCoordinator`: it reads the shared latest-readings feed (`LatestReadings`) and each station's CSVs every 15 minutes |
 | `ea_coordinator.py` | `EnvironmentAgencyCoordinator`: the shared English latest-readings feed and a station's recent level; thresholds from its stage scale |
 | `sepa_api.py`, `sepa_coordinator.py` | `SepaApi` and `SepaCoordinator`: SEPA's KiWIS time series API, one request per station per update; thresholds from the station's daily record |
-| `pegelonline_api.py`, `pegelonline_coordinator.py` | `PegelonlineApi` and `PegelonlineCoordinator`: Germany's PEGELONLINE REST API, a station's current reading plus 3 hours of levels per update; thresholds from the gauge's navigation marks |
-| `imgw_api.py`, `imgw_coordinator.py` | `ImgwApi` and `ImgwCoordinator`: Poland's IMGW-PIB public data, one small request per station per update; thresholds from its warning and alarm levels; the trend from the readings seen since start |
-| `eccc_api.py`, `eccc_coordinator.py` | `EcccApi` and `EcccCoordinator`: ECCC's OGC API (GeoMet) real-time hydrometric collection, one request per station per update; thresholds from the station's daily means |
-| `config_flow.py` | Menu: find nearby, browse by river or enter a station number (Ireland), or find stations in England, Scotland, Germany, Poland or Canada (Canada is left out of the all-countries search) |
+| `pegelonline_api.py`, `pegelonline_coordinator.py` | `PegelonlineApi`, `PegelonlineCoordinator` and `GermanyProvider`: Germany's PEGELONLINE REST API, a station's current reading plus 3 hours of levels per update; thresholds from the gauge's navigation marks |
+| `imgw_api.py`, `imgw_coordinator.py` | `ImgwApi`, `ImgwCoordinator` and `PolandProvider`: Poland's IMGW-PIB public data, one small request per station per update; thresholds from its warning and alarm levels; the trend from the readings seen since start |
+| `eccc_api.py`, `eccc_coordinator.py` | `EcccApi`, `EcccCoordinator` and `CanadaProvider`: ECCC's OGC API (GeoMet) real-time hydrometric collection, one request per station per update; thresholds from the station's daily means |
+| `config_flow.py` | Menu: find stations on the map (every country the circle reaches) or choose a country. Every country adds stations through the same country steps; Ireland adds browse by river and enter a station number, and Scotland a step on SEPA's daily limit. The options flow is per country |
+| `first_countries.py` | Ireland, England and Scotland as `CountryProvider`s around their unchanged coordinators and clients |
+| `migration.py` | Moves a station that is still its own entry (every station before country entries) under its country's entry, keeping devices, entities and ids. Runs in `async_setup` and when a flow starts. A station that can't be moved keeps working as a station entry, with the `migration_failed` repair issue |
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
 | `sensor.py` | `SENSOR_DESCRIPTIONS`, keyed by OPW sensor code or summary key |
 | `binary_sensor.py`, `number.py` | Flood Alert and the three threshold numbers |
@@ -99,8 +101,13 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - Every entity subclasses `WaterlevelEntity`, which sets `has_entity_name`
   [`test_entities_use_the_shared_base`].
 - A country entry has the unique id `country_<source>`, and each station subentry's unique id
-  is its `device_key`. Platforms and diagnostics get stations through `station_coordinators(entry)`,
-  which hides the two entry kinds. A new country is a `CountryProvider` in `COUNTRY_PROVIDERS`,
+  is `<source>_<station>` (`station_unique_id`), which is its `device_key` for every country
+  but Ireland, whose device key stays the bare station number. Platforms and diagnostics get
+  stations through `station_coordinators(entry)`, which hides the two entry kinds: every country
+  is a country entry, and a station entry is only one the migration could not move. A station
+  stores what it looks up about itself with `StationCoordinator._async_store`, never
+  `async_update_entry`. Tests run with Ireland, England and Scotland registered and add the
+  others with the `real_countries` fixture. A new country is a `CountryProvider` in `COUNTRY_PROVIDERS`,
   and tests use `tests/fake_country.py` for what any country shares. A country's `publisher`
   appears in the README's opening. Under **Supported stations** it has a row in the summary
   table and a `### <country_name>` section (Stations, Updates, Thresholds, Limits), and under
@@ -116,8 +123,8 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   every 15 minutes, one small request per station. ECCC publishes no rate limit (checked
   against the live API on 2026-12-13: no rate-limit headers), so its stations update every 15
   minutes, one request each.
-- The config flow tests the station before it creates an entry, and the entry's unique id is
-  the station, so a station can't be added twice. Setup raises `ConfigEntryNotReady` when the
+- The config flow tests the station before it adds it, and a search leaves out the stations
+  already added (`async_configured_ids`), so a station can't be added twice. Setup raises `ConfigEntryNotReady` when the
   station can't be read at all.
 - Every config flow step, error and abort has a test in `tests/test_config_flow.py`
   [`test_every_config_flow_step_is_tested` checks each step], and every flow field has a
@@ -169,7 +176,8 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - One device per station. A country entry also has one device for the country, and its
   stations' devices sit under it (`via_device`) and belong to their subentry. Diagnostics hold
   only public station data; anything else added to them must be redacted.
-- One repair issue exists: `issues.py` raises "station not reporting" when a station's
+- Two repair issues exist. `migration.py` raises "migration failed" for a station it could not
+  move under its country [`tests/test_migration.py`]. `issues.py` raises "station not reporting" when a station's
   newest reading is 30 days old, and clears it when the station reports again or the entry
   unloads [`tests/test_repairs.py`]. It is not fixable (the user removes the entry), so a
   new repair issue needs its own translation under `issues` in `strings.json`.

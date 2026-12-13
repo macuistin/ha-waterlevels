@@ -26,6 +26,8 @@ from custom_components.water_levels.sepa_api import (
     parse_values,
 )
 
+from .common import coordinator as station_coordinator, device as station_device, station
+
 PKG = Path(__file__).parents[1] / "custom_components" / "water_levels"
 LEVEL_TS = "57759010"
 FLOW_TS = "67777010"
@@ -210,8 +212,8 @@ async def test_setup_creates_a_device_with_the_same_entity_names(
     assert entry.state is ConfigEntryState.LOADED
 
     # The device registry's lookups are deprecated in newer Home Assistant releases
-    (device,) = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
-    assert device.identifiers == {(DOMAIN, "sepa_234253")}
+    device = station_device(hass, "sepa_234253")
+    assert device is not None
     assert device.manufacturer == "SEPA"
     assert device.model == "River gauge station"
     assert device.configuration_url == "https://waterlevels.sepa.org.uk/Station/234253"
@@ -268,7 +270,7 @@ async def test_history_gives_the_thresholds_once(
     )
     await _setup(hass, entry)
     assert hass.states.get("sensor.kilphedir_station_information").state == "history"
-    assert set(entry.data["suggested_thresholds"]) >= {"watch", "alert", "serious"}
+    assert set(station(entry).data["suggested_thresholds"]) >= {"watch", "alert", "serious"}
 
 
 async def test_history_failure_is_retried_next_time(
@@ -283,7 +285,7 @@ async def test_history_failure_is_retried_next_time(
         entry, data={k: v for k, v in entry.data.items() if k != "suggested_thresholds"}
     )
     await _setup(hass, entry)
-    assert "suggested_thresholds" not in entry.data
+    assert "suggested_thresholds" not in station(entry).data
     assert hass.states.get("sensor.kilphedir_station_information").state == "fallback"
 
 
@@ -313,7 +315,7 @@ async def test_quota_error_keeps_the_last_reading(
     await _setup(hass, entry)
     aioclient_mock.clear_requests()
     aioclient_mock.get(_url("getTimeseriesValues"), json={"message": "Quota exceeded"})
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     assert hass.states.get("sensor.kilphedir_water_level").state == "1.3"
 
 
@@ -324,7 +326,7 @@ async def test_stations_update_every_30_minutes(
     _mock_api(aioclient_mock)
     entry = _entry(hass)
     await _setup(hass, entry)
-    assert entry.runtime_data.update_interval == timedelta(minutes=30)
+    assert station_coordinator(entry).update_interval == timedelta(minutes=30)
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     schema = {str(key): key for key in result["data_schema"].schema}
@@ -334,12 +336,12 @@ async def test_stations_update_every_30_minutes(
         result["flow_id"], {"scan_interval": 60, "stale_hours": 3, "alert_stage": "watch"}
     )
     await hass.async_block_till_done()
-    assert entry.runtime_data.update_interval == timedelta(minutes=60)
+    assert station_coordinator(entry).update_interval == timedelta(minutes=60)
 
 
 def test_setup_steps_warn_about_the_daily_limit() -> None:
     strings = json.loads((PKG / "strings.json").read_text(encoding="utf-8"))
-    for step in ("scotland", "scotland_station"):
+    for step in ("scotland", "anywhere"):
         description = strings["config"]["step"][step]["description"]
         assert "30 minutes" in description
         assert "limit" in description
@@ -358,7 +360,7 @@ async def test_keeps_last_reading_and_flags_stale_through_an_outage(
     aioclient_mock.clear_requests()
     aioclient_mock.get(_url("getTimeseriesValues"), exc=aiohttp.ClientError("down"))
     frozen_now.tick(timedelta(hours=4))
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
 
     level = hass.states.get("sensor.kilphedir_water_level")
@@ -406,7 +408,7 @@ async def test_rainfall_comes_with_the_levels_in_one_request(
     aioclient_mock.get(_url("getTimeseriesList"), json=[["ts_id", "station_no"]])
     entry = _entry(hass, available_sensors=["0001", "discharge", "rainfall"], rain_ts=RAIN_TS)
     await _setup(hass, entry)
-    assert entry.runtime_data.data["rainfall"] == 0.6
+    assert station_coordinator(entry).data["rainfall"] == 0.6
     entity_id = entity_registry.async_get_entity_id(
         "sensor", DOMAIN, f"{DOMAIN}_sepa_234253_rainfall"
     )
@@ -421,4 +423,4 @@ async def test_rainfall_missing_from_the_reply_is_unknown(
     _mock_api(aioclient_mock)
     entry = _entry(hass, available_sensors=["0001", "discharge", "rainfall"], rain_ts=RAIN_TS)
     await _setup(hass, entry)
-    assert entry.runtime_data.data["rainfall"] is None
+    assert station_coordinator(entry).data["rainfall"] is None

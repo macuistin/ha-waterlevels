@@ -29,6 +29,10 @@ from custom_components.water_levels.eccc_api import (
     parse_stations,
 )
 
+from .common import coordinator as station_coordinator, device as station_device, station
+
+pytestmark = pytest.mark.usefixtures("real_countries")
+
 STATION = "05BH004"
 LOCATION = {CONF_LOCATION: {"latitude": 51.05, "longitude": -114.07, CONF_RADIUS: 20000}}
 
@@ -223,8 +227,8 @@ async def test_setup_creates_a_device_with_the_same_entity_names(
     await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
 
-    (device,) = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
-    assert device.identifiers == {(DOMAIN, f"eccc_{STATION}")}
+    device = station_device(hass, f"eccc_{STATION}")
+    assert device is not None
     assert device.manufacturer == "Environment and Climate Change Canada"
     assert device.model == "River gauge station"
     assert device.configuration_url == (
@@ -246,7 +250,7 @@ async def test_stations_update_every_15_minutes(
     _mock_api(aioclient_mock)
     entry = _entry(hass)
     await _setup(hass, entry)
-    assert entry.runtime_data.update_interval == timedelta(minutes=15)
+    assert station_coordinator(entry).update_interval == timedelta(minutes=15)
 
 
 async def test_station_without_flow(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker):
@@ -284,7 +288,7 @@ async def test_history_gives_the_thresholds_once(
         entry, data={k: v for k, v in entry.data.items() if k != "suggested_thresholds"}
     )
     await _setup(hass, entry)
-    assert set(entry.data["suggested_thresholds"]) >= {"watch", "alert", "serious"}
+    assert set(station(entry).data["suggested_thresholds"]) >= {"watch", "alert", "serious"}
     assert hass.states.get("sensor.bow_river_at_calgary_station_information").state == "history"
 
 
@@ -297,7 +301,7 @@ async def test_history_failure_is_retried_next_time(
         entry, data={k: v for k, v in entry.data.items() if k != "suggested_thresholds"}
     )
     await _setup(hass, entry)
-    assert "suggested_thresholds" not in entry.data
+    assert "suggested_thresholds" not in station(entry).data
     assert hass.states.get("sensor.bow_river_at_calgary_station_information").state == "fallback"
 
 
@@ -330,7 +334,7 @@ async def test_keeps_last_reading_and_flags_stale_through_an_outage(
     aioclient_mock.clear_requests()
     aioclient_mock.get(ECCC_REALTIME_URL, exc=aiohttp.ClientError("down"))
     frozen_now.tick(timedelta(hours=4))
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
 
     level = hass.states.get("sensor.bow_river_at_calgary_water_level")

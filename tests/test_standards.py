@@ -244,17 +244,11 @@ def test_hacs_manifest_keys() -> None:
     hacs = _load(ROOT / "hacs.json")
     assert hacs["name"] == manifest["name"]
     assert hacs["homeassistant"]
-    # HACS asks region-limited repositories to say so: Ireland (OPW), Great Britain (EA and
-    # SEPA), Germany (PEGELONLINE), Poland (IMGW-PIB), Canada (ECCC) and each country with a
-    # country entry.
-    assert hacs["country"] == [
-        "IE",
-        "GB",
-        "DE",
-        "PL",
-        "CA",
-        *(p.country_code for p in REGISTERED_COUNTRIES.values()),
-    ]
+    # HACS asks region-limited repositories to say so: Ireland (OPW), England (EA).
+    # Ireland, Great Britain and each country with a country entry
+    codes = [provider.country_code for provider in REGISTERED_COUNTRIES.values()]
+    # England and Scotland share GB
+    assert hacs["country"] == list(dict.fromkeys(codes))
 
 
 def test_hacs_json_uses_only_keys_hacs_knows() -> None:

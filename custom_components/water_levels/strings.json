@@ -3,45 +3,19 @@
     "step": {
       "user": {
         "title": "Add a station",
-        "description": "Which country is the station in?",
+        "description": "Find stations on the map, whatever country they are in, or choose a country first.",
         "menu_options": {
-          "ireland": "Ireland",
-          "england": "England",
-          "scotland": "Scotland",
-          "germany": "Germany",
-          "poland": "Poland",
-          "canada": "Canada",
-          "anywhere": "Search all countries",
-          "country": "Other countries"
+          "anywhere": "Find stations on the map",
+          "country": "Choose a country"
         }
       },
       "ireland": {
         "title": "Add a station in Ireland",
         "description": "How would you like to find the station? Irish stations come from waterlevel.ie (OPW).",
         "menu_options": {
-          "nearby": "Find stations near a location",
+          "country_location": "Find stations near a location",
           "river": "Browse by river",
           "station_number": "Enter a station number"
-        }
-      },
-      "nearby": {
-        "title": "Find stations nearby",
-        "description": "Choose a location and search radius. It starts at your home location.",
-        "data": {
-          "location": "Location"
-        },
-        "data_description": {
-          "location": "Drag the pin or change the circle to search a different area."
-        }
-      },
-      "nearby_station": {
-        "title": "Choose a station",
-        "description": "Gauge stations in that area, closest first. Stations you have already added are not listed.",
-        "data": {
-          "station": "Station"
-        },
-        "data_description": {
-          "station": "The gauge station to add. Each station becomes its own device."
         }
       },
       "river": {
@@ -61,7 +35,7 @@
           "station": "Station"
         },
         "data_description": {
-          "station": "The gauge station to add. Each station becomes its own device."
+          "station": "The gauge station to add. It becomes its own device under its country's entry."
         }
       },
       "station_number": {
@@ -74,129 +48,33 @@
           "station": "The number shown on the station's waterlevel.ie page, or the page's address."
         }
       },
-      "england": {
-        "title": "Find stations in England",
-        "description": "Choose a location and search radius to look for Environment Agency river gauges. It starts at your home location.",
-        "data": {
-          "location": "Location"
-        },
-        "data_description": {
-          "location": "Drag the pin or change the circle to search a different area."
-        }
-      },
-      "england_station": {
-        "title": "Choose a station",
-        "description": "Environment Agency gauge stations in that area, closest first. Stations you have already added are not listed.",
-        "data": {
-          "station": "Station"
-        },
-        "data_description": {
-          "station": "The gauge station to add. Each station becomes its own device."
-        }
-      },
       "scotland": {
-        "title": "Find stations in Scotland",
-        "description": "Choose a location and search radius to look for SEPA river gauges. It starts at your home location. Please note: SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15. If the limit is reached, the stations keep their last readings and mark them stale until it resets.",
-        "data": {
-          "location": "Location"
-        },
-        "data_description": {
-          "location": "Drag the pin or change the circle to search a different area."
-        }
-      },
-      "scotland_station": {
-        "title": "Choose a station",
-        "description": "SEPA gauge stations in that area, closest first. Stations you have already added are not listed. Each updates every 30 minutes because of SEPA's daily data limit, which every station you add counts towards.",
-        "data": {
-          "station": "Station"
-        },
-        "data_description": {
-          "station": "The gauge station to add. Each station becomes its own device."
-        }
-      },
-      "canada": {
-        "title": "Find stations in Canada",
-        "description": "Choose a location and search radius to look for river gauges run by Environment and Climate Change Canada. It starts at your home location. Data Source: Environment and Climate Change Canada.",
-        "data": {
-          "location": "Location"
-        },
-        "data_description": {
-          "location": "Drag the pin or change the circle to search a different area."
-        }
-      },
-      "canada_station": {
-        "title": "Choose a station",
-        "description": "Gauge stations in that area that have reported a water level in the last few hours, closest first. Stations you have already added are not listed.",
-        "data": {
-          "station": "Station"
-        },
-        "data_description": {
-          "station": "The gauge station to add. Each station becomes its own device."
-        }
-      },
-      "germany": {
-        "title": "Find stations in Germany",
-        "description": "Choose a location and search radius to look for river gauges of the German federal waterways authority (WSV), published on PEGELONLINE. It starts at your home location.",
-        "data": {
-          "location": "Location"
-        },
-        "data_description": {
-          "location": "Drag the pin or change the circle to search a different area."
-        }
-      },
-      "germany_station": {
-        "title": "Choose a station",
-        "description": "PEGELONLINE gauge stations in that area, closest first. Stations you have already added are not listed.",
-        "data": {
-          "station": "Station"
-        },
-        "data_description": {
-          "station": "The gauge station to add. Each station becomes its own device."
-        }
-      },
-      "poland": {
-        "title": "Find stations in Poland",
-        "description": "Choose a location and search radius to look for river gauges of the Polish Institute of Meteorology and Water Management (IMGW-PIB). It starts at your home location.",
-        "data": {
-          "location": "Location"
-        },
-        "data_description": {
-          "location": "Drag the pin or change the circle to search a different area."
-        }
-      },
-      "poland_station": {
-        "title": "Choose a station",
-        "description": "IMGW-PIB gauge stations in that area, closest first. Stations you have already added are not listed.",
-        "data": {
-          "station": "Station"
-        },
-        "data_description": {
-          "station": "The gauge station to add. Each station becomes its own device."
-        }
+        "title": "Scotland: SEPA's daily limit",
+        "description": "SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15, and every station you add counts towards the limit. If the limit is reached, the stations keep their last readings and mark them stale until it resets."
       },
       "anywhere": {
-        "title": "Find stations anywhere",
-        "description": "Choose a location and search radius to look for stations in Ireland, England, Scotland, Germany and Poland at once. It starts at your home location. Please note: SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15.",
+        "title": "Find stations on the map",
+        "description": "Choose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location. Scottish stations update every 30 minutes, not 15, because SEPA limits how much data anonymous users can read each day.",
         "data": {
           "location": "Location"
         },
         "data_description": {
-          "location": "Drag the pin or change the circle to search a different area. All five countries are searched, so a border isn't a problem."
+          "location": "Drag the pin or change the circle to search a different area."
         }
       },
       "anywhere_station": {
         "title": "Choose a station",
-        "description": "Gauge stations in Ireland, England, Scotland, Germany and Poland in that area, closest first, each with its country. Stations you have already added are not listed. Scottish stations update every 30 minutes because of SEPA's daily data limit.",
+        "description": "Gauge stations in that area, closest first, each with its country. Stations you have already added are not listed. A station joins its country's entry, which is created if you don't have one yet.",
         "data": {
           "station": "Station"
         },
         "data_description": {
-          "station": "The gauge station to add. Each station becomes its own device."
+          "station": "The gauge station to add. It becomes its own device under its country's entry."
         }
       },
       "country": {
         "title": "Choose a country",
-        "description": "These countries keep all their stations under one entry, which shares one connection to the data source.",
+        "description": "Each country keeps all its stations under one entry, which shares one connection to the data source.",
         "data": {
           "country": "Country"
         },
@@ -235,21 +113,7 @@
       "station_not_found": "No sensor data found for that station. Check it exists on waterlevel.ie.",
       "no_stations": "No stations that you haven't already added were found on this river.",
       "no_nearby_stations": "No stations that you haven't already added were found in that area. Try a larger radius.",
-      "unknown": "Unexpected error. Check the Home Assistant logs.",
-      "england_unreachable": "Could not reach the Environment Agency flood-monitoring service. Check your internet connection and try again.",
-      "england_station_not_found": "No water level data was found for that station.",
-      "england_station_silent": "No recent reading was found for that station. Its gauge may be out of service, so try another.",
-      "scotland_unreachable": "Could not reach SEPA's time series service. Check your internet connection and try again. SEPA limits anonymous requests each day, so it may also have reached its limit.",
-      "scotland_station_not_found": "No water level data was found for that station.",
-      "germany_unreachable": "Could not reach PEGELONLINE. Check your internet connection and try again.",
-      "germany_station_not_found": "No water level data was found for that station.",
-      "germany_station_silent": "No recent reading was found for that station. Its gauge may be out of service, so try another.",
-      "poland_unreachable": "Could not reach IMGW-PIB's public data service. Check your internet connection and try again.",
-      "poland_station_not_found": "No water level data was found for that station.",
-      "poland_station_silent": "No recent reading was found for that station. Its gauge may be out of service, so try another.",
-      "anywhere_unreachable": "Could not reach any of the three countries' services. Check your internet connection and try again.",
-      "canada_unreachable": "Could not reach Environment and Climate Change Canada's hydrometric service. Check your internet connection and try again.",
-      "canada_station_not_found": "No recent water level reading was found for that station. Its gauge may be out of service, so try another.",
+      "anywhere_unreachable": "Could not reach any country's service for that area. Check your internet connection and try again.",
       "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
       "no_stations_selected": "Choose at least one station.",
       "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another."
@@ -550,6 +414,10 @@
     "station_not_reporting": {
       "title": "{station} has stopped reporting",
       "description": "Station {station} has sent no reading for {days} days, so it has most likely been decommissioned or moved. Its sensors still show the last reading it sent. If the station is gone for good, remove it from Water Levels in Settings, Devices & services. This issue clears itself if the station reports again."
+    },
+    "migration_failed": {
+      "title": "{station} could not be moved under its country",
+      "description": "Water Levels now keeps each country's stations under one entry. The station {station} could not be moved automatically, so it still works as an entry of its own. To move it, remove it in Settings, Devices & services and add it again. The Home Assistant logs say why it could not be moved."
     }
   },
   "exceptions": {

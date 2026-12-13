@@ -64,7 +64,7 @@ rules:
   docs-use-cases: done  # README: Use cases
   dynamic-devices:
     status: exempt
-    comment: Stations are added by the user, never discovered. A station entry is one device, and a country entry reloads when the user adds or removes a station subentry
+    comment: Stations are added by the user, never discovered. Each station is one device, and a country entry reloads when the user adds or removes a station subentry
   entity-category: done        # battery and signal are diagnostic, thresholds are config
   entity-device-class: done    # distance, temperature, voltage, signal strength, enum, safety
   entity-disabled-by-default: done  # temperature, battery voltage and signal strength
@@ -73,8 +73,8 @@ rules:
   icon-translations: done      # icons.json, with state icons for the flood stage and alert
   reconfiguration-flow:
     status: exempt
-    comment: The station is the entry's identity; a different station is a new entry
-  repair-issues: done  # issues.py: a station silent for 30 days; README: How the data is updated
+    comment: A station subentry is its station; a different station is another subentry of its country
+  repair-issues: done  # issues.py: a station silent for 30 days; migration.py: a station that could not be moved under its country
   stale-devices:
     status: exempt
     comment: A station's device is removed with its config entry, or with its subentry in a country entry

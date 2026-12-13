@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 import logging
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import UpdateFailed
@@ -27,7 +28,6 @@ from .coordinator import (
     LATEST_FEED_TTL,
     TREND_WINDOW,
     StationCoordinator,
-    WaterlevelConfigEntry,
     trend_rate,
 )
 from .ea_api import EnvironmentAgencyApi
@@ -87,15 +87,20 @@ class EnvironmentAgencyCoordinator(StationCoordinator):
     # Levels are on the station's own datum, which can be well above sea level
     threshold_limits = (-50.0, 1000.0)
 
-    def __init__(self, hass: HomeAssistant, entry: WaterlevelConfigEntry) -> None:
-        super().__init__(hass, entry)
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry[Any],
+        subentry: ConfigSubentry | None = None,
+    ) -> None:
+        super().__init__(hass, entry, subentry)
         self.api = EnvironmentAgencyApi(async_get_clientsession(hass))
         self._latest = async_get_ea_latest(hass)
-        self.level_measure: str = entry.data[CONF_LEVEL_MEASURE]
-        self.flow_measure: str | None = entry.data.get(CONF_FLOW_MEASURE)
+        self.level_measure: str = self.entry_data[CONF_LEVEL_MEASURE]
+        self.flow_measure: str | None = self.entry_data.get(CONF_FLOW_MEASURE)
         # Other measures the station has (rainfall, wind, temperature, ...), by sensor key
-        self.extra_measures: dict[str, str] = dict(entry.data.get(CONF_EXTRA_MEASURES) or {})
-        self.rloi_id: str | None = entry.data.get(CONF_RLOI_ID) or None
+        self.extra_measures: dict[str, str] = dict(self.entry_data.get(CONF_EXTRA_MEASURES) or {})
+        self.rloi_id: str | None = self.entry_data.get(CONF_RLOI_ID) or None
         # A station is looked up again at most once per session, if its measure is silent
         self._measures_rechecked = False
 
@@ -148,13 +153,8 @@ class EnvironmentAgencyCoordinator(StationCoordinator):
         )
         self.level_measure = station["level_measure"]
         self.flow_measure = station["flow_measure"]
-        self.hass.config_entries.async_update_entry(
-            self.config_entry,
-            data={
-                **self.config_entry.data,
-                CONF_LEVEL_MEASURE: self.level_measure,
-                CONF_FLOW_MEASURE: self.flow_measure,
-            },
+        self._async_store(
+            **{CONF_LEVEL_MEASURE: self.level_measure, CONF_FLOW_MEASURE: self.flow_measure}
         )
         return await self._latest.get(self.level_measure)
 

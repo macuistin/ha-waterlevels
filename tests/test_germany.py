@@ -32,6 +32,10 @@ from custom_components.water_levels.pegelonline_api import (
 )
 from custom_components.water_levels.thresholds import gauge_mark_thresholds
 
+from .common import coordinator as station_coordinator, device as station_device
+
+pytestmark = pytest.mark.usefixtures("real_countries")
+
 NUMBER = "2730010"
 STATION_URL = PEGELONLINE_STATION_URL.format(station=NUMBER)
 LEVELS_URL = PEGELONLINE_MEASUREMENTS_URL.format(station=NUMBER, series="W")
@@ -403,8 +407,8 @@ async def test_setup_creates_a_device_with_the_same_entity_names(
     await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
 
-    (device,) = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
-    assert device.identifiers == {(DOMAIN, f"de_{NUMBER}")}
+    device = station_device(hass, f"de_{NUMBER}")
+    assert device is not None
     assert device.manufacturer == "WSV (PEGELONLINE)"
     assert device.model == "River gauge station"
     assert device.configuration_url == (
@@ -512,7 +516,7 @@ async def test_keeps_last_reading_and_flags_stale_through_an_outage(
     aioclient_mock.get(STATION_URL, exc=aiohttp.ClientError("down"))
     aioclient_mock.get(LEVELS_URL, exc=aiohttp.ClientError("down"))
     frozen_now.tick(timedelta(hours=4))
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
 
     level = hass.states.get("sensor.koln_water_level")
@@ -528,8 +532,8 @@ async def test_germany_updates_every_15_minutes(
     _mock_api(aioclient_mock)
     entry = _entry(hass)
     await _setup(hass, entry)
-    assert entry.runtime_data.update_interval == timedelta(minutes=15)
-    assert not entry.runtime_data.supports_redetect
+    assert station_coordinator(entry).update_interval == timedelta(minutes=15)
+    assert not station_coordinator(entry).supports_redetect
 
 
 async def test_extra_measurements_come_from_the_same_request(
@@ -560,7 +564,7 @@ async def test_extra_measurements_come_from_the_same_request(
         assert (
             entity_registry.async_get(entity_id).disabled_by is er.RegistryEntryDisabler.INTEGRATION
         )
-    data = entry.runtime_data.data
+    data = station_coordinator(entry).data
     assert data["air_temperature"] == 11.2
     assert data["clearance_height"] == 8.3
     # No extra request: the station, then the level history
@@ -587,7 +591,7 @@ async def test_extras_are_kept_and_flagged_stale_through_an_outage(
     aioclient_mock.get(STATION_URL, exc=aiohttp.ClientError("down"))
     aioclient_mock.get(LEVELS_URL, exc=aiohttp.ClientError("down"))
     frozen_now.tick(timedelta(hours=4))
-    await entry.runtime_data.async_refresh()
+    await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
 
     temperature = hass.states.get("sensor.koln_water_temperature")

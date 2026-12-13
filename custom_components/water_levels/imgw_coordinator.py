@@ -6,20 +6,30 @@ from datetime import timedelta
 import logging
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import Reading, WaterlevelError
+from .api import Reading, StationNotFound, WaterlevelError
 from .const import (
+    CONF_AVAILABLE_SENSORS,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    CONF_SOURCE,
+    CONF_STATION,
+    CONF_STATION_INFO,
+    CONF_STATION_NAME,
     DOMAIN,
     IMGW_ATTRIBUTION,
     IMGW_STATION_PAGE_URL,
+    SOURCE_IMGW,
     TREND_RATE,
     WATER_LEVEL,
 )
-from .coordinator import TREND_WINDOW, StationCoordinator, WaterlevelConfigEntry, trend_rate
+from .coordinator import TREND_WINDOW, StationCoordinator, trend_rate
+from .country import CountryProvider, Found
 from .imgw_api import VEGETATION_KEYS, ImgwApi
 from .thresholds import imgw_alarm_thresholds
 
@@ -43,8 +53,13 @@ class ImgwCoordinator(StationCoordinator):
     # Levels are in metres above the gauge's zero
     threshold_limits = (-5.0, 30.0)
 
-    def __init__(self, hass: HomeAssistant, entry: WaterlevelConfigEntry) -> None:
-        super().__init__(hass, entry)
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry[Any],
+        subentry: ConfigSubentry | None = None,
+    ) -> None:
+        super().__init__(hass, entry, subentry)
         self.api = ImgwApi(async_get_clientsession(hass))
         # IMGW gives only the newest reading, so the trend is worked out from the ones
         # seen since Home Assistant started
@@ -127,3 +142,62 @@ class ImgwCoordinator(StationCoordinator):
         self._remember(self._readings.get(WATER_LEVEL))
         data[TREND_RATE] = trend_rate(self._history)
         return data
+
+
+def _found(station: dict[str, Any]) -> Found:
+    return Found(
+        SOURCE_IMGW,
+        station["station"],
+        station["name"],
+        station["latitude"],
+        station["longitude"],
+        station["river"],
+        station,
+    )
+
+
+def poland_station_data(station: dict[str, Any]) -> dict[str, Any]:
+    """The subentry data for an IMGW station from ImgwApi."""
+    details = {"river": station["river"], "voivodeship": station["voivodeship"]}
+    return {
+        CONF_SOURCE: SOURCE_IMGW,
+        CONF_STATION: station["station"],
+        CONF_STATION_NAME: station["name"],
+        CONF_AVAILABLE_SENSORS: [WATER_LEVEL]
+        + (["discharge"] if station["flow"] else [])
+        + list(station["extras"]),
+        CONF_LATITUDE: station["latitude"],
+        CONF_LONGITUDE: station["longitude"],
+        # IMGW's warning and alarm levels become the default flood thresholds
+        CONF_STATION_INFO: {
+            "details": {key: value for key, value in details.items() if value},
+            "levels": station["levels"],
+        },
+    }
+
+
+class PolandProvider(CountryProvider):
+    """Poland, from the public hydrological data of IMGW-PIB."""
+
+    source = SOURCE_IMGW
+    country_name = "Poland"
+    country_code = "PL"
+    publisher = "IMGW-PIB"
+    attribution = f"{IMGW_ATTRIBUTION}. The data is processed by this integration."
+    licence = "IMGW terms of use"
+    bounds = (49.0, 14.1, 54.9, 24.2)
+    coordinator_class = ImgwCoordinator
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        super().__init__(hass)
+        self.api = ImgwApi(async_get_clientsession(hass))
+
+    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
+        return [_found(item) for item in await self.api.stations()]
+
+    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+        station = await self.api.station(found.ref)
+        # A station can stay listed long after its gauge stops reporting
+        if station["level"] is None:
+            raise StationNotFound(f"No recent reading for station {found.ref}")
+        return poland_station_data(station)
