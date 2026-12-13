@@ -5,9 +5,10 @@ Rules for AI assistants and contributors working in this repo.
 ## What this is
 
 A Home Assistant custom integration, distributed through HACS, that reads river gauge data
-published by OPW on waterlevel.ie (Ireland), the Environment Agency (England) and SEPA (Scotland).
+published by OPW on waterlevel.ie (Ireland), the Environment Agency (England), SEPA (Scotland),
+PEGELONLINE of the WSV (Germany), IMGW-PIB (Poland) and Environment and Climate Change Canada (ECCC).
 It is unofficial: never present it as made or endorsed by waterlevel.ie, the OPW, the Environment
-Agency or SEPA, and never copy their logos. The display name is "Water Levels";
+Agency, SEPA, the WSV, IMGW-PIB or ECCC, and never copy their logos. The display name is "Water Levels";
 the domain is `water_levels`.
 
 The repo holds the Platinum tier of the Home Assistant quality scale (and so Bronze, Silver
@@ -33,7 +34,10 @@ and don't claim a rule the code doesn't meet.
 | `coordinator.py` | `StationCoordinator`, what every source shares (kept readings, thresholds, `flood_stage()`, device hooks), and the OPW `WaterlevelCoordinator`: it reads the shared latest-readings feed (`LatestReadings`) and each station's CSVs every 15 minutes |
 | `ea_coordinator.py` | `EnvironmentAgencyCoordinator`: the shared English latest-readings feed and a station's recent level; thresholds from its stage scale |
 | `sepa_api.py`, `sepa_coordinator.py` | `SepaApi` and `SepaCoordinator`: SEPA's KiWIS time series API, one request per station per update; thresholds from the station's daily record |
-| `config_flow.py` | Menu: find nearby, browse by river or enter a station number (Ireland), or find stations in England or Scotland |
+| `pegelonline_api.py`, `pegelonline_coordinator.py` | `PegelonlineApi` and `PegelonlineCoordinator`: Germany's PEGELONLINE REST API, a station's current reading plus 3 hours of levels per update; thresholds from the gauge's navigation marks |
+| `imgw_api.py`, `imgw_coordinator.py` | `ImgwApi` and `ImgwCoordinator`: Poland's IMGW-PIB public data, one small request per station per update; thresholds from its warning and alarm levels; the trend from the readings seen since start |
+| `eccc_api.py`, `eccc_coordinator.py` | `EcccApi` and `EcccCoordinator`: ECCC's OGC API (GeoMet) real-time hydrometric collection, one request per station per update; thresholds from the station's daily means |
+| `config_flow.py` | Menu: find nearby, browse by river or enter a station number (Ireland), or find stations in England, Scotland, Germany, Poland or Canada (Canada is left out of the all-countries search) |
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
 | `sensor.py` | `SENSOR_DESCRIPTIONS`, keyed by OPW sensor code or summary key |
 | `binary_sensor.py`, `number.py` | Flood Alert and the three threshold numbers |
@@ -82,7 +86,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 ### Bronze
 
 - Unique ids (`f"{DOMAIN}_{coordinator.device_key}_{key}"`) never change once released. OPW's
-  `device_key` is the 5-digit station number; every other source prefixes its own (`ea_3400TH`, `sepa_234253`), so keys can't
+  `device_key` is the 5-digit station number; every other source prefixes its own (`ea_3400TH`, `sepa_234253`, `de_2730010`, `pl_151140030`), so keys can't
   collide. A new source is its own device type with the same entity names, and never changes
   an existing source's entities. English entity
   names don't change either, because new installs derive entity ids from them.
@@ -100,7 +104,11 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - Don't poll waterlevel.ie more often than every 15 minutes (their API terms). The Environment
   Agency asks for one shared latest-readings call every 15 minutes, not one per station. SEPA
   allows a daily credit allowance per IP address, so its stations update every 30 minutes
-  (the default and the options' minimum) and the setup steps warn about the limit.
+  (the default and the options' minimum) and the setup steps warn about the limit. PEGELONLINE
+  and IMGW-PIB state no limit; their gauges report every 15 minutes to an hour, so they update
+  every 15 minutes, one small request per station. ECCC publishes no rate limit (checked
+  against the live API on 2026-12-13: no rate-limit headers), so its stations update every 15
+  minutes, one request each.
 - The config flow tests the station before it creates an entry, and the entry's unique id is
   the station, so a station can't be added twice. Setup raises `ConfigEntryNotReady` when the
   station can't be read at all.
@@ -112,6 +120,9 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - There are no actions. Adding one means registering it in `async_setup`, documenting it in
   the README, raising `ServiceValidationError` or `HomeAssistantError` for bad input, and
   moving action-setup, docs-actions and action-exceptions from exempt to done.
+- A source whose terms require a credit shows it: its coordinator sets `attribution` (IMGW-PIB's
+  required sentence is `IMGW_ATTRIBUTION`), every entity carries it, and the README's Data &
+  Attribution section says so. Say in that section when the integration processes the data.
 - `brand/` keeps its icon and logos, original artwork, never waterlevel.ie or OPW logos
   [`test_brand_assets_exist`].
 - Each done docs-* rule in `quality_scale.yaml` names the README heading that meets it, and
@@ -176,7 +187,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - The HACS action, hassfest and the tests run on every pull request and must pass; never
   skip or weaken them [`test_validation_runs_on_every_pull_request`].
 - `manifest.json` keeps `domain`, `name`, `documentation`, `issue_tracker`, `codeowners`
-  and `version`, and `hacs.json` keeps the same `name`, `country` (`IE`, `GB`, `FR`, `US`, `CZ` and `LU`, as the sources cover Ireland, England, Scotland, France, the United States, Czechia and Luxembourg; add a country when a source for it ships) and the minimum Home Assistant
+  and `version`, and `hacs.json` keeps the same `name`, `country` (`IE`, `GB`, `DE`, `PL`, `CA`, `FR`, `US`, `CZ` and `LU`, as the sources cover Ireland, England, Scotland, Germany, Poland, Canada, France, the United States, Czechia and Luxembourg; add a country when a source for it ships) and the minimum Home Assistant
   [`test_hacs_manifest_keys`].
 - `water_levels` stays the only integration under `custom_components/`
   [`test_one_integration_in_the_repo`].
