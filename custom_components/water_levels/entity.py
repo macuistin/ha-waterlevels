@@ -22,19 +22,19 @@ class WaterlevelEntity(CoordinatorEntity[StationCoordinator]):
         station = coordinator.device_key
         # Unique ids are f"{DOMAIN}_{station}_{suffix}" and must never change once released
         self._attr_unique_id = f"{DOMAIN}_{station}_{unique_suffix}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, station)},
-            name=coordinator.station_name,
-            manufacturer=coordinator.manufacturer,
-            model=coordinator.device_model,
-            configuration_url=coordinator.configuration_url,
-        )
+        info: dict[str, Any] = {
+            "identifiers": {(DOMAIN, station)},
+            "name": coordinator.station_name,
+            "manufacturer": coordinator.manufacturer,
+            "model": coordinator.device_model,
+            "configuration_url": coordinator.configuration_url,
+        }
         if isinstance(coordinator, CountryStationCoordinator):
-            # A country's stations sit under the country's device
-            self._attr_device_info["via_device"] = (
-                DOMAIN,
-                country_device_key(coordinator.source),
-            )
+            # A country's stations sit under the country's device. `via_device` is deprecated
+            # from Home Assistant 2026.10 (a warning until 2027.8) but is the only form 2025.3
+            # knows, and it is no longer in `DeviceInfo`'s type, hence the untyped dict.
+            info["via_device"] = (DOMAIN, country_device_key(coordinator.source))
+        self._attr_device_info = DeviceInfo(**info)
 
     def _location_attributes(self) -> dict[str, Any]:
         """Return the station's coordinates, so it shows on map cards."""
