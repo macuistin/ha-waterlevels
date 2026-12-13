@@ -404,7 +404,7 @@ What each release changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 
-Issues and PRs welcome. Open an issue at the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
+Issues and PRs welcome. Do you know a river or water level data source we don't cover yet? [Suggest a data source](https://github.com/macuistin/ha-waterlevels/issues/new?template=new-data-source.yml), or [request a feature](https://github.com/macuistin/ha-waterlevels/issues/new?template=feature-request.yml). Other reports go on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
 Run the same checks as CI before opening a PR:
 
