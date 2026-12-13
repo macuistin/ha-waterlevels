@@ -5,7 +5,7 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
-- Welsh, German, Polish and French translations of every string: the setup steps, options, errors, repair issues and entity names. They are machine-drafted first versions that need a fluent speaker's review. Home Assistant uses the one that matches your language setting and falls back to English.
+- Welsh, German, Polish, French, Spanish, Italian, Dutch, Czech and Swedish translations of every string: the setup steps, options, errors, repair issues and entity names. They are machine-drafted first versions that need a fluent speaker's review. Home Assistant uses the one that matches your language setting and falls back to English.
 
 ## v1.1.0b1
 

@@ -170,7 +170,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   `translation_key` that has a message under `exceptions` in `strings.json`
   [`test_raised_exceptions_are_translated`].
 - `translations/en.json` is a byte copy of `strings.json`, and every other translation
-  (`ga.json`, `cy.json`, `de.json`, `fr.json`, `pl.json`) has the same keys and placeholders [`tests/test_metadata.py`]. A new string
+  (`ga.json`, `cy.json`, `de.json`, `es.json`, `fr.json`, `it.json`, `nl.json`, `pl.json`, `cs.json`, `sv.json`) has the same keys and placeholders [`tests/test_metadata.py`]. A new string
   goes into every translation in the same PR; mark a machine-drafted one for review by a
   fluent speaker.
 - One device per station. A country entry also has one device for the country, and its
