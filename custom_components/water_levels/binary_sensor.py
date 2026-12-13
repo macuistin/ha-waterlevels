@@ -30,7 +30,7 @@ async def async_setup_entry(
 ) -> None:
     for subentry_id, coordinator in station_coordinators(entry):
         entities: list[BinarySensorEntity] = []
-        if WATER_LEVEL in coordinator.available_sensors:
+        if coordinator.supports_alerts and WATER_LEVEL in coordinator.available_sensors:
             entities.append(FloodAlertBinarySensor(coordinator))
         if any(key in SENSOR_TYPES for key in coordinator.available_sensors):
             entities.append(DataStaleBinarySensor(coordinator))

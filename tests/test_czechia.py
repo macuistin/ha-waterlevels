@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -222,11 +223,12 @@ async def test_a_station_shows_its_level_flow_trend_and_degrees(
     assert entry.state is ConfigEntryState.LOADED
     assert hass.states.get("sensor.spindleruv_mlyn_water_level").state == "1.0"
     assert hass.states.get("sensor.spindleruv_mlyn_discharge").state == "3.5"
-    assert hass.states.get("sensor.spindleruv_mlyn_flood_stage").state == "normal"
     info = hass.states.get("sensor.spindleruv_mlyn_station_information")
-    assert info.state == "flood_stages"
+    assert info.state == "flood_degrees"
     assert info.attributes["river"] == "Labe"
-    assert info.attributes["default_watch_level_m"] == 1.65
+    assert info.attributes["flood_degree_1_level_m"] == 1.65
+    assert info.attributes["flood_degree_2_level_m"] == 2.0
+    assert info.attributes["flood_degree_3_level_m"] == 2.2
     coordinator = station_coordinators(entry)[0][1]
     assert isinstance(coordinator, CzechiaCoordinator)
     assert coordinator.data["trend_rate"] > 0
@@ -235,13 +237,60 @@ async def test_a_station_shows_its_level_flow_trend_and_degrees(
     assert CzechiaCoordinator.min_scan_interval == 30
 
 
-async def test_a_station_without_degrees_has_unknown_thresholds(
+async def test_a_station_has_no_flood_alert_stage_or_thresholds(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """ČHMÚ's terms bar warnings: the data stays available, the integration never alerts."""
+    aioclient_mock.get(f"{CHMI_URL}/data/0-203-1-{SPINDLER}.json", json=DATA)
+    entry = _entry(hass, {"spa1": 0.1, "spa2": 0.2, "spa3": 0.3})
+    await _setup(hass, entry)
+
+    # The level is above every degree, yet nothing alerts
+    assert hass.states.get("sensor.spindleruv_mlyn_water_level").state == "1.0"
+    coordinator = station_coordinators(entry)[0][1]
+    assert coordinator.is_alert() is None
+    assert coordinator.flood_stage() is None
+    registry = er.async_get(hass)
+    for platform, name in (
+        ("binary_sensor", "flood_alert"),
+        ("sensor", "flood_stage"),
+        ("number", "watch_level"),
+        ("number", "alert_level"),
+        ("number", "serious_level"),
+    ):
+        assert not [
+            e
+            for e in registry.entities.values()
+            if e.platform == "water_levels" and e.domain == platform and name in e.entity_id
+        ], name
+    # The freshness entities and the degrees stay for the user's own automations
+    assert hass.states.get("binary_sensor.spindleruv_mlyn_data_stale") is not None
+
+
+async def test_a_station_without_degrees_has_none_on_station_information(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get(f"{CHMI_URL}/data/0-203-1-{SPINDLER}.json", json=DATA)
     await _setup(hass, _entry(hass))
-    assert hass.states.get("sensor.spindleruv_mlyn_flood_stage").state == "unknown"
-    assert hass.states.get("sensor.spindleruv_mlyn_station_information").state == "fallback"
+    info = hass.states.get("sensor.spindleruv_mlyn_station_information")
+    assert info.state == "flood_degrees"
+    assert "flood_degree_1_level_m" not in info.attributes
+    assert "default_watch_level_m" not in info.attributes
+
+
+async def test_the_options_offer_no_alert_stage_for_czechia(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(f"{CHMI_URL}/data/0-203-1-{SPINDLER}.json", json=DATA)
+    entry = _entry(hass)
+    await _setup(hass, entry)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "alert_stage" not in result["data_schema"].schema
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"scan_interval": 30, "stale_hours": 6}
+    )
+    assert result["type"] == "create_entry"
+    assert "alert_stage" not in entry.options
 
 
 async def test_a_failed_download_keeps_the_last_readings(

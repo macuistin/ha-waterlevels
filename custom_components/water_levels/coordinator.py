@@ -143,6 +143,10 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     # Update interval in minutes: the default, and the shortest the options allow
     default_scan_interval: int = DEFAULT_SCAN_INTERVAL
     min_scan_interval: int = MIN_SCAN_INTERVAL
+    # Whether the integration raises flood alerts for the source: Flood Alert, Flood Stage,
+    # the threshold numbers and the alert stage option. A source whose terms bar using its
+    # data for warnings sets this False and leaves alerting to the user's own automations
+    supports_alerts: bool = True
     # Whether the options can look the station's sensors up again (a source's sensors may be fixed)
     supports_redetect: bool = False
 
@@ -278,14 +282,18 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def is_alert(self) -> bool | None:
         """True when the flood stage is at or above the alert stage option; None if unknown."""
-        if (stage := self.flood_stage()) is None:
+        if not self.supports_alerts or (stage := self.flood_stage()) is None:
             return None
         return FLOOD_STAGES.index(stage) >= FLOOD_STAGES.index(self.alert_stage)
 
     def flood_stage(self) -> str | None:
         """Return the flood stage for the latest water level, or None when it is unknown."""
         level = (self.data or {}).get(WATER_LEVEL)
-        if level is None or all(value is None for value in self._thresholds.values()):
+        if (
+            not self.supports_alerts
+            or level is None
+            or all(value is None for value in self._thresholds.values())
+        ):
             return None
         stage = "normal"
         # The set thresholds are sorted, so Watch above Serious still gives sensible

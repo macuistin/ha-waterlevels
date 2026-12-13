@@ -23,7 +23,7 @@ async def async_setup_entry(
 ) -> None:
     for subentry_id, coordinator in station_coordinators(entry):
         # Only create threshold entities if the station has a water level sensor
-        if WATER_LEVEL not in coordinator.available_sensors:
+        if not coordinator.supports_alerts or WATER_LEVEL not in coordinator.available_sensors:
             continue
         async_add_entities(
             (

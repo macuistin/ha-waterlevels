@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Mapping
 import logging
 import re
 from types import MappingProxyType
@@ -566,14 +567,30 @@ class WaterlevelOptionsFlow(config_entries.OptionsFlow):
             )
         return {}
 
+    @staticmethod
+    def _alert_stage_field(saved: Mapping[str, Any]) -> dict[vol.Marker, Any]:
+        """The Flood Alert stage option, for a country whose terms allow flood alerts."""
+        return {
+            vol.Required(
+                CONF_ALERT_STAGE, default=saved.get(CONF_ALERT_STAGE, DEFAULT_ALERT_STAGE)
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=[stage for stage in FLOOD_STAGES if stage != "normal"],
+                    translation_key=CONF_ALERT_STAGE,
+                    mode=SelectSelectorMode.LIST,
+                )
+            )
+        }
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            options = {
+            options: dict[str, Any] = {
                 CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
                 CONF_STALE_HOURS: int(user_input[CONF_STALE_HOURS]),
-                CONF_ALERT_STAGE: user_input.get(CONF_ALERT_STAGE, DEFAULT_ALERT_STAGE),
             }
+            if self._provider.supports_alerts:
+                options[CONF_ALERT_STAGE] = user_input.get(CONF_ALERT_STAGE, DEFAULT_ALERT_STAGE)
             if user_input.get(CONF_REDETECT) and self._is_opw:
                 errors = await self._async_redetect()
             if not errors:
@@ -608,16 +625,7 @@ class WaterlevelOptionsFlow(config_entries.OptionsFlow):
                             mode=NumberSelectorMode.BOX,
                         )
                     ),
-                    vol.Required(
-                        CONF_ALERT_STAGE,
-                        default=saved.get(CONF_ALERT_STAGE, DEFAULT_ALERT_STAGE),
-                    ): SelectSelector(
-                        SelectSelectorConfig(
-                            options=[stage for stage in FLOOD_STAGES if stage != "normal"],
-                            translation_key=CONF_ALERT_STAGE,
-                            mode=SelectSelectorMode.LIST,
-                        )
-                    ),
+                    **(self._alert_stage_field(saved) if self._provider.supports_alerts else {}),
                     **(
                         {vol.Optional(CONF_REDETECT, default=False): BooleanSelector()}
                         if self._is_opw
