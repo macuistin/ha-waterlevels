@@ -116,7 +116,7 @@ def _entry(hass: HomeAssistant, levels: dict[str, float] | None = None) -> MockC
                     CONF_STATION: SPINDLER,
                     CONF_OBJECT_ID: f"0-203-1-{SPINDLER}",
                     CONF_STATION_NAME: "Špindlerův Mlýn",
-                    CONF_AVAILABLE_SENSORS: ["0001", "discharge"],
+                    CONF_AVAILABLE_SENSORS: ["0001", "discharge", "water_temperature"],
                     "latitude": 50.72,
                     "longitude": 15.6,
                     CONF_STATION_INFO: {"details": {"river": "Labe"}, "levels": levels or {}},
@@ -178,9 +178,10 @@ def test_parse_data_converts_centimetres_and_skips_other_series() -> None:
     parsed = parse_data(DATA)
     assert [r.value for r in parsed["H"]] == [0.9, 0.94, 0.98, 1.0]
     assert parsed["H"][-1] == Reading(datetime(2026, 10, 19, 18, 10, tzinfo=UTC), 1.0)
-    # The flow in litres a second, the forecast and the temperature are left out
+    # The flow in litres a second and the forecast are left out
     assert parsed["Q"] == [Reading(datetime(2026, 10, 19, 18, 10, tzinfo=UTC), 3.5)]
-    assert set(parsed) == {"H", "Q"}
+    assert parsed["TH"] == [Reading(datetime(2026, 10, 19, 18, 10, tzinfo=UTC), 4.1)]
+    assert set(parsed) == {"H", "Q", "TH"}
 
 
 @pytest.mark.parametrize("payload", [None, {}, {"objList": []}, {"objList": [{"tsList": 1}]}])
@@ -197,7 +198,11 @@ async def test_sensors_say_what_a_station_has(
     aioclient_mock.get(f"{CHMI_URL}/data/0-203-1-{SPINDLER}.json", json=DATA)
     api = ChmiApi(async_get_clientsession(hass))
     now = datetime(2026, 10, 19, 18, 30, tzinfo=UTC)
-    assert await api.sensors(f"0-203-1-{SPINDLER}", now) == ["0001", "discharge"]
+    assert await api.sensors(f"0-203-1-{SPINDLER}", now) == [
+        "0001",
+        "discharge",
+        "water_temperature",
+    ]
     with pytest.raises(StationNotFound):
         await api.sensors(f"0-203-1-{SPINDLER}", datetime(2026, 11, 30, tzinfo=UTC))
 
@@ -223,6 +228,7 @@ async def test_a_station_shows_its_level_flow_trend_and_degrees(
     assert entry.state is ConfigEntryState.LOADED
     assert hass.states.get("sensor.spindleruv_mlyn_water_level").state == "1.0"
     assert hass.states.get("sensor.spindleruv_mlyn_discharge").state == "3.5"
+    assert hass.states.get("sensor.spindleruv_mlyn_water_temperature").state == "4.1"
     info = hass.states.get("sensor.spindleruv_mlyn_station_information")
     assert info.state == "flood_degrees"
     assert info.attributes["river"] == "Labe"
@@ -365,3 +371,13 @@ async def test_a_search_failure_is_reported(
     assert result["errors"] == {"base": "country_unreachable"}
     with pytest.raises(WaterlevelError):
         await ChmiApi(async_get_clientsession(hass)).stations()
+
+
+async def test_a_station_with_only_a_temperature_is_not_found(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    data = {"objList": [{"tsList": [_series("TH", "0C", [("2026-10-19T18:10:00Z", 4.1)])]}]}
+    aioclient_mock.get(f"{CHMI_URL}/data/only-temperature.json", json=data)
+    api = ChmiApi(async_get_clientsession(hass))
+    with pytest.raises(StationNotFound):
+        await api.sensors("only-temperature", datetime(2026, 10, 19, 18, 30, tzinfo=UTC))

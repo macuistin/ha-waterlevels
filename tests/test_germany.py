@@ -597,3 +597,21 @@ async def test_extras_are_kept_and_flagged_stale_through_an_outage(
     temperature = hass.states.get("sensor.koln_water_temperature")
     assert temperature.state == "4.7"
     assert temperature.attributes["stale"] is True
+
+
+def test_extras_in_a_known_alternative_unit_are_converted() -> None:
+    item = station_json()
+    # Some gauges report conductivity in mS/cm, water speed in cm/s and turbidity in FNU
+    item["timeseries"] = [
+        *item["timeseries"],
+        _series("LF", "mS/cm", 1.5),
+        _series("VA", "cm/s", 80.0),
+        _series("TR", "FNU", 12.0),
+    ]
+    station = parse_station(item)
+    assert station is not None
+    assert station["extras"] == ["water_temperature", "water_speed", "conductivity", "turbidity"]
+    current = parse_current(item)
+    assert current["conductivity"].value == 1500.0
+    assert current["water_speed"].value == 0.8
+    assert current["turbidity"].value == 12.0

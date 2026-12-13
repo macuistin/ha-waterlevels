@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -444,3 +445,105 @@ async def test_a_usgs_outage_stops_the_search(
     aioclient_mock.get(LATEST_URL, status=500)
     with pytest.raises(WaterlevelError):
         await UsgsApi(async_get_clientsession(hass)).stations_near(38.95, -77.1, 20)
+
+
+# --- Water quality readings ----------------------------------------------------------------
+
+QUALITY = [
+    ("00010", 7.5, "degC"),
+    ("00020", 3.0, "degC"),
+    ("00095", 406, "uS/cm"),
+    ("00300", 11.2, "mg/l"),
+    ("00400", 8.4, "pH Units"),
+    ("63680", 3.9, "_FNU"),
+]
+
+
+def _quality_features(site: str) -> list[dict]:
+    return [
+        _feature(site, code, "2026-10-19T18:10:00+00:00", value, unit)
+        for code, value, unit in QUALITY
+    ]
+
+
+def test_parse_continuous_reads_water_quality_in_known_units() -> None:
+    features = [
+        *_quality_features("1"),
+        _feature("1", "00400", "2026-10-19T18:10:00+00:00", 7, "x"),
+    ]
+    parsed = parse_continuous({"features": features})["1"]
+    assert {code: readings[0].value for code, readings in parsed.items()} == {
+        "00010": 7.5,
+        "00020": 3.0,
+        "00095": 406.0,
+        "00300": 11.2,
+        "00400": 8.4,
+        "63680": 3.9,
+    }
+    # A pH in an unknown unit is left out
+    assert len(parsed["00400"]) == 1
+
+
+async def test_sensors_include_the_water_quality_a_site_has(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    latest = {
+        "features": [
+            _feature("1", "00065", "2026-10-19T18:10:00+00:00", 3.75),
+            *_quality_features("1"),
+            # Old readings of a sensor that was taken away don't count
+            _feature("1", "99999", "2026-10-19T18:10:00+00:00", 1),
+        ]
+    }
+    latest["features"][4]["properties"]["time"] = "2019-05-27T20:00:00+00:00"
+    aioclient_mock.get(LATEST_URL, json=latest)
+    api = UsgsApi(async_get_clientsession(hass))
+    sensors = await api.sensors("1", datetime(2026, 10, 19, 18, 30, tzinfo=UTC))
+    assert sensors == [
+        "0001",
+        "water_temperature",
+        "air_temperature",
+        "conductivity",
+        "ph",
+        "turbidity",
+    ]
+    assert aioclient_mock.mock_calls[0][1].query["parameter_code"] == (
+        "00065,00060,00010,00020,00095,00300,00400,63680"
+    )
+
+
+async def test_a_station_shows_its_water_quality(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    features = [*CONTINUOUS["features"], *_quality_features(LITTLE_FALLS)]
+    aioclient_mock.get(CONTINUOUS_URL, json={"features": features})
+    entry = _entry(hass, LITTLE_FALLS, "Potomac River at Little Falls")
+    subentry = next(iter(entry.subentries.values()))
+    hass.config_entries.async_update_subentry(
+        entry,
+        subentry,
+        data={
+            **subentry.data,
+            CONF_AVAILABLE_SENSORS: [
+                "0001",
+                "discharge",
+                "water_temperature",
+                "oxygen",
+                "ph",
+                "turbidity",
+            ],
+        },
+    )
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    prefix = "sensor.potomac_river_at_little_falls_"
+    assert hass.states.get(f"{prefix}water_temperature").state == "7.5"
+    assert hass.states.get(f"{prefix}ph").state == "8.4"
+    assert hass.states.get(f"{prefix}turbidity") is None  # disabled by default
+    registry = er.async_get(hass)
+    assert registry.async_get(f"{prefix}turbidity").disabled_by is not None
+    assert registry.async_get(f"{prefix}oxygen") is not None
+    # Only the parameters the station has are asked for
+    query = aioclient_mock.mock_calls[0][1].query
+    assert query["parameter_code"] == "00065,00060,00010,00300,00400,63680"

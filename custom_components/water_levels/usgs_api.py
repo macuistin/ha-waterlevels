@@ -23,6 +23,18 @@ from .country import get_json
 LEVEL = "00065"  # gage height
 FLOW = "00060"  # discharge
 AGENCY = "USGS-"
+# Other measurements a site may have, by USGS parameter code: the sensor key and the units
+# USGS reports it in, with the factor to the sensor's unit. A reading in any other unit is
+# left out rather than shown wrongly.
+EXTRA_PARAMETERS: dict[str, tuple[str, dict[str, float]]] = {
+    "00010": ("water_temperature", {"degC": 1.0}),
+    "00020": ("air_temperature", {"degC": 1.0}),
+    "00095": ("conductivity", {"uS/cm": 1.0}),
+    "00300": ("oxygen", {"mg/l": 1.0}),
+    "00400": ("ph", {"pH Units": 1.0}),
+    "63680": ("turbidity", {"_FNU": 1.0}),
+}
+EXTRA_KEYS = {key: code for code, (key, _) in EXTRA_PARAMETERS.items()}
 # To metres and cubic metres per second, by the unit USGS reports
 UNIT_FACTORS = {"ft": 0.3048, "m": 1.0, "ft^3/s": 0.028316846592, "m^3/s": 1.0}
 # Sites per request, and pages followed for one request
@@ -73,9 +85,10 @@ def site_number(location_id: object) -> str | None:
 
 
 def parse_continuous(payload: object) -> dict[str, dict[str, list[Reading]]]:
-    """Parse continuous readings into {site: {"00065" or "00060": readings, oldest first}}.
+    """Parse continuous readings into {site: {parameter code: readings, oldest first}}.
 
-    Values are converted to metres and cubic metres per second.
+    Gage height and discharge are converted to metres and cubic metres per second, and the
+    other parameters of EXTRA_PARAMETERS to their sensors' units.
     """
     found: dict[str, dict[str, list[Reading]]] = defaultdict(lambda: defaultdict(list))
     for feature in _features(payload):
@@ -83,11 +96,17 @@ def parse_continuous(payload: object) -> dict[str, dict[str, list[Reading]]]:
         if not isinstance(props, dict):
             continue
         site = site_number(props.get("monitoring_location_id"))
-        parameter = props.get("parameter_code")
-        factor = UNIT_FACTORS.get(str(props.get("unit_of_measure")))
+        parameter = str(props.get("parameter_code"))
+        unit = str(props.get("unit_of_measure"))
+        if parameter in EXTRA_PARAMETERS:
+            factor = EXTRA_PARAMETERS[parameter][1].get(unit)
+        elif parameter in (LEVEL, FLOW):
+            factor = UNIT_FACTORS.get(unit)
+        else:
+            factor = None
         value = _number(props.get("value"))
         time = parse_time(str(props.get("time", "")))
-        if site is None or parameter not in (LEVEL, FLOW) or factor is None:
+        if site is None or factor is None:
             continue
         if value is not None and time is not None:
             found[site][parameter].append(Reading(time, round(value * factor, 3)))
@@ -235,9 +254,13 @@ class UsgsApi:
         return merged
 
     async def recent(
-        self, sites: list[str], since: datetime
+        self, sites: list[str], since: datetime, extras: frozenset[str] = frozenset()
     ) -> dict[str, dict[str, list[Reading]]]:
-        """Each site's gage height and discharge since a time, for every site in one go."""
+        """Each site's gage height and discharge since a time, for every site in one go.
+
+        `extras` are the codes of other parameters to read too (see EXTRA_PARAMETERS).
+        """
+        codes = ",".join([LEVEL, FLOW, *sorted(extras & EXTRA_PARAMETERS.keys())])
         merged: dict[str, dict[str, list[Reading]]] = {}
         for start in range(0, len(sites), IDS_PER_REQUEST):
             params: dict[str, str | int] = {
@@ -245,7 +268,7 @@ class UsgsApi:
                 "monitoring_location_id": ",".join(
                     f"{AGENCY}{site}" for site in sites[start : start + IDS_PER_REQUEST]
                 ),
-                "parameter_code": f"{LEVEL},{FLOW}",
+                "parameter_code": codes,
                 "time": f"{since.strftime('%Y-%m-%dT%H:%M:%SZ')}/..",
                 "limit": PAGE_LIMIT,
                 "properties": "monitoring_location_id,parameter_code,unit_of_measure,time,value",
@@ -254,14 +277,14 @@ class UsgsApi:
         return merged
 
     async def sensors(self, site: str, now: datetime) -> list[str]:
-        """Which sensors a site has: "0001" (level) and "discharge" (flow).
+        """Which sensors a site has: "0001" (level), "discharge" (flow) and any extras.
 
-        Raises StationNotFound when it has no recent reading of either.
+        Raises StationNotFound when it has no recent reading of a level or flow.
         """
         params: dict[str, str | int] = {
             "f": "json",
             "monitoring_location_id": f"{AGENCY}{site}",
-            "parameter_code": f"{LEVEL},{FLOW}",
+            "parameter_code": ",".join([LEVEL, FLOW, *EXTRA_PARAMETERS]),
             "properties": "monitoring_location_id,parameter_code,unit_of_measure,time,value",
         }
         latest = (await self._continuous("latest-continuous", params)).get(site, {})
@@ -269,9 +292,13 @@ class UsgsApi:
         live = {
             p for p, readings in latest.items() if readings[-1].time.timestamp() >= recent_after
         }
-        if not live:
+        if not live & {LEVEL, FLOW}:
             raise StationNotFound(f"No recent readings for site {site}")
-        return (["0001"] if LEVEL in live else []) + (["discharge"] if FLOW in live else [])
+        return (
+            (["0001"] if LEVEL in live else [])
+            + (["discharge"] if FLOW in live else [])
+            + [key for code, (key, _) in EXTRA_PARAMETERS.items() if code in live]
+        )
 
     async def flood_stages(self, site: str, latitude: float, longitude: float) -> dict[str, Any]:
         """The flood stages and id of the NOAA gauge on a USGS site, or {} when it has none.

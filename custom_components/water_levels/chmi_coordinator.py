@@ -10,7 +10,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
 from .api import WaterlevelError
-from .chmi_api import FLOW, LEVEL, OBJECT_PREFIX, ChmiApi
+from .chmi_api import FLOW, LEVEL, OBJECT_PREFIX, WATER_TEMPERATURE, ChmiApi
 from .const import (
     CONF_AVAILABLE_SENSORS,
     CONF_LATITUDE,
@@ -33,7 +33,7 @@ CHMI_SCAN_INTERVAL = 30
 
 
 class CzechiaCoordinator(CountryStationCoordinator):
-    """Coordinator for one Czech station's Water Level and Discharge."""
+    """Coordinator for one Czech station's Water Level, Discharge and Water Temperature."""
 
     source = SOURCE_CZ
     manufacturer = "ČHMÚ"
@@ -63,6 +63,11 @@ class CzechiaCoordinator(CountryStationCoordinator):
         if "discharge" in self.available_sensors:
             flows = mine.get(FLOW, [])
             data["discharge"] = self._keep_reading("discharge", flows[-1] if flows else None)
+        if "water_temperature" in self.available_sensors:
+            temps = mine.get(WATER_TEMPERATURE, [])
+            data["water_temperature"] = self._keep_reading(
+                "water_temperature", temps[-1] if temps else None
+            )
         if self.last_reading_time is None:
             raise self.no_reading()
         if levels:

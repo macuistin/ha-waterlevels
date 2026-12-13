@@ -181,7 +181,7 @@ Every station is a device of type River gauge station (manufacturer: its source)
 
 ### England
 
-- **Stations:** any river gauge in the Environment Agency's real-time flood-monitoring API that reports a level, including tidal gauges. Also Downstream Water Level, Rainfall, Wind Speed, Wind Direction, Water Temperature and Air Temperature where the station measures them. No Water Level OD, daily summaries, battery, signal or Flow Percentile.
+- **Stations:** any river gauge in the Environment Agency's real-time flood-monitoring API that reports a level, including tidal gauges. Also Downstream Water Level, Rainfall, Wind Speed, Wind Direction, Water Temperature, Air Temperature and Water Speed where the station measures them. No Water Level OD, daily summaries, battery, signal or Flow Percentile.
 - **Updates:** every 15 minutes, from the latest-readings feed shared by all your England stations (fetched at most once every 15 minutes, as the API asks). Each station also reads its last few hours of level for the trend.
 - **Thresholds:** from the station's published stage scale: Watch and Alert sit halfway and four fifths of the way from the top of its typical range to its highest recent level, and Serious is that highest level. Stations with no stage scale have none.
 - **Limits:** the service is in beta, has no guarantee, and must not be used where safety depends on it.
@@ -198,7 +198,7 @@ Every station is a device of type River gauge station (manufacturer: its source)
 - **Stations:** any gauge on the federal waterways in PEGELONLINE that reports a level (rivers, canals and coasts used for shipping, not state-run gauges on small rivers). Also every other measurement PEGELONLINE publishes in a known unit, most at only a handful of gauges: water and air temperature, oxygen, pH, conductivity, turbidity, water speed, clearance height, wind, humidity, visibility, groundwater level, stored volume and wave sensors. No Flow Percentile, daily summaries, battery or signal.
 - **Updates:** every 15 minutes, one request for the newest level and discharge and another for 3 hours of levels (for the trend). PEGELONLINE reports centimetres, converted to metres.
 - **Thresholds:** the gauge's navigation marks. Watch is Marke I, Serious is Marke II or the highest navigable level (whichever is higher), and Alert is halfway. Only 58 of 669 gauges have them, so most have none.
-- **Limits:** no request limit is stated. PEGELONLINE's flow direction (unit `MGN`) is left out because its unit is unclear. Home Assistant's own IMGW-PIB integration has a hydrological alert entity that this one doesn't; use it beside this one if you want that.
+- **Limits:** no request limit is stated. PEGELONLINE's flow direction (unit `MGN`) is left out because its unit is unclear, and so is turbidity reported in NTU. Conductivity in mS/cm, water speed in cm/s and turbidity in FNU are converted. Home Assistant's own IMGW-PIB integration has a hydrological alert entity that this one doesn't; use it beside this one if you want that.
 
 ### Poland
 
@@ -223,14 +223,14 @@ Every station is a device of type River gauge station (manufacturer: its source)
 
 ### United States
 
-- **Stations:** any stream gauge in USGS's real-time water data that reports a gage height or discharge. Each station's device sits under a United States device. Heights and flows are converted from feet and cubic feet per second.
+- **Stations:** any stream gauge in USGS's real-time water data that reports a gage height or discharge. Each station's device sits under a United States device. Heights and flows are converted from feet and cubic feet per second. Also Water Temperature, Air Temperature, Conductivity, Oxygen, pH and Turbidity at the sites that have a live sensor for them, read in the same request.
 - **Updates:** every 15 minutes, one request for all your US stations.
 - **Thresholds:** where NOAA's National Water Prediction Service has flood stages for the same USGS site, the first three of its action, minor, moderate and major stages that the gauge defines become Watch, Alert and Serious, and all four show on Station Information. Other gauges have none.
 - **Limits:** USGS data are provisional and can be revised.
 
 ### Czechia
 
-- **Stations:** any river gauge in ČHMÚ's open hydrology data. Each station's device sits under a Czechia device. Levels are converted from centimetres.
+- **Stations:** any river gauge in ČHMÚ's open hydrology data. Each station's device sits under a Czechia device. Levels are converted from centimetres. Also Water Temperature at the stations that measure it (about two in five).
 - **Updates:** every 30 minutes, one file per station. The files change every 10 minutes at most.
 - **Thresholds:** none. The integration provides no flood alerts for Czechia, because ČHMÚ's terms don't allow using its data to issue warnings: there is no Flood Alert, Flood Stage or threshold entity, and the options have no alert stage. ČHMÚ's flood activity degrees 1, 2 and 3 show as attributes of Station Information, so your own automations or blueprints can use them with the Water Level.
 - **Limits:** ČHMÚ asks for no excessive downloading, so 30 minutes is the minimum.
@@ -443,7 +443,8 @@ automation:
 - Levels are relative to each station's own datum, so 2 m at one station says nothing about 2 m at another. Use Water Level OD to compare stations (Irish stations only).
 - Each source gets every measurement its API publishes in a unit this integration knows. Each country's section under [Supported stations](#supported-stations) lists its limits and what is left out. Ask for a measurement on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues) if you need it.
 - Suggested thresholds come from daily means and the station's own record, and stations with less than a year of history fall back to defaults from one River Barrow station. Check them before relying on Flood Alert.
-- Temperature (Ireland) is the gauge housing's temperature, not the water's. Water Temperature (England, Germany and Poland) is the water's.
+- England's wind speed in knots and flow in megalitres a day, which a few stations report, are left out for now. Scotland's groundwater and tidal gauges, and USGS's nitrate, are not river sensors or have no sensor here, so they aren't added. France, Canada and Luxembourg publish only a level (and a flow, except Luxembourg).
+- Temperature (Ireland) is the gauge housing's temperature, not the water's. Water Temperature (England, Germany, Poland, the United States and Czechia) is the water's.
 - Gauges report every 15 minutes, and readings can arrive late or be revised by the OPW, so the latest value can be up to about half an hour old.
 
 ---

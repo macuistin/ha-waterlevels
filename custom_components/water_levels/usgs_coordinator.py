@@ -25,7 +25,7 @@ from .const import (
 )
 from .coordinator import TREND_WINDOW, trend_rate
 from .country import CountryProvider, CountryStationCoordinator, Found, SharedFetch
-from .usgs_api import FLOOD_STAGES, FLOW, LEVEL, UsgsApi
+from .usgs_api import EXTRA_KEYS, FLOOD_STAGES, FLOW, LEVEL, UsgsApi
 
 _LOGGER = logging.getLogger(__name__)
 # Readings are fetched from this far back for the trend, which needs TREND_WINDOW of them
@@ -47,7 +47,7 @@ def flood_stage_thresholds(levels: dict[str, float]) -> dict[str, float] | None:
 
 
 class UsaCoordinator(CountryStationCoordinator):
-    """Coordinator for one US station's Water Level and Discharge."""
+    """Coordinator for one US station's Water Level, Discharge and water quality readings."""
 
     source = SOURCE_US
     manufacturer = "USGS"
@@ -57,6 +57,9 @@ class UsaCoordinator(CountryStationCoordinator):
 
     async def async_prepare(self) -> None:
         self.provider.sites.add(self.station)
+        self.provider.extras |= {
+            code for key, code in EXTRA_KEYS.items() if key in self.available_sensors
+        }
 
     def default_thresholds(self) -> tuple[dict[str, float | None], str]:
         """NOAA's flood stages for the gauge, where it has them; unset otherwise."""
@@ -75,6 +78,10 @@ class UsaCoordinator(CountryStationCoordinator):
         if "discharge" in self.available_sensors:
             flows = mine.get(FLOW, [])
             data["discharge"] = self._keep_reading("discharge", flows[-1] if flows else None)
+        for key, code in EXTRA_KEYS.items():
+            if key in self.available_sensors:
+                readings = mine.get(code, [])
+                data[key] = self._keep_reading(key, readings[-1] if readings else None)
         if self.last_reading_time is None:
             raise self.no_reading()
         if current := self._readings.get(WATER_LEVEL):
@@ -103,10 +110,14 @@ class UsaProvider(CountryProvider):
         self.api = UsgsApi(async_get_clientsession(hass))
         # Every station of the entry, so one request reads them all
         self.sites: set[str] = set()
+        # The codes of the other parameters (see EXTRA_PARAMETERS) any station has
+        self.extras: set[str] = set()
         self.recent: SharedFetch[Recent] = SharedFetch(self._fetch_recent, {})
 
     async def _fetch_recent(self) -> Recent:
-        return await self.api.recent(sorted(self.sites), dt_util.utcnow() - _FETCH_WINDOW)
+        return await self.api.recent(
+            sorted(self.sites), dt_util.utcnow() - _FETCH_WINDOW, frozenset(self.extras)
+        )
 
     async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
         stations = await self.api.stations_near(latitude, longitude, radius / 1000)

@@ -19,8 +19,9 @@ from .country import get_json
 
 LEVEL = "H"
 FLOW = "Q"
-# CHMI's units, and what turns each into metres or cubic metres per second
-UNITS = {LEVEL: ("CM", 0.01), FLOW: ("M3_S", 1.0)}
+WATER_TEMPERATURE = "TH"
+# CHMI's units, and what turns each into metres, cubic metres per second or degrees Celsius
+UNITS = {LEVEL: ("CM", 0.01), FLOW: ("M3_S", 1.0), WATER_TEMPERATURE: ("0C", 1.0)}
 OBJECT_PREFIX = "0-203-1-"
 # The flood activity degrees, 1 to 3, as columns of the metadata
 DEGREE_COLUMNS = {"spa1": "SPA1H", "spa2": "SPA2H", "spa3": "SPA3H"}
@@ -80,9 +81,10 @@ def parse_stations(payload: object) -> list[dict[str, Any]]:
 
 
 def parse_data(payload: object) -> dict[str, list[Reading]]:
-    """Parse a station's file into {"H": level readings in m, "Q": flows in m³/s}.
+    """Parse a station's file into {"H": levels in m, "Q": flows in m³/s, "TH": °C}.
 
-    Each is oldest first. The forecast and temperature series in the file are ignored.
+    Each is oldest first, and a station has only the series it measures. The forecast
+    series in the file are ignored.
     """
     objects = payload.get("objList") if isinstance(payload, dict) else None
     series = objects[0].get("tsList") if isinstance(objects, list) and objects else None
@@ -119,15 +121,19 @@ class ChmiApi:
         return parse_data(await get_json(self._session, f"{CHMI_URL}/data/{object_id}.json"))
 
     async def sensors(self, object_id: str, now: datetime) -> list[str]:
-        """Which sensors a station has: "0001" (level) and "discharge" (flow).
+        """Which sensors a station has: "0001" (level), "discharge" and "water_temperature".
 
-        Raises StationNotFound when it has no recent reading of either.
+        Raises StationNotFound when it has no recent reading of a level or flow.
         """
         latest = await self.readings(object_id)
         recent_after = now.timestamp() - SILENT_AFTER_DAYS * 86400
         live = {
             k for k, readings in latest.items() if readings[-1].time.timestamp() >= recent_after
         }
-        if not live:
+        if not live & {LEVEL, FLOW}:
             raise StationNotFound(f"No recent readings for station {object_id}")
-        return (["0001"] if LEVEL in live else []) + (["discharge"] if FLOW in live else [])
+        return (
+            (["0001"] if LEVEL in live else [])
+            + (["discharge"] if FLOW in live else [])
+            + (["water_temperature"] if WATER_TEMPERATURE in live else [])
+        )
