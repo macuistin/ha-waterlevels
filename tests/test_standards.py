@@ -18,6 +18,8 @@ import yaml
 
 from custom_components.water_levels.entity import WaterlevelEntity
 
+from .conftest import REGISTERED_COUNTRIES
+
 ROOT = Path(__file__).parent.parent
 PKG = ROOT / "custom_components" / "water_levels"
 WORKFLOWS = ROOT / ".github" / "workflows"
@@ -243,8 +245,16 @@ def test_hacs_manifest_keys() -> None:
     assert hacs["name"] == manifest["name"]
     assert hacs["homeassistant"]
     # HACS asks region-limited repositories to say so: Ireland (OPW), Great Britain (EA and
-    # SEPA), Germany (PEGELONLINE), Poland (IMGW-PIB) and Canada (ECCC).
-    assert hacs["country"] == ["IE", "GB", "DE", "PL", "CA"]
+    # SEPA), Germany (PEGELONLINE), Poland (IMGW-PIB), Canada (ECCC) and each country with a
+    # country entry.
+    assert hacs["country"] == [
+        "IE",
+        "GB",
+        "DE",
+        "PL",
+        "CA",
+        *(p.country_code for p in REGISTERED_COUNTRIES.values()),
+    ]
 
 
 def test_hacs_json_uses_only_keys_hacs_knows() -> None:
@@ -287,3 +297,18 @@ def test_one_integration_in_the_repo() -> None:
 def test_validation_runs_on_every_pull_request(workflow: str) -> None:
     on = yaml.safe_load((WORKFLOWS / workflow).read_text(encoding="utf-8"))[True]
     assert "pull_request" in on
+
+
+def test_every_country_is_in_the_readme() -> None:
+    """A country with a country entry is named, with its licence, where the README says so."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    opening = readme.split("## ", 1)[0]
+    supported = readme.split("## Supported stations", 1)[1].split("\n## ", 1)[0]
+    attribution = readme.split("## Data & Attribution", 1)[1].split("\n## ", 1)[0]
+    for provider in REGISTERED_COUNTRIES.values():
+        assert provider.publisher in opening, provider.source
+        # Supported stations has a section per country
+        assert f"\n### {provider.country_name}\n" in supported, provider.source
+        # Data & Attribution is a table with a row per country
+        assert f"| **{provider.country_name}**" in attribution, provider.source
+        assert provider.licence.split(" 2")[0] in attribution, provider.source

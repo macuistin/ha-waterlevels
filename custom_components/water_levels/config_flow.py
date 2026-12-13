@@ -612,10 +612,13 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         if user_input is not None:
             if user_input[CONF_STATIONS]:
-                return await self._async_add_country_stations(
-                    self._country, [self._found[ref] for ref in user_input[CONF_STATIONS]]
+                result = await self._async_add_country_stations(
+                    self._country, [self._found[ref] for ref in user_input[CONF_STATIONS]], errors
                 )
-            errors["base"] = "no_stations_selected"
+                if result is not None:
+                    return result
+            else:
+                errors["base"] = "no_stations_selected"
         return self.async_show_form(
             step_id="country_stations",
             data_schema=vol.Schema(
@@ -641,19 +644,32 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return async_configured_ids(self.hass)
 
     async def _async_add_country_stations(
-        self, source: str, found: list[Found]
-    ) -> ConfigFlowResult:
-        """Add stations to the country's entry, creating it if this is its first station."""
+        self, source: str, found: list[Found], errors: dict[str, str]
+    ) -> ConfigFlowResult | None:
+        """Add stations to the country's entry, creating it if this is its first station.
+
+        When a station can't be read, fills errors and returns None.
+        """
         provider = COUNTRY_PROVIDERS[source](self.hass)
-        subentries = [
-            ConfigSubentryData(
-                data=provider.subentry_data(item),
-                subentry_type=SUBENTRY_STATION,
-                title=f"{item.name}, {item.river}" if item.river else item.name,
-                unique_id=station_unique_id(source, item.ref),
+        subentries = []
+        for item in found:
+            try:
+                data = await provider.async_subentry_data(item)
+            except StationNotFound:
+                errors["base"] = "station_no_data"
+                return None
+            except WaterlevelError as err:
+                _LOGGER.warning("Failed to read %s station %s: %s", source, item.ref, err)
+                errors["base"] = "country_unreachable"
+                return None
+            subentries.append(
+                ConfigSubentryData(
+                    data=data,
+                    subentry_type=SUBENTRY_STATION,
+                    title=f"{item.name}, {item.river}" if item.river else item.name,
+                    unique_id=station_unique_id(source, item.ref),
+                )
             )
-            for item in found
-        ]
         unique_id = f"country_{source}"
         existing = self.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, unique_id)
         if existing is not None:
@@ -822,8 +838,8 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             found = self._found[user_input[CONF_STATION]]
             if found.country in COUNTRY_PROVIDERS:
-                return await self._async_add_country_stations(found.country, [found])
-            if found.country == SOURCE_EA:
+                result = await self._async_add_country_stations(found.country, [found], errors)
+            elif found.country == SOURCE_EA:
                 result = await self._async_add_england(found.ref, errors)
             elif found.country == SOURCE_SEPA:
                 result = await self._async_add_scotland(found, errors)

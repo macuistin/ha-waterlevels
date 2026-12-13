@@ -21,6 +21,7 @@ from .coordinator import StationCoordinator, WaterlevelCoordinator
 from .country import COUNTRY_PROVIDERS
 from .ea_coordinator import EnvironmentAgencyCoordinator
 from .eccc_coordinator import EcccCoordinator
+from .hubeau_coordinator import FranceProvider
 from .imgw_coordinator import ImgwCoordinator
 from .pegelonline_coordinator import PegelonlineCoordinator
 from .sepa_coordinator import SepaCoordinator
@@ -34,6 +35,9 @@ PROVIDERS: dict[str, type[StationCoordinator]] = {
     SOURCE_IMGW: ImgwCoordinator,
     SOURCE_ECCC: EcccCoordinator,
 }
+
+# The countries that have a country entry, one shared client each
+COUNTRY_PROVIDERS[FranceProvider.source] = FranceProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:

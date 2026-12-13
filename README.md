@@ -19,9 +19,9 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland, from [PEGELONLINE](https://www.pegelonline.wsv.de/) of the German federal waterways authority (WSV) for Germany, from [IMGW-PIB](https://danepubliczne.imgw.pl/) for Poland, and from [Environment and Climate Change Canada](https://api.weather.gc.ca/) for Canada.
+A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland, from [PEGELONLINE](https://www.pegelonline.wsv.de/) of the German federal waterways authority (WSV) for Germany, from [IMGW-PIB](https://danepubliczne.imgw.pl/) for Poland, from [Environment and Climate Change Canada](https://api.weather.gc.ca/) for Canada, and from [Hub'Eau (Eaufrance)](https://hubeau.eaufrance.fr/) for France.
 
-> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB or Environment and Climate Change Canada; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to them.
+> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada or Hub'Eau (Eaufrance); it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to them.
 
 Each gauge station becomes a **device** in Home Assistant with all its sensors, flood alerts, and threshold controls grouped underneath.
 
@@ -163,6 +163,7 @@ All entities expose `latitude` and `longitude` as state attributes. Stations app
 | [Germany](#germany) | [PEGELONLINE](https://www.pegelonline.wsv.de/webservice/ueberblick), WSV | Federal waterways | 15 min | Navigation marks (few gauges) | [Your state's flood centre](https://www.hochwasserzentralen.de/) |
 | [Poland](#poland) | [IMGW-PIB](https://danepubliczne.imgw.pl/) | Gauges with a level | 15 min | IMGW warning and alarm levels (two thirds of gauges) | [IMGW-PIB](https://hydro.imgw.pl/) |
 | [Canada](#canada) | [Environment and Climate Change Canada](https://api.weather.gc.ca/collections/hydrometric-realtime) | About 2,100 | 15 min | The station's record | [Weather alerts](https://weather.gc.ca/warnings/index_e.html), your province |
+| [France](#france) | [Hub'Eau (Eaufrance)](https://hubeau.eaufrance.fr/page/api-hydrometrie) | Vigicrues network | 15 min | None published | [Vigicrues](https://www.vigicrues.gouv.fr/) |
 
 Every station is a device of type River gauge station (manufacturer: its source) with Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age and Data Stale, plus Discharge where the gauge measures flow. Irish stations also have the extra sensors in the [sensor table](#sensors). Levels are in metres on each gauge's own datum unless a country says otherwise. Where the station's record gives no default thresholds, Flood Stage and Flood Alert show unknown until you set your own. Outages and stale readings behave as in [How the data is updated](#how-the-data-is-updated).
 
@@ -209,6 +210,13 @@ Every station is a device of type River gauge station (manufacturer: its source)
 - **Updates:** every 15 minutes, one request per station for its last few hours of readings. The API publishes no rate limit.
 - **Thresholds:** as for Scotland, from up to the last 10,000 daily means. Stations with under a year of history have none.
 - **Limits:** real-time data is provisional and can be revised later. A gauge may be out of service for ice or maintenance, so its readings are kept as stale.
+
+### France
+
+- **Stations:** any in-service river gauge in Hub'Eau's hydrometry API, which publishes the Vigicrues network's real-time readings, with Discharge where the gauge measures flow. Add them from **Other countries**; each station's device sits under a France device.
+- **Updates:** every 15 minutes, one request for all your French stations.
+- **Thresholds:** Hub'Eau publishes none, so Flood Stage and Flood Alert show unknown until you set your own.
+- **Limits:** no request limit is published.
 
 ### Coastal and tidal stations
 
@@ -453,6 +461,7 @@ All readings come from public services run by others. This integration is unoffi
 | **Germany**: [PEGELONLINE](https://www.pegelonline.wsv.de/) (WSV) | [DL-DE Zero 2.0](https://www.govdata.de/dl-de/zero-2-0) | None needed. | No limit published. About the last 31 days only. [Terms](https://www.pegelonline.wsv.de/gast/nutzungsbedingungen) |
 | **Poland**: [IMGW-PIB](https://danepubliczne.imgw.pl/) | IMGW terms of use | *Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy.* Shown on every Polish entity. | No limit published. The data is processed (units, trend, flood stage), as the terms ask us to say. |
 | **Canada**: [Environment and Climate Change Canada](https://api.weather.gc.ca/) | [End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en/) | *Data Source: Environment and Climate Change Canada* | No limit published, so updates every 15 minutes. Data is provisional. |
+| **France**: [Hub'Eau](https://hubeau.eaufrance.fr/) (Eaufrance, Vigicrues) | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) | *Source: Hub'Eau, Eaufrance and the Vigicrues flood forecasting service.* | No limit published. One request for all French stations every 15 minutes. |
 
 Wales is not supported: Natural Resources Wales needs a per-user key and has no public endpoint.
 

@@ -9,14 +9,21 @@ the country's device. A country supplies a `CountryProvider`, and registers it i
 
 from __future__ import annotations
 
+import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from datetime import datetime
+import logging
 from typing import Any, ClassVar
 
+import aiohttp
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.util import dt as dt_util
 
+from .api import StationNotFound, WaterlevelError
 from .const import (
     CONF_ENTRY_KIND,
     DOMAIN,
@@ -24,7 +31,55 @@ from .const import (
     SUBENTRY_STATION,
     THRESHOLD_ENTITIES,
 )
-from .coordinator import StationCoordinator, WaterlevelConfigEntry
+from .coordinator import LATEST_FEED_TTL, StationCoordinator, WaterlevelConfigEntry
+
+_LOGGER = logging.getLogger(__name__)
+TIMEOUT = aiohttp.ClientTimeout(total=30)
+
+
+async def get_json(
+    session: aiohttp.ClientSession,
+    url: str,
+    params: dict[str, str | int] | None = None,
+    headers: dict[str, str] | None = None,
+) -> Any:
+    """Read a JSON document. Raises StationNotFound for a 404, WaterlevelError otherwise."""
+    try:
+        async with session.get(url, params=params, headers=headers, timeout=TIMEOUT) as resp:
+            if resp.status == 404:
+                raise StationNotFound(f"Not found: {url}")
+            resp.raise_for_status()
+            return await resp.json(content_type=None)
+    except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+        raise WaterlevelError(f"Error fetching {url}: {err}") from err
+
+
+class SharedFetch[T]:
+    """One fetch that every station of a country shares, at most once per LATEST_FEED_TTL.
+
+    Stations ask for it in turn and the first one that finds it out of date fetches. When a
+    fetch fails the last good copy stays, so a broken feed doesn't blank the stations and
+    isn't retried by each of them.
+    """
+
+    def __init__(self, fetch: Callable[[], Awaitable[T]], empty: T) -> None:
+        self._fetch = fetch
+        self._data = empty
+        self._fetched: datetime | None = None
+        self._lock = asyncio.Lock()
+
+    async def get(self) -> T:
+        """The shared data, fetched again if it is out of date."""
+        async with self._lock:
+            now = dt_util.utcnow()
+            if self._fetched is None or now - self._fetched >= LATEST_FEED_TTL:
+                # Set before fetching so a broken feed isn't retried by every station
+                self._fetched = now
+                try:
+                    self._data = await self._fetch()
+                except WaterlevelError as err:
+                    _LOGGER.debug("Shared feed unavailable: %s", err)
+        return self._data
 
 
 @dataclass(frozen=True)
@@ -107,6 +162,8 @@ class CountryProvider:
     source: ClassVar[str]
     # English names for the country picker and the search results
     country_name: ClassVar[str]
+    # The country's ISO 3166 code, which `hacs.json` lists
+    country_code: ClassVar[str]
     # Who publishes the data, for the country device's manufacturer
     publisher: ClassVar[str]
     # The attribution sentence the publisher asks for, and its licence, shown when adding
@@ -124,8 +181,13 @@ class CountryProvider:
         """
         raise NotImplementedError
 
-    def subentry_data(self, found: Found) -> dict[str, Any]:
-        """What a station's subentry stores, from a search result."""
+    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+        """What a station's subentry stores, from a search result.
+
+        A country can look the station up here to learn which sensors it has. Raises
+        StationNotFound when the station has nothing to read, and WaterlevelError if the
+        source can't be read.
+        """
         raise NotImplementedError
 
     def create_coordinator(

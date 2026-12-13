@@ -125,6 +125,11 @@ SEPA_PARAMS = {"service": "kisters", "type": "queryServices", "datasource": "0",
 CONF_ENTRY_KIND = "entry_kind"
 ENTRY_KIND_COUNTRY = "country"
 SUBENTRY_STATION = "station"
+
+# France: Hub'Eau's hydrometry API (Eaufrance, from the Vigicrues network)
+SOURCE_FR = "fr"
+HUBEAU_URL = "https://hubeau.eaufrance.fr/api/v2/hydrometrie"
+
 # PEGELONLINE (Germany, the federal waterways authority WSV): stations by their Pegelnummer
 SOURCE_PEGELONLINE = "pegelonline"
 PEGELONLINE_BASE_URL = "https://www.pegelonline.wsv.de/webservices/rest-api/v2"
