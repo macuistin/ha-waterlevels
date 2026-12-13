@@ -65,6 +65,12 @@ and don't claim a rule the code doesn't meet.
 - Docs, strings and workflow follow `.claude/rules/docs-and-style.md` (UK English, generic, the
   unofficial notice, Conventional Commits, stacked PRs with merge commits).
 - Python limits and typing are in `.claude/rules/python-style.md`; ruff enforces them.
+- A source supports every measurement its API publishes in a unit we know, not only level and
+  flow: one sensor key per measurement, read from the request the coordinator already makes,
+  detected when the station is added and kept in `available_sensors`. Measurements most people
+  won't want are disabled by default. A measurement whose unit or meaning the source doesn't
+  publish is left out, and the README's Known limitations says which. Check the live API for
+  what a source really returns before adding a sensor.
 - Search the existing constants before adding a config option, constant or entity. Say so in the
   pull request when you add one.
 - Tests drive behaviour. Do not read a source file and assert a string in it, except the
