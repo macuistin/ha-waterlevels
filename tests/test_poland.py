@@ -183,15 +183,17 @@ async def test_api_errors(hass: HomeAssistant, aioclient_mock: AiohttpClientMock
 
 
 async def test_setup_creates_a_device_with_the_same_entity_names(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    device_registry: dr.DeviceRegistry,
 ) -> None:
     _mock_api(aioclient_mock)
     entry = _entry(hass)
     await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
 
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, f"pl_{REF}")})
-    assert device is not None
+    (device,) = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
+    assert device.identifiers == {(DOMAIN, f"pl_{REF}")}
     assert device.manufacturer == "IMGW-PIB"
     assert device.model == "River gauge station"
     assert device.configuration_url == f"https://hydro.imgw.pl/#/station/hydro/{REF}"
