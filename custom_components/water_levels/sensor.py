@@ -23,7 +23,7 @@ from homeassistant.const import (
     UnitOfVolumeFlowRate,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -34,7 +34,8 @@ from .const import (
     TREND_RATE,
     WATER_LEVEL,
 )
-from .coordinator import StationCoordinator, WaterlevelConfigEntry
+from .coordinator import StationCoordinator
+from .country import AnyConfigEntry, station_coordinators
 from .entity import WaterlevelEntity
 
 # Entities only read the coordinator's data, so updates need no limit
@@ -137,8 +138,11 @@ FLOOD_STAGE_DESCRIPTION = SensorEntityDescription(
     options=FLOOD_STAGES,
 )
 
+# The stages NOAA publishes for a gauge, as station information attributes
+FLOOD_STAGES_NOAA = ("action", "minor", "moderate", "major")
+
 # Where the default thresholds came from, best source first
-STATION_INFO_SOURCES = ["alarm_levels", "stage_scale", "history", "fallback"]
+STATION_INFO_SOURCES = ["alarm_levels", "stage_scale", "flood_stages", "history", "fallback"]
 
 STATION_INFO_DESCRIPTION = SensorEntityDescription(
     key="station_info",
@@ -166,10 +170,14 @@ DATA_AGE_DESCRIPTION = SensorEntityDescription(
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: WaterlevelConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: AnyConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
+    for subentry_id, coordinator in station_coordinators(entry):
+        async_add_entities(_station_entities(coordinator), config_subentry_id=subentry_id)
+
+
+def _station_entities(coordinator: StationCoordinator) -> list[SensorEntity]:
     entities: list[SensorEntity] = [
         WaterlevelSensor(coordinator, SENSOR_DESCRIPTIONS[key])
         for key in coordinator.available_sensors
@@ -186,7 +194,7 @@ async def async_setup_entry(
     if any(key in SENSOR_TYPES for key in coordinator.available_sensors):
         entities += [LastReadingSensor(coordinator), DataAgeSensor(coordinator)]
     entities += coordinator.extra_sensors()
-    async_add_entities(entities)
+    return entities
 
 
 class WaterlevelSensor(WaterlevelEntity, SensorEntity):
@@ -306,6 +314,10 @@ class StationInfoSensor(WaterlevelEntity, SensorEntity):
             attrs["median_annual_maximum_m"] = levels["annual_max_median"]
         if "annual_max_highest" in levels:
             attrs["highest_annual_maximum_m"] = levels["annual_max_highest"]
+        # NOAA's flood stages, where the gauge has them
+        for stage in FLOOD_STAGES_NOAA:
+            if stage in levels:
+                attrs[f"{stage}_stage_m"] = levels[stage]
         attrs.update(
             {
                 f"default_{key}_level_m": value

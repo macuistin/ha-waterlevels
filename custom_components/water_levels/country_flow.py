@@ -1,0 +1,118 @@
+"""The "Add station" flow of a country entry."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from homeassistant.config_entries import ConfigSubentryFlow, SubentryFlowResult
+from homeassistant.const import CONF_LOCATION
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.selector import (
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
+
+# Home Assistant 2026.10 replaced voluptuous with probatio, which has the same API.
+try:
+    import probatio as vol
+except ImportError:  # pragma: no cover - Home Assistant before 2026.10
+    import voluptuous as vol  # type: ignore[no-redef]
+
+from .api import StationNotFound, WaterlevelError
+from .const import CONF_SOURCE, CONF_STATION, DOMAIN
+from .country import COUNTRY_PROVIDERS, CountryProvider, Found, station_subentries
+from .search import location_schema, search_country, station_label, station_unique_id
+
+_LOGGER = logging.getLogger(__name__)
+
+
+def async_configured_ids(hass: HomeAssistant) -> set[str | None]:
+    """The unique ids of every station already added, as an entry or as a subentry."""
+    ids: set[str | None] = set()
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        ids.add(entry.unique_id)
+        ids.update(sub.unique_id for sub in station_subentries(entry))
+    return ids
+
+
+class StationSubentryFlow(ConfigSubentryFlow):
+    """Add a station to a country entry: search near a location, then pick one.
+
+    The country's credentials (when it has any) are already stored in its entry, so this
+    starts at the search.
+    """
+
+    def __init__(self) -> None:
+        self._found: dict[str, Found] = {}
+
+    def _provider(self) -> CountryProvider:
+        # `handler` is (entry id, subentry type); `_get_entry()` only exists from 2025.4
+        entry = self.hass.config_entries.async_get_known_entry(self.handler[0])
+        return COUNTRY_PROVIDERS[entry.data[CONF_SOURCE]](self.hass)
+
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        """Pick a location and radius (the home location by default)."""
+        errors: dict[str, str] = {}
+        provider = self._provider()
+        if user_input is not None:
+            try:
+                found = await search_country(
+                    provider, user_input[CONF_LOCATION], async_configured_ids(self.hass)
+                )
+            except WaterlevelError as err:
+                _LOGGER.warning("Failed to search %s: %s", provider.country_name, err)
+                errors["base"] = "country_unreachable"
+            else:
+                if found:
+                    self._found = {item.ref: item for item in found}
+                    return await self.async_step_station()
+                errors["base"] = "no_nearby_stations"
+        return self.async_show_form(
+            step_id="user",
+            data_schema=location_schema(self.hass, user_input),
+            errors=errors,
+            description_placeholders={"country": provider.country_name},
+        )
+
+    async def async_step_station(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Pick one of the stations found, closest first."""
+        errors: dict[str, str] = {}
+        provider = self._provider()
+        if user_input is not None:
+            found = self._found[user_input[CONF_STATION]]
+            try:
+                data = await provider.async_subentry_data(found)
+            except StationNotFound:
+                errors["base"] = "station_no_data"
+            except WaterlevelError as err:
+                _LOGGER.warning("Failed to read %s station %s: %s", provider.source, found.ref, err)
+                errors["base"] = "country_unreachable"
+            else:
+                return self.async_create_entry(
+                    title=f"{found.name}, {found.river}" if found.river else found.name,
+                    data=data,
+                    unique_id=station_unique_id(provider.source, found.ref),
+                )
+        return self.async_show_form(
+            step_id="station",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_STATION): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[
+                                SelectOptionDict(value=key, label=station_label(found))
+                                for key, found in self._found.items()
+                            ],
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                }
+            ),
+            errors=errors,
+            description_placeholders={"country": provider.country_name},
+        )

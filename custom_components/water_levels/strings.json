@@ -8,7 +8,8 @@
           "ireland": "Ireland",
           "england": "England",
           "scotland": "Scotland",
-          "anywhere": "Search all countries"
+          "anywhere": "Search all countries",
+          "country": "Other countries"
         }
       },
       "ireland": {
@@ -129,6 +130,40 @@
         "data_description": {
           "station": "The gauge station to add. Each station becomes its own device."
         }
+      },
+      "country": {
+        "title": "Choose a country",
+        "description": "These countries keep all their stations under one entry, which shares one connection to the data source.",
+        "data": {
+          "country": "Country"
+        },
+        "data_description": {
+          "country": "The country the station is in."
+        }
+      },
+      "country_intro": {
+        "title": "{country}: about the data",
+        "description": "Stations in {country} come from {publisher}. {attribution} Licence: {licence}.\n\nWater Levels is an unofficial community integration. It is not made or endorsed by {publisher}. The readings are for information only: do not rely on them for flood warnings or safety decisions.\n\nNext you choose an area and add one or more stations. They sit together under one {country} entry."
+      },
+      "country_location": {
+        "title": "Find stations in {country}",
+        "description": "Choose a location and search radius to look for river gauges in {country}. It starts at your home location.",
+        "data": {
+          "location": "Location"
+        },
+        "data_description": {
+          "location": "Drag the pin or change the circle to search a different area."
+        }
+      },
+      "country_stations": {
+        "title": "Choose stations in {country}",
+        "description": "River gauges in that area, closest first. Stations you have already added are not listed. Each station becomes its own device under the {country} entry.",
+        "data": {
+          "stations": "Stations"
+        },
+        "data_description": {
+          "stations": "The gauge stations to add. You can add more later from the {country} entry."
+        }
       }
     },
     "error": {
@@ -143,11 +178,15 @@
       "england_station_silent": "No recent reading was found for that station. Its gauge may be out of service, so try another.",
       "scotland_unreachable": "Could not reach SEPA's time series service. Check your internet connection and try again. SEPA limits anonymous requests each day, so it may also have reached its limit.",
       "scotland_station_not_found": "No water level data was found for that station.",
-      "anywhere_unreachable": "Could not reach any of the three countries' services. Check your internet connection and try again."
+      "anywhere_unreachable": "Could not reach any of the three countries' services. Check your internet connection and try again.",
+      "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
+      "no_stations_selected": "Choose at least one station.",
+      "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another."
     },
     "abort": {
       "already_configured": "This station is already configured.",
-      "cannot_load_rivers": "Could not load the river list from waterlevel.ie. Try again later, or add the station by its number instead."
+      "cannot_load_rivers": "Could not load the river list from waterlevel.ie. Try again later, or add the station by its number instead.",
+      "stations_added": "The stations were added to the existing entry for that country."
     }
   },
   "options": {
@@ -250,7 +289,8 @@
           "alarm_levels": "Alarm levels",
           "history": "Station history",
           "fallback": "Fallback values",
-          "stage_scale": "Stage scale"
+          "stage_scale": "Stage scale",
+          "flood_stages": "Flood stages"
         },
         "state_attributes": {
           "exceeded_1_percent_level_m": {
@@ -270,6 +310,18 @@
           },
           "default_serious_level_m": {
             "name": "Default serious level"
+          },
+          "action_stage_m": {
+            "name": "Action stage"
+          },
+          "minor_stage_m": {
+            "name": "Minor flood stage"
+          },
+          "moderate_stage_m": {
+            "name": "Moderate flood stage"
+          },
+          "major_stage_m": {
+            "name": "Major flood stage"
           }
         }
       }
@@ -332,6 +384,44 @@
   "exceptions": {
     "update_failed": {
       "message": "Could not read any recent data for station {station} from its data source: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels has no source for the country {country}. Reinstall or update the integration."
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "initiate_flow": {
+        "user": "Add station"
+      },
+      "entry_type": "Station",
+      "step": {
+        "user": {
+          "title": "Find stations in {country}",
+          "description": "Choose a location and search radius to look for river gauges in {country}. It starts at your home location.",
+          "data": {
+            "location": "Location"
+          },
+          "data_description": {
+            "location": "Drag the pin or change the circle to search a different area."
+          }
+        },
+        "station": {
+          "title": "Choose a station in {country}",
+          "description": "River gauges in that area, closest first. Stations you have already added are not listed.",
+          "data": {
+            "station": "Station"
+          },
+          "data_description": {
+            "station": "The gauge station to add. It becomes its own device under the {country} entry."
+          }
+        }
+      },
+      "error": {
+        "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
+        "no_nearby_stations": "No stations that you haven't already added were found in that area. Try a larger radius.",
+        "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another."
+      }
     }
   }
 }

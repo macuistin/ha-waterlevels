@@ -5,9 +5,16 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
+- **Luxembourg**: the Administration de la gestion de l'eau's river gauges, under **Other countries**. Water Level, trend, Flood Stage and Flood Alert, with thresholds you set. All your Luxembourg stations are read from one file every 15 minutes.
+- **Czechia**: river gauges from ČHMÚ's open data, under **Other countries**. Water Level (from centimetres), Discharge, trend, Flood Stage and Flood Alert, with ČHMÚ's flood degrees 1 to 3 as the starting Watch, Alert and Serious levels. Czech stations update every 30 minutes.
+- **United States**: stream gauges from USGS, under **Other countries**. Water Level and Discharge (converted from feet and cubic feet per second), trend, Flood Stage and Flood Alert. Where NOAA's National Water Prediction Service has flood stages for the same gauge, the thresholds start from them and Station Information shows all four stages.
+- **France**: river gauges from Hub'Eau (Eaufrance, the Vigicrues network), under **Other countries**. Water Level, Discharge, trend, Flood Stage and Flood Alert, with thresholds you set, as Hub'Eau publishes none. All your French stations are read in one request every 15 minutes.
+- Country entries, the groundwork for adding countries that share one connection. A country is one entry with each station as a station under it, and each station's device sits under the country's device. The stations you have added are unchanged.
 - A repair issue when a station has sent no reading for 30 days, suggesting you remove it. It clears itself if the station reports again. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 
 **Changed**
+- **Other countries** in the add flow: pick a country, read who publishes its data and its licence, search near a location and tick one or more stations. A country's stations share one entry, and **Add station** on that entry adds more. **Search all countries** includes them. 
+- The integration is now a service, so Home Assistant's button reads **Add service** instead of **Add hub**.
 - The README has a **Support the project** section with a Buy Me a Coffee link.
 - The Water Level `trend` attribute (Ireland) now compares the level with a reading from about two hours earlier in the station's last 7 days, instead of yesterday's daily mean, so a river that rose overnight and is now falling no longer reads as rising all day. There is no trend when the week has no reading near two hours earlier.
 
@@ -15,6 +22,7 @@ What each release changed, newest first.
 - Flood Stage and Flood Alert now sort the thresholds you have set, so a Watch level set above Alert or Serious no longer gives odd stages: the lowest value acts as Watch, the next as Alert and the highest as Serious.
 
 **Upgrading**
+- Home Assistant 2025.3 or newer is now required, because country entries use config subentries.
 - The trend can differ from before for the same river, because it now reflects the last two hours. An automation on `trend` needs no change.
 
 ## v1.0.0

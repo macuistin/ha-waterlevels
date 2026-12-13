@@ -13,7 +13,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.water_levels.config_flow import normalize_station
+from custom_components.water_levels.config_flow import WaterlevelConfigFlow, normalize_station
 from custom_components.water_levels.const import (
     DOMAIN,
     EA_LATEST_URL,
@@ -22,6 +22,7 @@ from custom_components.water_levels.const import (
     GEOJSON_URL,
 )
 
+from .fake_country import FakeProvider, country_entry
 from .test_england import LEVEL, MEASURES, SCALE, _entry, _reading, station_json
 from .test_sepa import LOCATION as SEPA_LOCATION, STATIONS as SEPA_STATIONS, _url as sepa_url
 
@@ -798,3 +799,264 @@ async def test_anywhere_station_errors_stay_on_the_step(
     result = await hass.config_entries.flow.async_configure(flow_id, {"station": "ea:3400TH"})
     assert result["step_id"] == "anywhere_station"
     assert result["errors"] == {"station": "england_station_not_found"}
+
+
+# --- Other countries: one entry per country, a subentry per station -----------------------
+
+# The first fake station is here, the second 13 km away, and the third is not in range
+FAKELAND = {CONF_LOCATION: {"latitude": 53.0, "longitude": -7.0, CONF_RADIUS: 50000}}
+
+
+async def _start_country(hass: HomeAssistant) -> str:
+    """Open the flow at the country list, as the menu's "Other countries" does."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    assert "country" in result["menu_options"]
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "country"}
+    )
+    assert result["step_id"] == "country"
+    options = result["data_schema"].schema["country"].config["options"]
+    assert options == [{"value": "fake", "label": "Fakeland"}]
+    return result["flow_id"]
+
+
+async def _start_fakeland_search(hass: HomeAssistant) -> str:
+    flow_id = await _start_country(hass)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"country": "fake"})
+    assert result["step_id"] == "country_intro"
+    result = await hass.config_entries.flow.async_configure(flow_id, {})
+    assert result["step_id"] == "country_location"
+    return flow_id
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_the_menu_offers_other_countries_when_there_are_any(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    assert result["menu_options"] == ["ireland", "england", "scotland", "country", "anywhere"]
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_the_country_intro_names_the_publisher_and_the_licence(
+    hass: HomeAssistant,
+) -> None:
+    flow_id = await _start_country(hass)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"country": "fake"})
+    assert result["step_id"] == "country_intro"
+    assert result["description_placeholders"] == {
+        "country": "Fakeland",
+        "publisher": "Fakeland Water Agency",
+        "attribution": "Contains Fakeland Water Agency data.",
+        "licence": "Fakeland Open Licence",
+    }
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_a_country_entry_is_created_with_its_stations(hass: HomeAssistant) -> None:
+    flow_id = await _start_fakeland_search(hass)
+    result = await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    assert result["step_id"] == "country_stations"
+    options = result["data_schema"].schema["stations"].config["options"]
+    # Closest first, and the station out of range is left out
+    assert [option["value"] for option in options] == ["A1", "B2"]
+    assert options[0]["label"].startswith("Upper Weir, River Fake (A1), ")
+
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["A1", "B2"]})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Fakeland"
+    assert result["data"] == {"entry_kind": "country", "source": "fake"}
+    entry = result["result"]
+    assert entry.unique_id == "country_fake"
+    subentries = sorted(entry.subentries.values(), key=lambda sub: sub.unique_id)
+    assert [sub.unique_id for sub in subentries] == ["fake_A1", "fake_B2"]
+    assert subentries[0].subentry_type == "station"
+    assert subentries[0].title == "Upper Weir, River Fake"
+    assert subentries[0].data["station"] == "A1"
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_stations_already_added_are_not_listed(hass: HomeAssistant) -> None:
+    country_entry(hass, "A1")
+    flow_id = await _start_fakeland_search(hass)
+    result = await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    options = result["data_schema"].schema["stations"].config["options"]
+    assert [option["value"] for option in options] == ["B2"]
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_a_country_that_has_an_entry_gets_the_stations_added_to_it(
+    hass: HomeAssistant,
+) -> None:
+    entry = country_entry(hass, "A1")
+    flow_id = await _start_fakeland_search(hass)
+    await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["B2"]})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "stations_added"
+    assert sorted(sub.unique_id for sub in entry.subentries.values()) == ["fake_A1", "fake_B2"]
+    assert len(hass.config_entries.async_entries(DOMAIN)) == 1
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_choosing_no_station_asks_again(hass: HomeAssistant) -> None:
+    flow_id = await _start_fakeland_search(hass)
+    await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": []})
+    assert result["step_id"] == "country_stations"
+    assert result["errors"] == {"base": "no_stations_selected"}
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_a_country_search_with_nothing_nearby_stays_on_the_step(
+    hass: HomeAssistant,
+) -> None:
+    flow_id = await _start_fakeland_search(hass)
+    far = {CONF_LOCATION: {"latitude": -30.0, "longitude": 150.0, CONF_RADIUS: 10000}}
+    result = await hass.config_entries.flow.async_configure(flow_id, far)
+    assert result["step_id"] == "country_location"
+    assert result["errors"] == {"base": "no_nearby_stations"}
+    assert result["description_placeholders"]["country"] == "Fakeland"
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_a_country_that_is_down_stays_on_the_step(hass: HomeAssistant) -> None:
+    FakeProvider.down = True
+    flow_id = await _start_fakeland_search(hass)
+    result = await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    assert result["step_id"] == "country_location"
+    assert result["errors"] == {"base": "country_unreachable"}
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_anywhere_includes_the_other_countries(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get("https://waterlevel.ie/geojson/latest/", json={"features": []})
+    aioclient_mock.get(EA_STATIONS_URL, json={"items": []})
+    aioclient_mock.get(sepa_url("getStationList"), json=[["station_no"]])
+    flow_id = await _start_anywhere(hass)
+    result = await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    assert result["step_id"] == "anywhere_station"
+    options = result["data_schema"].schema["station"].config["options"]
+    assert [option["value"] for option in options] == ["fake:A1", "fake:B2"]
+    assert options[0]["label"].endswith(", Fakeland")
+
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": "fake:B2"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == "country_fake"
+    assert [sub.unique_id for sub in result["result"].subentries.values()] == ["fake_B2"]
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_anywhere_skips_an_other_country_that_is_down(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    FakeProvider.down = True
+    _mock_all_countries(aioclient_mock)
+    flow_id = await _start_anywhere(hass)
+    result = await hass.config_entries.flow.async_configure(flow_id, EVERYWHERE)
+    options = result["data_schema"].schema["station"].config["options"]
+    assert {option["value"].split(":")[0] for option in options} == {"opw", "ea", "sepa"}
+
+
+# --- Add station: a country entry's own button --------------------------------------------
+
+
+async def _start_add_station(hass: HomeAssistant, entry: MockConfigEntry) -> str:
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "station"), context={"source": config_entries.SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+    assert result["description_placeholders"] == {"country": "Fakeland"}
+    return result["flow_id"]
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_add_station_adds_a_station_to_the_country(hass: HomeAssistant) -> None:
+    entry = country_entry(hass, "A1")
+    flow_id = await _start_add_station(hass, entry)
+    result = await hass.config_entries.subentries.async_configure(flow_id, FAKELAND)
+    assert result["step_id"] == "station"
+    # The station already added is not listed
+    options = result["data_schema"].schema["station"].config["options"]
+    assert [option["value"] for option in options] == ["B2"]
+
+    result = await hass.config_entries.subentries.async_configure(flow_id, {"station": "B2"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Lower Bridge, River Fake"
+    assert sorted(sub.unique_id for sub in entry.subentries.values()) == ["fake_A1", "fake_B2"]
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_add_station_errors_stay_on_the_step(hass: HomeAssistant) -> None:
+    entry = country_entry(hass)
+    flow_id = await _start_add_station(hass, entry)
+    far = {CONF_LOCATION: {"latitude": -30.0, "longitude": 150.0, CONF_RADIUS: 10000}}
+    result = await hass.config_entries.subentries.async_configure(flow_id, far)
+    assert result["errors"] == {"base": "no_nearby_stations"}
+
+    FakeProvider.down = True
+    result = await hass.config_entries.subentries.async_configure(flow_id, FAKELAND)
+    assert result["step_id"] == "user"
+    assert result["errors"] == {"base": "country_unreachable"}
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_only_a_country_entry_has_an_add_station_button(hass: HomeAssistant) -> None:
+    flow = WaterlevelConfigFlow
+    assert set(flow.async_get_supported_subentry_types(country_entry(hass))) == {"station"}
+    assert flow.async_get_supported_subentry_types(_entry(hass)) == {}
+
+
+@pytest.mark.usefixtures("fake_country")
+@pytest.mark.parametrize(
+    ("no_data", "down", "error"),
+    [(True, False, "station_no_data"), (False, True, "country_unreachable")],
+)
+async def test_a_station_that_cannot_be_read_stays_on_the_step(
+    hass: HomeAssistant, no_data: bool, down: bool, error: str
+) -> None:
+    flow_id = await _start_fakeland_search(hass)
+    await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    FakeProvider.no_data = {"A1"} if no_data else set()
+    FakeProvider.down = down
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["A1"]})
+    assert result["step_id"] == "country_stations"
+    assert result["errors"] == {"base": error}
+
+
+@pytest.mark.usefixtures("fake_country")
+@pytest.mark.parametrize(
+    ("no_data", "down", "error"),
+    [(True, False, "station_no_data"), (False, True, "country_unreachable")],
+)
+async def test_add_station_for_a_station_that_cannot_be_read(
+    hass: HomeAssistant, no_data: bool, down: bool, error: str
+) -> None:
+    entry = country_entry(hass)
+    flow_id = await _start_add_station(hass, entry)
+    await hass.config_entries.subentries.async_configure(flow_id, FAKELAND)
+    FakeProvider.no_data = {"A1"} if no_data else set()
+    FakeProvider.down = down
+    result = await hass.config_entries.subentries.async_configure(flow_id, {"station": "A1"})
+    assert result["step_id"] == "station"
+    assert result["errors"] == {"base": error}
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_anywhere_station_that_cannot_be_read_stays_on_the_step(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get("https://waterlevel.ie/geojson/latest/", json={"features": []})
+    aioclient_mock.get(EA_STATIONS_URL, json={"items": []})
+    aioclient_mock.get(sepa_url("getStationList"), json=[["station_no"]])
+    flow_id = await _start_anywhere(hass)
+    await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    FakeProvider.no_data = {"A1"}
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": "fake:A1"})
+    assert result["step_id"] == "anywhere_station"
+    assert result["errors"] == {"base": "station_no_data"}

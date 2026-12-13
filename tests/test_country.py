@@ -1,0 +1,262 @@
+"""Country entries: one entry per country, with each station as a subentry."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
+from homeassistant.helpers.update_coordinator import UpdateFailed
+import pytest
+
+from custom_components.water_levels.const import (
+    CONF_SCAN_INTERVAL,
+    DOMAIN,
+    SUBENTRY_STATION,
+)
+from custom_components.water_levels.country import (
+    CountryRuntime,
+    country_device_key,
+    is_country_entry,
+    station_coordinators,
+)
+from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
+from custom_components.water_levels.providers import provider_for
+
+from .fake_country import (
+    LEVELS,
+    STATIONS,
+    FakeCoordinator,
+    FakeProvider,
+    country_entry,
+    station_data,
+)
+
+pytestmark = pytest.mark.usefixtures("fake_country")
+
+
+def _device(hass, entry, identifiers):
+    """Find a device by identifier, on every supported Home Assistant version."""
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    return next((d for d in devices if identifiers <= d.identifiers), None)
+
+
+async def _setup(hass: HomeAssistant, *stations: str):
+    entry = country_entry(hass, *stations)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_a_country_entry_sets_up_every_station(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1", "B2")
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert is_country_entry(entry)
+    runtime = entry.runtime_data
+    assert isinstance(runtime, CountryRuntime)
+    assert {c.device_key for c in runtime.coordinators.values()} == {"fake_A1", "fake_B2"}
+    assert hass.states.get("sensor.upper_weir_water_level").state == "1.25"
+    assert hass.states.get("sensor.lower_bridge_water_level").state == "0.5"
+
+
+async def test_stations_share_one_provider(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1", "B2")
+    runtime = entry.runtime_data
+    coordinators = list(runtime.coordinators.values())
+    assert all(c.provider is runtime.provider for c in coordinators)
+    assert isinstance(runtime.provider, FakeProvider)
+    # One first refresh per station, all through the one provider
+    assert runtime.provider.fetches == 2
+
+
+async def test_each_station_is_a_device_under_the_country(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1", "B2")
+
+    country = _device(hass, entry, {(DOMAIN, country_device_key("fake"))})
+    assert country is not None
+    assert country.name == "Fakeland"
+    assert country.manufacturer == "Fakeland Water Agency"
+    assert country.entry_type is dr.DeviceEntryType.SERVICE
+
+    station = _device(hass, entry, {(DOMAIN, "fake_A1")})
+    assert station is not None
+    assert station.name == "Upper Weir"
+    assert station.via_device_id == country.id
+    # The device belongs to its station's subentry, so removing that removes the device
+    upper = next(sid for sid, c in entry.runtime_data.coordinators.items() if c.station == "A1")
+    if hasattr(station, "config_subentry_id"):  # a device has one subentry from 2026.10
+        assert station.config_subentry_id == upper
+    else:
+        assert station.config_entries_subentries[entry.entry_id] == {upper}
+
+
+async def test_entity_unique_ids_use_the_source_prefix(hass: HomeAssistant) -> None:
+    await _setup(hass, "A1")
+    entities = er.async_get(hass)
+    assert entities.async_get_entity_id("sensor", DOMAIN, "water_levels_fake_A1_0001")
+    assert entities.async_get_entity_id("binary_sensor", DOMAIN, "water_levels_fake_A1_flood_alert")
+
+
+async def test_entities_belong_to_their_stations_subentry(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1", "B2")
+    entities = er.async_get(hass)
+    entity = entities.async_get("sensor.upper_weir_water_level")
+    assert entity is not None
+    runtime = entry.runtime_data
+    upper = next(sid for sid, c in runtime.coordinators.items() if c.station == "A1")
+    assert entity.config_subentry_id == upper
+
+
+async def test_a_country_with_no_stations_sets_up(hass: HomeAssistant) -> None:
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.LOADED
+    assert station_coordinators(entry) == []
+
+
+async def test_a_station_that_cannot_be_read_does_not_stop_the_others(
+    hass: HomeAssistant,
+) -> None:
+    LEVELS["B2"] = None
+    entry = await _setup(hass, "A1", "B2")
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.upper_weir_water_level").state == "1.25"
+    assert hass.states.get("sensor.lower_bridge_water_level").state == "unavailable"
+
+    # It comes back on a later update
+    LEVELS["B2"] = 0.75
+    coordinator = next(c for _, c in station_coordinators(entry) if c.station == "B2")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.lower_bridge_water_level").state == "0.75"
+
+
+async def test_setup_retries_when_no_station_can_be_read(hass: HomeAssistant) -> None:
+    LEVELS["A1"] = LEVELS["B2"] = None
+    entry = await _setup(hass, "A1", "B2")
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_a_station_keeps_its_last_reading_through_an_outage(
+    hass: HomeAssistant, frozen_now: FrozenDateTimeFactory
+) -> None:
+    entry = await _setup(hass, "A1")
+    LEVELS["A1"] = None
+    frozen_now.tick(timedelta(hours=5))
+    coordinator = station_coordinators(entry)[0][1]
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    state = hass.states.get("sensor.upper_weir_water_level")
+    assert state.state == "1.25"
+    assert state.attributes["stale"] is True
+
+
+async def test_an_unknown_country_retries(hass: HomeAssistant) -> None:
+    from custom_components.water_levels.country import COUNTRY_PROVIDERS
+
+    entry = country_entry(hass, "A1")
+    del COUNTRY_PROVIDERS["fake"]
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_adding_a_station_adds_its_device_and_entities(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1")
+    assert hass.states.get("sensor.lower_bridge_water_level") is None
+
+    hass.config_entries.async_add_subentry(
+        entry,
+        ConfigSubentry(
+            data=station_data(STATIONS["B2"]),
+            subentry_type=SUBENTRY_STATION,
+            title="Lower Bridge",
+            unique_id="fake_B2",
+        ),
+    )
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.lower_bridge_water_level").state == "0.5"
+    assert _device(hass, entry, {(DOMAIN, "fake_B2")}) is not None
+
+
+async def test_removing_a_station_removes_its_device_and_entities(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1", "B2")
+    lower = next(sid for sid, c in entry.runtime_data.coordinators.items() if c.station == "B2")
+
+    hass.config_entries.async_remove_subentry(entry, lower)
+    await hass.async_block_till_done()
+
+    assert hass.states.get("sensor.lower_bridge_water_level") is None
+    assert _device(hass, entry, {(DOMAIN, "fake_B2")}) is None
+    # The other station and the country stay
+    assert hass.states.get("sensor.upper_weir_water_level").state == "1.25"
+    assert _device(hass, entry, {(DOMAIN, "country_fake")}) is not None
+
+
+async def test_options_are_the_countrys_and_apply_to_every_station(hass: HomeAssistant) -> None:
+    entry = country_entry(hass, "A1", "B2")
+    hass.config_entries.async_update_entry(entry, options={CONF_SCAN_INTERVAL: 45})
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert all(c.update_interval == timedelta(minutes=45) for _, c in station_coordinators(entry))
+    assert provider_for("fake") is FakeCoordinator
+
+
+async def test_each_station_has_its_own_repair_issue(
+    hass: HomeAssistant, frozen_now: FrozenDateTimeFactory
+) -> None:
+    entry = await _setup(hass, "A1", "B2")
+    issues = ir.async_get(hass)
+    assert not [i for (d, _), i in issues.issues.items() if d == DOMAIN]
+
+    # Both stations fall silent for 40 days, then one reports again
+    LEVELS["A1"] = LEVELS["B2"] = None
+    frozen_now.tick(timedelta(days=40))
+    for _, coordinator in station_coordinators(entry):
+        await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert len([1 for (d, _) in issues.issues if d == DOMAIN]) == 2
+
+    # Unloading removes both
+    await hass.config_entries.async_unload(entry.entry_id)
+    assert not [1 for (d, _) in issues.issues if d == DOMAIN]
+
+
+async def test_diagnostics_hold_each_station(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1", "B2")
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+
+    assert diagnostics["entry"]["data"]["source"] == "fake"
+    assert set(diagnostics["stations"]) == {"fake_A1", "fake_B2"}
+    assert diagnostics["stations"]["fake_A1"]["data"]["0001"] == 1.25
+
+
+async def test_unloading_a_country_unloads_its_entities(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1")
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert entry.state is ConfigEntryState.NOT_LOADED
+    assert hass.states.get("sensor.upper_weir_water_level").state == "unavailable"
+
+
+async def test_the_no_reading_error_names_the_station(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1")
+    coordinator = station_coordinators(entry)[0][1]
+    assert isinstance(coordinator, FakeCoordinator)
+    err = coordinator.no_reading()
+    assert isinstance(err, UpdateFailed)
+    assert err.translation_placeholders["station"] == "A1"
+
+
+async def test_the_base_provider_leaves_search_to_each_country(hass: HomeAssistant) -> None:
+    from custom_components.water_levels.country import CountryProvider
+
+    provider = CountryProvider(hass)
+    with pytest.raises(NotImplementedError):
+        await provider.async_search(0, 0, 1)
+    with pytest.raises(NotImplementedError):
+        await provider.async_subentry_data(STATIONS["A1"])

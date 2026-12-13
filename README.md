@@ -19,14 +19,14 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, and from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland.
+A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland, from [Hub'Eau (Eaufrance)](https://hubeau.eaufrance.fr/) for France, from [USGS](https://waterdata.usgs.gov/) for the United States, from [ČHMÚ](https://www.chmi.cz/) for Czechia, and from the [Administration de la gestion de l'eau](https://eau.gouvernement.lu/) for Luxembourg.
 
-> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency or SEPA; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to the OPW.
+> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ or the Administration de la gestion de l'eau; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to the OPW.
 
 Each gauge station becomes a **device** in Home Assistant with all its sensors, flood alerts, and threshold controls grouped underneath.
 
 > [!WARNING]
-> **This is not a flood warning service.** Readings can be late, missing or wrong, and the flood stages here come from thresholds you set (or ones suggested from past data), not from any official assessment. For flood warnings, check [floodinfo.ie](https://www.floodinfo.ie/) and [Met Éireann warnings](https://www.met.ie/warnings) in Ireland, [GOV.UK check for flooding](https://check-for-flooding.service.gov.uk/) in England or [SEPA flood warnings](https://www.sepa.org.uk/environment/water/flooding/) in Scotland, and follow advice from your local authority.
+> **This is not a flood warning service.** Readings can be late, missing or wrong, and the flood stages here come from thresholds you set (or ones suggested from past data), not from any official assessment. For flood warnings, check [floodinfo.ie](https://www.floodinfo.ie/) and [Met Éireann warnings](https://www.met.ie/warnings) in Ireland, [GOV.UK check for flooding](https://check-for-flooding.service.gov.uk/) in England or [SEPA flood warnings](https://www.sepa.org.uk/environment/water/flooding/) in Scotland, [Vigicrues](https://www.vigicrues.gouv.fr/) in France, [the National Weather Service](https://www.weather.gov/) in the United States, [ČHMÚ's flood warnings](https://hydro.chmi.cz/hpps/) in Czechia, [inondations.lu](https://www.inondations.lu/) in Luxembourg, and follow advice from your local authority.
 
 ## Use cases
 
@@ -144,6 +144,14 @@ All entities expose `latitude` and `longitude` as state attributes. Stations app
 
 **Scotland.** Any river gauge in [SEPA's time series service](https://timeseriesdoc.sepa.org.uk/) that reports a river level. Each is a device of type River gauge station (manufacturer SEPA) with the same entities as an England station: Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age, Data Stale, and Discharge where SEPA derives a flow for the gauge. Levels are metres above Ordnance Datum. **Wales** is not supported. Natural Resources Wales's river levels API needs a per-user key from its developer portal and its endpoints aren't public, so it is left out for now.
 
+**France.** Any in-service river gauge in [Hub'Eau's hydrometry API](https://hubeau.eaufrance.fr/page/api-hydrometrie), which publishes the Vigicrues network's real-time readings. Add them from **Other countries**. Each is a device under a France device, with Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age and Data Stale, and Discharge where the gauge measures flow. Hub'Eau publishes no flood thresholds, so the flood entities stay unknown until you set your own. Levels are on each gauge's own zero.
+
+**United States.** Any stream gauge in [USGS's real-time water data](https://api.waterdata.usgs.gov/) that reports a gage height or discharge, added from **Other countries**. Each is a device under a United States device, with the same entities as a French station. Heights and flows are converted from feet and cubic feet per second. Where [NOAA's National Water Prediction Service](https://water.noaa.gov/) has a gauge on the same USGS site with flood stages, the flood thresholds start from them: the first three of its action, minor, moderate and major stages that the gauge defines become Watch, Alert and Serious, and all four show on Station Information. Without NOAA stages the flood entities stay unknown until you set your own. USGS data are provisional.
+
+**Czechia.** Any river gauge in [ČHMÚ's open hydrology data](https://opendata.chmi.cz/hydrology/now/), added from **Other countries**. Each is a device under a Czechia device, with the same entities as a French station. Levels are converted from centimetres. ČHMÚ's flood activity degrees 1, 2 and 3 become the starting Watch, Alert and Serious levels where the station has all three. The files change every 10 minutes at most, and ČHMÚ asks for no excessive downloading, so Czech stations update every 30 minutes and can't go faster.
+
+**Luxembourg.** The river gauges in the [Administration de la gestion de l'eau's measured water levels](https://data.public.lu/en/datasets/niveau-deau/), added from **Other countries**. Each is a device under a Luxembourg device, with Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age and Data Stale. The file's times are Luxembourg local time and are converted. The levels file publishes no flood thresholds, so the flood entities stay unknown until you set your own. A gauge is left out of the search where the geoportail's station layer gives no position for it.
+
 ### Coastal and tidal stations
 
 Some stations measure the sea, not a river: Irish stations named as ports, piers, quays or docks, such as Youghal Quay or Limerick Dock, and English gauges that report a tidal level. They work like any other station, but the level rises and falls with the tide twice a day.
@@ -188,23 +196,26 @@ After installation and restart:
 
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Water Levels**
-3. Choose the country: **Ireland**, **England**, **Scotland** or **Search all countries**
+3. Choose the country: **Ireland**, **England**, **Scotland**, **Other countries** or **Search all countries**
    - **Ireland**: choose how to find the station:
      - **Find stations near a location**: starts at your home location; drag the pin or change the radius, then pick from the stations in that area, closest first
      - **Browse by river**: pick a river, then a station on it. Stations you've already added are left out of the list.
      - **Enter a station number**: type the number (e.g. `14029`) or paste the station's page address from waterlevel.ie (e.g. `https://waterlevel.ie/0000014029/`)
    - **England**: the same pin and radius, then pick from the Environment Agency river gauges in that area, closest first
    - **Scotland**: the same, with SEPA's river gauges
-   - **Search all countries**: the same pin and radius, searching Ireland, England and Scotland together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
+   - **Other countries**: pick the country and read who publishes its data and under what licence. Then use the same pin and radius and tick one or more stations. All of a country's stations sit under one entry for that country, and its stations' devices sit under the country's device. To add another station later, use **Add station** on that country's entry. Each country entry has one set of options, which apply to all its stations
+   - **Search all countries**: the same pin and radius, searching Ireland, England, Scotland and every other country together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
 4. The integration detects available sensors and creates a device
 
-To add more stations, repeat from step 1 — each station is a separate integration entry and device.
+To add more stations, repeat from step 1. Each Irish, English or Scottish station is a separate integration entry and device. A station in another country is added to that country's entry.
 
 | Setup field | What to enter |
 |---|---|
-| Location | The area to search, for Irish, English or Scottish stations. Starts at your home location with a 15 km radius |
+| Country | One of the other countries, which keep all their stations under one entry |
+| Location | The area to search for stations. Starts at your home location with a 15 km radius |
 | River | The river or catchment the gauge is on, as waterlevel.ie lists it |
 | Station | A gauge on that river, or in that area. Stations you've already added are left out |
+| Stations | One or more gauges in that area, for another country's entry. Stations you've already added are left out |
 | Station number or address | The number from the station's waterlevel.ie page (`14029`, or `0000014029`), or the page's address |
 
 The flood thresholds are set on the device page after setup. Each station also has options, under **Settings → Devices & Services → Water Levels → Configure**:
@@ -393,6 +404,14 @@ Please do not poll more frequently than every 15 minutes. See [waterlevel.ie/pag
 **Scotland.** Contains SEPA data © Scottish Environment Protection Agency and database right. Licensed under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See [SEPA's time series API terms](https://timeseriesdoc.sepa.org.uk/api-documentation/before-you-start/what-controls-there-are-on-access).
 
 **England.** This uses Environment Agency flood and river level data from the real-time data API (Beta). Licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). © Environment Agency copyright and/or database right. The API asks clients to read the latest-readings feed once every 15 minutes rather than crawling every station, which is what this integration does.
+
+**France.** Source: Hub'Eau, Eaufrance and the Vigicrues flood forecasting service. Licensed under the [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/). Hub'Eau updates its data every few minutes. This integration reads one request for all your French stations every 15 minutes.
+
+**United States.** Credit: U.S. Geological Survey. Licence: Public domain (US government work). USGS-authored data are in the public domain, and the [National Weather Service](https://www.weather.gov/disclaimer) says its information is too, as long as it is not presented as official or as endorsed by NOAA. USGS data are provisional and subject to revision. This integration reads one request for all your US stations every 15 minutes.
+
+**Czechia.** Source: Czech Hydrometeorological Institute (ČHMÚ). Licence: CC BY 4.0 and ČHMÚ's terms of use, which ask for credit to ČHMÚ, not changing the meaning of the data, no suggestion of ČHMÚ's endorsement or use of its logos, no excessive automated downloading, and no use of the data to issue warnings. This integration shows readings for information only and is not a warning service. See ČHMÚ's [terms of use](https://www.chmi.cz/files/portal/docs/hydro/denni_data/Podminky_uziti.pdf).
+
+**Luxembourg.** Source: Administration de la gestion de l'eau, Luxembourg (data.public.lu). Licence: CC0. Readings are indicative, as the Luxembourg flood portal [inondations.lu](https://www.inondations.lu/) says.
 
 ---
 

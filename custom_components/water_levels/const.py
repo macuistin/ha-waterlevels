@@ -115,3 +115,31 @@ SEPA_BASE_URL = "https://timeseries.sepa.org.uk/KiWIS/KiWIS"
 SEPA_STATION_PAGE_URL = "https://waterlevels.sepa.org.uk/Station/{station}"
 # Sent with every request: the KiWIS service, as JSON
 SEPA_PARAMS = {"service": "kisters", "type": "queryServices", "datasource": "0", "format": "json"}
+
+# A config entry is one station (every entry made before country entries), or a country.
+# A country entry holds a source's shared client and one subentry per station.
+CONF_ENTRY_KIND = "entry_kind"
+ENTRY_KIND_COUNTRY = "country"
+SUBENTRY_STATION = "station"
+
+# France: Hub'Eau's hydrometry API (Eaufrance, from the Vigicrues network)
+SOURCE_FR = "fr"
+HUBEAU_URL = "https://hubeau.eaufrance.fr/api/v2/hydrometrie"
+
+# USA: USGS real-time water data, with NOAA National Water Prediction Service flood stages
+SOURCE_US = "us"
+USGS_URL = "https://api.waterdata.usgs.gov/ogcapi/v0"
+NWPS_URL = "https://api.water.noaa.gov/nwps/v1"
+
+# Czechia: the Czech Hydrometeorological Institute's (CHMI) open data
+SOURCE_CZ = "cz"
+CHMI_URL = "https://opendata.chmi.cz/hydrology/now"
+# The station's file name in CHMI's open data, which its station number is part of
+CONF_OBJECT_ID = "object_id"
+
+# Luxembourg: the Administration de la gestion de l'eau's (AGE) measured water levels
+SOURCE_LU = "lu"
+AGE_LEVELS_URL = "https://inondations.public.lu/dam-assets/ctie/datas/Water-Levels-LocalTime.csv"
+AGE_STATIONS_URL = "https://features.geoportail.lu/collections/655/items"
+# The station's name in AGE's levels file, which has no station numbers
+CONF_AGE_NAME = "age_name"

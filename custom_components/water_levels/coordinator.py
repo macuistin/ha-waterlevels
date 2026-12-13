@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Mapping
 import contextlib
 from datetime import datetime, timedelta
 import logging
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -131,7 +132,8 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     use what is defined here, so they work for every source.
     """
 
-    config_entry: WaterlevelConfigEntry
+    # A station's own config entry, or the country entry that holds it as a subentry
+    config_entry: ConfigEntry[Any]
     # How the station appears in Home Assistant's device registry
     manufacturer: str = "OPW Ireland"
     # Limits of the flood threshold number entities, in metres
@@ -142,21 +144,31 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     # Whether the options can look the station's sensors up again (a source's sensors may be fixed)
     supports_redetect: bool = False
 
-    def __init__(self, hass: HomeAssistant, entry: WaterlevelConfigEntry) -> None:
-        self.station: str = entry.data[CONF_STATION]
-        self.station_name: str = entry.data[CONF_STATION_NAME]
-        self.available_sensors: list[str] = entry.data.get(CONF_AVAILABLE_SENSORS, [])
-        self.latitude: float | None = entry.data.get(CONF_LATITUDE)
-        self.longitude: float | None = entry.data.get(CONF_LONGITUDE)
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry[Any],
+        subentry: ConfigSubentry | None = None,
+    ) -> None:
+        # A country entry holds each station as a subentry: the station's own data is
+        # there, and the options (intervals, alert stage) are the country's
+        self.subentry = subentry
+        data = subentry.data if subentry is not None else entry.data
+        self.entry_data: Mapping[str, Any] = data
+        self.station: str = data[CONF_STATION]
+        self.station_name: str = data[CONF_STATION_NAME]
+        self.available_sensors: list[str] = data.get(CONF_AVAILABLE_SENSORS, [])
+        self.latitude: float | None = data.get(CONF_LATITUDE)
+        self.longitude: float | None = data.get(CONF_LONGITUDE)
         # Thresholds suggested from the station's history: None until looked up,
         # {} when the station has no usable history
-        self.suggested: dict[str, float] | None = entry.data.get(CONF_SUGGESTED_THRESHOLDS)
+        self.suggested: dict[str, float] | None = data.get(CONF_SUGGESTED_THRESHOLDS)
         # What the source publishes about the station, None until looked up: its
         # details, and reference levels in the same units as the Water Level sensor
-        self.station_info: dict[str, Any] | None = entry.data.get(CONF_STATION_INFO)
+        self.station_info: dict[str, Any] | None = data.get(CONF_STATION_INFO)
         # The station's flow percentiles ({"p50": m³/s, ...}): None until looked up,
         # {} when the source publishes none
-        self.flow_percentiles: dict[str, float] | None = entry.data.get(CONF_FLOW_PERCENTILES)
+        self.flow_percentiles: dict[str, float] | None = data.get(CONF_FLOW_PERCENTILES)
         # Flood thresholds start at the defaults (see default_thresholds) and are
         # overridden by the number entities
         self._thresholds: dict[str, float | None] = dict(self.default_thresholds()[0])

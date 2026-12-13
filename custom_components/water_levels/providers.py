@@ -9,10 +9,15 @@ it config flow steps.
 
 from __future__ import annotations
 
+from .age_coordinator import LuxembourgProvider
+from .chmi_coordinator import CzechiaProvider
 from .const import SOURCE_EA, SOURCE_OPW, SOURCE_SEPA
 from .coordinator import StationCoordinator, WaterlevelCoordinator
+from .country import COUNTRY_PROVIDERS
 from .ea_coordinator import EnvironmentAgencyCoordinator
+from .hubeau_coordinator import FranceProvider
 from .sepa_coordinator import SepaCoordinator
+from .usgs_coordinator import UsaProvider
 
 # An entry with no source is OPW (Ireland), as every entry made before other countries was
 PROVIDERS: dict[str, type[StationCoordinator]] = {
@@ -21,7 +26,18 @@ PROVIDERS: dict[str, type[StationCoordinator]] = {
     SOURCE_SEPA: SepaCoordinator,
 }
 
+# The countries that have a country entry, one shared client each
+COUNTRY_PROVIDERS[FranceProvider.source] = FranceProvider
+COUNTRY_PROVIDERS[UsaProvider.source] = UsaProvider
+COUNTRY_PROVIDERS[CzechiaProvider.source] = CzechiaProvider
+COUNTRY_PROVIDERS[LuxembourgProvider.source] = LuxembourgProvider
+
 
 def provider_for(source: str | None) -> type[StationCoordinator]:
-    """The coordinator class for an entry's source."""
+    """The coordinator class for an entry's source.
+
+    A country entry's source gives its stations' coordinator class, for the options.
+    """
+    if source in COUNTRY_PROVIDERS:
+        return COUNTRY_PROVIDERS[source].coordinator_class
     return PROVIDERS.get(source or SOURCE_OPW, WaterlevelCoordinator)

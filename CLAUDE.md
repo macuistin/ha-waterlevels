@@ -23,6 +23,12 @@ and don't claim a rule the code doesn't meet.
 | --- | --- |
 | `api.py` | `WaterlevelApi` and pure `parse_*` functions: every request to waterlevel.ie and all parsing |
 | `ea_api.py` | `EnvironmentAgencyApi` and its pure `parse_*` functions: every request to the Environment Agency API and its parsing |
+| `country.py` | Country entries: `CountryProvider` (the shared client of one country and its station coordinators), `CountryRuntime`, `COUNTRY_PROVIDERS`, `station_coordinators(entry)` and the country device. A country is one entry with each station as a `station` subentry |
+| `search.py`, `country_flow.py` | The map search every country shares (`search_country`, `found_nearby`, the location form, labels) and a country entry's **Add station** subentry flow. A country supplies only `CountryProvider.async_search` and `async_subentry_data` |
+| `hubeau_api.py`, `hubeau_coordinator.py` | France: `HubeauApi` and `FranceProvider`/`FranceCoordinator` (one request for every station of the entry, through `SharedFetch`) |
+| `usgs_api.py`, `usgs_coordinator.py` | USA: `UsgsApi` (USGS OGC API readings, NOAA NWPS flood stages) and `UsaProvider`/`UsaCoordinator`; the first three NOAA stages a gauge defines become Watch, Alert and Serious |
+| `chmi_api.py`, `chmi_coordinator.py` | Czechia: `ChmiApi` (one file per station, metadata with flood degrees) and `CzechiaProvider`/`CzechiaCoordinator`; stations read every 30 minutes at most |
+| `age_api.py`, `age_coordinator.py` | Luxembourg: `AgeApi` (the AGE's levels file, local time converted to UTC, joined to the geoportail station layer) and `LuxembourgProvider`/`LuxembourgCoordinator` |
 | `providers.py` | `PROVIDERS`: one coordinator class per country, keyed by the entry's `source`; a country says its own update interval, options (`supports_redetect`) and extra sensors (`extra_sensors()`) on its coordinator, and adds config flow steps. Adding a country touches its own files and this registry |
 | `coordinator.py` | `StationCoordinator`, what every source shares (kept readings, thresholds, `flood_stage()`, device hooks), and the OPW `WaterlevelCoordinator`: it reads the shared latest-readings feed (`LatestReadings`) and each station's CSVs every 15 minutes |
 | `ea_coordinator.py` | `EnvironmentAgencyCoordinator`: the shared English latest-readings feed and a station's recent level; thresholds from its stage scale |
@@ -82,6 +88,13 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   names don't change either, because new installs derive entity ids from them.
 - Every entity subclasses `WaterlevelEntity`, which sets `has_entity_name`
   [`test_entities_use_the_shared_base`].
+- A country entry has the unique id `country_<source>`, and each station subentry's unique id
+  is its `device_key`. Platforms and diagnostics get stations through `station_coordinators(entry)`,
+  which hides the two entry kinds. A new country is a `CountryProvider` in `COUNTRY_PROVIDERS`,
+  and tests use `tests/fake_country.py` for what any country shares. A country's `publisher`
+  and `country_name` appear in the README's opening, **Supported stations** and its `licence` under
+  **Data & Attribution** [`test_every_country_is_in_the_readme`]; its attribution is read from the
+  publisher's terms, never guessed.
 - Use `entry.runtime_data`, never `hass.data[DOMAIN]`. Only the shared latest-readings feed,
   used by every entry, lives in `hass.data`.
 - Don't poll waterlevel.ie more often than every 15 minutes (their API terms). The Environment
@@ -135,14 +148,16 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   (`ga.json`) has the same keys and placeholders [`tests/test_metadata.py`]. A new string
   goes into every translation in the same PR; mark a machine-drafted one for review by a
   fluent speaker.
-- One device per station. Diagnostics hold only public station data; anything else added
-  to them must be redacted.
+- One device per station. A country entry also has one device for the country, and its
+  stations' devices sit under it (`via_device`) and belong to their subentry. Diagnostics hold
+  only public station data; anything else added to them must be redacted.
 - One repair issue exists: `issues.py` raises "station not reporting" when a station's
   newest reading is 30 days old, and clears it when the station reports again or the entry
   unloads [`tests/test_repairs.py`]. It is not fixable (the user removes the entry), so a
   new repair issue needs its own translation under `issues` in `strings.json`.
-- The exemptions hold while each entry is one station with nothing on the network to
-  discover. Revisit dynamic-devices, stale-devices and discovery if that changes.
+- The exemptions hold while the user adds each station (an entry, or a subentry of a country
+  entry) with nothing on the network to discover. Revisit dynamic-devices, stale-devices and
+  discovery if that changes.
 
 ### Platinum
 
@@ -161,7 +176,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - The HACS action, hassfest and the tests run on every pull request and must pass; never
   skip or weaken them [`test_validation_runs_on_every_pull_request`].
 - `manifest.json` keeps `domain`, `name`, `documentation`, `issue_tracker`, `codeowners`
-  and `version`, and `hacs.json` keeps the same `name`, `country` (`IE` and `GB`, as the sources cover Ireland, England and Scotland; add a country when a source for it ships) and the minimum Home Assistant
+  and `version`, and `hacs.json` keeps the same `name`, `country` (`IE`, `GB`, `FR`, `US`, `CZ` and `LU`, as the sources cover Ireland, England, Scotland, France, the United States, Czechia and Luxembourg; add a country when a source for it ships) and the minimum Home Assistant
   [`test_hacs_manifest_keys`].
 - `water_levels` stays the only integration under `custom_components/`
   [`test_one_integration_in_the_repo`].
