@@ -439,6 +439,7 @@
           "history": "Stair an stáisiúin",
           "fallback": "Luachanna cúltaca",
           "stage_scale": "Scála céime",
+          "flood_stages": "Céimeanna tuile",
           "gauge_marks": "Marcanna tomhsaire"
         },
         "state_attributes": {
@@ -459,6 +460,18 @@
           },
           "default_serious_level_m": {
             "name": "Leibhéal tromchúiseach réamhshocraithe"
+          },
+          "action_stage_m": {
+            "name": "Céim ghníomhaíochta"
+          },
+          "minor_stage_m": {
+            "name": "Céim tuile bheag"
+          },
+          "moderate_stage_m": {
+            "name": "Céim tuile mheasartha"
+          },
+          "major_stage_m": {
+            "name": "Céim tuile mhór"
           },
           "warning_level_m": {
             "name": "Leibhéal foláirimh"

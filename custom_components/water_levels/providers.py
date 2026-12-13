@@ -25,6 +25,7 @@ from .hubeau_coordinator import FranceProvider
 from .imgw_coordinator import ImgwCoordinator
 from .pegelonline_coordinator import PegelonlineCoordinator
 from .sepa_coordinator import SepaCoordinator
+from .usgs_coordinator import UsaProvider
 
 # An entry with no source is OPW (Ireland), as every entry made before other countries was
 PROVIDERS: dict[str, type[StationCoordinator]] = {
@@ -38,6 +39,7 @@ PROVIDERS: dict[str, type[StationCoordinator]] = {
 
 # The countries that have a country entry, one shared client each
 COUNTRY_PROVIDERS[FranceProvider.source] = FranceProvider
+COUNTRY_PROVIDERS[UsaProvider.source] = UsaProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:

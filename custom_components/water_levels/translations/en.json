@@ -439,6 +439,7 @@
           "history": "Station history",
           "fallback": "Fallback values",
           "stage_scale": "Stage scale",
+          "flood_stages": "Flood stages",
           "gauge_marks": "Gauge marks"
         },
         "state_attributes": {
@@ -459,6 +460,18 @@
           },
           "default_serious_level_m": {
             "name": "Default serious level"
+          },
+          "action_stage_m": {
+            "name": "Action stage"
+          },
+          "minor_stage_m": {
+            "name": "Minor flood stage"
+          },
+          "moderate_stage_m": {
+            "name": "Moderate flood stage"
+          },
+          "major_stage_m": {
+            "name": "Major flood stage"
           },
           "warning_level_m": {
             "name": "Warning level"

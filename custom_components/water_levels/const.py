@@ -159,3 +159,8 @@ ECCC_REALTIME_URL = f"{ECCC_BASE_URL}/collections/hydrometric-realtime/items"
 ECCC_DAILY_URL = f"{ECCC_BASE_URL}/collections/hydrometric-daily-mean/items"
 # The station's page on the Water Office website, by its station number
 ECCC_STATION_PAGE_URL = "https://wateroffice.ec.gc.ca/report/real_time_e.html?stn={station}"
+
+# USA: USGS real-time water data, with NOAA National Water Prediction Service flood stages
+SOURCE_US = "us"
+USGS_URL = "https://api.waterdata.usgs.gov/ogcapi/v0"
+NWPS_URL = "https://api.water.noaa.gov/nwps/v1"
