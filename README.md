@@ -441,10 +441,9 @@ All readings come from public services run by others. This integration is unoffi
 | **France**: [Hub'Eau](https://hubeau.eaufrance.fr/) (Eaufrance, Vigicrues) | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) | *Source: Hub'Eau, Eaufrance and the Vigicrues flood forecasting service.* | No limit published. One request for all French stations every 15 minutes. |
 | **United States**: [USGS](https://waterdata.usgs.gov/), with flood stages from [NOAA](https://water.noaa.gov/) | Public domain (US government work) | *Credit: U.S. Geological Survey.* Never present the data as official or as endorsed by NOAA, as the [National Weather Service](https://www.weather.gov/disclaimer) asks. | One request for all US stations every 15 minutes. Data are provisional. |
 | **Czechia**: [Czech Hydrometeorological Institute (ČHMÚ)](https://www.chmi.cz/) | CC BY 4.0 and ČHMÚ's [terms of use](https://www.chmi.cz/files/portal/docs/hydro/denni_data/Podminky_uziti.pdf) | *Source: Czech Hydrometeorological Institute (ČHMÚ).* Don't change the data's meaning or suggest ČHMÚ's endorsement. | No excessive downloading, so updates every 30 minutes. Not to be used to issue warnings. |
+| **Luxembourg**: [Administration de la gestion de l'eau](https://data.public.lu/en/datasets/niveau-deau/) | CC0 | *Source: Administration de la gestion de l'eau, Luxembourg (data.public.lu).* | No limit published. Readings are indicative, as [inondations.lu](https://www.inondations.lu/) says. |
 
 Wales is not supported: Natural Resources Wales needs a per-user key and has no public endpoint.
-
-**Luxembourg.** Source: Administration de la gestion de l'eau, Luxembourg (data.public.lu). Licence: CC0. Readings are indicative, as the Luxembourg flood portal [inondations.lu](https://www.inondations.lu/) says.
 
 ---
 
