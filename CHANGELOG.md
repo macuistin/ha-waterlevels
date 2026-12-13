@@ -5,6 +5,7 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
+- **Luxembourg**: the Administration de la gestion de l'eau's river gauges, under **Other countries**. Water Level, trend, Flood Stage and Flood Alert, with thresholds you set. All your Luxembourg stations are read from one file every 15 minutes.
 - **Czechia**: river gauges from ČHMÚ's open data, under **Other countries**. Water Level (from centimetres), Discharge, trend, Flood Stage and Flood Alert, with ČHMÚ's flood degrees 1 to 3 as the starting Watch, Alert and Serious levels. Czech stations update every 30 minutes.
 - **United States**: stream gauges from USGS, under **Other countries**. Water Level and Discharge (converted from feet and cubic feet per second), trend, Flood Stage and Flood Alert. Where NOAA's National Water Prediction Service has flood stages for the same gauge, the thresholds start from them and Station Information shows all four stages.
 - **France**: river gauges from Hub'Eau (Eaufrance, the Vigicrues network), under **Other countries**. Water Level, Discharge, trend, Flood Stage and Flood Alert, with thresholds you set, as Hub'Eau publishes none. All your French stations are read in one request every 15 minutes.

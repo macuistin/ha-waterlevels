@@ -136,3 +136,10 @@ SOURCE_CZ = "cz"
 CHMI_URL = "https://opendata.chmi.cz/hydrology/now"
 # The station's file name in CHMI's open data, which its station number is part of
 CONF_OBJECT_ID = "object_id"
+
+# Luxembourg: the Administration de la gestion de l'eau's (AGE) measured water levels
+SOURCE_LU = "lu"
+AGE_LEVELS_URL = "https://inondations.public.lu/dam-assets/ctie/datas/Water-Levels-LocalTime.csv"
+AGE_STATIONS_URL = "https://features.geoportail.lu/collections/655/items"
+# The station's name in AGE's levels file, which has no station numbers
+CONF_AGE_NAME = "age_name"
