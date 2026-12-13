@@ -5,6 +5,10 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
+- **Germany**, from PEGELONLINE, the federal waterways authority's river gauge API (Data licence Germany, Zero 2.0, no account): find stations within 100 km of a location. A German station has Water Level, Discharge where the gauge measures flow, Water Level Trend and the usual flood, freshness and threshold entities. Its default thresholds come from the gauge's navigation marks (Marke I, Marke II or the highest navigable level), where it has them. About one gauge in ten does, so the rest start with the flood entities unknown until you set thresholds.
+- **Poland**, from IMGW-PIB's public hydrological data (no account): find stations near a location. A Polish station has the same entities, with default Watch and Alert thresholds from IMGW's warning and alarm levels (about two thirds of gauges publish them; Serious has no default). Every Polish entity shows IMGW's required attribution, and the README's Data & Attribution section says the data is processed.
+- **Search all countries** now also searches Germany and Poland.
+- Station Information has the state `gauge_marks`, and attributes for the warning, alarm and gauge-mark levels a source publishes. An Irish translation of the new strings (a machine-drafted first version that needs a fluent speaker's review).
 - **Canada**: add river gauges from Environment and Climate Change Canada's real-time hydrometric data (about 2,100 stations) with a new **Canada** choice when adding a station. Each station has the same entities as a Scottish one, with thresholds suggested from its own daily record, and updates every 15 minutes. Canada is not part of **Search all countries**. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 - A repair issue when a station has sent no reading for 30 days, suggesting you remove it. It clears itself if the station reports again. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 
@@ -16,6 +20,7 @@ What each release changed, newest first.
 - Flood Stage and Flood Alert now sort the thresholds you have set, so a Watch level set above Alert or Serious no longer gives odd stages: the lowest value acts as Watch, the next as Alert and the highest as Serious.
 
 **Upgrading**
+- Nothing changes for stations you have already added. `hacs.json` now lists Germany and Poland as countries.
 - The trend can differ from before for the same river, because it now reflects the last two hours. An automation on `trend` needs no change.
 
 ## v1.0.0

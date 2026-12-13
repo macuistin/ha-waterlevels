@@ -1,4 +1,4 @@
-"""Water Levels: real-time river gauge data for Ireland, Great Britain and Canada."""
+"""Water Levels: real-time river gauge data for Ireland, Britain, Germany, Poland and Canada."""
 
 from __future__ import annotations
 

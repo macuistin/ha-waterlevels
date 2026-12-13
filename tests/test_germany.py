@@ -1,0 +1,413 @@
+"""Tests for German stations, read from PEGELONLINE."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from typing import Any
+
+import aiohttp
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import STATE_UNKNOWN
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+
+from custom_components.water_levels.api import StationNotFound, WaterlevelError
+from custom_components.water_levels.const import (
+    DOMAIN,
+    PEGELONLINE_MEASUREMENTS_URL,
+    PEGELONLINE_STATION_URL,
+    PEGELONLINE_STATIONS_URL,
+)
+from custom_components.water_levels.pegelonline_api import (
+    PegelonlineApi,
+    parse_current,
+    parse_gauge_marks,
+    parse_measurements,
+    parse_station,
+    parse_stations,
+)
+from custom_components.water_levels.thresholds import gauge_mark_thresholds
+
+NUMBER = "2730010"
+STATION_URL = PEGELONLINE_STATION_URL.format(station=NUMBER)
+LEVELS_URL = PEGELONLINE_MEASUREMENTS_URL.format(station=NUMBER, series="W")
+# Cologne, with the readings in German summer time (UTC+2), as PEGELONLINE sends them
+MARKS = [
+    {"shortname": "M_I", "unit": "cm", "value": 620.0},
+    {"shortname": "M_II", "unit": "cm", "value": 830.0},
+    {"shortname": "MHW", "unit": "cm", "value": 725.0},
+    {"shortname": "HHW", "unit": "cm", "value": 1069.0},
+    {"shortname": "GlW", "unit": "cm", "value": 139.0},
+    {"shortname": "HSW", "unit": "m", "value": 1.0},
+]
+
+
+def station_json(*, marks: list[dict[str, Any]] | None = None, **changes: Any) -> dict[str, Any]:
+    """A station as PEGELONLINE sends it, with a level, a flow and a temperature."""
+    station: dict[str, Any] = {
+        "uuid": "a6ee8177-107b-47dd-bcfd-30960ccc6e9c",
+        "number": NUMBER,
+        "shortname": "KÖLN",
+        "longname": "KÖLN",
+        "km": 688.0,
+        "agency": "STANDORT KÖLN",
+        "longitude": 6.9633,
+        "latitude": 50.936949,
+        "water": {"shortname": "RHEIN", "longname": "RHEIN"},
+        "timeseries": [
+            {
+                "shortname": "Q",
+                "unit": "m³/s",
+                "currentMeasurement": {"timestamp": "2026-10-19T20:15:00+02:00", "value": 1660.0},
+                "characteristicValues": [],
+            },
+            {
+                "shortname": "W",
+                "unit": "cm",
+                "currentMeasurement": {"timestamp": "2026-10-19T20:15:00+02:00", "value": 267.0},
+                "characteristicValues": MARKS if marks is None else marks,
+            },
+            {
+                "shortname": "WT",
+                "unit": "°C",
+                "currentMeasurement": {"timestamp": "2026-10-19T20:15:00+02:00", "value": 4.7},
+            },
+        ],
+    }
+    return {**station, **changes}
+
+
+RECENT = [
+    {"timestamp": "2026-10-19T19:15:00+02:00", "value": 255.0},
+    {"timestamp": "2026-10-19T19:30:00+02:00", "value": 258.0},
+    {"timestamp": "2026-10-19T19:45:00+02:00", "value": 261.0},
+    {"timestamp": "2026-10-19T20:00:00+02:00", "value": 264.0},
+    {"timestamp": "2026-10-19T20:15:00+02:00", "value": 267.0},
+]
+
+
+def _mock_api(
+    aioclient_mock: AiohttpClientMocker,
+    *,
+    station: dict[str, Any] | None = None,
+    recent: list[dict[str, Any]] = RECENT,
+    clear: bool = True,
+) -> None:
+    if clear:
+        aioclient_mock.clear_requests()
+    aioclient_mock.get(STATION_URL, json=station or station_json())
+    aioclient_mock.get(LEVELS_URL, json=recent)
+
+
+def _entry(hass: HomeAssistant, **data: Any) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=f"{DOMAIN}_pegelonline_{NUMBER}",
+        title="Köln",
+        data={
+            "source": "pegelonline",
+            "station": NUMBER,
+            "station_name": "Köln",
+            "available_sensors": ["0001", "discharge"],
+            "latitude": 50.936949,
+            "longitude": 6.9633,
+            "station_info": {
+                "details": {"river": "Rhein", "river_km": 688.0},
+                "levels": {"m_i": 6.2, "m_ii": 8.3, "mhw": 7.25},
+            },
+            **data,
+        },
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+# --- parsing ---------------------------------------------------------------------------
+
+
+def test_parse_station_converts_marks_to_metres() -> None:
+    station = parse_station(station_json())
+    assert station == {
+        "station": NUMBER,
+        "name": "Köln",
+        "latitude": 50.936949,
+        "longitude": 6.9633,
+        "river": "Rhein",
+        "river_km": 688.0,
+        "agency": "STANDORT KÖLN",
+        "has_flow": True,
+        "reporting": True,
+        "gauge_marks": {"m_i": 6.2, "m_ii": 8.3, "mhw": 7.25, "hhw": 10.69},
+    }
+
+
+def test_parse_station_without_flow_or_reading() -> None:
+    item = station_json()
+    item["timeseries"] = [{"shortname": "W", "unit": "cm"}]
+    station = parse_station(item)
+    assert station is not None
+    assert not station["has_flow"]
+    assert not station["reporting"]
+    assert station["gauge_marks"] == {}
+
+
+def test_parse_station_keeps_mixed_case_names() -> None:
+    station = parse_station(station_json(longname="Bad Honnef", water={"longname": "Rhein"}))
+    assert station is not None
+    assert (station["name"], station["river"]) == ("Bad Honnef", "Rhein")
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        "junk",
+        station_json(number=""),
+        station_json(latitude=None),
+        station_json(longitude=True),
+        station_json(timeseries=[]),
+        station_json(timeseries="junk"),
+        station_json(timeseries=[{"shortname": "W", "unit": "m"}]),
+    ],
+)
+def test_parse_station_skips_unusable_stations(item: object) -> None:
+    assert parse_station(item) is None
+
+
+def test_parse_station_defaults_the_name() -> None:
+    station = parse_station(station_json(longname="", shortname="", water="x", km="far"))
+    assert station is not None
+    assert station["name"] == f"Station {NUMBER}"
+    assert station["river"] == ""
+    assert station["river_km"] is None
+
+
+def test_parse_stations() -> None:
+    assert [s["station"] for s in parse_stations([station_json(), {}, "junk"])] == [NUMBER]
+    assert parse_stations({"message": "bad"}) == []
+
+
+def test_parse_gauge_marks_ignores_odd_values() -> None:
+    series = {"characteristicValues": [*MARKS, "junk", {"shortname": "M_I", "value": "x"}]}
+    assert parse_gauge_marks(series)["m_i"] == 6.2
+    assert "hsw" not in parse_gauge_marks(series)  # not in centimetres
+    assert parse_gauge_marks({"characteristicValues": "junk"}) == {}
+
+
+def test_parse_current_reads_level_in_metres() -> None:
+    current = parse_current(station_json())
+    assert current["W"].value == 2.67
+    assert current["W"].time.isoformat() == "2026-10-19T18:15:00+00:00"
+    assert current["Q"].value == 1660.0
+    assert parse_current("junk") == {}
+    odd = station_json(timeseries=[{"shortname": "W", "currentMeasurement": {"value": "x"}}])
+    assert parse_current(odd) == {}
+    odd = station_json(
+        timeseries=[{"shortname": "W", "currentMeasurement": {"value": 1.0, "timestamp": "x"}}]
+    )
+    assert parse_current(odd) == {}
+
+
+def test_parse_measurements() -> None:
+    readings = parse_measurements(
+        [RECENT[1], RECENT[0], "junk", {"value": 1}, {"value": "x"}], 0.01
+    )
+    assert [r.value for r in readings] == [2.55, 2.58]
+    assert parse_measurements("junk") == []
+
+
+# --- thresholds ------------------------------------------------------------------------
+
+
+def test_gauge_marks_set_the_thresholds() -> None:
+    assert gauge_mark_thresholds({"m_i": 6.2, "m_ii": 8.3}) == {
+        "watch": 6.2,
+        "alert": 7.25,
+        "serious": 8.3,
+    }
+    # The highest navigable level stands in for Marke II, and the higher of the two is used
+    assert gauge_mark_thresholds({"m_i": 3.0, "hsw": 5.0}) == {
+        "watch": 3.0,
+        "alert": 4.0,
+        "serious": 5.0,
+    }
+    assert gauge_mark_thresholds({"m_i": 3.0, "m_ii": 4.0, "hsw": 5.0})["serious"] == 5.0
+
+
+@pytest.mark.parametrize("levels", [{}, {"m_ii": 8.3}, {"m_i": 6.2}, {"m_i": 6.2, "m_ii": 6.2}])
+def test_incomplete_marks_give_no_thresholds(levels: dict[str, float]) -> None:
+    assert gauge_mark_thresholds(levels) is None
+
+
+# --- the client ------------------------------------------------------------------------
+
+
+async def test_api_errors(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+
+    api = PegelonlineApi(async_get_clientsession(hass))
+    aioclient_mock.get(STATION_URL, status=404)
+    with pytest.raises(StationNotFound):
+        await api.station(NUMBER)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(STATION_URL, exc=aiohttp.ClientError("down"))
+    with pytest.raises(WaterlevelError):
+        await api.current(NUMBER)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(STATION_URL, json=station_json(timeseries=[]))
+    with pytest.raises(StationNotFound):
+        await api.station(NUMBER)
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[station_json()])
+    assert [s["station"] for s in await api.stations_near(50.9, 6.9, 10)] == [NUMBER]
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(LEVELS_URL, json=RECENT)
+    assert [r.value for r in await api.recent_levels(NUMBER, "PT3H")][-1] == 2.67
+
+
+# --- the integration -------------------------------------------------------------------
+
+
+async def test_setup_creates_a_device_with_the_same_entity_names(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    _mock_api(aioclient_mock)
+    entry = _entry(hass)
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+
+    (device,) = dr.async_entries_for_config_entry(device_registry, entry.entry_id)
+    assert device.identifiers == {(DOMAIN, f"de_{NUMBER}")}
+    assert device.manufacturer == "WSV (PEGELONLINE)"
+    assert device.model == "River gauge station"
+    assert device.configuration_url == (
+        f"https://www.pegelonline.wsv.de/gast/stammdaten?pegelnr={NUMBER}"
+    )
+    assert hass.states.get("sensor.koln_water_level").state == "2.67"
+    assert hass.states.get("sensor.koln_discharge").state == "1660.0"
+    # Marke I is 6.2 m, so 2.67 m is normal
+    assert hass.states.get("sensor.koln_flood_stage").state == "normal"
+    assert hass.states.get("number.koln_watch_level").state == "6.2"
+    assert hass.states.get("number.koln_alert_level").state == "7.25"
+    assert hass.states.get("number.koln_serious_level").state == "8.3"
+    info = hass.states.get("sensor.koln_station_information")
+    assert info.state == "gauge_marks"
+    assert info.attributes["mark_i_level_m"] == 6.2
+    assert info.attributes["mean_high_water_level_m"] == 7.25
+    assert info.attributes["river"] == "Rhein"
+    # 3 cm every 15 minutes
+    assert float(hass.states.get("sensor.koln_water_level_trend").state) == pytest.approx(
+        0.12, abs=0.01
+    )
+    # PEGELONLINE asks for no attribution
+    assert "attribution" not in hass.states.get("sensor.koln_water_level").attributes
+
+
+async def test_flood_stage_follows_the_marks(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    high = [{"timestamp": "2026-10-19T20:20:00+02:00", "value": 700.0}]
+    _mock_api(aioclient_mock, recent=high)
+    entry = _entry(hass)
+    await _setup(hass, entry)
+    assert hass.states.get("sensor.koln_flood_stage").state == "watch"
+    assert hass.states.get("binary_sensor.koln_flood_alert").state == "on"
+
+
+async def test_station_without_flow(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker):
+    item = station_json()
+    item["timeseries"] = [item["timeseries"][1]]
+    _mock_api(aioclient_mock, station=item)
+    await _setup(hass, _entry(hass, available_sensors=["0001"]))
+    assert hass.states.get("sensor.koln_discharge") is None
+    assert hass.states.get("sensor.koln_water_level").state == "2.67"
+
+
+async def test_flow_missing_from_the_reply_is_unknown(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    item = station_json()
+    item["timeseries"][0].pop("currentMeasurement")
+    _mock_api(aioclient_mock, station=item)
+    await _setup(hass, _entry(hass))
+    assert hass.states.get("sensor.koln_discharge").state == STATE_UNKNOWN
+
+
+async def test_station_without_marks_has_no_default_thresholds(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_api(aioclient_mock)
+    await _setup(hass, _entry(hass, station_info={"details": {}, "levels": {}}))
+    assert hass.states.get("sensor.koln_station_information").state == "fallback"
+    assert hass.states.get("sensor.koln_flood_stage").state == STATE_UNKNOWN
+    assert hass.states.get("binary_sensor.koln_flood_alert").state == STATE_UNKNOWN
+
+
+async def test_newer_measurement_beats_the_station_reading(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    newer = [*RECENT, {"timestamp": "2026-10-19T20:20:00+02:00", "value": 270.0}]
+    _mock_api(aioclient_mock, recent=newer)
+    await _setup(hass, _entry(hass))
+    assert hass.states.get("sensor.koln_water_level").state == "2.7"
+
+
+async def test_failed_history_still_gives_the_current_level(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(STATION_URL, json=station_json())
+    aioclient_mock.get(LEVELS_URL, exc=aiohttp.ClientError("down"))
+    await _setup(hass, _entry(hass))
+    assert hass.states.get("sensor.koln_water_level").state == "2.67"
+    assert hass.states.get("sensor.koln_water_level_trend").state == STATE_UNKNOWN
+
+
+async def test_nothing_ever_read_retries_setup(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(STATION_URL, exc=aiohttp.ClientError("down"))
+    aioclient_mock.get(LEVELS_URL, exc=aiohttp.ClientError("down"))
+    entry = _entry(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_keeps_last_reading_and_flags_stale_through_an_outage(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now
+) -> None:
+    _mock_api(aioclient_mock)
+    entry = _entry(hass)
+    await _setup(hass, entry)
+    assert hass.states.get("binary_sensor.koln_data_stale").state == "off"
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(STATION_URL, exc=aiohttp.ClientError("down"))
+    aioclient_mock.get(LEVELS_URL, exc=aiohttp.ClientError("down"))
+    frozen_now.tick(timedelta(hours=4))
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    level = hass.states.get("sensor.koln_water_level")
+    assert level.state == "2.67"
+    assert level.attributes["last_reported"] == "2026-10-19T18:15:00+00:00"
+    assert level.attributes["stale"] is True
+    assert hass.states.get("binary_sensor.koln_data_stale").state == "on"
+
+
+async def test_germany_updates_every_15_minutes(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_api(aioclient_mock)
+    entry = _entry(hass)
+    await _setup(hass, entry)
+    assert entry.runtime_data.update_interval == timedelta(minutes=15)
+    assert not entry.runtime_data.supports_redetect
