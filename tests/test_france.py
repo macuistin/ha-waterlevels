@@ -256,7 +256,8 @@ async def test_a_station_shows_its_level_and_flow(
     assert hass.states.get("sensor.la_seine_a_paris_discharge").state == "142.0"
     # No thresholds are published, so the flood entities start unknown
     assert hass.states.get("sensor.la_seine_a_paris_flood_stage").state == "unknown"
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, f"fr_{PARIS}")})
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    device = next(d for d in devices if (DOMAIN, f"fr_{PARIS}") in d.identifiers)
     assert device.manufacturer == "Hub'Eau (Eaufrance)"
     assert device.via_device_id is not None
 
