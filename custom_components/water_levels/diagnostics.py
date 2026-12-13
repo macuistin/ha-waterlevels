@@ -10,21 +10,36 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 
 from .const import THRESHOLD_ENTITIES
-from .coordinator import WaterlevelConfigEntry
+from .coordinator import StationCoordinator
+from .country import AnyConfigEntry, CountryRuntime
 
 
 async def async_get_config_entry_diagnostics(
-    hass: HomeAssistant, entry: WaterlevelConfigEntry
+    hass: HomeAssistant, entry: AnyConfigEntry
 ) -> dict[str, Any]:
     """Return the entry, the latest readings and the coordinator's state."""
-    coordinator = entry.runtime_data
+    entry_info = {
+        "title": entry.title,
+        "version": entry.version,
+        "data": dict(entry.data),
+        "options": dict(entry.options),
+    }
+    runtime = entry.runtime_data
+    if isinstance(runtime, CountryRuntime):
+        # One block per station, keyed by its device key
+        return {
+            "entry": entry_info,
+            "stations": {
+                coordinator.device_key: _station_diagnostics(coordinator)
+                for coordinator in runtime.coordinators.values()
+            },
+        }
+    return {"entry": entry_info, **_station_diagnostics(runtime)}
+
+
+def _station_diagnostics(coordinator: StationCoordinator) -> dict[str, Any]:
+    """One station's coordinator state and latest readings."""
     return {
-        "entry": {
-            "title": entry.title,
-            "version": entry.version,
-            "data": dict(entry.data),
-            "options": dict(entry.options),
-        },
         "coordinator": {
             "last_update_success": coordinator.last_update_success,
             "last_exception": repr(coordinator.last_exception)

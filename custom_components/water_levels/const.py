@@ -120,6 +120,11 @@ SEPA_STATION_PAGE_URL = "https://waterlevels.sepa.org.uk/Station/{station}"
 # Sent with every request: the KiWIS service, as JSON
 SEPA_PARAMS = {"service": "kisters", "type": "queryServices", "datasource": "0", "format": "json"}
 
+# A config entry is one station (every entry made before country entries), or a country.
+# A country entry holds a source's shared client and one subentry per station.
+CONF_ENTRY_KIND = "entry_kind"
+ENTRY_KIND_COUNTRY = "country"
+SUBENTRY_STATION = "station"
 # PEGELONLINE (Germany, the federal waterways authority WSV): stations by their Pegelnummer
 SOURCE_PEGELONLINE = "pegelonline"
 PEGELONLINE_BASE_URL = "https://www.pegelonline.wsv.de/webservices/rest-api/v2"

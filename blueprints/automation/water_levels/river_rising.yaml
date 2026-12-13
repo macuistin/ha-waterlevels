@@ -6,7 +6,7 @@ blueprint:
     Not an official flood warning: always check floodinfo.ie and Met Éireann.
   domain: automation
   homeassistant:
-    min_version: 2025.2.0
+    min_version: 2025.3.0
   source_url: https://github.com/macuistin/ha-waterlevels/blob/main/blueprints/automation/water_levels/river_rising.yaml
   input:
     flood_stage:

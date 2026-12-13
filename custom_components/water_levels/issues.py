@@ -18,7 +18,10 @@ DEAD_AFTER = timedelta(days=30)
 
 def issue_id(coordinator: StationCoordinator) -> str:
     """The repair issue's id: one per station, so it can't be raised twice."""
-    return f"station_not_reporting_{coordinator.config_entry.entry_id}"
+    suffix = coordinator.config_entry.entry_id
+    if coordinator.subentry is not None:
+        suffix = f"{suffix}_{coordinator.subentry.subentry_id}"
+    return f"station_not_reporting_{suffix}"
 
 
 @callback

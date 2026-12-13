@@ -18,6 +18,7 @@ from .const import (
     SOURCE_SEPA,
 )
 from .coordinator import StationCoordinator, WaterlevelCoordinator
+from .country import COUNTRY_PROVIDERS
 from .ea_coordinator import EnvironmentAgencyCoordinator
 from .eccc_coordinator import EcccCoordinator
 from .imgw_coordinator import ImgwCoordinator
@@ -36,5 +37,10 @@ PROVIDERS: dict[str, type[StationCoordinator]] = {
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:
-    """The coordinator class for an entry's source."""
+    """The coordinator class for an entry's source.
+
+    A country entry's source gives its stations' coordinator class, for the options.
+    """
+    if source in COUNTRY_PROVIDERS:
+        return COUNTRY_PROVIDERS[source].coordinator_class
     return PROVIDERS.get(source or SOURCE_OPW, WaterlevelCoordinator)
