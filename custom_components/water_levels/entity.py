@@ -9,6 +9,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import StationCoordinator
+from .country import CountryStationCoordinator, country_device_key
 
 
 class WaterlevelEntity(CoordinatorEntity[StationCoordinator]):
@@ -28,6 +29,12 @@ class WaterlevelEntity(CoordinatorEntity[StationCoordinator]):
             model=coordinator.device_model,
             configuration_url=coordinator.configuration_url,
         )
+        if isinstance(coordinator, CountryStationCoordinator):
+            # A country's stations sit under the country's device
+            self._attr_device_info["via_device"] = (
+                DOMAIN,
+                country_device_key(coordinator.source),
+            )
 
     def _location_attributes(self) -> dict[str, Any]:
         """Return the station's coordinates, so it shows on map cards."""

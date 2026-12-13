@@ -1,57 +1,135 @@
-"""Water Levels: real-time river gauge data for Ireland, England and Scotland."""
+"""Water Levels: real-time river gauge data for rivers in several countries."""
 
 from __future__ import annotations
 
-from typing import Any
+import asyncio
+from typing import Any, cast
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 
 from .const import CONF_AVAILABLE_SENSORS, CONF_SOURCE, DOMAIN
-from .coordinator import WaterlevelConfigEntry
+from .coordinator import StationCoordinator, WaterlevelConfigEntry
+from .country import (
+    COUNTRY_PROVIDERS,
+    AnyConfigEntry,
+    CountryConfigEntry,
+    CountryRuntime,
+    async_register_country_device,
+    is_country_entry,
+    station_coordinators,
+    station_subentries,
+)
 from .issues import async_delete_station_issue, async_update_station_issue
 from .providers import provider_for
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: WaterlevelConfigEntry) -> bool:
-    coordinator = provider_for(entry.data.get(CONF_SOURCE))(hass, entry)
-    await coordinator.async_prepare()
+async def async_setup_entry(hass: HomeAssistant, entry: AnyConfigEntry) -> bool:
+    if is_country_entry(entry):
+        return await _async_setup_country(hass, cast(CountryConfigEntry, entry))
+    return await _async_setup_station(hass, cast(WaterlevelConfigEntry, entry))
+
+
+async def _async_first_refresh(coordinator: StationCoordinator) -> ConfigEntryNotReady | None:
+    """Read a station for the first time; return the error if it can't be read at all.
+
+    A station that has only stopped reporting still sets up, so Data Stale and Last
+    Reading can show it.
+    """
     try:
         await coordinator.async_config_entry_first_refresh()
-    except ConfigEntryNotReady:
-        # Retry setup when the station can't be read at all. A station that has only
-        # stopped reporting still sets up, so Data Stale and Last Reading can show it.
+    except ConfigEntryNotReady as err:
         if coordinator.last_reading_time is None:
-            raise
-    entry.runtime_data = coordinator
-    # A station silent for a month most likely won't come back: say so once, and clear it
-    # if it does. Checked now and after every update.
+            return err
+    return None
+
+
+def _async_watch_station(
+    hass: HomeAssistant, entry: ConfigEntry[Any], coordinator: StationCoordinator
+) -> None:
+    """Say once when a station has been silent for a month, and clear it if it reports again.
+
+    Checked now and after every update.
+    """
     async_update_station_issue(hass, coordinator)
     entry.async_on_unload(
         coordinator.async_add_listener(lambda: async_update_station_issue(hass, coordinator))
     )
+    entry.async_create_background_task(
+        hass, coordinator.async_load_background(), f"{DOMAIN} history {coordinator.device_key}"
+    )
+
+
+async def _async_setup_station(hass: HomeAssistant, entry: WaterlevelConfigEntry) -> bool:
+    coordinator = provider_for(entry.data.get(CONF_SOURCE))(hass, entry)
+    await coordinator.async_prepare()
+    # Retry setup when the station can't be read at all
+    if (err := await _async_first_refresh(coordinator)) is not None:
+        raise err
+    entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    # Reload for option or sensor changes, not when the threshold suggestions are stored
+    _async_listen_for_changes(entry)
+    _async_watch_station(hass, entry, coordinator)
+    return True
+
+
+async def _async_setup_country(hass: HomeAssistant, entry: CountryConfigEntry) -> bool:
+    """Set up a country: one shared provider and a coordinator for each station subentry."""
+    source = entry.data[CONF_SOURCE]
+    if source not in COUNTRY_PROVIDERS:
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="unknown_country",
+            translation_placeholders={"country": source},
+        )
+    provider = COUNTRY_PROVIDERS[source](hass)
+    runtime = CountryRuntime(provider)
+    for subentry in station_subentries(entry):
+        runtime.coordinators[subentry.subentry_id] = provider.create_coordinator(
+            hass, entry, subentry
+        )
+    await asyncio.gather(*(c.async_prepare() for c in runtime.coordinators.values()))
+    errors = await asyncio.gather(*(_async_first_refresh(c) for c in runtime.coordinators.values()))
+    # Retry setup only when no station can be read at all. A station that fails among
+    # others stays unavailable and is retried on the next update.
+    if runtime.coordinators and all(errors):
+        raise next(err for err in errors if err is not None)
+    entry.runtime_data = runtime
+    async_register_country_device(hass, entry, provider)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _async_listen_for_changes(entry)
+    for coordinator in runtime.coordinators.values():
+        _async_watch_station(hass, entry, coordinator)
+    return True
+
+
+def _async_listen_for_changes(entry: AnyConfigEntry) -> None:
+    """Reload for option or sensor changes, and when a country gains or loses a station.
+
+    Not when a station stores its threshold suggestions.
+    """
     reload_key = _reload_key(entry)
 
-    async def _async_entry_updated(hass: HomeAssistant, entry: WaterlevelConfigEntry) -> None:
+    async def _async_entry_updated(hass: HomeAssistant, entry: AnyConfigEntry) -> None:
         if _reload_key(entry) != reload_key:
             await hass.config_entries.async_reload(entry.entry_id)
 
     entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
-    entry.async_create_background_task(
-        hass, coordinator.async_load_background(), f"{DOMAIN} history"
+
+
+def _reload_key(entry: ConfigEntry[Any]) -> tuple[Any, ...]:
+    return (
+        dict(entry.options),
+        tuple(entry.data.get(CONF_AVAILABLE_SENSORS, [])),
+        {sub.subentry_id: dict(sub.data) for sub in station_subentries(entry)},
     )
-    return True
 
 
-def _reload_key(entry: WaterlevelConfigEntry) -> tuple[dict[str, Any], tuple[str, ...]]:
-    return (dict(entry.options), tuple(entry.data.get(CONF_AVAILABLE_SENSORS, [])))
-
-
-async def async_unload_entry(hass: HomeAssistant, entry: WaterlevelConfigEntry) -> bool:
-    async_delete_station_issue(hass, entry.runtime_data)
+async def async_unload_entry(hass: HomeAssistant, entry: AnyConfigEntry) -> bool:
+    for _, coordinator in station_coordinators(entry):
+        async_delete_station_issue(hass, coordinator)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

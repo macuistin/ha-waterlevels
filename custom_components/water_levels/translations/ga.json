@@ -332,6 +332,9 @@
   "exceptions": {
     "update_failed": {
       "message": "Níorbh fhéidir aon sonraí le déanaí a léamh do stáisiún {station} óna fhoinse sonraí: {error}"
+    },
+    "unknown_country": {
+      "message": "Níl foinse ag Water Levels don tír {country}. Athshuiteáil nó nuashonraigh an comhtháthú."
     }
   }
 }

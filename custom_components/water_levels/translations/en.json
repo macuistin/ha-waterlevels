@@ -332,6 +332,9 @@
   "exceptions": {
     "update_failed": {
       "message": "Could not read any recent data for station {station} from its data source: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels has no source for the country {country}. Reinstall or update the integration."
     }
   }
 }

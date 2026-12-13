@@ -5,6 +5,7 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
+- Country entries, the groundwork for adding countries that share one connection. A country is one entry with each station as a station under it, and each station's device sits under the country's device. Nothing uses it yet, and the stations you have added are unchanged.
 - A repair issue when a station has sent no reading for 30 days, suggesting you remove it. It clears itself if the station reports again. It comes with an Irish translation (a machine-drafted first version that needs a fluent speaker's review).
 
 **Changed**
@@ -15,6 +16,7 @@ What each release changed, newest first.
 - Flood Stage and Flood Alert now sort the thresholds you have set, so a Watch level set above Alert or Serious no longer gives odd stages: the lowest value acts as Watch, the next as Alert and the highest as Serious.
 
 **Upgrading**
+- Home Assistant 2025.3 or newer is now required, because country entries use config subentries.
 - The trend can differ from before for the same river, because it now reflects the last two hours. An automation on `trend` needs no change.
 
 ## v1.0.0
