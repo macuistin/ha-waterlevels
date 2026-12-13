@@ -9,6 +9,7 @@ The [project README](../README.md) is the main guide. This folder holds what sit
 | [Entities](../README.md#entities) | Every sensor, flood alert and threshold |
 | [Supported stations](../README.md#supported-stations) | Which countries and sources are covered |
 | [Troubleshooting](../README.md#troubleshooting) | Fix common problems |
+| [Setup flow design](design/setup-flow.md) | Read the proposal for countries, credentials and the shared station search |
 | [Brand sources](brand/README.md) | Rebuild the icon and logos |
 | [Changelog](../CHANGELOG.md) | See what each release changed |
 
