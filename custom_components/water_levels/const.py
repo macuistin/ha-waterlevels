@@ -1,4 +1,4 @@
-"""Constants for the Waterlevel.ie integration."""
+"""Constants for the Water Levels integration."""
 
 DOMAIN = "water_levels"
 
@@ -121,3 +121,32 @@ SEPA_PARAMS = {"service": "kisters", "type": "queryServices", "datasource": "0",
 CONF_ENTRY_KIND = "entry_kind"
 ENTRY_KIND_COUNTRY = "country"
 SUBENTRY_STATION = "station"
+# PEGELONLINE (Germany, the federal waterways authority WSV): stations by their Pegelnummer
+SOURCE_PEGELONLINE = "pegelonline"
+PEGELONLINE_BASE_URL = "https://www.pegelonline.wsv.de/webservices/rest-api/v2"
+PEGELONLINE_STATIONS_URL = f"{PEGELONLINE_BASE_URL}/stations.json"
+PEGELONLINE_STATION_URL = f"{PEGELONLINE_BASE_URL}/stations/{{station}}.json"
+PEGELONLINE_MEASUREMENTS_URL = (
+    f"{PEGELONLINE_BASE_URL}/stations/{{station}}/{{series}}/measurements.json"
+)
+# The station's page on PEGELONLINE, by its Pegelnummer
+PEGELONLINE_STATION_PAGE_URL = "https://www.pegelonline.wsv.de/gast/stammdaten?pegelnr={station}"
+
+# IMGW-PIB (Poland): stations by their id_stacji
+SOURCE_IMGW = "imgw"
+IMGW_BASE_URL = "https://danepubliczne.imgw.pl/api/data/hydro"
+IMGW_STATION_URL = f"{IMGW_BASE_URL}/id/{{station}}"
+IMGW_STATION_PAGE_URL = "https://hydro.imgw.pl/#/station/hydro/{station}"
+# IMGW's terms of use require this wording wherever its data is shown
+IMGW_ATTRIBUTION = (
+    "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – "  # noqa: RUF001
+    "Państwowy Instytut Badawczy"
+)
+# Environment and Climate Change Canada (ECCC) stations, from the MSC GeoMet OGC API
+SOURCE_ECCC = "eccc"
+ECCC_BASE_URL = "https://api.weather.gc.ca"
+ECCC_STATIONS_URL = f"{ECCC_BASE_URL}/collections/hydrometric-stations/items"
+ECCC_REALTIME_URL = f"{ECCC_BASE_URL}/collections/hydrometric-realtime/items"
+ECCC_DAILY_URL = f"{ECCC_BASE_URL}/collections/hydrometric-daily-mean/items"
+# The station's page on the Water Office website, by its station number
+ECCC_STATION_PAGE_URL = "https://wateroffice.ec.gc.ca/report/real_time_e.html?stn={station}"

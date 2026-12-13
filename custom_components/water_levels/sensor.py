@@ -18,6 +18,7 @@ from homeassistant.const import (
     EntityCategory,
     UnitOfElectricPotential,
     UnitOfLength,
+    UnitOfSpeed,
     UnitOfTemperature,
     UnitOfTime,
     UnitOfVolumeFlowRate,
@@ -55,6 +56,18 @@ _FLOW_DEVICE_CLASS = (
 @dataclass(frozen=True, kw_only=True)
 class WaterlevelSensorEntityDescription(SensorEntityDescription):
     """Describes a sensor; key is the OPW sensor code or summary key it reads."""
+
+
+def _percent(key: str, *, enabled: bool = False) -> WaterlevelSensorEntityDescription:
+    """A cover or share in per cent that a source reports now and then."""
+    return WaterlevelSensorEntityDescription(
+        key=key,
+        translation_key=key,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        entity_registry_enabled_default=enabled,
+    )
 
 
 def _level(key: str, translation_key: str) -> WaterlevelSensorEntityDescription:
@@ -101,6 +114,61 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             entity_category=EntityCategory.DIAGNOSTIC,
             entity_registry_enabled_default=False,
         ),
+        # Extra measurements some German and Polish gauges have. A gauge only gets the ones
+        # it reports, and the rarely wanted ones are disabled by default
+        WaterlevelSensorEntityDescription(
+            key="water_temperature",
+            translation_key="water_temperature",
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            device_class=SensorDeviceClass.TEMPERATURE,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="air_temperature",
+            translation_key="air_temperature",
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            device_class=SensorDeviceClass.TEMPERATURE,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="oxygen",
+            translation_key="oxygen",
+            native_unit_of_measurement="mg/L",
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="ph",
+            translation_key="ph",
+            device_class=SensorDeviceClass.PH,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=1,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="water_speed",
+            translation_key="water_speed",
+            native_unit_of_measurement=UnitOfSpeed.METERS_PER_SECOND,
+            device_class=SensorDeviceClass.SPEED,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=2,
+            entity_registry_enabled_default=False,
+        ),
+        WaterlevelSensorEntityDescription(
+            key="clearance_height",
+            translation_key="clearance_height",
+            native_unit_of_measurement=UnitOfLength.METERS,
+            device_class=SensorDeviceClass.DISTANCE,
+            state_class=SensorStateClass.MEASUREMENT,
+            suggested_display_precision=2,
+            entity_registry_enabled_default=False,
+        ),
+        _percent("ice_cover"),
+        _percent("submerged_vegetation_cover"),
+        _percent("floating_vegetation_cover"),
+        _percent("emergent_vegetation_cover"),
         _level("0001_daily_mean", "daily_mean_water_level"),
         _level("0001_daily_min", "daily_min_water_level"),
         _level("0001_daily_max", "daily_max_water_level"),
@@ -139,7 +207,18 @@ FLOOD_STAGE_DESCRIPTION = SensorEntityDescription(
 )
 
 # Where the default thresholds came from, best source first
-STATION_INFO_SOURCES = ["alarm_levels", "stage_scale", "history", "fallback"]
+STATION_INFO_SOURCES = ["alarm_levels", "stage_scale", "gauge_marks", "history", "fallback"]
+
+# Reference levels a station's source publishes, by name in the entry and attribute shown
+PUBLISHED_LEVELS = {
+    "warning": "warning_level_m",
+    "alarm": "alarm_level_m",
+    "mhw": "mean_high_water_level_m",
+    "m_i": "mark_i_level_m",
+    "m_ii": "mark_ii_level_m",
+    "hsw": "highest_navigable_level_m",
+    "hhw": "highest_recorded_level_m",
+}
 
 STATION_INFO_DESCRIPTION = SensorEntityDescription(
     key="station_info",
@@ -311,6 +390,10 @@ class StationInfoSensor(WaterlevelEntity, SensorEntity):
             attrs["median_annual_maximum_m"] = levels["annual_max_median"]
         if "annual_max_highest" in levels:
             attrs["highest_annual_maximum_m"] = levels["annual_max_highest"]
+        # Levels other countries publish, in metres on the same scale as the Water Level
+        attrs.update(
+            {label: levels[name] for name, label in PUBLISHED_LEVELS.items() if name in levels}
+        )
         attrs.update(
             {
                 f"default_{key}_level_m": value
