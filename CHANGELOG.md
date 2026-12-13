@@ -23,6 +23,7 @@ What each release changed, newest first.
 
 **Changed**
 - Issue templates for suggesting a new data source and for requesting a feature, linked from the README's Contributing section.
+- The README is organised by country: **Supported stations** has a summary table (source, updates, default thresholds, official flood warnings) and a short section per country with its stations, updates, thresholds and limits. Those details moved out of How the data is updated, Known limitations and the flood-warning box.
 - The README's **Data & Attribution** section is now one table with a row per country: licence, attribution wording, and limits and restrictions.
 - The README has a **Support the project** section with a Buy Me a Coffee link.
 - The Water Level `trend` attribute (Ireland) now compares the level with a reading from about two hours earlier in the station's last 7 days, instead of yesterday's daily mean, so a river that rose overnight and is now falling no longer reads as rising all day. There is no trend when the week has no reading near two hours earlier.

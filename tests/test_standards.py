@@ -307,7 +307,8 @@ def test_every_country_is_in_the_readme() -> None:
     attribution = readme.split("## Data & Attribution", 1)[1].split("\n## ", 1)[0]
     for provider in REGISTERED_COUNTRIES.values():
         assert provider.publisher in opening, provider.source
-        assert f"**{provider.country_name}.**" in supported, provider.source
+        # Supported stations has a section per country
+        assert f"\n### {provider.country_name}\n" in supported, provider.source
         # Data & Attribution is a table with a row per country
         assert f"| **{provider.country_name}**" in attribution, provider.source
         assert provider.licence.split(" 2")[0] in attribution, provider.source
