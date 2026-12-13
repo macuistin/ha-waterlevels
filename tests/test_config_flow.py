@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import patch
 
 import aiohttp
 from homeassistant import config_entries
@@ -14,6 +15,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
+from custom_components.water_levels.api import WaterlevelError
 from custom_components.water_levels.config_flow import WaterlevelConfigFlow, normalize_station
 from custom_components.water_levels.const import (
     DOMAIN,
@@ -23,8 +25,10 @@ from custom_components.water_levels.const import (
     GEOJSON_URL,
     SENSOR_TYPES,
 )
+from custom_components.water_levels.country import COUNTRY_PROVIDERS
+from custom_components.water_levels.search import start_location
 
-from .fake_country import FakeProvider, country_entry
+from .fake_country import STATIONS, FakeProvider, country_entry
 from .test_england import LEVEL, MEASURES, SCALE, _entry, _reading, station_json
 from .test_sepa import LOCATION as SEPA_LOCATION, STATIONS as SEPA_STATIONS, _url as sepa_url
 
@@ -620,7 +624,9 @@ async def test_scotland_flow_skips_configured_stations(
     aioclient_mock.get(sepa_url("getStationList"), json=SEPA_STATIONS)
     flow_id = await _start_scotland(hass)
     result = await hass.config_entries.flow.async_configure(flow_id, SEPA_LOCATION)
-    assert result["errors"] == {"base": "no_nearby_stations"}
+    # SEPA lists every station, so the nearest one left comes from the same request
+    assert result["errors"] == {"base": "nearest_station"}
+    assert result["description_placeholders"]["nearest"] == "Far away, Annan"
 
 
 @pytest.mark.parametrize(
@@ -806,6 +812,11 @@ async def test_anywhere_station_errors_stay_on_the_step(
 FAKELAND = {CONF_LOCATION: {"latitude": 53.0, "longitude": -7.0, CONF_RADIUS: 50000}}
 
 
+def _map_default(result: Any) -> dict[str, Any]:
+    """Where a location form opens."""
+    return next(iter(result["data_schema"].schema)).default()
+
+
 async def _start_country(hass: HomeAssistant) -> str:
     """Open the flow at the country list."""
     result = await hass.config_entries.flow.async_init(
@@ -904,11 +915,113 @@ async def test_a_country_search_with_nothing_nearby_stays_on_the_step(
     hass: HomeAssistant,
 ) -> None:
     flow_id = await _start_fakeland_search(hass)
-    far = {CONF_LOCATION: {"latitude": -30.0, "longitude": 150.0, CONF_RADIUS: 10000}}
+    far = {CONF_LOCATION: {"latitude": 48.0, "longitude": -7.0, CONF_RADIUS: 10000}}
     result = await hass.config_entries.flow.async_configure(flow_id, far)
     assert result["step_id"] == "country_location"
+    # The message says how far the nearest station is, and the map moves to it
+    assert result["errors"] == {"base": "nearest_station"}
+    placeholders = result["description_placeholders"]
+    assert placeholders["country"] == "Fakeland"
+    assert placeholders["nearest"] == "Upper Weir, River Fake"
+    assert placeholders["distance"] == "556"
+    assert _map_default(result) == {"latitude": 53.0, "longitude": -7.0, "radius": 15000}
+
+    # Searching where the map now is finds it
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {CONF_LOCATION: _map_default(result)}
+    )
+    assert result["step_id"] == "country_stations"
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_a_country_with_every_station_added_has_no_nearest_to_offer(
+    hass: HomeAssistant,
+) -> None:
+    country_entry(hass, "A1", "B2", "C3")
+    flow_id = await _start_fakeland_search(hass)
+    result = await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
+    assert result["step_id"] == "country_location"
     assert result["errors"] == {"base": "no_nearby_stations"}
-    assert result["description_placeholders"]["country"] == "Fakeland"
+    # The map stays where the user put it
+    assert _map_default(result) == FAKELAND[CONF_LOCATION]
+
+
+@pytest.mark.usefixtures("fake_country")
+@pytest.mark.parametrize(
+    ("wider_fails", "error"), [(False, "nearest_station"), (True, "no_nearby_stations")]
+)
+async def test_a_source_that_searches_by_radius_is_asked_again_for_the_nearest(
+    hass: HomeAssistant, wider_fails: bool, error: str
+) -> None:
+    searches: list[float] = []
+
+    async def search(self: FakeProvider, latitude: float, longitude: float, radius: float) -> Any:
+        searches.append(radius)
+        if len(searches) > 1 and wider_fails:
+            raise WaterlevelError("down")
+        # Like a source that filters by distance itself: only the wide search reaches
+        return list(STATIONS.values()) if radius > 100_000 else []
+
+    flow_id = await _start_fakeland_search(hass)
+    near = {CONF_LOCATION: {"latitude": 53.5, "longitude": -7.0, CONF_RADIUS: 10000}}
+    with patch.object(FakeProvider, "async_search", search):
+        result = await hass.config_entries.flow.async_configure(flow_id, near)
+    assert searches == [10000, FakeProvider.nearest_reach]
+    assert result["errors"] == {"base": error}
+
+
+@pytest.mark.usefixtures("fake_country")
+@pytest.mark.parametrize(
+    ("home", "bounds", "start", "opens_at"),
+    [
+        # Home is inside the country: the search opens there
+        ((53.2, -7.2), (51.0, -11.0, 56.0, -5.0), None, (53.2, -7.2, 15000)),
+        # Home is abroad: it opens in the middle of the country, with a wider circle
+        ((51.2, 3.8), (51.0, -11.0, 56.0, -5.0), None, (53.5, -8.0, 50000)),
+        # A country can say where its gauges are when its middle has few
+        ((51.2, 3.8), (51.0, -11.0, 56.0, -5.0), (52.0, -7.5), (52.0, -7.5, 50000)),
+        # A country that says nothing of where it is opens at home
+        ((51.2, 3.8), None, None, (51.2, 3.8, 15000)),
+    ],
+)
+async def test_a_country_search_opens_in_the_country(
+    hass: HomeAssistant,
+    home: tuple[float, float],
+    bounds: tuple[float, float, float, float] | None,
+    start: tuple[float, float] | None,
+    opens_at: tuple[float, float, int],
+) -> None:
+    hass.config.latitude, hass.config.longitude = home
+    with (
+        patch.object(FakeProvider, "bounds", bounds),
+        patch.object(FakeProvider, "search_start", start),
+    ):
+        result = await _start(hass, "fake")
+    assert result["step_id"] == "country_location"
+    latitude, longitude, radius = opens_at
+    assert _map_default(result) == {"latitude": latitude, "longitude": longitude, "radius": radius}
+
+
+@pytest.mark.usefixtures("real_countries")
+@pytest.mark.parametrize(
+    ("source", "home", "opens_at"),
+    [
+        # France from Belgium opens in mainland France
+        ("fr", (51.2, 3.8), (46.2, 2.2)),
+        # A home on Réunion is in France
+        ("fr", (-21.1, 55.5), (-21.1, 55.5)),
+        # A home in Alaska is in the United States
+        ("us", (61.2, -149.9), (61.2, -149.9)),
+        # Canada opens where its gauges are, not in the far north
+        ("eccc", (51.2, 3.8), (49.9, -97.1)),
+    ],
+)
+async def test_where_real_countries_open(
+    hass: HomeAssistant, source: str, home: tuple[float, float], opens_at: tuple[float, float]
+) -> None:
+    hass.config.latitude, hass.config.longitude = home
+    start = start_location(hass, COUNTRY_PROVIDERS[source])
+    assert (round(start["latitude"], 1), round(start["longitude"], 1)) == opens_at
 
 
 @pytest.mark.usefixtures("fake_country")
@@ -985,10 +1098,28 @@ async def test_add_station_adds_a_station_to_the_country(hass: HomeAssistant) ->
 async def test_add_station_errors_stay_on_the_step(hass: HomeAssistant) -> None:
     entry = country_entry(hass)
     flow_id = await _start_add_station(hass, entry)
-    far = {CONF_LOCATION: {"latitude": -30.0, "longitude": 150.0, CONF_RADIUS: 10000}}
+    far = {CONF_LOCATION: {"latitude": 48.0, "longitude": -7.0, CONF_RADIUS: 10000}}
     result = await hass.config_entries.subentries.async_configure(flow_id, far)
+    assert result["errors"] == {"base": "nearest_station"}
+    assert result["description_placeholders"]["nearest"] == "Upper Weir, River Fake"
+    assert _map_default(result) == {"latitude": 53.0, "longitude": -7.0, "radius": 15000}
+
+
+@pytest.mark.usefixtures("fake_country")
+async def test_add_station_with_every_station_added_has_no_nearest_to_offer(
+    hass: HomeAssistant,
+) -> None:
+    entry = country_entry(hass, "A1", "B2", "C3")
+    flow_id = await _start_add_station(hass, entry)
+    result = await hass.config_entries.subentries.async_configure(flow_id, FAKELAND)
+    assert result["step_id"] == "user"
     assert result["errors"] == {"base": "no_nearby_stations"}
 
+
+@pytest.mark.usefixtures("fake_country")
+async def test_add_station_when_the_country_is_down(hass: HomeAssistant) -> None:
+    entry = country_entry(hass)
+    flow_id = await _start_add_station(hass, entry)
     FakeProvider.down = True
     result = await hass.config_entries.subentries.async_configure(flow_id, FAKELAND)
     assert result["step_id"] == "user"

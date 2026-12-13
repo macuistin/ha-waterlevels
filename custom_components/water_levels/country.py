@@ -176,6 +176,15 @@ class CountryProvider:
     # (south, west, north, east) in degrees, a loose box around the country's stations. A
     # search of every country skips one the search circle can't reach. None is always searched.
     bounds: ClassVar[tuple[float, float, float, float] | None] = None
+    # Boxes like `bounds` around where the country's stations are, the mainland first. A
+    # country search opens at the home location when it is inside one, and otherwise at
+    # `search_start`. Empty means `bounds`. A country with far-off parts lists each.
+    home_areas: ClassVar[tuple[tuple[float, float, float, float], ...]] = ()
+    # (latitude, longitude) where the search opens for a home outside the country. None is
+    # the middle of the first area, which suits a country whose gauges are spread evenly.
+    search_start: ClassVar[tuple[float, float] | None] = None
+    # How far, in metres, an empty search looks for the nearest station to suggest
+    nearest_reach: ClassVar[int] = 300_000
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
