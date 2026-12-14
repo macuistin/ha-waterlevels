@@ -1,0 +1,478 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter une station",
+        "description": "Trouvez des stations sur la carte, quel que soit leur pays, ou choisissez d'abord un pays.",
+        "menu_options": {
+          "anywhere": "Trouver des stations sur la carte",
+          "country": "Choisir un pays"
+        }
+      },
+      "ireland": {
+        "title": "Ajouter une station en Irlande",
+        "description": "Comment voulez-vous trouver la station ? Les stations irlandaises viennent de waterlevel.ie (OPW).",
+        "menu_options": {
+          "country_location": "Trouver des stations près d'un lieu",
+          "river": "Parcourir par cours d'eau",
+          "station_number": "Saisir un numéro de station"
+        }
+      },
+      "river": {
+        "title": "Choisir un cours d'eau",
+        "description": "Choisissez le cours d'eau ou le bassin versant où se trouve la jauge.",
+        "data": {
+          "group": "Cours d'eau"
+        },
+        "data_description": {
+          "group": "Le cours d'eau ou le bassin versant où se trouve la jauge, tel qu'indiqué sur waterlevel.ie."
+        }
+      },
+      "select_station": {
+        "title": "Choisir une station",
+        "description": "Stations de jaugeage sur {river_name}. Les stations déjà ajoutées ne sont pas listées.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "La station de jaugeage à ajouter. Elle devient son propre appareil sous l'entrée de son pays."
+        }
+      },
+      "station_number": {
+        "title": "Saisir un numéro de station",
+        "description": "Saisissez le numéro de la station (par exemple {example}) ou collez l'adresse de sa page. Vous pouvez rechercher des stations sur {stations_url}",
+        "data": {
+          "station": "Numéro ou adresse de la station"
+        },
+        "data_description": {
+          "station": "Le numéro affiché sur la page waterlevel.ie de la station, ou l'adresse de cette page."
+        }
+      },
+      "scotland": {
+        "title": "Écosse : la limite quotidienne de la SEPA",
+        "description": "La SEPA limite la quantité de données que les utilisateurs anonymes peuvent lire chaque jour, limite partagée par tout ce qui utilise votre adresse internet, et ne dit pas si des interrogations régulières sont bienvenues. Les stations écossaises se mettent donc à jour toutes les 30 minutes et non toutes les 15, et chaque station ajoutée compte dans la limite. Si la limite est atteinte, les stations gardent leurs dernières mesures et les marquent comme périmées jusqu'à la réinitialisation."
+      },
+      "anywhere": {
+        "title": "Trouver des stations sur la carte",
+        "description": "![Carte des pays où vous pouvez chercher, foncés et nommés]({country_map})\n\nChoisissez un lieu et un rayon de recherche. Tous les pays que touche le cercle sont interrogés en même temps, une frontière n'est donc pas un problème. La recherche part de votre domicile.\n\n**Pays où vous pouvez chercher :** {countries}. Un cercle qui n'en touche aucun ne trouve rien.\n\nLes stations écossaises se mettent à jour toutes les 30 minutes et non toutes les 15, car la SEPA limite la quantité de données que les utilisateurs anonymes peuvent lire chaque jour.",
+        "data": {
+          "location": "Lieu"
+        },
+        "data_description": {
+          "location": "Déplacez l'épingle ou modifiez le cercle pour chercher dans une autre zone."
+        }
+      },
+      "anywhere_station": {
+        "title": "Choisir une station",
+        "description": "Stations de jaugeage de cette zone, les plus proches d'abord, chacune avec son pays. Les stations déjà ajoutées ne sont pas listées. Une station rejoint l'entrée de son pays, créée si vous n'en avez pas encore.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "La station de jaugeage à ajouter. Elle devient son propre appareil sous l'entrée de son pays."
+        }
+      },
+      "country": {
+        "title": "Choisir un pays",
+        "description": "![Carte des pays que vous pouvez choisir, foncés et nommés]({country_map})\n\nChaque pays garde toutes ses stations sous une seule entrée, qui partage une connexion à la source de données.",
+        "data": {
+          "country": "Pays"
+        },
+        "data_description": {
+          "country": "Le pays où se trouve la station."
+        }
+      },
+      "country_intro": {
+        "title": "{country} : à propos des données",
+        "description": "Les stations de {country} viennent de {publisher}. {attribution} Licence : {licence}.\n\nWater Levels est une intégration communautaire non officielle. Elle n'est ni produite ni approuvée par {publisher}. Les mesures sont données à titre d'information seulement : ne vous y fiez pas pour des alertes de crue ni pour des décisions de sécurité.\n\nVous choisissez ensuite une zone et ajoutez une ou plusieurs stations. Elles se regroupent sous une seule entrée {country}."
+      },
+      "country_location": {
+        "title": "Trouver des stations en {country}",
+        "description": "Choisissez un lieu et un rayon de recherche pour chercher des jauges de cours d'eau en {country}. La recherche part de votre domicile, ou de l'intérieur du pays ({country}) lorsque votre domicile est ailleurs.",
+        "data": {
+          "location": "Lieu"
+        },
+        "data_description": {
+          "location": "Déplacez l'épingle ou modifiez le cercle pour chercher dans une autre zone."
+        }
+      },
+      "country_stations": {
+        "title": "Choisir des stations en {country}",
+        "description": "Jauges de cours d'eau de cette zone, les plus proches d'abord. Les stations déjà ajoutées ne sont pas listées. Chaque station devient son propre appareil sous l'entrée {country}.",
+        "data": {
+          "stations": "Stations"
+        },
+        "data_description": {
+          "stations": "Les stations de jaugeage à ajouter. Vous pourrez en ajouter d'autres plus tard depuis l'entrée {country}."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre waterlevel.ie. Vérifiez votre connexion internet et réessayez.",
+      "invalid_station": "Cela ne ressemble pas à un numéro de station. Saisissez uniquement des chiffres ou collez l'adresse de la page de la station.",
+      "station_not_found": "Aucune donnée de capteur trouvée pour cette station. Vérifiez qu'elle existe sur waterlevel.ie.",
+      "no_stations": "Aucune station non encore ajoutée n'a été trouvée sur ce cours d'eau.",
+      "no_nearby_stations": "Aucune station non encore ajoutée n'a été trouvée dans cette zone. Déplacez le repère ou essayez un rayon plus grand.",
+      "nearest_station": "Aucune station non encore ajoutée ne se trouve dans cette zone. La plus proche est {nearest}, à {distance} km du repère. La carte s'y est déplacée : sélectionnez Valider pour chercher autour, ou déplacez d'abord le repère.",
+      "anywhere_unreachable": "Impossible de joindre le service d'un pays pour cette zone. Vérifiez votre connexion internet et réessayez.",
+      "country_unreachable": "Impossible de joindre la source de données du pays. Vérifiez votre connexion internet et réessayez.",
+      "no_stations_selected": "Choisissez au moins une station.",
+      "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre."
+    },
+    "abort": {
+      "already_configured": "Cette station est déjà configurée.",
+      "cannot_load_rivers": "Impossible de charger la liste des cours d'eau de waterlevel.ie. Réessayez plus tard, ou ajoutez la station par son numéro.",
+      "stations_added": "Les stations ont été ajoutées à l'entrée existante de ce pays."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options des stations",
+        "description": "Les stations d'Irlande, d'Angleterre, d'Allemagne et de Pologne se mettent à jour environ toutes les 15 minutes, et leurs éditeurs demandent de ne pas les interroger plus souvent. Les stations d'Écosse se mettent à jour toutes les 30 minutes, pour rester dans la limite quotidienne de la SEPA.",
+        "data": {
+          "scan_interval": "Intervalle de mise à jour",
+          "stale_hours": "Marquer les données comme périmées après",
+          "alert_stage": "Activer l'alerte de crue à partir de",
+          "redetect_sensors": "Rechercher de nouveaux capteurs sur la station"
+        },
+        "data_description": {
+          "scan_interval": "Fréquence de lecture des nouvelles données de la source de la station. Le minimum autorisé est de 15 minutes, ou de 30 minutes pour une station d'Écosse.",
+          "stale_hours": "Quand la station n'a envoyé aucune mesure depuis cette durée, Données périmées s'active. Les autres entités continuent d'afficher la dernière mesure, avec un attribut stale.",
+          "alert_stage": "Le niveau de crue le plus bas qui active le capteur binaire Alerte de crue.",
+          "redetect_sensors": "Cherche les capteurs dont la station dispose maintenant et ajoute les nouveaux."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre la source de données de la station. Vérifiez votre connexion internet et réessayez.",
+      "station_not_found": "La source de données de la station ne liste plus aucune donnée de capteur pour cette station."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Niveau d'eau"
+      },
+      "backup_water_level": {
+        "name": "Niveau d'eau de secours"
+      },
+      "water_level_od": {
+        "name": "Niveau d'eau OD"
+      },
+      "temperature": {
+        "name": "Température"
+      },
+      "battery_voltage": {
+        "name": "Tension de la batterie"
+      },
+      "signal_strength": {
+        "name": "Force du signal"
+      },
+      "daily_mean_water_level": {
+        "name": "Niveau d'eau moyen journalier"
+      },
+      "daily_min_water_level": {
+        "name": "Niveau d'eau minimal journalier"
+      },
+      "daily_max_water_level": {
+        "name": "Niveau d'eau maximal journalier"
+      },
+      "water_level_trend": {
+        "name": "Tendance du niveau d'eau"
+      },
+      "discharge": {
+        "name": "Débit"
+      },
+      "water_temperature": {
+        "name": "Température de l'eau"
+      },
+      "air_temperature": {
+        "name": "Température de l'air"
+      },
+      "oxygen": {
+        "name": "Oxygène"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Vitesse de l'eau"
+      },
+      "clearance_height": {
+        "name": "Hauteur libre"
+      },
+      "ice_cover": {
+        "name": "Couverture de glace"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Couverture de végétation immergée"
+      },
+      "floating_vegetation_cover": {
+        "name": "Couverture de végétation flottante"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Couverture de végétation émergente"
+      },
+      "downstream_water_level": {
+        "name": "Niveau d'eau aval"
+      },
+      "groundwater_level": {
+        "name": "Niveau de la nappe"
+      },
+      "conductivity": {
+        "name": "Conductivité"
+      },
+      "turbidity": {
+        "name": "Turbidité"
+      },
+      "wind_speed": {
+        "name": "Vitesse du vent"
+      },
+      "wind_bearing": {
+        "name": "Direction du vent"
+      },
+      "humidity": {
+        "name": "Humidité"
+      },
+      "rainfall": {
+        "name": "Précipitations"
+      },
+      "visibility": {
+        "name": "Visibilité"
+      },
+      "stored_volume": {
+        "name": "Volume stocké"
+      },
+      "significant_wave_height": {
+        "name": "Hauteur significative des vagues"
+      },
+      "max_wave_height": {
+        "name": "Hauteur maximale des vagues"
+      },
+      "wave_period": {
+        "name": "Période des vagues"
+      },
+      "backup_temperature": {
+        "name": "Température de secours"
+      },
+      "backup_battery_voltage": {
+        "name": "Tension de batterie de secours"
+      },
+      "salinity": {
+        "name": "Salinité"
+      },
+      "flow_percentile": {
+        "name": "Percentile de débit"
+      },
+      "flood_stage": {
+        "name": "Niveau de crue",
+        "state": {
+          "normal": "Normal",
+          "watch": "Vigilance",
+          "alert": "Alerte",
+          "serious": "Grave"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Niveau de vigilance"
+          },
+          "alert_level_m": {
+            "name": "Niveau d'alerte"
+          },
+          "serious_level_m": {
+            "name": "Niveau grave"
+          },
+          "typical_level_m": {
+            "name": "Niveau typique"
+          },
+          "record_daily_mean_m": {
+            "name": "Record de moyenne journalière"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Dernière mesure"
+      },
+      "data_age": {
+        "name": "Âge des données"
+      },
+      "station_info": {
+        "name": "Informations sur la station",
+        "state": {
+          "alarm_levels": "Niveaux d'alarme",
+          "history": "Historique de la station",
+          "fallback": "Valeurs de repli",
+          "stage_scale": "Échelle de niveaux",
+          "flood_stages": "Niveaux de crue",
+          "gauge_marks": "Repères de jauge",
+          "flood_degrees": "Degrés de crue"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Niveau dépassé 1 % du temps"
+          },
+          "median_annual_maximum_m": {
+            "name": "Maximum annuel médian"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Maximum annuel le plus élevé"
+          },
+          "default_watch_level_m": {
+            "name": "Niveau de vigilance par défaut"
+          },
+          "default_alert_level_m": {
+            "name": "Niveau d'alerte par défaut"
+          },
+          "default_serious_level_m": {
+            "name": "Niveau grave par défaut"
+          },
+          "action_stage_m": {
+            "name": "Niveau d'action"
+          },
+          "minor_stage_m": {
+            "name": "Niveau de crue mineure"
+          },
+          "moderate_stage_m": {
+            "name": "Niveau de crue modérée"
+          },
+          "major_stage_m": {
+            "name": "Niveau de crue majeure"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Niveau du degré de crue 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Niveau du degré de crue 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Niveau du degré de crue 3"
+          },
+          "warning_level_m": {
+            "name": "Niveau d'avertissement"
+          },
+          "alarm_level_m": {
+            "name": "Niveau d'alarme"
+          },
+          "mean_high_water_level_m": {
+            "name": "Niveau moyen des hautes eaux"
+          },
+          "mark_i_level_m": {
+            "name": "Niveau du repère I"
+          },
+          "mark_ii_level_m": {
+            "name": "Niveau du repère II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Niveau navigable le plus élevé"
+          },
+          "highest_recorded_level_m": {
+            "name": "Niveau le plus élevé enregistré"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Alerte de crue"
+      },
+      "data_stale": {
+        "name": "Données périmées",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Dernière mesure"
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Niveau de vigilance",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Valeur suggérée"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Niveau d'alerte",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Valeur suggérée"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Niveau grave",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Valeur suggérée"
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Vigilance",
+        "alert": "Alerte",
+        "serious": "Grave"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} n'envoie plus de mesures",
+      "description": "La station {station} n'a envoyé aucune mesure depuis {days} jours, elle a donc probablement été mise hors service ou déplacée. Ses capteurs affichent toujours la dernière mesure envoyée. Si la station a disparu définitivement, supprimez-la de Water Levels dans Paramètres, Appareils et services. Ce problème disparaît de lui-même si la station envoie de nouveau des mesures."
+    },
+    "migration_failed": {
+      "title": "{station} n'a pas pu être déplacée sous son pays",
+      "description": "Water Levels regroupe désormais les stations de chaque pays sous une seule entrée. La station {station} n'a pas pu être déplacée automatiquement et fonctionne donc toujours comme entrée à part. Pour la déplacer, supprimez-la dans Paramètres, Appareils et services, puis ajoutez-la de nouveau. Les journaux de Home Assistant indiquent pourquoi elle n'a pas pu être déplacée."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Impossible de lire des données récentes pour la station {station} depuis sa source de données : {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels n'a aucune source pour le pays {country}. Réinstallez ou mettez à jour l'intégration."
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "initiate_flow": {
+        "user": "Ajouter une station"
+      },
+      "entry_type": "Station",
+      "step": {
+        "user": {
+          "title": "Trouver des stations en {country}",
+          "description": "Choisissez un lieu et un rayon de recherche pour chercher des jauges de cours d'eau en {country}. La recherche part de votre domicile, ou de l'intérieur du pays ({country}) lorsque votre domicile est ailleurs.",
+          "data": {
+            "location": "Lieu"
+          },
+          "data_description": {
+            "location": "Déplacez l'épingle ou modifiez le cercle pour chercher dans une autre zone."
+          }
+        },
+        "station": {
+          "title": "Choisir une station en {country}",
+          "description": "Jauges de cours d'eau de cette zone, les plus proches d'abord. Les stations déjà ajoutées ne sont pas listées.",
+          "data": {
+            "station": "Station"
+          },
+          "data_description": {
+            "station": "La station de jaugeage à ajouter. Elle devient son propre appareil sous l'entrée {country}."
+          }
+        }
+      },
+      "error": {
+        "country_unreachable": "Impossible de joindre la source de données du pays. Vérifiez votre connexion internet et réessayez.",
+        "no_nearby_stations": "Aucune station non encore ajoutée n'a été trouvée dans cette zone. Déplacez le repère ou essayez un rayon plus grand.",
+        "nearest_station": "Aucune station non encore ajoutée ne se trouve dans cette zone. La plus proche est {nearest}, à {distance} km du repère. La carte s'y est déplacée : sélectionnez Valider pour chercher autour, ou déplacez d'abord le repère.",
+        "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre."
+      }
+    }
+  }
+}

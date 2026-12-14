@@ -74,7 +74,13 @@ def _shared_strings(strings: dict) -> list[str]:
     ]
 
 
-@pytest.mark.parametrize("name", ["strings.json", "translations/ga.json"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "strings.json",
+        *(f"translations/{path.name}" for path in sorted((PKG / "translations").glob("*.json"))),
+    ],
+)
 def test_strings_every_source_reaches_do_not_name_one_publisher(name: str) -> None:
     # England and Scotland stations see these too, so they can't say waterlevel.ie
     strings = json.loads((PKG / name).read_text(encoding="utf-8"))

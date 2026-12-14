@@ -48,6 +48,12 @@ EXTRA_SERIES: dict[str, tuple[str, str | None, float]] = {
     # Hundredths of a second, as a period in seconds
     "TP": ("wave_period", "1/100s", 0.01),
 }
+# Other units a series may come in, by short name, with the factor to the sensor's unit
+EXTRA_UNIT_FACTORS: dict[str, dict[str, float]] = {
+    "LF": {"mS/cm": 1000.0},
+    "VA": {"cm/s": 0.01},
+    "TR": {"FNU": 1.0},
+}
 # The gauge marks kept in the config entry, by PEGELONLINE's short name. See thresholds.py.
 GAUGE_MARKS = {"MHW": "mhw", "M_I": "m_i", "M_II": "m_ii", "HSW": "hsw", "HHW": "hhw"}
 # Query that makes the station list carry each station's series, and their latest values
@@ -94,11 +100,18 @@ def _latest(series: dict[str, Any] | None, factor: float = 1.0) -> Reading | Non
     return Reading(time.astimezone(UTC), round(value * factor, 3))
 
 
-def _extra_unit_ok(series: dict[str, Any] | None, unit: str | None) -> bool:
-    """Whether an extra series is there in the unit its sensor expects. pH has no unit."""
+def _extra_factor(series: dict[str, Any] | None, code: str) -> float | None:
+    """The factor from an extra series to its sensor's unit, or None if it can't be read.
+
+    pH has no unit. A series in a unit that is neither the sensor's nor a known alternative
+    is left out rather than shown wrongly.
+    """
     if series is None:
-        return False
-    return unit is None or series.get("unit") == unit
+        return None
+    _, unit, factor = EXTRA_SERIES[code]
+    if unit is None or series.get("unit") == unit:
+        return factor
+    return EXTRA_UNIT_FACTORS.get(code, {}).get(str(series.get("unit")))
 
 
 def parse_gauge_marks(series: dict[str, Any]) -> dict[str, float]:
@@ -143,8 +156,8 @@ def parse_station(item: object) -> dict[str, Any] | None:
         # Sensor keys of the extra measurements this gauge has, in a fixed order
         "extras": [
             key
-            for code, (key, unit, _) in EXTRA_SERIES.items()
-            if _extra_unit_ok(_series(item, code), unit)
+            for code, (key, _, _) in EXTRA_SERIES.items()
+            if _extra_factor(_series(item, code), code) is not None
         ],
         "gauge_marks": parse_gauge_marks(level),
     }
@@ -169,9 +182,10 @@ def parse_current(payload: object) -> dict[str, Reading]:
         current[LEVEL_SERIES] = reading
     if reading := _latest(_series(payload, FLOW_SERIES)):
         current[FLOW_SERIES] = reading
-    for code, (key, unit, factor) in EXTRA_SERIES.items():
+    for code, (key, _, _) in EXTRA_SERIES.items():
         series = _series(payload, code)
-        if _extra_unit_ok(series, unit) and (reading := _latest(series, factor)):
+        factor = _extra_factor(series, code)
+        if factor is not None and (reading := _latest(series, factor)):
             current[key] = reading
     return current
 

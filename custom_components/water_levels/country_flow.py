@@ -30,7 +30,14 @@ from .country import (
     is_country_entry,
     station_subentries,
 )
-from .search import location_schema, search_country, station_label, station_unique_id
+from .search import (
+    around,
+    location_schema,
+    nearest_placeholders,
+    search_country_or_nearest,
+    station_label,
+    station_unique_id,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -74,9 +81,11 @@ class StationSubentryFlow(ConfigSubentryFlow):
         """Pick a location and radius (the home location by default)."""
         errors: dict[str, str] = {}
         provider = self._provider()
+        placeholders = {"country": provider.country_name}
+        suggested: dict[str, Any] | None = None
         if user_input is not None:
             try:
-                found = await search_country(
+                found, nearest = await search_country_or_nearest(
                     provider, user_input[CONF_LOCATION], async_configured_ids(self.hass)
                 )
             except WaterlevelError as err:
@@ -87,11 +96,16 @@ class StationSubentryFlow(ConfigSubentryFlow):
                     self._found = {item.ref: item for item in found}
                     return await self.async_step_station()
                 errors["base"] = "no_nearby_stations"
+                if nearest:
+                    # Say how far off the search was, and move the map to the station
+                    errors["base"] = "nearest_station"
+                    placeholders |= nearest_placeholders(nearest)
+                    suggested = around(nearest)
         return self.async_show_form(
             step_id="user",
-            data_schema=location_schema(self.hass, user_input),
+            data_schema=location_schema(self.hass, user_input, type(provider), suggested),
             errors=errors,
-            description_placeholders={"country": provider.country_name},
+            description_placeholders=placeholders,
         )
 
     async def async_step_station(

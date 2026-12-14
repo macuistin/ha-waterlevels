@@ -131,6 +131,7 @@ EXTRA_MEASURES: dict[str, tuple[str, str | None, str, tuple[str, ...]]] = {
     "wind_bearing": ("wind", "Direction", "deg", ("mean", "instantaneous")),
     "water_temperature": ("temperature", "Water", "deg C", ("instantaneous", "mean")),
     "air_temperature": ("temperature", "Dry Bulb", "deg C", ("instantaneous", "mean")),
+    "water_speed": ("velocity", None, "m/s", ("instantaneous", "mean")),
 }
 # The levels a second level measure may be, in metres on the station's datum
 _DOWNSTREAM_UNITS = ("m", "mASD", "mAOD")

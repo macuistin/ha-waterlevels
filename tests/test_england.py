@@ -176,12 +176,14 @@ WIND = "E1-wind-speed-Mean-15_min-m_s"
 BEARING = "E1-wind-direction-Mean-15_min-deg"
 WATER_TEMP = "E1-temperature-water-i-15_min-deg_C"
 AIR_TEMP = "E1-temperature-dry_bulb-i-15_min-deg_C"
+VELOCITY = "E1-velocity-water-i-15_min-m_s"
 EXTRA_MEASURES = [
     _measure(RAIN, "rainfall", "Tipping Bucket Raingauge", "mm", "total"),
     _measure(WIND, "wind", "Speed", "m/s", "mean"),
     _measure(BEARING, "wind", "Direction", "deg", "mean"),
     _measure(WATER_TEMP, "temperature", "Water", "deg C"),
     _measure(AIR_TEMP, "temperature", "Dry Bulb", "deg C"),
+    _measure(VELOCITY, "velocity", "Water", "m/s"),
 ]
 DOWNSTREAM = "3400TH-level-downstage-i-15_min-mASD"
 
@@ -194,6 +196,7 @@ def test_pick_extra_measures_reads_every_other_measure_a_station_has() -> None:
         "wind_bearing": BEARING,
         "water_temperature": WATER_TEMP,
         "air_temperature": AIR_TEMP,
+        "water_speed": VELOCITY,
     }
 
 

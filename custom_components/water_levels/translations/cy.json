@@ -1,0 +1,478 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ychwanegu gorsaf",
+        "description": "Dewch o hyd i orsafoedd ar y map, ym mha wlad bynnag y maent, neu dewiswch wlad yn gyntaf.",
+        "menu_options": {
+          "anywhere": "Dod o hyd i orsafoedd ar y map",
+          "country": "Dewis gwlad"
+        }
+      },
+      "ireland": {
+        "title": "Ychwanegu gorsaf yn Iwerddon",
+        "description": "Sut hoffech chi ddod o hyd i'r orsaf? Daw gorsafoedd Iwerddon o waterlevel.ie (OPW).",
+        "menu_options": {
+          "country_location": "Dod o hyd i orsafoedd ger lleoliad",
+          "river": "Pori yn ôl afon",
+          "station_number": "Rhoi rhif gorsaf"
+        }
+      },
+      "river": {
+        "title": "Dewis afon",
+        "description": "Dewiswch yr afon neu'r dalgylch y mae'r mesurydd arno.",
+        "data": {
+          "group": "Afon"
+        },
+        "data_description": {
+          "group": "Yr afon neu'r dalgylch y mae'r mesurydd arno, fel y'i rhestrir ar waterlevel.ie."
+        }
+      },
+      "select_station": {
+        "title": "Dewis gorsaf",
+        "description": "Gorsafoedd mesur ar {river_name}. Nid yw gorsafoedd rydych eisoes wedi'u hychwanegu wedi'u rhestru.",
+        "data": {
+          "station": "Gorsaf"
+        },
+        "data_description": {
+          "station": "Yr orsaf fesur i'w hychwanegu. Daw'n ddyfais ar wahân o dan gofnod ei gwlad."
+        }
+      },
+      "station_number": {
+        "title": "Rhoi rhif gorsaf",
+        "description": "Rhowch rif yr orsaf (er enghraifft {example}) neu gludwch gyfeiriad tudalen yr orsaf. Gallwch chwilio am orsafoedd yn {stations_url}",
+        "data": {
+          "station": "Rhif neu gyfeiriad yr orsaf"
+        },
+        "data_description": {
+          "station": "Y rhif a ddangosir ar dudalen waterlevel.ie yr orsaf, neu gyfeiriad y dudalen."
+        }
+      },
+      "scotland": {
+        "title": "Yr Alban: terfyn dyddiol SEPA",
+        "description": "Mae SEPA yn cyfyngu faint o ddata y gall defnyddwyr dienw ei ddarllen bob dydd, a rennir gan bopeth ar eich cyfeiriad rhyngrwyd, ac nid yw'n dweud a yw pleidleisio rheolaidd i'w groesawu. Felly mae gorsafoedd yr Alban yn diweddaru bob 30 munud, nid bob 15, ac mae pob gorsaf a ychwanegwch yn cyfrif tuag at y terfyn. Os cyrhaeddir y terfyn, mae'r gorsafoedd yn cadw eu darlleniadau diwethaf ac yn eu nodi'n hen nes bydd y terfyn yn ailosod."
+      },
+      "anywhere": {
+        "title": "Dod o hyd i orsafoedd ar y map",
+        "description": "![Map o'r gwledydd y gallwch chwilio ynddynt, yn dywyll ac wedi'u henwi]({country_map})\n\nDewiswch leoliad a radiws chwilio. Chwilir ym mhob gwlad y mae'r cylch yn ei chyrraedd ar yr un pryd, felly nid yw ffin yn broblem. Mae'n dechrau yn eich lleoliad cartref.\n\n**Gwledydd y gallwch chwilio ynddynt:** {countries}. Nid yw cylch nad yw'n cyrraedd yr un ohonynt yn canfod dim.\n\nMae gorsafoedd yr Alban yn diweddaru bob 30 munud, nid bob 15, oherwydd bod SEPA yn cyfyngu faint o ddata y gall defnyddwyr dienw ei ddarllen bob dydd.",
+        "data": {
+          "location": "Lleoliad"
+        },
+        "data_description": {
+          "location": "Llusgwch y pin neu newidiwch y cylch i chwilio ardal wahanol."
+        }
+      },
+      "anywhere_station": {
+        "title": "Dewis gorsaf",
+        "description": "Gorsafoedd mesur yn yr ardal honno, y agosaf yn gyntaf, pob un gyda'i wlad. Nid yw gorsafoedd rydych eisoes wedi'u hychwanegu wedi'u rhestru. Mae gorsaf yn ymuno â chofnod ei gwlad, a grëir os nad oes gennych un eto.",
+        "data": {
+          "station": "Gorsaf"
+        },
+        "data_description": {
+          "station": "Yr orsaf fesur i'w hychwanegu. Daw'n ddyfais ar wahân o dan gofnod ei gwlad."
+        }
+      },
+      "country": {
+        "title": "Dewis gwlad",
+        "description": "![Map o'r gwledydd y gallwch eu dewis, yn dywyll ac wedi'u henwi]({country_map})\n\nMae pob gwlad yn cadw ei holl orsafoedd o dan un cofnod, sy'n rhannu un cysylltiad â'r ffynhonnell ddata.",
+        "data": {
+          "country": "Gwlad"
+        },
+        "data_description": {
+          "country": "Y wlad y mae'r orsaf ynddi."
+        }
+      },
+      "country_intro": {
+        "title": "{country}: am y data",
+        "description": "Daw gorsafoedd yn {country} oddi wrth {publisher}. {attribution} Trwydded: {licence}.\n\nMae Water Levels yn integreiddiad cymunedol answyddogol. Nid yw wedi'i wneud na'i gymeradwyo gan {publisher}. Er gwybodaeth yn unig y mae'r darlleniadau: peidiwch â dibynnu arnynt ar gyfer rhybuddion llifogydd na phenderfyniadau diogelwch.\n\nYn nesaf byddwch yn dewis ardal ac yn ychwanegu un orsaf neu fwy. Maent yn eistedd gyda'i gilydd o dan un cofnod {country}."
+      },
+      "country_location": {
+        "title": "Dod o hyd i orsafoedd yn {country}",
+        "description": "Dewiswch leoliad a radiws chwilio i chwilio am fesuryddion afonydd yn {country}. Mae'n dechrau yn eich lleoliad cartref, neu y tu mewn i {country} pan fo'ch cartref yn rhywle arall.",
+        "data": {
+          "location": "Lleoliad"
+        },
+        "data_description": {
+          "location": "Llusgwch y pin neu newidiwch y cylch i chwilio ardal wahanol."
+        }
+      },
+      "country_stations": {
+        "title": "Dewis gorsafoedd yn {country}",
+        "description": "Mesuryddion afonydd yn yr ardal honno, y agosaf yn gyntaf. Nid yw gorsafoedd rydych eisoes wedi'u hychwanegu wedi'u rhestru. Daw pob gorsaf yn ddyfais ar wahân o dan y cofnod {country}.",
+        "data": {
+          "stations": "Gorsafoedd"
+        },
+        "data_description": {
+          "stations": "Y gorsafoedd mesur i'w hychwanegu. Gallwch ychwanegu rhagor yn nes ymlaen o'r cofnod {country}."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Methu cyrraedd waterlevel.ie. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
+      "invalid_station": "Nid yw hynny'n edrych fel rhif gorsaf. Rhowch ddigidau yn unig, neu gludwch gyfeiriad tudalen yr orsaf.",
+      "station_not_found": "Ni chanfuwyd data synhwyrydd ar gyfer yr orsaf honno. Gwiriwch ei bod yn bodoli ar waterlevel.ie.",
+      "no_stations": "Ni chanfuwyd unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu ar yr afon hon.",
+      "no_nearby_stations": "Ni chanfuwyd unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Symudwch y pin neu rhowch gynnig ar radiws mwy.",
+      "nearest_station": "Nid oes unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Yr agosaf yw {nearest}, {distance} km o'r pin. Mae'r map wedi symud yno, felly dewiswch Cyflwyno i chwilio o'i gwmpas, neu symudwch y pin yn gyntaf.",
+      "anywhere_unreachable": "Methu cyrraedd gwasanaeth unrhyw wlad ar gyfer yr ardal honno. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
+      "country_unreachable": "Methu cyrraedd ffynhonnell ddata'r wlad. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
+      "no_stations_selected": "Dewiswch o leiaf un orsaf.",
+      "station_no_data": "Ni chanfuwyd darlleniad diweddar ar gyfer yr orsaf honno. Efallai bod ei mesurydd allan o wasanaeth, felly dewiswch un arall."
+    },
+    "abort": {
+      "already_configured": "Mae'r orsaf hon eisoes wedi'i ffurfweddu.",
+      "cannot_load_rivers": "Methu llwytho rhestr yr afonydd o waterlevel.ie. Rhowch gynnig arall arni yn nes ymlaen, neu ychwanegwch yr orsaf yn ôl ei rhif.",
+      "stations_added": "Ychwanegwyd y gorsafoedd at y cofnod presennol ar gyfer y wlad honno."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dewisiadau gorsaf",
+        "description": "Mae gorsafoedd yn Iwerddon, Lloegr, yr Almaen a Gwlad Pwyl yn diweddaru tua bob 15 munud, ac mae eu cyhoeddwyr yn gofyn na chânt eu holi'n amlach na hynny. Mae gorsafoedd yn yr Alban yn diweddaru bob 30 munud, i aros o fewn terfyn dyddiol SEPA.",
+        "data": {
+          "scan_interval": "Cyfwng diweddaru",
+          "stale_hours": "Nodi data'n hen ar ôl",
+          "alert_stage": "Troi Rhybudd Llifogydd ymlaen o",
+          "redetect_sensors": "Gwirio'r orsaf am synwyryddion newydd"
+        },
+        "data_description": {
+          "scan_interval": "Pa mor aml i ddarllen data newydd o ffynhonnell yr orsaf. Y cyfwng byrraf a ganiateir yw 15 munud, neu 30 munud ar gyfer gorsaf yn yr Alban.",
+          "stale_hours": "Pan na fydd yr orsaf wedi anfon darlleniad am gyhyd â hyn, mae Data'n Hen yn troi ymlaen. Mae'r endidau eraill yn dal i ddangos y darlleniad diwethaf, gyda phriodoledd stale.",
+          "alert_stage": "Y cam llifogydd isaf sy'n troi'r synhwyrydd deuaidd Rhybudd Llifogydd ymlaen.",
+          "redetect_sensors": "Mae'n chwilio pa synwyryddion sydd gan yr orsaf nawr ac yn ychwanegu unrhyw rai newydd."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Methu cyrraedd ffynhonnell ddata'r orsaf. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
+      "station_not_found": "Nid yw ffynhonnell ddata'r orsaf bellach yn rhestru unrhyw ddata synhwyrydd ar gyfer yr orsaf hon."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Lefel Dŵr"
+      },
+      "backup_water_level": {
+        "name": "Lefel Dŵr Wrth Gefn"
+      },
+      "water_level_od": {
+        "name": "Lefel Dŵr OD"
+      },
+      "temperature": {
+        "name": "Tymheredd"
+      },
+      "battery_voltage": {
+        "name": "Foltedd Batri"
+      },
+      "signal_strength": {
+        "name": "Cryfder Signal"
+      },
+      "daily_mean_water_level": {
+        "name": "Lefel Dŵr Cymedrig Dyddiol"
+      },
+      "daily_min_water_level": {
+        "name": "Lefel Dŵr Isaf Ddyddiol"
+      },
+      "daily_max_water_level": {
+        "name": "Lefel Dŵr Uchaf Ddyddiol"
+      },
+      "water_level_trend": {
+        "name": "Tuedd Lefel Dŵr"
+      },
+      "discharge": {
+        "name": "Llif"
+      },
+      "water_temperature": {
+        "name": "Tymheredd Dŵr"
+      },
+      "air_temperature": {
+        "name": "Tymheredd Aer"
+      },
+      "oxygen": {
+        "name": "Ocsigen"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Cyflymder Dŵr"
+      },
+      "clearance_height": {
+        "name": "Uchder Clirio"
+      },
+      "ice_cover": {
+        "name": "Gorchudd Iâ"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Gorchudd Llystyfiant Tanddwr"
+      },
+      "floating_vegetation_cover": {
+        "name": "Gorchudd Llystyfiant Arnofiol"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Gorchudd Llystyfiant Ymwthiol"
+      },
+      "downstream_water_level": {
+        "name": "Lefel Dŵr Isaf yr Afon"
+      },
+      "groundwater_level": {
+        "name": "Lefel Dŵr Daear"
+      },
+      "conductivity": {
+        "name": "Dargludedd"
+      },
+      "turbidity": {
+        "name": "Cymylogrwydd"
+      },
+      "wind_speed": {
+        "name": "Cyflymder Gwynt"
+      },
+      "wind_bearing": {
+        "name": "Cyfeiriad Gwynt"
+      },
+      "humidity": {
+        "name": "Lleithder"
+      },
+      "rainfall": {
+        "name": "Glawiad"
+      },
+      "visibility": {
+        "name": "Gwelededd"
+      },
+      "stored_volume": {
+        "name": "Cyfaint Storio"
+      },
+      "significant_wave_height": {
+        "name": "Uchder Tonnau Sylweddol"
+      },
+      "max_wave_height": {
+        "name": "Uchder Mwyaf Tonnau"
+      },
+      "wave_period": {
+        "name": "Cyfnod Tonnau"
+      },
+      "backup_temperature": {
+        "name": "Tymheredd Wrth Gefn"
+      },
+      "backup_battery_voltage": {
+        "name": "Foltedd Batri Wrth Gefn"
+      },
+      "salinity": {
+        "name": "Halltedd"
+      },
+      "flow_percentile": {
+        "name": "Canradd Llif"
+      },
+      "flood_stage": {
+        "name": "Cam Llifogydd",
+        "state": {
+          "normal": "Arferol",
+          "watch": "Gwylio",
+          "alert": "Rhybudd",
+          "serious": "Difrifol"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Lefel gwylio"
+          },
+          "alert_level_m": {
+            "name": "Lefel rhybudd"
+          },
+          "serious_level_m": {
+            "name": "Lefel ddifrifol"
+          },
+          "typical_level_m": {
+            "name": "Lefel nodweddiadol"
+          },
+          "record_daily_mean_m": {
+            "name": "Cymedr dyddiol uchaf erioed"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Darlleniad Diwethaf"
+      },
+      "data_age": {
+        "name": "Oed Data"
+      },
+      "station_info": {
+        "name": "Gwybodaeth am yr Orsaf",
+        "state": {
+          "alarm_levels": "Lefelau larwm",
+          "history": "Hanes yr orsaf",
+          "fallback": "Gwerthoedd wrth gefn",
+          "stage_scale": "Graddfa camau",
+          "flood_stages": "Camau llifogydd",
+          "gauge_marks": "Marciau mesurydd",
+          "flood_degrees": "Graddau llifogydd"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Lefel a ragorir 1% o'r amser"
+          },
+          "median_annual_maximum_m": {
+            "name": "Uchafswm blynyddol canolrifol"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Uchafswm blynyddol uchaf"
+          },
+          "default_watch_level_m": {
+            "name": "Lefel gwylio ddiofyn"
+          },
+          "default_alert_level_m": {
+            "name": "Lefel rhybudd ddiofyn"
+          },
+          "default_serious_level_m": {
+            "name": "Lefel ddifrifol ddiofyn"
+          },
+          "action_stage_m": {
+            "name": "Cam gweithredu"
+          },
+          "minor_stage_m": {
+            "name": "Cam llifogydd bach"
+          },
+          "moderate_stage_m": {
+            "name": "Cam llifogydd cymedrol"
+          },
+          "major_stage_m": {
+            "name": "Cam llifogydd mawr"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Lefel gradd llifogydd 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Lefel gradd llifogydd 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Lefel gradd llifogydd 3"
+          },
+          "warning_level_m": {
+            "name": "Lefel rhybuddio"
+          },
+          "alarm_level_m": {
+            "name": "Lefel larwm"
+          },
+          "mean_high_water_level_m": {
+            "name": "Lefel dŵr uchel cymedrig"
+          },
+          "mark_i_level_m": {
+            "name": "Lefel marc I"
+          },
+          "mark_ii_level_m": {
+            "name": "Lefel marc II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Lefel fordwyadwy uchaf"
+          },
+          "highest_recorded_level_m": {
+            "name": "Lefel uchaf a gofnodwyd"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Rhybudd Llifogydd"
+      },
+      "data_stale": {
+        "name": "Data'n Hen",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Darlleniad diwethaf"
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Lefel Gwylio",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Gwerth a awgrymir"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Lefel Rhybudd",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Gwerth a awgrymir"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Lefel Ddifrifol",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Gwerth a awgrymir"
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Gwylio",
+        "alert": "Rhybudd",
+        "serious": "Difrifol"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "Mae {station} wedi rhoi'r gorau i adrodd",
+      "description": "Nid yw gorsaf {station} wedi anfon darlleniad ers {days} diwrnod, felly mae'n debygol iawn ei bod wedi'i datgomisiynu neu ei symud. Mae ei synwyryddion yn dal i ddangos y darlleniad diwethaf a anfonodd. Os yw'r orsaf wedi mynd am byth, tynnwch hi o Water Levels yn Gosodiadau, Dyfeisiau a gwasanaethau. Mae'r mater hwn yn clirio ei hun os yw'r orsaf yn adrodd eto."
+    },
+    "migration_failed": {
+      "title": "Methu symud {station} o dan ei gwlad",
+      "description": "Mae Water Levels bellach yn cadw gorsafoedd pob gwlad o dan un cofnod. Methwyd symud gorsaf {station} yn awtomatig, felly mae'n dal i weithio fel cofnod ar wahân. I'w symud, tynnwch hi yn Gosodiadau, Dyfeisiau a gwasanaethau a'i hychwanegu eto. Mae logiau Home Assistant yn dweud pam na ellid ei symud."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Methu darllen unrhyw ddata diweddar ar gyfer gorsaf {station} o'i ffynhonnell ddata: {error}"
+    },
+    "unknown_country": {
+      "message": "Nid oes gan Water Levels ffynhonnell ar gyfer y wlad {country}. Ailosodwch neu diweddarwch yr integreiddiad."
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "initiate_flow": {
+        "user": "Ychwanegu gorsaf"
+      },
+      "entry_type": "Gorsaf",
+      "step": {
+        "user": {
+          "title": "Dod o hyd i orsafoedd yn {country}",
+          "description": "Dewiswch leoliad a radiws chwilio i chwilio am fesuryddion afonydd yn {country}. Mae'n dechrau yn eich lleoliad cartref, neu y tu mewn i {country} pan fo'ch cartref yn rhywle arall.",
+          "data": {
+            "location": "Lleoliad"
+          },
+          "data_description": {
+            "location": "Llusgwch y pin neu newidiwch y cylch i chwilio ardal wahanol."
+          }
+        },
+        "station": {
+          "title": "Dewis gorsaf yn {country}",
+          "description": "Mesuryddion afonydd yn yr ardal honno, y agosaf yn gyntaf. Nid yw gorsafoedd rydych eisoes wedi'u hychwanegu wedi'u rhestru.",
+          "data": {
+            "station": "Gorsaf"
+          },
+          "data_description": {
+            "station": "Yr orsaf fesur i'w hychwanegu. Daw'n ddyfais ar wahân o dan y cofnod {country}."
+          }
+        }
+      },
+      "error": {
+        "country_unreachable": "Methu cyrraedd ffynhonnell ddata'r wlad. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
+        "no_nearby_stations": "Ni chanfuwyd unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Symudwch y pin neu rhowch gynnig ar radiws mwy.",
+        "nearest_station": "Nid oes unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Yr agosaf yw {nearest}, {distance} km o'r pin. Mae'r map wedi symud yno, felly dewiswch Cyflwyno i chwilio o'i gwmpas, neu symudwch y pin yn gyntaf.",
+        "station_no_data": "Ni chanfuwyd darlleniad diweddar ar gyfer yr orsaf honno. Efallai bod ei mesurydd allan o wasanaeth, felly dewiswch un arall."
+      }
+    }
+  }
+}

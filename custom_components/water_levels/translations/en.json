@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Find stations on the map",
-        "description": "Choose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location. Scottish stations update every 30 minutes, not 15, because SEPA limits how much data anonymous users can read each day.",
+        "description": "![Map of the countries you can search, dark and named]({country_map})\n\nChoose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.\n\n**Countries you can search:** {countries}. A circle that reaches none of them finds nothing.\n\nScottish stations update every 30 minutes, not 15, because SEPA limits how much data anonymous users can read each day.",
         "data": {
           "location": "Location"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Choose a country",
-        "description": "Each country keeps all its stations under one entry, which shares one connection to the data source.",
+        "description": "![Map of the countries you can choose, dark and named]({country_map})\n\nEach country keeps all its stations under one entry, which shares one connection to the data source.",
         "data": {
           "country": "Country"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Find stations in {country}",
-        "description": "Choose a location and search radius to look for river gauges in {country}. It starts at your home location.",
+        "description": "Choose a location and search radius to look for river gauges in {country}. It starts at your home location, or inside {country} when your home is somewhere else.",
         "data": {
           "location": "Location"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "That doesn't look like a station number. Enter digits only, or paste the station's page address.",
       "station_not_found": "No sensor data found for that station. Check it exists on waterlevel.ie.",
       "no_stations": "No stations that you haven't already added were found on this river.",
-      "no_nearby_stations": "No stations that you haven't already added were found in that area. Try a larger radius.",
+      "no_nearby_stations": "No stations that you haven't already added were found in that area. Move the pin or try a larger radius.",
+      "nearest_station": "No stations that you haven't already added are in that area. The nearest is {nearest}, {distance} km from the pin. The map has moved there, so select Submit to search around it, or move the pin first.",
       "anywhere_unreachable": "Could not reach any country's service for that area. Check your internet connection and try again.",
       "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
       "no_stations_selected": "Choose at least one station.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Find stations in {country}",
-          "description": "Choose a location and search radius to look for river gauges in {country}. It starts at your home location.",
+          "description": "Choose a location and search radius to look for river gauges in {country}. It starts at your home location, or inside {country} when your home is somewhere else.",
           "data": {
             "location": "Location"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
-        "no_nearby_stations": "No stations that you haven't already added were found in that area. Try a larger radius.",
+        "no_nearby_stations": "No stations that you haven't already added were found in that area. Move the pin or try a larger radius.",
+        "nearest_station": "No stations that you haven't already added are in that area. The nearest is {nearest}, {distance} km from the pin. The map has moved there, so select Submit to search around it, or move the pin first.",
         "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another."
       }
     }

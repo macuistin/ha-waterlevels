@@ -1,0 +1,478 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lägg till en station",
+        "description": "Hitta stationer på kartan, i vilket land de än ligger, eller välj först ett land.",
+        "menu_options": {
+          "anywhere": "Hitta stationer på kartan",
+          "country": "Välj ett land"
+        }
+      },
+      "ireland": {
+        "title": "Lägg till en station i Irland",
+        "description": "Hur vill du hitta stationen? Irländska stationer kommer från waterlevel.ie (OPW).",
+        "menu_options": {
+          "country_location": "Hitta stationer nära en plats",
+          "river": "Bläddra efter å eller flod",
+          "station_number": "Ange ett stationsnummer"
+        }
+      },
+      "river": {
+        "title": "Välj en å eller flod",
+        "description": "Välj den å eller det avrinningsområde som pegeln finns i.",
+        "data": {
+          "group": "Å eller flod"
+        },
+        "data_description": {
+          "group": "Den å eller det avrinningsområde som pegeln finns i, enligt listan på waterlevel.ie."
+        }
+      },
+      "select_station": {
+        "title": "Välj en station",
+        "description": "Mätstationer vid {river_name}. Stationer som du redan har lagt till visas inte.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "Mätstationen som läggs till. Den blir en egen enhet under landets post."
+        }
+      },
+      "station_number": {
+        "title": "Ange ett stationsnummer",
+        "description": "Ange stationsnumret (till exempel {example}) eller klistra in adressen till stationens sida. Du kan slå upp stationer på {stations_url}",
+        "data": {
+          "station": "Stationsnummer eller adress"
+        },
+        "data_description": {
+          "station": "Numret som visas på stationens sida på waterlevel.ie, eller sidans adress."
+        }
+      },
+      "scotland": {
+        "title": "Skottland: SEPA:s dagliga gräns",
+        "description": "SEPA begränsar hur mycket data anonyma användare får läsa varje dag. Gränsen delas av allt som använder din internetadress, och SEPA säger inte om regelbunden avläsning är välkommen. Skotska stationer uppdateras därför var 30:e minut i stället för var 15:e, och varje station du lägger till räknas mot gränsen. Om gränsen nås behåller stationerna sina senaste värden och markerar dem som inaktuella tills gränsen återställs."
+      },
+      "anywhere": {
+        "title": "Hitta stationer på kartan",
+        "description": "![Karta över länderna du kan söka i, mörka och namngivna]({country_map})\n\nVälj en plats och en sökradie. Alla länder som cirkeln når söks samtidigt, så en landsgräns är inget problem. Sökningen börjar vid din hemplats.\n\n**Länder du kan söka i:** {countries}. En cirkel som inte når något av dem hittar ingenting.\n\nSkotska stationer uppdateras var 30:e minut i stället för var 15:e, eftersom SEPA begränsar hur mycket data anonyma användare får läsa varje dag.",
+        "data": {
+          "location": "Plats"
+        },
+        "data_description": {
+          "location": "Dra nålen eller ändra cirkeln för att söka i ett annat område."
+        }
+      },
+      "anywhere_station": {
+        "title": "Välj en station",
+        "description": "Mätstationer i området, närmast först, var och en med sitt land. Stationer som du redan har lagt till visas inte. En station går med i landets post, som skapas om du inte redan har någon.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "Mätstationen som läggs till. Den blir en egen enhet under landets post."
+        }
+      },
+      "country": {
+        "title": "Välj ett land",
+        "description": "![Karta över länderna du kan välja, mörka och namngivna]({country_map})\n\nVarje land håller alla sina stationer under en post, som delar en anslutning till datakällan.",
+        "data": {
+          "country": "Land"
+        },
+        "data_description": {
+          "country": "Landet som stationen ligger i."
+        }
+      },
+      "country_intro": {
+        "title": "{country}: om datan",
+        "description": "Stationer i {country} kommer från {publisher}. {attribution} Licens: {licence}.\n\nWater Levels är en inofficiell communityintegration. Den är inte gjord eller godkänd av {publisher}. Värdena är endast till information: lita inte på dem för översvämningsvarningar eller säkerhetsbeslut.\n\nSedan väljer du ett område och lägger till en eller flera stationer. De hamnar tillsammans under en post för {country}."
+      },
+      "country_location": {
+        "title": "Hitta stationer i {country}",
+        "description": "Välj en plats och en sökradie för att leta efter pegelstationer i {country}. Sökningen börjar vid din hemplats, eller inne i {country} när ditt hem ligger någon annanstans.",
+        "data": {
+          "location": "Plats"
+        },
+        "data_description": {
+          "location": "Dra nålen eller ändra cirkeln för att söka i ett annat område."
+        }
+      },
+      "country_stations": {
+        "title": "Välj stationer i {country}",
+        "description": "Pegelstationer i området, närmast först. Stationer som du redan har lagt till visas inte. Varje station blir en egen enhet under posten för {country}.",
+        "data": {
+          "stations": "Stationer"
+        },
+        "data_description": {
+          "stations": "Mätstationerna som läggs till. Du kan lägga till fler senare från posten för {country}."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Det gick inte att nå waterlevel.ie. Kontrollera din internetanslutning och försök igen.",
+      "invalid_station": "Det ser inte ut som ett stationsnummer. Ange bara siffror eller klistra in adressen till stationens sida.",
+      "station_not_found": "Inga sensordata hittades för stationen. Kontrollera att den finns på waterlevel.ie.",
+      "no_stations": "Inga stationer som du inte redan har lagt till hittades vid den här ån.",
+      "no_nearby_stations": "Inga stationer som du inte redan har lagt till hittades i området. Flytta nålen eller prova en större radie.",
+      "nearest_station": "Det finns inga stationer i området som du inte redan har lagt till. Den närmaste är {nearest}, {distance} km från nålen. Kartan har flyttats dit, så välj Skicka för att söka runt den, eller flytta nålen först.",
+      "anywhere_unreachable": "Det gick inte att nå något lands tjänst för området. Kontrollera din internetanslutning och försök igen.",
+      "country_unreachable": "Det gick inte att nå landets datakälla. Kontrollera din internetanslutning och försök igen.",
+      "no_stations_selected": "Välj minst en station.",
+      "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan."
+    },
+    "abort": {
+      "already_configured": "Den här stationen är redan konfigurerad.",
+      "cannot_load_rivers": "Det gick inte att läsa in listan över åar från waterlevel.ie. Försök igen senare eller lägg till stationen med dess nummer.",
+      "stations_added": "Stationerna lades till i den befintliga posten för landet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stationsalternativ",
+        "description": "Stationer i Irland, England, Tyskland och Polen uppdateras ungefär var 15:e minut, och deras utgivare ber att de inte avläses oftare. Stationer i Skottland uppdateras var 30:e minut för att hålla sig inom SEPA:s dagliga gräns.",
+        "data": {
+          "scan_interval": "Uppdateringsintervall",
+          "stale_hours": "Markera data som inaktuella efter",
+          "alert_stage": "Slå på Översvämningslarm från",
+          "redetect_sensors": "Kontrollera om stationen har nya sensorer"
+        },
+        "data_description": {
+          "scan_interval": "Hur ofta nya data läses från stationens källa. Det kortaste tillåtna intervallet är 15 minuter, eller 30 minuter för en station i Skottland.",
+          "stale_hours": "När stationen inte har skickat någon avläsning på så här länge slås Data inaktuella på. De andra entiteterna visar fortsatt den senaste avläsningen, med attributet stale.",
+          "alert_stage": "Den lägsta översvämningsnivån som slår på binärsensorn Översvämningslarm.",
+          "redetect_sensors": "Slår upp vilka sensorer stationen har nu och lägger till nya."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Det gick inte att nå stationens datakälla. Kontrollera din internetanslutning och försök igen.",
+      "station_not_found": "Stationens datakälla listar inte längre några sensordata för den här stationen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Vattennivå"
+      },
+      "backup_water_level": {
+        "name": "Reservvattennivå"
+      },
+      "water_level_od": {
+        "name": "Vattennivå OD"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "battery_voltage": {
+        "name": "Batterispänning"
+      },
+      "signal_strength": {
+        "name": "Signalstyrka"
+      },
+      "daily_mean_water_level": {
+        "name": "Genomsnittlig daglig vattennivå"
+      },
+      "daily_min_water_level": {
+        "name": "Lägsta dagliga vattennivå"
+      },
+      "daily_max_water_level": {
+        "name": "Högsta dagliga vattennivå"
+      },
+      "water_level_trend": {
+        "name": "Vattennivåtrend"
+      },
+      "discharge": {
+        "name": "Flöde"
+      },
+      "water_temperature": {
+        "name": "Vattentemperatur"
+      },
+      "air_temperature": {
+        "name": "Lufttemperatur"
+      },
+      "oxygen": {
+        "name": "Syre"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Vattenhastighet"
+      },
+      "clearance_height": {
+        "name": "Fri höjd"
+      },
+      "ice_cover": {
+        "name": "Istäcke"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Täckning av undervattensvegetation"
+      },
+      "floating_vegetation_cover": {
+        "name": "Täckning av flytande vegetation"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Täckning av uppskjutande vegetation"
+      },
+      "downstream_water_level": {
+        "name": "Vattennivå nedströms"
+      },
+      "groundwater_level": {
+        "name": "Grundvattennivå"
+      },
+      "conductivity": {
+        "name": "Konduktivitet"
+      },
+      "turbidity": {
+        "name": "Grumlighet"
+      },
+      "wind_speed": {
+        "name": "Vindhastighet"
+      },
+      "wind_bearing": {
+        "name": "Vindriktning"
+      },
+      "humidity": {
+        "name": "Luftfuktighet"
+      },
+      "rainfall": {
+        "name": "Nederbörd"
+      },
+      "visibility": {
+        "name": "Sikt"
+      },
+      "stored_volume": {
+        "name": "Lagrad volym"
+      },
+      "significant_wave_height": {
+        "name": "Signifikant våghöjd"
+      },
+      "max_wave_height": {
+        "name": "Maximal våghöjd"
+      },
+      "wave_period": {
+        "name": "Vågperiod"
+      },
+      "backup_temperature": {
+        "name": "Reservtemperatur"
+      },
+      "backup_battery_voltage": {
+        "name": "Reservbatterispänning"
+      },
+      "salinity": {
+        "name": "Salthalt"
+      },
+      "flow_percentile": {
+        "name": "Flödespercentil"
+      },
+      "flood_stage": {
+        "name": "Översvämningsnivå",
+        "state": {
+          "normal": "Normal",
+          "watch": "Bevakning",
+          "alert": "Varning",
+          "serious": "Allvarlig"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Bevakningsnivå"
+          },
+          "alert_level_m": {
+            "name": "Varningsnivå"
+          },
+          "serious_level_m": {
+            "name": "Allvarlig nivå"
+          },
+          "typical_level_m": {
+            "name": "Typisk nivå"
+          },
+          "record_daily_mean_m": {
+            "name": "Rekord för dygnsmedel"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Senaste avläsning"
+      },
+      "data_age": {
+        "name": "Dataålder"
+      },
+      "station_info": {
+        "name": "Stationsinformation",
+        "state": {
+          "alarm_levels": "Larmnivåer",
+          "history": "Stationshistorik",
+          "fallback": "Reservvärden",
+          "stage_scale": "Nivåskala",
+          "flood_stages": "Översvämningsnivåer",
+          "gauge_marks": "Pegelmärken",
+          "flood_degrees": "Översvämningsgrader"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Nivå som överskrids 1 % av tiden"
+          },
+          "median_annual_maximum_m": {
+            "name": "Median av årligt maximum"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Högsta årliga maximum"
+          },
+          "default_watch_level_m": {
+            "name": "Standardbevakningsnivå"
+          },
+          "default_alert_level_m": {
+            "name": "Standardvarningsnivå"
+          },
+          "default_serious_level_m": {
+            "name": "Standardnivå allvarlig"
+          },
+          "action_stage_m": {
+            "name": "Åtgärdsnivå"
+          },
+          "minor_stage_m": {
+            "name": "Nivå för mindre översvämning"
+          },
+          "moderate_stage_m": {
+            "name": "Nivå för måttlig översvämning"
+          },
+          "major_stage_m": {
+            "name": "Nivå för större översvämning"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Nivå för översvämningsgrad 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Nivå för översvämningsgrad 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Nivå för översvämningsgrad 3"
+          },
+          "warning_level_m": {
+            "name": "Varningsvärde"
+          },
+          "alarm_level_m": {
+            "name": "Larmnivå"
+          },
+          "mean_high_water_level_m": {
+            "name": "Genomsnittlig högvattennivå"
+          },
+          "mark_i_level_m": {
+            "name": "Nivå för märke I"
+          },
+          "mark_ii_level_m": {
+            "name": "Nivå för märke II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Högsta segelbara nivå"
+          },
+          "highest_recorded_level_m": {
+            "name": "Högsta registrerade nivå"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Översvämningslarm"
+      },
+      "data_stale": {
+        "name": "Data inaktuella",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Senaste avläsning"
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Bevakningsnivå",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Föreslaget värde"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Varningsnivå",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Föreslaget värde"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Allvarlig nivå",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Föreslaget värde"
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Bevakning",
+        "alert": "Varning",
+        "serious": "Allvarlig"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} har slutat rapportera",
+      "description": "Station {station} har inte skickat någon avläsning på {days} dagar, så den har troligen tagits ur bruk eller flyttats. Dess sensorer visar fortfarande den senaste avläsningen den skickade. Om stationen är borta för gott, ta bort den från Water Levels under Inställningar, Enheter och tjänster. Det här problemet försvinner av sig självt om stationen rapporterar igen."
+    },
+    "migration_failed": {
+      "title": "{station} kunde inte flyttas under sitt land",
+      "description": "Water Levels håller nu varje lands stationer under en post. Stationen {station} kunde inte flyttas automatiskt, så den fungerar fortfarande som en egen post. För att flytta den, ta bort den under Inställningar, Enheter och tjänster och lägg till den igen. Home Assistants loggar visar varför den inte kunde flyttas."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Det gick inte att läsa några färska data för station {station} från dess datakälla: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels har ingen källa för landet {country}. Installera om eller uppdatera integrationen."
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "initiate_flow": {
+        "user": "Lägg till station"
+      },
+      "entry_type": "Station",
+      "step": {
+        "user": {
+          "title": "Hitta stationer i {country}",
+          "description": "Välj en plats och en sökradie för att leta efter pegelstationer i {country}. Sökningen börjar vid din hemplats, eller inne i {country} när ditt hem ligger någon annanstans.",
+          "data": {
+            "location": "Plats"
+          },
+          "data_description": {
+            "location": "Dra nålen eller ändra cirkeln för att söka i ett annat område."
+          }
+        },
+        "station": {
+          "title": "Välj en station i {country}",
+          "description": "Pegelstationer i området, närmast först. Stationer som du redan har lagt till visas inte.",
+          "data": {
+            "station": "Station"
+          },
+          "data_description": {
+            "station": "Mätstationen som läggs till. Den blir en egen enhet under posten för {country}."
+          }
+        }
+      },
+      "error": {
+        "country_unreachable": "Det gick inte att nå landets datakälla. Kontrollera din internetanslutning och försök igen.",
+        "no_nearby_stations": "Inga stationer som du inte redan har lagt till hittades i området. Flytta nålen eller prova en större radie.",
+        "nearest_station": "Det finns inga stationer i området som du inte redan har lagt till. Den närmaste är {nearest}, {distance} km från nålen. Kartan har flyttats dit, så välj Skicka för att söka runt den, eller flytta nålen först.",
+        "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan."
+      }
+    }
+  }
+}
