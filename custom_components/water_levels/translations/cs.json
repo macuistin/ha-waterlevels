@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Najít stanice na mapě",
-        "description": "Vyberte místo a okruh hledání. Prohledají se najednou všechny země, kterých se kruh dotýká, takže hranice nevadí. Hledání začíná u vaší domovské polohy. Skotské stanice se aktualizují každých 30 minut, ne 15, protože SEPA omezuje, kolik dat mohou anonymní uživatelé denně číst.",
+        "description": "![Mapa zemí, ve kterých lze hledat, tmavých a pojmenovaných]({country_map})\n\nVyberte místo a okruh hledání. Prohledají se najednou všechny země, kterých se kruh dotýká, takže hranice nevadí. Hledání začíná u vaší domovské polohy.\n\n**Země, ve kterých lze hledat:** {countries}. Kruh, který se žádné z nich nedotýká, nic nenajde.\n\nSkotské stanice se aktualizují každých 30 minut, ne 15, protože SEPA omezuje, kolik dat mohou anonymní uživatelé denně číst.",
         "data": {
           "location": "Poloha"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Vybrat zemi",
-        "description": "Každá země drží všechny své stanice pod jednou položkou, která sdílí jedno připojení ke zdroji dat.",
+        "description": "![Mapa zemí, které lze vybrat, tmavých a pojmenovaných]({country_map})\n\nKaždá země drží všechny své stanice pod jednou položkou, která sdílí jedno připojení ke zdroji dat.",
         "data": {
           "country": "Země"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Najít stanice v zemi {country}",
-        "description": "Vyberte místo a okruh hledání, abyste našli vodoměry v zemi {country}. Hledání začíná u vaší domovské polohy.",
+        "description": "Vyberte místo a okruh hledání, abyste našli vodoměry v zemi {country}. Hledání začíná u vaší domovské polohy, nebo uvnitř země {country}, pokud je váš domov jinde.",
         "data": {
           "location": "Poloha"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "To nevypadá jako číslo stanice. Zadejte jen číslice nebo vložte adresu stránky stanice.",
       "station_not_found": "Pro tuto stanici nebyla nalezena žádná data senzorů. Zkontrolujte, zda existuje na waterlevel.ie.",
       "no_stations": "Na této řece nebyly nalezeny žádné stanice, které byste už nepřidali.",
-      "no_nearby_stations": "V dané oblasti nebyly nalezeny žádné stanice, které byste už nepřidali. Zkuste větší okruh.",
+      "no_nearby_stations": "V dané oblasti nebyly nalezeny žádné stanice, které byste už nepřidali. Posuňte špendlík nebo zkuste větší okruh.",
+      "nearest_station": "V dané oblasti nejsou žádné stanice, které byste už nepřidali. Nejbližší je {nearest}, {distance} km od špendlíku. Mapa se tam přesunula, takže zvolte Odeslat a hledejte kolem ní, nebo nejprve posuňte špendlík.",
       "anywhere_unreachable": "Služba žádné země pro danou oblast není dostupná. Zkontrolujte připojení k internetu a zkuste to znovu.",
       "country_unreachable": "Zdroj dat země není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
       "no_stations_selected": "Vyberte alespoň jednu stanici.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Najít stanice v zemi {country}",
-          "description": "Vyberte místo a okruh hledání, abyste našli vodoměry v zemi {country}. Hledání začíná u vaší domovské polohy.",
+          "description": "Vyberte místo a okruh hledání, abyste našli vodoměry v zemi {country}. Hledání začíná u vaší domovské polohy, nebo uvnitř země {country}, pokud je váš domov jinde.",
           "data": {
             "location": "Poloha"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "Zdroj dat země není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
-        "no_nearby_stations": "V dané oblasti nebyly nalezeny žádné stanice, které byste už nepřidali. Zkuste větší okruh.",
+        "no_nearby_stations": "V dané oblasti nebyly nalezeny žádné stanice, které byste už nepřidali. Posuňte špendlík nebo zkuste větší okruh.",
+        "nearest_station": "V dané oblasti nejsou žádné stanice, které byste už nepřidali. Nejbližší je {nearest}, {distance} km od špendlíku. Mapa se tam přesunula, takže zvolte Odeslat a hledejte kolem ní, nebo nejprve posuňte špendlík.",
         "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou."
       }
     }

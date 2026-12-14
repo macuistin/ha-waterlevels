@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Trova stazioni sulla mappa",
-        "description": "Scegli una posizione e un raggio di ricerca. Vengono cercati contemporaneamente tutti i paesi raggiunti dal cerchio, quindi un confine non è un problema. Parte dalla tua posizione di casa. Le stazioni scozzesi si aggiornano ogni 30 minuti anziché ogni 15, perché la SEPA limita la quantità di dati che gli utenti anonimi possono leggere ogni giorno.",
+        "description": "![Mappa dei paesi in cui puoi cercare, scuri e con il nome]({country_map})\n\nScegli una posizione e un raggio di ricerca. Vengono cercati contemporaneamente tutti i paesi raggiunti dal cerchio, quindi un confine non è un problema. Parte dalla tua posizione di casa.\n\n**Paesi in cui puoi cercare:** {countries}. Un cerchio che non ne raggiunge nessuno non trova nulla.\n\nLe stazioni scozzesi si aggiornano ogni 30 minuti anziché ogni 15, perché la SEPA limita la quantità di dati che gli utenti anonimi possono leggere ogni giorno.",
         "data": {
           "location": "Posizione"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Scegli un paese",
-        "description": "Ogni paese tiene tutte le sue stazioni sotto un'unica voce, che condivide una connessione con la fonte dei dati.",
+        "description": "![Mappa dei paesi che puoi scegliere, scuri e con il nome]({country_map})\n\nOgni paese tiene tutte le sue stazioni sotto un'unica voce, che condivide una connessione con la fonte dei dati.",
         "data": {
           "country": "Paese"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Trova stazioni in {country}",
-        "description": "Scegli una posizione e un raggio di ricerca per cercare idrometri in {country}. Parte dalla tua posizione di casa.",
+        "description": "Scegli una posizione e un raggio di ricerca per cercare idrometri in {country}. Parte dalla tua posizione di casa, oppure dall'interno di {country} quando la tua casa è altrove.",
         "data": {
           "location": "Posizione"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "Non sembra un numero di stazione. Inserisci solo cifre o incolla l'indirizzo della pagina della stazione.",
       "station_not_found": "Nessun dato dei sensori trovato per quella stazione. Verifica che esista su waterlevel.ie.",
       "no_stations": "Su questo fiume non sono state trovate stazioni che non hai già aggiunto.",
-      "no_nearby_stations": "In quella zona non sono state trovate stazioni che non hai già aggiunto. Prova con un raggio maggiore.",
+      "no_nearby_stations": "In quella zona non sono state trovate stazioni che non hai già aggiunto. Sposta il segnaposto o prova con un raggio maggiore.",
+      "nearest_station": "In quella zona non ci sono stazioni che non hai già aggiunto. La più vicina è {nearest}, a {distance} km dal segnaposto. La mappa si è spostata lì: seleziona Invia per cercare lì intorno, oppure sposta prima il segnaposto.",
       "anywhere_unreachable": "Impossibile raggiungere il servizio di alcun paese per quella zona. Controlla la connessione internet e riprova.",
       "country_unreachable": "Impossibile raggiungere la fonte dei dati del paese. Controlla la connessione internet e riprova.",
       "no_stations_selected": "Scegli almeno una stazione.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Trova stazioni in {country}",
-          "description": "Scegli una posizione e un raggio di ricerca per cercare idrometri in {country}. Parte dalla tua posizione di casa.",
+          "description": "Scegli una posizione e un raggio di ricerca per cercare idrometri in {country}. Parte dalla tua posizione di casa, oppure dall'interno di {country} quando la tua casa è altrove.",
           "data": {
             "location": "Posizione"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "Impossibile raggiungere la fonte dei dati del paese. Controlla la connessione internet e riprova.",
-        "no_nearby_stations": "In quella zona non sono state trovate stazioni che non hai già aggiunto. Prova con un raggio maggiore.",
+        "no_nearby_stations": "In quella zona non sono state trovate stazioni che non hai già aggiunto. Sposta il segnaposto o prova con un raggio maggiore.",
+        "nearest_station": "In quella zona non ci sono stazioni che non hai già aggiunto. La più vicina è {nearest}, a {distance} km dal segnaposto. La mappa si è spostata lì: seleziona Invia per cercare lì intorno, oppure sposta prima il segnaposto.",
         "station_no_data": "Nessuna lettura recente trovata per quella stazione. Il suo idrometro potrebbe essere fuori servizio, quindi scegline un'altra."
       }
     }

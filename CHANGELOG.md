@@ -7,6 +7,12 @@ What each release changed, newest first.
 **Added**
 - Welsh, German, Polish, French, Spanish, Italian, Dutch, Czech and Swedish translations of every string: the setup steps, options, errors, repair issues and entity names. They are machine-drafted first versions that need a fluent speaker's review. Home Assistant uses the one that matches your language setting and falls back to English.
 
+**Changed**
+- **Find stations on the map** and **Choose a country** show a picture of the countries covered, dark and named, with the rest pale, and the map step also lists them in words. Home Assistant's own map can't be shaded by country, so the picture sits above it. An Irish translation of the new text (machine-drafted, needs a fluent speaker's review).
+
+**Fixes**
+- Searching a country from a home outside it no longer ends at "try a larger radius". The country's map now opens inside the country when your home is somewhere else. A search that finds nothing says which station is nearest and how far it is, and moves the map there so you can search around it. An Irish translation of the new message (machine-drafted, needs a fluent speaker's review).
+
 ## v1.1.0b1
 
 A beta that adds countries and a new way to set up stations. Ireland, England and Scotland stations move under a country entry on upgrade, and Germany, Poland, Canada, France, the United States, Czechia and Luxembourg are new. It is an unofficial community integration that uses public data, and is not made or endorsed by any of the agencies that publish it. Please report problems on the issue tracker.

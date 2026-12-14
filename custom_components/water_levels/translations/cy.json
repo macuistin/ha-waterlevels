@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Dod o hyd i orsafoedd ar y map",
-        "description": "Dewiswch leoliad a radiws chwilio. Chwilir ym mhob gwlad y mae'r cylch yn ei chyrraedd ar yr un pryd, felly nid yw ffin yn broblem. Mae'n dechrau yn eich lleoliad cartref. Mae gorsafoedd yr Alban yn diweddaru bob 30 munud, nid bob 15, oherwydd bod SEPA yn cyfyngu faint o ddata y gall defnyddwyr dienw ei ddarllen bob dydd.",
+        "description": "![Map o'r gwledydd y gallwch chwilio ynddynt, yn dywyll ac wedi'u henwi]({country_map})\n\nDewiswch leoliad a radiws chwilio. Chwilir ym mhob gwlad y mae'r cylch yn ei chyrraedd ar yr un pryd, felly nid yw ffin yn broblem. Mae'n dechrau yn eich lleoliad cartref.\n\n**Gwledydd y gallwch chwilio ynddynt:** {countries}. Nid yw cylch nad yw'n cyrraedd yr un ohonynt yn canfod dim.\n\nMae gorsafoedd yr Alban yn diweddaru bob 30 munud, nid bob 15, oherwydd bod SEPA yn cyfyngu faint o ddata y gall defnyddwyr dienw ei ddarllen bob dydd.",
         "data": {
           "location": "Lleoliad"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Dewis gwlad",
-        "description": "Mae pob gwlad yn cadw ei holl orsafoedd o dan un cofnod, sy'n rhannu un cysylltiad â'r ffynhonnell ddata.",
+        "description": "![Map o'r gwledydd y gallwch eu dewis, yn dywyll ac wedi'u henwi]({country_map})\n\nMae pob gwlad yn cadw ei holl orsafoedd o dan un cofnod, sy'n rhannu un cysylltiad â'r ffynhonnell ddata.",
         "data": {
           "country": "Gwlad"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Dod o hyd i orsafoedd yn {country}",
-        "description": "Dewiswch leoliad a radiws chwilio i chwilio am fesuryddion afonydd yn {country}. Mae'n dechrau yn eich lleoliad cartref.",
+        "description": "Dewiswch leoliad a radiws chwilio i chwilio am fesuryddion afonydd yn {country}. Mae'n dechrau yn eich lleoliad cartref, neu y tu mewn i {country} pan fo'ch cartref yn rhywle arall.",
         "data": {
           "location": "Lleoliad"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "Nid yw hynny'n edrych fel rhif gorsaf. Rhowch ddigidau yn unig, neu gludwch gyfeiriad tudalen yr orsaf.",
       "station_not_found": "Ni chanfuwyd data synhwyrydd ar gyfer yr orsaf honno. Gwiriwch ei bod yn bodoli ar waterlevel.ie.",
       "no_stations": "Ni chanfuwyd unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu ar yr afon hon.",
-      "no_nearby_stations": "Ni chanfuwyd unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Rhowch gynnig ar radiws mwy.",
+      "no_nearby_stations": "Ni chanfuwyd unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Symudwch y pin neu rhowch gynnig ar radiws mwy.",
+      "nearest_station": "Nid oes unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Yr agosaf yw {nearest}, {distance} km o'r pin. Mae'r map wedi symud yno, felly dewiswch Cyflwyno i chwilio o'i gwmpas, neu symudwch y pin yn gyntaf.",
       "anywhere_unreachable": "Methu cyrraedd gwasanaeth unrhyw wlad ar gyfer yr ardal honno. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
       "country_unreachable": "Methu cyrraedd ffynhonnell ddata'r wlad. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
       "no_stations_selected": "Dewiswch o leiaf un orsaf.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Dod o hyd i orsafoedd yn {country}",
-          "description": "Dewiswch leoliad a radiws chwilio i chwilio am fesuryddion afonydd yn {country}. Mae'n dechrau yn eich lleoliad cartref.",
+          "description": "Dewiswch leoliad a radiws chwilio i chwilio am fesuryddion afonydd yn {country}. Mae'n dechrau yn eich lleoliad cartref, neu y tu mewn i {country} pan fo'ch cartref yn rhywle arall.",
           "data": {
             "location": "Lleoliad"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "Methu cyrraedd ffynhonnell ddata'r wlad. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
-        "no_nearby_stations": "Ni chanfuwyd unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Rhowch gynnig ar radiws mwy.",
+        "no_nearby_stations": "Ni chanfuwyd unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Symudwch y pin neu rhowch gynnig ar radiws mwy.",
+        "nearest_station": "Nid oes unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Yr agosaf yw {nearest}, {distance} km o'r pin. Mae'r map wedi symud yno, felly dewiswch Cyflwyno i chwilio o'i gwmpas, neu symudwch y pin yn gyntaf.",
         "station_no_data": "Ni chanfuwyd darlleniad diweddar ar gyfer yr orsaf honno. Efallai bod ei mesurydd allan o wasanaeth, felly dewiswch un arall."
       }
     }

@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Hitta stationer på kartan",
-        "description": "Välj en plats och en sökradie. Alla länder som cirkeln når söks samtidigt, så en landsgräns är inget problem. Sökningen börjar vid din hemplats. Skotska stationer uppdateras var 30:e minut i stället för var 15:e, eftersom SEPA begränsar hur mycket data anonyma användare får läsa varje dag.",
+        "description": "![Karta över länderna du kan söka i, mörka och namngivna]({country_map})\n\nVälj en plats och en sökradie. Alla länder som cirkeln når söks samtidigt, så en landsgräns är inget problem. Sökningen börjar vid din hemplats.\n\n**Länder du kan söka i:** {countries}. En cirkel som inte når något av dem hittar ingenting.\n\nSkotska stationer uppdateras var 30:e minut i stället för var 15:e, eftersom SEPA begränsar hur mycket data anonyma användare får läsa varje dag.",
         "data": {
           "location": "Plats"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Välj ett land",
-        "description": "Varje land håller alla sina stationer under en post, som delar en anslutning till datakällan.",
+        "description": "![Karta över länderna du kan välja, mörka och namngivna]({country_map})\n\nVarje land håller alla sina stationer under en post, som delar en anslutning till datakällan.",
         "data": {
           "country": "Land"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Hitta stationer i {country}",
-        "description": "Välj en plats och en sökradie för att leta efter pegelstationer i {country}. Sökningen börjar vid din hemplats.",
+        "description": "Välj en plats och en sökradie för att leta efter pegelstationer i {country}. Sökningen börjar vid din hemplats, eller inne i {country} när ditt hem ligger någon annanstans.",
         "data": {
           "location": "Plats"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "Det ser inte ut som ett stationsnummer. Ange bara siffror eller klistra in adressen till stationens sida.",
       "station_not_found": "Inga sensordata hittades för stationen. Kontrollera att den finns på waterlevel.ie.",
       "no_stations": "Inga stationer som du inte redan har lagt till hittades vid den här ån.",
-      "no_nearby_stations": "Inga stationer som du inte redan har lagt till hittades i området. Prova en större radie.",
+      "no_nearby_stations": "Inga stationer som du inte redan har lagt till hittades i området. Flytta nålen eller prova en större radie.",
+      "nearest_station": "Det finns inga stationer i området som du inte redan har lagt till. Den närmaste är {nearest}, {distance} km från nålen. Kartan har flyttats dit, så välj Skicka för att söka runt den, eller flytta nålen först.",
       "anywhere_unreachable": "Det gick inte att nå något lands tjänst för området. Kontrollera din internetanslutning och försök igen.",
       "country_unreachable": "Det gick inte att nå landets datakälla. Kontrollera din internetanslutning och försök igen.",
       "no_stations_selected": "Välj minst en station.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Hitta stationer i {country}",
-          "description": "Välj en plats och en sökradie för att leta efter pegelstationer i {country}. Sökningen börjar vid din hemplats.",
+          "description": "Välj en plats och en sökradie för att leta efter pegelstationer i {country}. Sökningen börjar vid din hemplats, eller inne i {country} när ditt hem ligger någon annanstans.",
           "data": {
             "location": "Plats"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "Det gick inte att nå landets datakälla. Kontrollera din internetanslutning och försök igen.",
-        "no_nearby_stations": "Inga stationer som du inte redan har lagt till hittades i området. Prova en större radie.",
+        "no_nearby_stations": "Inga stationer som du inte redan har lagt till hittades i området. Flytta nålen eller prova en större radie.",
+        "nearest_station": "Det finns inga stationer i området som du inte redan har lagt till. Den närmaste är {nearest}, {distance} km från nålen. Kartan har flyttats dit, så välj Skicka för att söka runt den, eller flytta nålen först.",
         "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan."
       }
     }

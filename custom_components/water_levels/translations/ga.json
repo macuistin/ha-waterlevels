@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Aimsigh stáisiúin ar an léarscáil",
-        "description": "Roghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile. Nuashonraítear stáisiúin na hAlban gach 30 nóiméad, seachas gach 15, mar gheall ar theorainn laethúil sonraí SEPA.",
+        "description": "![Léarscáil de na tíortha is féidir a chuardach, dorcha agus ainmnithe]({country_map})\n\nRoghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile.\n\n**Tíortha is féidir a chuardach:** {countries}. Ní aimsíonn ciorcal nach sroicheann aon cheann acu rud ar bith.\n\nNuashonraítear stáisiúin na hAlban gach 30 nóiméad, seachas gach 15, mar gheall ar theorainn laethúil sonraí SEPA.",
         "data": {
           "location": "Suíomh"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Roghnaigh tír",
-        "description": "Coinníonn gach tír a stáisiúin go léir faoi iontráil amháin, a roinneann nasc amháin leis an bhfoinse sonraí.",
+        "description": "![Léarscáil de na tíortha is féidir a roghnú, dorcha agus ainmnithe]({country_map})\n\nCoinníonn gach tír a stáisiúin go léir faoi iontráil amháin, a roinneann nasc amháin leis an bhfoinse sonraí.",
         "data": {
           "country": "Tír"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Aimsigh stáisiúin i {country}",
-        "description": "Roghnaigh suíomh agus ga cuardaigh chun tomhaiseoirí aibhneacha i {country} a aimsiú. Tosaíonn sé ag do shuíomh baile.",
+        "description": "Roghnaigh suíomh agus ga cuardaigh chun tomhaiseoirí aibhneacha i {country} a aimsiú. Tosaíonn sé ag do shuíomh baile, nó laistigh de {country} nuair atá do bhaile in áit eile.",
         "data": {
           "location": "Suíomh"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "Ní cosúil gur uimhir stáisiúin é sin. Iontráil digití amháin, nó greamaigh seoladh leathanach an stáisiúin.",
       "station_not_found": "Níor aimsíodh aon sonraí braiteora don stáisiún sin. Seiceáil go bhfuil sé ar waterlevel.ie.",
       "no_stations": "Níor aimsíodh aon stáisiún ar an abhainn seo nach bhfuil curtha leis cheana agat.",
-      "no_nearby_stations": "Níor aimsíodh aon stáisiún sa limistéar sin nach bhfuil curtha leis cheana agat. Bain triail as ga níos mó.",
+      "no_nearby_stations": "Níor aimsíodh aon stáisiún sa limistéar sin nach bhfuil curtha leis cheana agat. Bog an biorán nó bain triail as ga níos mó.",
+      "nearest_station": "Níl aon stáisiún nár chuir tú leis cheana sa limistéar sin. Is é {nearest} an ceann is gaire, {distance} km ón mbiorán. Bogadh an léarscáil ansin, mar sin roghnaigh Seol chun cuardach timpeall air, nó bog an biorán ar dtús.",
       "anywhere_unreachable": "Níorbh fhéidir teacht ar sheirbhís aon tíre don limistéar sin. Seiceáil do cheangal idirlín agus bain triail eile as.",
       "country_unreachable": "Níorbh fhéidir foinse sonraí na tíre a shroicheadh. Seiceáil do cheangal idirlín agus bain triail eile as.",
       "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Aimsigh stáisiúin i {country}",
-          "description": "Roghnaigh suíomh agus ga cuardaigh chun tomhaiseoirí aibhneacha i {country} a aimsiú. Tosaíonn sé ag do shuíomh baile.",
+          "description": "Roghnaigh suíomh agus ga cuardaigh chun tomhaiseoirí aibhneacha i {country} a aimsiú. Tosaíonn sé ag do shuíomh baile, nó laistigh de {country} nuair atá do bhaile in áit eile.",
           "data": {
             "location": "Suíomh"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "Níorbh fhéidir foinse sonraí na tíre a shroicheadh. Seiceáil do cheangal idirlín agus bain triail eile as.",
-        "no_nearby_stations": "Níor aimsíodh aon stáisiún nár chuir tú leis cheana sa cheantar sin. Bain triail as ga níos mó.",
+        "no_nearby_stations": "Níor aimsíodh aon stáisiún nár chuir tú leis cheana sa cheantar sin. Bog an biorán nó bain triail as ga níos mó.",
+        "nearest_station": "Níl aon stáisiún nár chuir tú leis cheana sa limistéar sin. Is é {nearest} an ceann is gaire, {distance} km ón mbiorán. Bogadh an léarscáil ansin, mar sin roghnaigh Seol chun cuardach timpeall air, nó bog an biorán ar dtús.",
         "station_no_data": "Níor aimsíodh léamh le déanaí don stáisiún sin. B'fhéidir go bhfuil a thomhaiseoir as seirbhís, mar sin roghnaigh ceann eile."
       }
     }

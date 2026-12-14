@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Trouver des stations sur la carte",
-        "description": "Choisissez un lieu et un rayon de recherche. Tous les pays que touche le cercle sont interrogés en même temps, une frontière n'est donc pas un problème. La recherche part de votre domicile. Les stations écossaises se mettent à jour toutes les 30 minutes et non toutes les 15, car la SEPA limite la quantité de données que les utilisateurs anonymes peuvent lire chaque jour.",
+        "description": "![Carte des pays où vous pouvez chercher, foncés et nommés]({country_map})\n\nChoisissez un lieu et un rayon de recherche. Tous les pays que touche le cercle sont interrogés en même temps, une frontière n'est donc pas un problème. La recherche part de votre domicile.\n\n**Pays où vous pouvez chercher :** {countries}. Un cercle qui n'en touche aucun ne trouve rien.\n\nLes stations écossaises se mettent à jour toutes les 30 minutes et non toutes les 15, car la SEPA limite la quantité de données que les utilisateurs anonymes peuvent lire chaque jour.",
         "data": {
           "location": "Lieu"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Choisir un pays",
-        "description": "Chaque pays garde toutes ses stations sous une seule entrée, qui partage une connexion à la source de données.",
+        "description": "![Carte des pays que vous pouvez choisir, foncés et nommés]({country_map})\n\nChaque pays garde toutes ses stations sous une seule entrée, qui partage une connexion à la source de données.",
         "data": {
           "country": "Pays"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Trouver des stations en {country}",
-        "description": "Choisissez un lieu et un rayon de recherche pour chercher des jauges de cours d'eau en {country}. La recherche part de votre domicile.",
+        "description": "Choisissez un lieu et un rayon de recherche pour chercher des jauges de cours d'eau en {country}. La recherche part de votre domicile, ou de l'intérieur du pays ({country}) lorsque votre domicile est ailleurs.",
         "data": {
           "location": "Lieu"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "Cela ne ressemble pas à un numéro de station. Saisissez uniquement des chiffres ou collez l'adresse de la page de la station.",
       "station_not_found": "Aucune donnée de capteur trouvée pour cette station. Vérifiez qu'elle existe sur waterlevel.ie.",
       "no_stations": "Aucune station non encore ajoutée n'a été trouvée sur ce cours d'eau.",
-      "no_nearby_stations": "Aucune station non encore ajoutée n'a été trouvée dans cette zone. Essayez un rayon plus grand.",
+      "no_nearby_stations": "Aucune station non encore ajoutée n'a été trouvée dans cette zone. Déplacez le repère ou essayez un rayon plus grand.",
+      "nearest_station": "Aucune station non encore ajoutée ne se trouve dans cette zone. La plus proche est {nearest}, à {distance} km du repère. La carte s'y est déplacée : sélectionnez Valider pour chercher autour, ou déplacez d'abord le repère.",
       "anywhere_unreachable": "Impossible de joindre le service d'un pays pour cette zone. Vérifiez votre connexion internet et réessayez.",
       "country_unreachable": "Impossible de joindre la source de données du pays. Vérifiez votre connexion internet et réessayez.",
       "no_stations_selected": "Choisissez au moins une station.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Trouver des stations en {country}",
-          "description": "Choisissez un lieu et un rayon de recherche pour chercher des jauges de cours d'eau en {country}. La recherche part de votre domicile.",
+          "description": "Choisissez un lieu et un rayon de recherche pour chercher des jauges de cours d'eau en {country}. La recherche part de votre domicile, ou de l'intérieur du pays ({country}) lorsque votre domicile est ailleurs.",
           "data": {
             "location": "Lieu"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "Impossible de joindre la source de données du pays. Vérifiez votre connexion internet et réessayez.",
-        "no_nearby_stations": "Aucune station non encore ajoutée n'a été trouvée dans cette zone. Essayez un rayon plus grand.",
+        "no_nearby_stations": "Aucune station non encore ajoutée n'a été trouvée dans cette zone. Déplacez le repère ou essayez un rayon plus grand.",
+        "nearest_station": "Aucune station non encore ajoutée ne se trouve dans cette zone. La plus proche est {nearest}, à {distance} km du repère. La carte s'y est déplacée : sélectionnez Valider pour chercher autour, ou déplacez d'abord le repère.",
         "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre."
       }
     }

@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Stationen auf der Karte finden",
-        "description": "Wähle einen Ort und einen Suchradius. Alle Länder, die der Kreis berührt, werden gleichzeitig durchsucht, eine Grenze ist also kein Problem. Die Suche beginnt an deinem Heimatstandort. Schottische Stationen werden alle 30 statt alle 15 Minuten aktualisiert, weil die SEPA begrenzt, wie viele Daten anonyme Nutzer pro Tag abrufen dürfen.",
+        "description": "![Karte der Länder, die du durchsuchen kannst, dunkel und beschriftet]({country_map})\n\nWähle einen Ort und einen Suchradius. Alle Länder, die der Kreis berührt, werden gleichzeitig durchsucht, eine Grenze ist also kein Problem. Die Suche beginnt an deinem Heimatstandort.\n\n**Länder, die du durchsuchen kannst:** {countries}. Ein Kreis, der keines davon berührt, findet nichts.\n\nSchottische Stationen werden alle 30 statt alle 15 Minuten aktualisiert, weil die SEPA begrenzt, wie viele Daten anonyme Nutzer pro Tag abrufen dürfen.",
         "data": {
           "location": "Ort"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Land wählen",
-        "description": "Jedes Land behält alle seine Stationen unter einem Eintrag, der eine gemeinsame Verbindung zur Datenquelle nutzt.",
+        "description": "![Karte der Länder, die du wählen kannst, dunkel und beschriftet]({country_map})\n\nJedes Land behält alle seine Stationen unter einem Eintrag, der eine gemeinsame Verbindung zur Datenquelle nutzt.",
         "data": {
           "country": "Land"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Stationen in {country} finden",
-        "description": "Wähle einen Ort und einen Suchradius, um Pegel in {country} zu suchen. Die Suche beginnt an deinem Heimatstandort.",
+        "description": "Wähle einen Ort und einen Suchradius, um Pegel in {country} zu suchen. Die Suche beginnt an deinem Heimatstandort oder innerhalb von {country}, wenn dein Zuhause woanders liegt.",
         "data": {
           "location": "Ort"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "Das sieht nicht wie eine Stationsnummer aus. Gib nur Ziffern ein oder füge die Adresse der Stationsseite ein.",
       "station_not_found": "Für diese Station wurden keine Sensordaten gefunden. Prüfe, ob sie auf waterlevel.ie existiert.",
       "no_stations": "An diesem Fluss wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast.",
-      "no_nearby_stations": "In diesem Gebiet wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast. Versuche einen größeren Radius.",
+      "no_nearby_stations": "In diesem Gebiet wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast. Verschiebe die Markierung oder versuche einen größeren Radius.",
+      "nearest_station": "In diesem Gebiet gibt es keine Stationen, die du nicht schon hinzugefügt hast. Die nächste ist {nearest}, {distance} km von der Markierung entfernt. Die Karte wurde dorthin verschoben. Wähle Absenden, um dort zu suchen, oder verschiebe zuerst die Markierung.",
       "anywhere_unreachable": "Der Dienst keines Landes ist für dieses Gebiet erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
       "country_unreachable": "Die Datenquelle des Landes ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
       "no_stations_selected": "Wähle mindestens eine Station.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Stationen in {country} finden",
-          "description": "Wähle einen Ort und einen Suchradius, um Pegel in {country} zu suchen. Die Suche beginnt an deinem Heimatstandort.",
+          "description": "Wähle einen Ort und einen Suchradius, um Pegel in {country} zu suchen. Die Suche beginnt an deinem Heimatstandort oder innerhalb von {country}, wenn dein Zuhause woanders liegt.",
           "data": {
             "location": "Ort"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "Die Datenquelle des Landes ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
-        "no_nearby_stations": "In diesem Gebiet wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast. Versuche einen größeren Radius.",
+        "no_nearby_stations": "In diesem Gebiet wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast. Verschiebe die Markierung oder versuche einen größeren Radius.",
+        "nearest_station": "In diesem Gebiet gibt es keine Stationen, die du nicht schon hinzugefügt hast. Die nächste ist {nearest}, {distance} km von der Markierung entfernt. Die Karte wurde dorthin verschoben. Wähle Absenden, um dort zu suchen, oder verschiebe zuerst die Markierung.",
         "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere."
       }
     }

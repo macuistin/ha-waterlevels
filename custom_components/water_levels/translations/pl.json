@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Znajdź stacje na mapie",
-        "description": "Wybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej. Stacje szkockie aktualizują się co 30 minut, a nie co 15, ponieważ SEPA ogranicza ilość danych, które anonimowi użytkownicy mogą pobrać każdego dnia.",
+        "description": "![Mapa krajów, w których możesz szukać, ciemnych i podpisanych]({country_map})\n\nWybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.\n\n**Kraje, w których możesz szukać:** {countries}. Okrąg, który nie sięga żadnego z nich, niczego nie znajdzie.\n\nStacje szkockie aktualizują się co 30 minut, a nie co 15, ponieważ SEPA ogranicza ilość danych, które anonimowi użytkownicy mogą pobrać każdego dnia.",
         "data": {
           "location": "Lokalizacja"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Wybierz kraj",
-        "description": "Każdy kraj trzyma wszystkie swoje stacje w jednej pozycji, która korzysta z jednego połączenia ze źródłem danych.",
+        "description": "![Mapa krajów, które możesz wybrać, ciemnych i podpisanych]({country_map})\n\nKażdy kraj trzyma wszystkie swoje stacje w jednej pozycji, która korzysta z jednego połączenia ze źródłem danych.",
         "data": {
           "country": "Kraj"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Znajdź stacje w kraju {country}",
-        "description": "Wybierz miejsce i promień wyszukiwania, aby znaleźć wodowskazy w kraju {country}. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.",
+        "description": "Wybierz miejsce i promień wyszukiwania, aby znaleźć wodowskazy w kraju {country}. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej albo wewnątrz kraju {country}, gdy Twój dom jest gdzie indziej.",
         "data": {
           "location": "Lokalizacja"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "To nie wygląda na numer stacji. Wpisz same cyfry lub wklej adres strony stacji.",
       "station_not_found": "Nie znaleziono danych czujników dla tej stacji. Sprawdź, czy istnieje w waterlevel.ie.",
       "no_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tej rzece.",
-      "no_nearby_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tym obszarze. Spróbuj większego promienia.",
+      "no_nearby_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tym obszarze. Przesuń pinezkę lub spróbuj większego promienia.",
+      "nearest_station": "Na tym obszarze nie ma stacji, których jeszcze nie dodałeś. Najbliższa to {nearest}, {distance} km od pinezki. Mapa została tam przesunięta, więc wybierz Zatwierdź, aby szukać wokół niej, albo najpierw przesuń pinezkę.",
       "anywhere_unreachable": "Nie można połączyć się z usługą żadnego kraju dla tego obszaru. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "country_unreachable": "Nie można połączyć się ze źródłem danych kraju. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "no_stations_selected": "Wybierz co najmniej jedną stację.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Znajdź stacje w kraju {country}",
-          "description": "Wybierz miejsce i promień wyszukiwania, aby znaleźć wodowskazy w kraju {country}. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.",
+          "description": "Wybierz miejsce i promień wyszukiwania, aby znaleźć wodowskazy w kraju {country}. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej albo wewnątrz kraju {country}, gdy Twój dom jest gdzie indziej.",
           "data": {
             "location": "Lokalizacja"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "Nie można połączyć się ze źródłem danych kraju. Sprawdź połączenie z internetem i spróbuj ponownie.",
-        "no_nearby_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tym obszarze. Spróbuj większego promienia.",
+        "no_nearby_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tym obszarze. Przesuń pinezkę lub spróbuj większego promienia.",
+        "nearest_station": "Na tym obszarze nie ma stacji, których jeszcze nie dodałeś. Najbliższa to {nearest}, {distance} km od pinezki. Mapa została tam przesunięta, więc wybierz Zatwierdź, aby szukać wokół niej, albo najpierw przesuń pinezkę.",
         "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną."
       }
     }

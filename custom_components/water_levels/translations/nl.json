@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Stations zoeken op de kaart",
-        "description": "Kies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie. Schotse stations worden elke 30 minuten bijgewerkt in plaats van elke 15, omdat SEPA beperkt hoeveel gegevens anonieme gebruikers per dag mogen lezen.",
+        "description": "![Kaart van de landen waarin je kunt zoeken, donker en met naam]({country_map})\n\nKies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie.\n\n**Landen waarin je kunt zoeken:** {countries}. Een cirkel die geen ervan raakt, vindt niets.\n\nSchotse stations worden elke 30 minuten bijgewerkt in plaats van elke 15, omdat SEPA beperkt hoeveel gegevens anonieme gebruikers per dag mogen lezen.",
         "data": {
           "location": "Locatie"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Een land kiezen",
-        "description": "Elk land houdt al zijn stations onder één invoer, die één verbinding met de gegevensbron deelt.",
+        "description": "![Kaart van de landen die je kunt kiezen, donker en met naam]({country_map})\n\nElk land houdt al zijn stations onder één invoer, die één verbinding met de gegevensbron deelt.",
         "data": {
           "country": "Land"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Stations zoeken in {country}",
-        "description": "Kies een locatie en een zoekstraal om peilschalen in {country} te zoeken. De zoekopdracht begint bij je thuislocatie.",
+        "description": "Kies een locatie en een zoekstraal om peilschalen in {country} te zoeken. De zoekopdracht begint bij je thuislocatie, of binnen {country} als je thuis ergens anders ligt.",
         "data": {
           "location": "Locatie"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "Dat lijkt niet op een stationsnummer. Voer alleen cijfers in of plak het adres van de stationspagina.",
       "station_not_found": "Geen sensorgegevens gevonden voor dat station. Controleer of het bestaat op waterlevel.ie.",
       "no_stations": "Er zijn aan deze rivier geen stations gevonden die je nog niet hebt toegevoegd.",
-      "no_nearby_stations": "Er zijn in dat gebied geen stations gevonden die je nog niet hebt toegevoegd. Probeer een grotere straal.",
+      "no_nearby_stations": "Er zijn in dat gebied geen stations gevonden die je nog niet hebt toegevoegd. Verplaats de speld of probeer een grotere straal.",
+      "nearest_station": "Er zijn in dat gebied geen stations die je nog niet hebt toegevoegd. Het dichtstbijzijnde is {nearest}, {distance} km van de speld. De kaart is daarheen verplaatst, dus kies Verzenden om daar te zoeken, of verplaats eerst de speld.",
       "anywhere_unreachable": "Kan de dienst van geen enkel land voor dat gebied bereiken. Controleer je internetverbinding en probeer het opnieuw.",
       "country_unreachable": "Kan de gegevensbron van het land niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
       "no_stations_selected": "Kies minstens één station.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Stations zoeken in {country}",
-          "description": "Kies een locatie en een zoekstraal om peilschalen in {country} te zoeken. De zoekopdracht begint bij je thuislocatie.",
+          "description": "Kies een locatie en een zoekstraal om peilschalen in {country} te zoeken. De zoekopdracht begint bij je thuislocatie, of binnen {country} als je thuis ergens anders ligt.",
           "data": {
             "location": "Locatie"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "Kan de gegevensbron van het land niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
-        "no_nearby_stations": "Er zijn in dat gebied geen stations gevonden die je nog niet hebt toegevoegd. Probeer een grotere straal.",
+        "no_nearby_stations": "Er zijn in dat gebied geen stations gevonden die je nog niet hebt toegevoegd. Verplaats de speld of probeer een grotere straal.",
+        "nearest_station": "Er zijn in dat gebied geen stations die je nog niet hebt toegevoegd. Het dichtstbijzijnde is {nearest}, {distance} km van de speld. De kaart is daarheen verplaatst, dus kies Verzenden om daar te zoeken, of verplaats eerst de speld.",
         "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander."
       }
     }

@@ -97,6 +97,15 @@ class UsaProvider(CountryProvider):
     )
     licence = "Public domain (US government work)"
     coordinator_class = UsaCoordinator
+    # The contiguous states, then Alaska, Hawaii and Puerto Rico with the Virgin Islands
+    home_areas = (
+        (24.4, -125.0, 49.4, -66.9),
+        (51.0, -180.0, 71.5, -129.9),
+        (18.9, -160.3, 22.3, -154.8),
+        (17.6, -67.3, 18.6, -64.5),
+    )
+    # A wide search of USGS returns thousands of sites, each needing its name looked up
+    nearest_reach = 100_000
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(hass)

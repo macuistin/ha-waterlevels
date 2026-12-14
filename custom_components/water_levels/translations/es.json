@@ -54,7 +54,7 @@
       },
       "anywhere": {
         "title": "Encontrar estaciones en el mapa",
-        "description": "Elige una ubicación y un radio de búsqueda. Se buscan a la vez todos los países que toca el círculo, así que una frontera no es un problema. Empieza en tu ubicación de casa. Las estaciones escocesas se actualizan cada 30 minutos y no cada 15, porque la SEPA limita la cantidad de datos que los usuarios anónimos pueden leer cada día.",
+        "description": "![Mapa de los países en los que puedes buscar, oscuros y con nombre]({country_map})\n\nElige una ubicación y un radio de búsqueda. Se buscan a la vez todos los países que toca el círculo, así que una frontera no es un problema. Empieza en tu ubicación de casa.\n\n**Países en los que puedes buscar:** {countries}. Un círculo que no toca ninguno no encuentra nada.\n\nLas estaciones escocesas se actualizan cada 30 minutos y no cada 15, porque la SEPA limita la cantidad de datos que los usuarios anónimos pueden leer cada día.",
         "data": {
           "location": "Ubicación"
         },
@@ -74,7 +74,7 @@
       },
       "country": {
         "title": "Elegir un país",
-        "description": "Cada país guarda todas sus estaciones bajo una sola entrada, que comparte una conexión con la fuente de datos.",
+        "description": "![Mapa de los países que puedes elegir, oscuros y con nombre]({country_map})\n\nCada país guarda todas sus estaciones bajo una sola entrada, que comparte una conexión con la fuente de datos.",
         "data": {
           "country": "País"
         },
@@ -88,7 +88,7 @@
       },
       "country_location": {
         "title": "Encontrar estaciones en {country}",
-        "description": "Elige una ubicación y un radio de búsqueda para buscar medidores de río en {country}. Empieza en tu ubicación de casa.",
+        "description": "Elige una ubicación y un radio de búsqueda para buscar medidores de río en {country}. Empieza en tu ubicación de casa, o dentro de {country} cuando tu casa está en otro lugar.",
         "data": {
           "location": "Ubicación"
         },
@@ -112,7 +112,8 @@
       "invalid_station": "Eso no parece un número de estación. Introduce solo dígitos o pega la dirección de la página de la estación.",
       "station_not_found": "No se encontraron datos de sensores para esa estación. Comprueba que existe en waterlevel.ie.",
       "no_stations": "No se encontraron en este río estaciones que no hayas añadido ya.",
-      "no_nearby_stations": "No se encontraron en esa zona estaciones que no hayas añadido ya. Prueba con un radio mayor.",
+      "no_nearby_stations": "No se encontraron en esa zona estaciones que no hayas añadido ya. Mueve el marcador o prueba con un radio mayor.",
+      "nearest_station": "No hay en esa zona estaciones que no hayas añadido ya. La más cercana es {nearest}, a {distance} km del marcador. El mapa se ha movido allí, así que selecciona Enviar para buscar a su alrededor, o mueve antes el marcador.",
       "anywhere_unreachable": "No se pudo conectar con el servicio de ningún país para esa zona. Comprueba tu conexión a internet e inténtalo de nuevo.",
       "country_unreachable": "No se pudo conectar con la fuente de datos del país. Comprueba tu conexión a internet e inténtalo de nuevo.",
       "no_stations_selected": "Elige al menos una estación.",
@@ -447,7 +448,7 @@
       "step": {
         "user": {
           "title": "Encontrar estaciones en {country}",
-          "description": "Elige una ubicación y un radio de búsqueda para buscar medidores de río en {country}. Empieza en tu ubicación de casa.",
+          "description": "Elige una ubicación y un radio de búsqueda para buscar medidores de río en {country}. Empieza en tu ubicación de casa, o dentro de {country} cuando tu casa está en otro lugar.",
           "data": {
             "location": "Ubicación"
           },
@@ -468,7 +469,8 @@
       },
       "error": {
         "country_unreachable": "No se pudo conectar con la fuente de datos del país. Comprueba tu conexión a internet e inténtalo de nuevo.",
-        "no_nearby_stations": "No se encontraron en esa zona estaciones que no hayas añadido ya. Prueba con un radio mayor.",
+        "no_nearby_stations": "No se encontraron en esa zona estaciones que no hayas añadido ya. Mueve el marcador o prueba con un radio mayor.",
+        "nearest_station": "No hay en esa zona estaciones que no hayas añadido ya. La más cercana es {nearest}, a {distance} km del marcador. El mapa se ha movido allí, así que selecciona Enviar para buscar a su alrededor, o mueve antes el marcador.",
         "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra."
       }
     }
