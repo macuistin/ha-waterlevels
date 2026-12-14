@@ -2,9 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v1.1.0b2
 
-An audit of every source against its live API found where a gauge measures more than the integration showed.
+A second beta. It adds sensors that an audit of every source against its live API found missing, shows a picture of the countries covered in the add flow, fixes searching a country from a home outside it, and adds nine translations that still need a fluent speaker's review.
 
 **Added**
 - **United States**: Water Temperature, Air Temperature, Conductivity, Oxygen, pH and Turbidity at the USGS sites that have a live sensor for them, read in the same request as the level. Conductivity, Air Temperature and Turbidity are disabled by default.
