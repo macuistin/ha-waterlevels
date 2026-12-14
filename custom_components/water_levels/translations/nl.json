@@ -1,0 +1,478 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Station toevoegen",
+        "description": "Zoek stations op de kaart, in welk land ze ook liggen, of kies eerst een land.",
+        "menu_options": {
+          "anywhere": "Stations zoeken op de kaart",
+          "country": "Een land kiezen"
+        }
+      },
+      "ireland": {
+        "title": "Station in Ierland toevoegen",
+        "description": "Hoe wil je het station vinden? Ierse stations komen van waterlevel.ie (OPW).",
+        "menu_options": {
+          "country_location": "Stations bij een locatie zoeken",
+          "river": "Bladeren op rivier",
+          "station_number": "Een stationsnummer invoeren"
+        }
+      },
+      "river": {
+        "title": "Een rivier kiezen",
+        "description": "Kies de rivier of het stroomgebied waar de peilschaal staat.",
+        "data": {
+          "group": "Rivier"
+        },
+        "data_description": {
+          "group": "De rivier of het stroomgebied waar de peilschaal staat, zoals vermeld op waterlevel.ie."
+        }
+      },
+      "select_station": {
+        "title": "Een station kiezen",
+        "description": "Meetstations aan de {river_name}. Stations die je al hebt toegevoegd worden niet getoond.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "Het meetstation dat wordt toegevoegd. Het wordt een eigen apparaat onder de invoer van zijn land."
+        }
+      },
+      "station_number": {
+        "title": "Een stationsnummer invoeren",
+        "description": "Voer het stationsnummer in (bijvoorbeeld {example}) of plak het adres van de stationspagina. Je kunt stations opzoeken op {stations_url}",
+        "data": {
+          "station": "Stationsnummer of adres"
+        },
+        "data_description": {
+          "station": "Het nummer op de waterlevel.ie-pagina van het station, of het adres van die pagina."
+        }
+      },
+      "scotland": {
+        "title": "Schotland: het daglimiet van SEPA",
+        "description": "SEPA beperkt hoeveel gegevens anonieme gebruikers per dag mogen lezen. Dat limiet wordt gedeeld door alles op je internetadres, en SEPA zegt niet of regelmatig opvragen gewenst is. Schotse stations worden daarom elke 30 minuten bijgewerkt in plaats van elke 15, en elk station dat je toevoegt telt mee voor het limiet. Als het limiet is bereikt, houden de stations hun laatste metingen en markeren ze die als verouderd tot het limiet wordt hersteld."
+      },
+      "anywhere": {
+        "title": "Stations zoeken op de kaart",
+        "description": "![Kaart van de landen waarin je kunt zoeken, donker en met naam]({country_map})\n\nKies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie.\n\n**Landen waarin je kunt zoeken:** {countries}. Een cirkel die geen ervan raakt, vindt niets.\n\nSchotse stations worden elke 30 minuten bijgewerkt in plaats van elke 15, omdat SEPA beperkt hoeveel gegevens anonieme gebruikers per dag mogen lezen.",
+        "data": {
+          "location": "Locatie"
+        },
+        "data_description": {
+          "location": "Sleep de speld of verander de cirkel om een ander gebied te doorzoeken."
+        }
+      },
+      "anywhere_station": {
+        "title": "Een station kiezen",
+        "description": "Meetstations in dat gebied, de dichtstbijzijnde eerst, elk met zijn land. Stations die je al hebt toegevoegd worden niet getoond. Een station komt bij de invoer van zijn land, die wordt aangemaakt als je er nog geen hebt.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "Het meetstation dat wordt toegevoegd. Het wordt een eigen apparaat onder de invoer van zijn land."
+        }
+      },
+      "country": {
+        "title": "Een land kiezen",
+        "description": "![Kaart van de landen die je kunt kiezen, donker en met naam]({country_map})\n\nElk land houdt al zijn stations onder één invoer, die één verbinding met de gegevensbron deelt.",
+        "data": {
+          "country": "Land"
+        },
+        "data_description": {
+          "country": "Het land waar het station ligt."
+        }
+      },
+      "country_intro": {
+        "title": "{country}: over de gegevens",
+        "description": "Stations in {country} komen van {publisher}. {attribution} Licentie: {licence}.\n\nWater Levels is een onofficiële communityintegratie. Het is niet gemaakt of goedgekeurd door {publisher}. De metingen zijn alleen ter informatie: vertrouw er niet op voor overstromingswaarschuwingen of veiligheidsbeslissingen.\n\nDaarna kies je een gebied en voeg je een of meer stations toe. Ze staan samen onder één invoer voor {country}."
+      },
+      "country_location": {
+        "title": "Stations zoeken in {country}",
+        "description": "Kies een locatie en een zoekstraal om peilschalen in {country} te zoeken. De zoekopdracht begint bij je thuislocatie, of binnen {country} als je thuis ergens anders ligt.",
+        "data": {
+          "location": "Locatie"
+        },
+        "data_description": {
+          "location": "Sleep de speld of verander de cirkel om een ander gebied te doorzoeken."
+        }
+      },
+      "country_stations": {
+        "title": "Stations kiezen in {country}",
+        "description": "Rivierpeilschalen in dat gebied, de dichtstbijzijnde eerst. Stations die je al hebt toegevoegd worden niet getoond. Elk station wordt een eigen apparaat onder de invoer voor {country}.",
+        "data": {
+          "stations": "Stations"
+        },
+        "data_description": {
+          "stations": "De meetstations die worden toegevoegd. Je kunt later meer toevoegen via de invoer voor {country}."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan waterlevel.ie niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
+      "invalid_station": "Dat lijkt niet op een stationsnummer. Voer alleen cijfers in of plak het adres van de stationspagina.",
+      "station_not_found": "Geen sensorgegevens gevonden voor dat station. Controleer of het bestaat op waterlevel.ie.",
+      "no_stations": "Er zijn aan deze rivier geen stations gevonden die je nog niet hebt toegevoegd.",
+      "no_nearby_stations": "Er zijn in dat gebied geen stations gevonden die je nog niet hebt toegevoegd. Verplaats de speld of probeer een grotere straal.",
+      "nearest_station": "Er zijn in dat gebied geen stations die je nog niet hebt toegevoegd. Het dichtstbijzijnde is {nearest}, {distance} km van de speld. De kaart is daarheen verplaatst, dus kies Verzenden om daar te zoeken, of verplaats eerst de speld.",
+      "anywhere_unreachable": "Kan de dienst van geen enkel land voor dat gebied bereiken. Controleer je internetverbinding en probeer het opnieuw.",
+      "country_unreachable": "Kan de gegevensbron van het land niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
+      "no_stations_selected": "Kies minstens één station.",
+      "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander."
+    },
+    "abort": {
+      "already_configured": "Dit station is al geconfigureerd.",
+      "cannot_load_rivers": "Kan de rivierlijst van waterlevel.ie niet laden. Probeer het later opnieuw of voeg het station toe met zijn nummer.",
+      "stations_added": "De stations zijn toegevoegd aan de bestaande invoer voor dat land."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stationsopties",
+        "description": "Stations in Ierland, Engeland, Duitsland en Polen worden ongeveer elke 15 minuten bijgewerkt, en hun uitgevers vragen ze niet vaker op te vragen. Stations in Schotland worden elke 30 minuten bijgewerkt, om binnen het daglimiet van SEPA te blijven.",
+        "data": {
+          "scan_interval": "Updateinterval",
+          "stale_hours": "Gegevens als verouderd markeren na",
+          "alert_stage": "Overstromingsalarm inschakelen vanaf",
+          "redetect_sensors": "Het station controleren op nieuwe sensoren"
+        },
+        "data_description": {
+          "scan_interval": "Hoe vaak nieuwe gegevens uit de bron van het station worden gelezen. Het kortste toegestane interval is 15 minuten, of 30 minuten voor een station in Schotland.",
+          "stale_hours": "Als het station zo lang geen meting heeft gestuurd, gaat Gegevens verouderd aan. De andere entiteiten blijven de laatste meting tonen, met een attribuut stale.",
+          "alert_stage": "Het laagste overstromingsniveau dat de binaire sensor Overstromingsalarm inschakelt.",
+          "redetect_sensors": "Zoekt welke sensoren het station nu heeft en voegt nieuwe toe."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan de gegevensbron van het station niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
+      "station_not_found": "De gegevensbron van het station vermeldt geen sensorgegevens meer voor dit station."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Waterstand"
+      },
+      "backup_water_level": {
+        "name": "Reservewaterstand"
+      },
+      "water_level_od": {
+        "name": "Waterstand OD"
+      },
+      "temperature": {
+        "name": "Temperatuur"
+      },
+      "battery_voltage": {
+        "name": "Batterijspanning"
+      },
+      "signal_strength": {
+        "name": "Signaalsterkte"
+      },
+      "daily_mean_water_level": {
+        "name": "Gemiddelde dagelijkse waterstand"
+      },
+      "daily_min_water_level": {
+        "name": "Minimale dagelijkse waterstand"
+      },
+      "daily_max_water_level": {
+        "name": "Maximale dagelijkse waterstand"
+      },
+      "water_level_trend": {
+        "name": "Waterstandtrend"
+      },
+      "discharge": {
+        "name": "Afvoer"
+      },
+      "water_temperature": {
+        "name": "Watertemperatuur"
+      },
+      "air_temperature": {
+        "name": "Luchttemperatuur"
+      },
+      "oxygen": {
+        "name": "Zuurstof"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Stroomsnelheid"
+      },
+      "clearance_height": {
+        "name": "Doorvaarthoogte"
+      },
+      "ice_cover": {
+        "name": "IJsbedekking"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Bedekking met ondergedoken vegetatie"
+      },
+      "floating_vegetation_cover": {
+        "name": "Bedekking met drijvende vegetatie"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Bedekking met emergente vegetatie"
+      },
+      "downstream_water_level": {
+        "name": "Waterstand benedenstrooms"
+      },
+      "groundwater_level": {
+        "name": "Grondwaterstand"
+      },
+      "conductivity": {
+        "name": "Geleidbaarheid"
+      },
+      "turbidity": {
+        "name": "Troebelheid"
+      },
+      "wind_speed": {
+        "name": "Windsnelheid"
+      },
+      "wind_bearing": {
+        "name": "Windrichting"
+      },
+      "humidity": {
+        "name": "Luchtvochtigheid"
+      },
+      "rainfall": {
+        "name": "Neerslag"
+      },
+      "visibility": {
+        "name": "Zicht"
+      },
+      "stored_volume": {
+        "name": "Opgeslagen volume"
+      },
+      "significant_wave_height": {
+        "name": "Significante golfhoogte"
+      },
+      "max_wave_height": {
+        "name": "Maximale golfhoogte"
+      },
+      "wave_period": {
+        "name": "Golfperiode"
+      },
+      "backup_temperature": {
+        "name": "Reservetemperatuur"
+      },
+      "backup_battery_voltage": {
+        "name": "Reservebatterijspanning"
+      },
+      "salinity": {
+        "name": "Zoutgehalte"
+      },
+      "flow_percentile": {
+        "name": "Afvoerpercentiel"
+      },
+      "flood_stage": {
+        "name": "Overstromingsniveau",
+        "state": {
+          "normal": "Normaal",
+          "watch": "Waakzaam",
+          "alert": "Alarm",
+          "serious": "Ernstig"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Waakzaamheidsniveau"
+          },
+          "alert_level_m": {
+            "name": "Alarmniveau"
+          },
+          "serious_level_m": {
+            "name": "Ernstniveau"
+          },
+          "typical_level_m": {
+            "name": "Typisch niveau"
+          },
+          "record_daily_mean_m": {
+            "name": "Record daggemiddelde"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Laatste meting"
+      },
+      "data_age": {
+        "name": "Leeftijd van gegevens"
+      },
+      "station_info": {
+        "name": "Stationsinformatie",
+        "state": {
+          "alarm_levels": "Alarmniveaus",
+          "history": "Stationsgeschiedenis",
+          "fallback": "Terugvalwaarden",
+          "stage_scale": "Niveauschaal",
+          "flood_stages": "Overstromingsniveaus",
+          "gauge_marks": "Peilschaalmarkeringen",
+          "flood_degrees": "Overstromingsgraden"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Niveau dat 1% van de tijd wordt overschreden"
+          },
+          "median_annual_maximum_m": {
+            "name": "Mediaan van het jaarlijks maximum"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Hoogste jaarlijks maximum"
+          },
+          "default_watch_level_m": {
+            "name": "Standaard waakzaamheidsniveau"
+          },
+          "default_alert_level_m": {
+            "name": "Standaard alarmniveau"
+          },
+          "default_serious_level_m": {
+            "name": "Standaard ernstniveau"
+          },
+          "action_stage_m": {
+            "name": "Actieniveau"
+          },
+          "minor_stage_m": {
+            "name": "Niveau lichte overstroming"
+          },
+          "moderate_stage_m": {
+            "name": "Niveau matige overstroming"
+          },
+          "major_stage_m": {
+            "name": "Niveau zware overstroming"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Niveau overstromingsgraad 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Niveau overstromingsgraad 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Niveau overstromingsgraad 3"
+          },
+          "warning_level_m": {
+            "name": "Waarschuwingsniveau"
+          },
+          "alarm_level_m": {
+            "name": "Alarmpeil"
+          },
+          "mean_high_water_level_m": {
+            "name": "Gemiddeld hoogwaterniveau"
+          },
+          "mark_i_level_m": {
+            "name": "Niveau markering I"
+          },
+          "mark_ii_level_m": {
+            "name": "Niveau markering II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Hoogste bevaarbare niveau"
+          },
+          "highest_recorded_level_m": {
+            "name": "Hoogste geregistreerde niveau"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Overstromingsalarm"
+      },
+      "data_stale": {
+        "name": "Gegevens verouderd",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Laatste meting"
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Waakzaamheidsniveau",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Voorgestelde waarde"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Alarmniveau",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Voorgestelde waarde"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Ernstniveau",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Voorgestelde waarde"
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Waakzaam",
+        "alert": "Alarm",
+        "serious": "Ernstig"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} meldt niets meer",
+      "description": "Station {station} heeft al {days} dagen geen meting gestuurd en is dus waarschijnlijk buiten gebruik gesteld of verplaatst. De sensoren tonen nog de laatste verzonden meting. Als het station voorgoed weg is, verwijder het dan uit Water Levels in Instellingen, Apparaten en services. Dit probleem verdwijnt vanzelf als het station weer meldt."
+    },
+    "migration_failed": {
+      "title": "{station} kon niet onder zijn land worden verplaatst",
+      "description": "Water Levels houdt de stations van elk land nu onder één invoer. Station {station} kon niet automatisch worden verplaatst en werkt daarom nog als eigen invoer. Om het te verplaatsen, verwijder je het in Instellingen, Apparaten en services en voeg je het opnieuw toe. De logboeken van Home Assistant vermelden waarom het niet kon worden verplaatst."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Kon geen recente gegevens voor station {station} uit zijn gegevensbron lezen: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels heeft geen bron voor het land {country}. Installeer de integratie opnieuw of werk hem bij."
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "initiate_flow": {
+        "user": "Station toevoegen"
+      },
+      "entry_type": "Station",
+      "step": {
+        "user": {
+          "title": "Stations zoeken in {country}",
+          "description": "Kies een locatie en een zoekstraal om peilschalen in {country} te zoeken. De zoekopdracht begint bij je thuislocatie, of binnen {country} als je thuis ergens anders ligt.",
+          "data": {
+            "location": "Locatie"
+          },
+          "data_description": {
+            "location": "Sleep de speld of verander de cirkel om een ander gebied te doorzoeken."
+          }
+        },
+        "station": {
+          "title": "Een station kiezen in {country}",
+          "description": "Rivierpeilschalen in dat gebied, de dichtstbijzijnde eerst. Stations die je al hebt toegevoegd worden niet getoond.",
+          "data": {
+            "station": "Station"
+          },
+          "data_description": {
+            "station": "Het meetstation dat wordt toegevoegd. Het wordt een eigen apparaat onder de invoer voor {country}."
+          }
+        }
+      },
+      "error": {
+        "country_unreachable": "Kan de gegevensbron van het land niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
+        "no_nearby_stations": "Er zijn in dat gebied geen stations gevonden die je nog niet hebt toegevoegd. Verplaats de speld of probeer een grotere straal.",
+        "nearest_station": "Er zijn in dat gebied geen stations die je nog niet hebt toegevoegd. Het dichtstbijzijnde is {nearest}, {distance} km van de speld. De kaart is daarheen verplaatst, dus kies Verzenden om daar te zoeken, of verplaats eerst de speld.",
+        "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander."
+      }
+    }
+  }
+}

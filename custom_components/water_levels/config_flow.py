@@ -63,9 +63,19 @@ from .country import (
     station_subentries,
 )
 from .country_flow import StationSubentryFlow, async_configured_ids, station_title
+from .country_map import async_serve_country_map
 from .migration import async_migrate_station_entries
 from .providers import provider_for
-from .search import location_schema, reaches, search_country, station_label, station_unique_id
+from .search import (
+    around,
+    location_schema,
+    nearest_placeholders,
+    reaches,
+    search_country,
+    search_country_or_nearest,
+    station_label,
+    station_unique_id,
+)
 
 _LOGGER = logging.getLogger(__name__)
 CONF_GROUP = "group"
@@ -167,6 +177,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                 }
             ),
+            description_placeholders={"country_map": await async_serve_country_map(self.hass)},
         )
 
     def _country_placeholders(self) -> dict[str, str]:
@@ -221,10 +232,12 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Pick a location and radius to search the country's stations."""
         errors: dict[str, str] = {}
+        placeholders = self._country_placeholders()
+        suggested: dict[str, Any] | None = None
         provider = COUNTRY_PROVIDERS[self._country](self.hass)
         if user_input is not None:
             try:
-                found = await search_country(
+                found, nearest = await search_country_or_nearest(
                     provider, user_input[CONF_LOCATION], self._async_configured_ids()
                 )
             except WaterlevelError as err:
@@ -235,8 +248,17 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     self._found = {item.ref: item for item in found}
                     return await self.async_step_country_stations()
                 errors["base"] = "no_nearby_stations"
-        return self._location_form(
-            "country_location", user_input, errors, self._country_placeholders()
+                if nearest:
+                    # Say how far off the search was, and move the map to the station
+                    errors["base"] = "nearest_station"
+                    placeholders |= nearest_placeholders(nearest)
+                    suggested = around(nearest)
+        # A country's search opens inside the country when the home location is outside it
+        return self.async_show_form(
+            step_id="country_location",
+            data_schema=location_schema(self.hass, user_input, type(provider), suggested),
+            errors=errors,
+            description_placeholders=placeholders,
         )
 
     async def async_step_country_stations(
@@ -339,7 +361,13 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return await self.async_step_anywhere_station()
             else:
                 errors["base"] = "no_nearby_stations"
-        return self._location_form("anywhere", user_input, errors)
+        # The map can't shade countries, so the step names the ones it can search
+        countries = sorted(cls.country_name for cls in COUNTRY_PROVIDERS.values())
+        placeholders = {
+            "countries": ", ".join(countries),
+            "country_map": await async_serve_country_map(self.hass),
+        }
+        return self._location_form("anywhere", user_input, errors, placeholders)
 
     async def _async_search_everywhere(self, location: dict[str, Any]) -> list[Found] | None:
         """The stations near a location in every country it can reach, closest first.

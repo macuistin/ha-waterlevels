@@ -73,6 +73,14 @@ class FranceProvider(CountryProvider):
     )
     licence = "Licence Ouverte 2.0"
     coordinator_class = FranceCoordinator
+    # Mainland France and Corsica, then the overseas departments
+    home_areas = (
+        (41.3, -5.3, 51.1, 9.7),
+        (14.3, -61.9, 16.6, -60.7),
+        (2.0, -54.7, 5.9, -51.5),
+        (-21.5, 55.1, -20.8, 55.9),
+        (-13.1, 44.9, -12.5, 45.4),
+    )
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(hass)

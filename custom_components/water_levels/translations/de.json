@@ -1,0 +1,478 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Station hinzufügen",
+        "description": "Finde Stationen auf der Karte, in welchem Land auch immer, oder wähle zuerst ein Land.",
+        "menu_options": {
+          "anywhere": "Stationen auf der Karte finden",
+          "country": "Land wählen"
+        }
+      },
+      "ireland": {
+        "title": "Station in Irland hinzufügen",
+        "description": "Wie möchtest du die Station finden? Irische Stationen stammen von waterlevel.ie (OPW).",
+        "menu_options": {
+          "country_location": "Stationen in der Nähe eines Orts finden",
+          "river": "Nach Fluss suchen",
+          "station_number": "Stationsnummer eingeben"
+        }
+      },
+      "river": {
+        "title": "Fluss wählen",
+        "description": "Wähle den Fluss oder das Einzugsgebiet, an dem der Pegel liegt.",
+        "data": {
+          "group": "Fluss"
+        },
+        "data_description": {
+          "group": "Der Fluss oder das Einzugsgebiet, an dem der Pegel liegt, wie auf waterlevel.ie aufgeführt."
+        }
+      },
+      "select_station": {
+        "title": "Station wählen",
+        "description": "Pegelstationen am {river_name}. Bereits hinzugefügte Stationen werden nicht angezeigt.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "Die Pegelstation, die hinzugefügt wird. Sie wird ein eigenes Gerät unter dem Eintrag ihres Landes."
+        }
+      },
+      "station_number": {
+        "title": "Stationsnummer eingeben",
+        "description": "Gib die Stationsnummer ein (zum Beispiel {example}) oder füge die Adresse der Stationsseite ein. Stationen kannst du unter {stations_url} nachschlagen.",
+        "data": {
+          "station": "Stationsnummer oder Adresse"
+        },
+        "data_description": {
+          "station": "Die Nummer, die auf der waterlevel.ie-Seite der Station steht, oder die Adresse der Seite."
+        }
+      },
+      "scotland": {
+        "title": "Schottland: das Tageslimit der SEPA",
+        "description": "Die SEPA begrenzt, wie viele Daten anonyme Nutzer pro Tag abrufen dürfen. Das Limit gilt für alles hinter deiner Internetadresse, und die SEPA sagt nicht, ob regelmäßige Abfragen erwünscht sind. Schottische Stationen werden daher alle 30 statt alle 15 Minuten aktualisiert, und jede hinzugefügte Station zählt zum Limit. Ist das Limit erreicht, behalten die Stationen ihre letzten Messwerte und kennzeichnen sie als veraltet, bis das Limit zurückgesetzt wird."
+      },
+      "anywhere": {
+        "title": "Stationen auf der Karte finden",
+        "description": "![Karte der Länder, die du durchsuchen kannst, dunkel und beschriftet]({country_map})\n\nWähle einen Ort und einen Suchradius. Alle Länder, die der Kreis berührt, werden gleichzeitig durchsucht, eine Grenze ist also kein Problem. Die Suche beginnt an deinem Heimatstandort.\n\n**Länder, die du durchsuchen kannst:** {countries}. Ein Kreis, der keines davon berührt, findet nichts.\n\nSchottische Stationen werden alle 30 statt alle 15 Minuten aktualisiert, weil die SEPA begrenzt, wie viele Daten anonyme Nutzer pro Tag abrufen dürfen.",
+        "data": {
+          "location": "Ort"
+        },
+        "data_description": {
+          "location": "Ziehe die Nadel oder ändere den Kreis, um ein anderes Gebiet zu durchsuchen."
+        }
+      },
+      "anywhere_station": {
+        "title": "Station wählen",
+        "description": "Pegelstationen in diesem Gebiet, die nächsten zuerst, jeweils mit ihrem Land. Bereits hinzugefügte Stationen werden nicht angezeigt. Eine Station kommt zum Eintrag ihres Landes, der angelegt wird, falls du noch keinen hast.",
+        "data": {
+          "station": "Station"
+        },
+        "data_description": {
+          "station": "Die Pegelstation, die hinzugefügt wird. Sie wird ein eigenes Gerät unter dem Eintrag ihres Landes."
+        }
+      },
+      "country": {
+        "title": "Land wählen",
+        "description": "![Karte der Länder, die du wählen kannst, dunkel und beschriftet]({country_map})\n\nJedes Land behält alle seine Stationen unter einem Eintrag, der eine gemeinsame Verbindung zur Datenquelle nutzt.",
+        "data": {
+          "country": "Land"
+        },
+        "data_description": {
+          "country": "Das Land, in dem die Station liegt."
+        }
+      },
+      "country_intro": {
+        "title": "{country}: zu den Daten",
+        "description": "Stationen in {country} stammen von {publisher}. {attribution} Lizenz: {licence}.\n\nWater Levels ist eine inoffizielle Community-Integration. Sie wird nicht von {publisher} hergestellt oder unterstützt. Die Messwerte dienen nur zur Information: Verlasse dich nicht auf sie für Hochwasserwarnungen oder Sicherheitsentscheidungen.\n\nAls Nächstes wählst du ein Gebiet und fügst eine oder mehrere Stationen hinzu. Sie liegen zusammen unter einem Eintrag für {country}."
+      },
+      "country_location": {
+        "title": "Stationen in {country} finden",
+        "description": "Wähle einen Ort und einen Suchradius, um Pegel in {country} zu suchen. Die Suche beginnt an deinem Heimatstandort oder innerhalb von {country}, wenn dein Zuhause woanders liegt.",
+        "data": {
+          "location": "Ort"
+        },
+        "data_description": {
+          "location": "Ziehe die Nadel oder ändere den Kreis, um ein anderes Gebiet zu durchsuchen."
+        }
+      },
+      "country_stations": {
+        "title": "Stationen in {country} wählen",
+        "description": "Pegel in diesem Gebiet, die nächsten zuerst. Bereits hinzugefügte Stationen werden nicht angezeigt. Jede Station wird ein eigenes Gerät unter dem Eintrag für {country}.",
+        "data": {
+          "stations": "Stationen"
+        },
+        "data_description": {
+          "stations": "Die Pegelstationen, die hinzugefügt werden. Du kannst später weitere über den Eintrag für {country} hinzufügen."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "waterlevel.ie ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+      "invalid_station": "Das sieht nicht wie eine Stationsnummer aus. Gib nur Ziffern ein oder füge die Adresse der Stationsseite ein.",
+      "station_not_found": "Für diese Station wurden keine Sensordaten gefunden. Prüfe, ob sie auf waterlevel.ie existiert.",
+      "no_stations": "An diesem Fluss wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast.",
+      "no_nearby_stations": "In diesem Gebiet wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast. Verschiebe die Markierung oder versuche einen größeren Radius.",
+      "nearest_station": "In diesem Gebiet gibt es keine Stationen, die du nicht schon hinzugefügt hast. Die nächste ist {nearest}, {distance} km von der Markierung entfernt. Die Karte wurde dorthin verschoben. Wähle Absenden, um dort zu suchen, oder verschiebe zuerst die Markierung.",
+      "anywhere_unreachable": "Der Dienst keines Landes ist für dieses Gebiet erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+      "country_unreachable": "Die Datenquelle des Landes ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+      "no_stations_selected": "Wähle mindestens eine Station.",
+      "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere."
+    },
+    "abort": {
+      "already_configured": "Diese Station ist bereits konfiguriert.",
+      "cannot_load_rivers": "Die Flussliste von waterlevel.ie konnte nicht geladen werden. Versuche es später erneut oder füge die Station stattdessen über ihre Nummer hinzu.",
+      "stations_added": "Die Stationen wurden dem bestehenden Eintrag für dieses Land hinzugefügt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Stationsoptionen",
+        "description": "Stationen in Irland, England, Deutschland und Polen werden etwa alle 15 Minuten aktualisiert, und ihre Herausgeber bitten darum, sie nicht häufiger abzufragen. Stationen in Schottland werden alle 30 Minuten aktualisiert, um innerhalb des Tageslimits der SEPA zu bleiben.",
+        "data": {
+          "scan_interval": "Aktualisierungsintervall",
+          "stale_hours": "Daten als veraltet markieren nach",
+          "alert_stage": "Hochwasseralarm einschalten ab",
+          "redetect_sensors": "Station auf neue Sensoren prüfen"
+        },
+        "data_description": {
+          "scan_interval": "Wie oft neue Daten aus der Quelle der Station gelesen werden. Das kürzeste zulässige Intervall beträgt 15 Minuten, für eine Station in Schottland 30 Minuten.",
+          "stale_hours": "Hat die Station so lange keinen Messwert gesendet, schaltet sich Daten veraltet ein. Die übrigen Entitäten zeigen weiter den letzten Messwert, mit dem Attribut stale.",
+          "alert_stage": "Die niedrigste Hochwasserstufe, die den Binärsensor Hochwasseralarm einschaltet.",
+          "redetect_sensors": "Prüft, welche Sensoren die Station jetzt hat, und fügt neue hinzu."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Die Datenquelle der Station ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+      "station_not_found": "Die Datenquelle der Station listet für diese Station keine Sensordaten mehr auf."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Wasserstand"
+      },
+      "backup_water_level": {
+        "name": "Ersatz-Wasserstand"
+      },
+      "water_level_od": {
+        "name": "Wasserstand über Ordnance Datum"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "battery_voltage": {
+        "name": "Batteriespannung"
+      },
+      "signal_strength": {
+        "name": "Signalstärke"
+      },
+      "daily_mean_water_level": {
+        "name": "Mittlerer Tageswasserstand"
+      },
+      "daily_min_water_level": {
+        "name": "Minimaler Tageswasserstand"
+      },
+      "daily_max_water_level": {
+        "name": "Maximaler Tageswasserstand"
+      },
+      "water_level_trend": {
+        "name": "Wasserstandstrend"
+      },
+      "discharge": {
+        "name": "Abfluss"
+      },
+      "water_temperature": {
+        "name": "Wassertemperatur"
+      },
+      "air_temperature": {
+        "name": "Lufttemperatur"
+      },
+      "oxygen": {
+        "name": "Sauerstoff"
+      },
+      "ph": {
+        "name": "pH-Wert"
+      },
+      "water_speed": {
+        "name": "Fließgeschwindigkeit"
+      },
+      "clearance_height": {
+        "name": "Durchfahrtshöhe"
+      },
+      "ice_cover": {
+        "name": "Eisbedeckung"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Bedeckung mit untergetauchten Pflanzen"
+      },
+      "floating_vegetation_cover": {
+        "name": "Bedeckung mit schwimmenden Pflanzen"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Bedeckung mit Röhricht"
+      },
+      "downstream_water_level": {
+        "name": "Unterwasserstand"
+      },
+      "groundwater_level": {
+        "name": "Grundwasserstand"
+      },
+      "conductivity": {
+        "name": "Leitfähigkeit"
+      },
+      "turbidity": {
+        "name": "Trübung"
+      },
+      "wind_speed": {
+        "name": "Windgeschwindigkeit"
+      },
+      "wind_bearing": {
+        "name": "Windrichtung"
+      },
+      "humidity": {
+        "name": "Luftfeuchtigkeit"
+      },
+      "rainfall": {
+        "name": "Niederschlag"
+      },
+      "visibility": {
+        "name": "Sichtweite"
+      },
+      "stored_volume": {
+        "name": "Speicherinhalt"
+      },
+      "significant_wave_height": {
+        "name": "Signifikante Wellenhöhe"
+      },
+      "max_wave_height": {
+        "name": "Maximale Wellenhöhe"
+      },
+      "wave_period": {
+        "name": "Wellenperiode"
+      },
+      "backup_temperature": {
+        "name": "Ersatz-Temperatur"
+      },
+      "backup_battery_voltage": {
+        "name": "Ersatz-Batteriespannung"
+      },
+      "salinity": {
+        "name": "Salzgehalt"
+      },
+      "flow_percentile": {
+        "name": "Abfluss-Perzentil"
+      },
+      "flood_stage": {
+        "name": "Hochwasserstufe",
+        "state": {
+          "normal": "Normal",
+          "watch": "Beobachtung",
+          "alert": "Alarm",
+          "serious": "Ernst"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Beobachtungspegel"
+          },
+          "alert_level_m": {
+            "name": "Alarmpegel"
+          },
+          "serious_level_m": {
+            "name": "Ernstpegel"
+          },
+          "typical_level_m": {
+            "name": "Typischer Pegel"
+          },
+          "record_daily_mean_m": {
+            "name": "Rekord-Tagesmittel"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Letzter Messwert"
+      },
+      "data_age": {
+        "name": "Alter der Daten"
+      },
+      "station_info": {
+        "name": "Stationsinformationen",
+        "state": {
+          "alarm_levels": "Alarmwerte",
+          "history": "Stationsgeschichte",
+          "fallback": "Ersatzwerte",
+          "stage_scale": "Stufenskala",
+          "flood_stages": "Hochwasserstufen",
+          "gauge_marks": "Pegelmarken",
+          "flood_degrees": "Hochwassergrade"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Pegel, der 1 % der Zeit überschritten wird"
+          },
+          "median_annual_maximum_m": {
+            "name": "Mittleres jährliches Maximum"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Höchstes jährliches Maximum"
+          },
+          "default_watch_level_m": {
+            "name": "Standard-Beobachtungspegel"
+          },
+          "default_alert_level_m": {
+            "name": "Standard-Alarmpegel"
+          },
+          "default_serious_level_m": {
+            "name": "Standard-Ernstpegel"
+          },
+          "action_stage_m": {
+            "name": "Aktionsstufe"
+          },
+          "minor_stage_m": {
+            "name": "Geringe Hochwasserstufe"
+          },
+          "moderate_stage_m": {
+            "name": "Mittlere Hochwasserstufe"
+          },
+          "major_stage_m": {
+            "name": "Große Hochwasserstufe"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Pegel Hochwassergrad 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Pegel Hochwassergrad 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Pegel Hochwassergrad 3"
+          },
+          "warning_level_m": {
+            "name": "Warnwert"
+          },
+          "alarm_level_m": {
+            "name": "Alarmwert"
+          },
+          "mean_high_water_level_m": {
+            "name": "Mittlerer Hochwasserstand"
+          },
+          "mark_i_level_m": {
+            "name": "Pegel Marke I"
+          },
+          "mark_ii_level_m": {
+            "name": "Pegel Marke II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Höchster schiffbarer Pegel"
+          },
+          "highest_recorded_level_m": {
+            "name": "Höchster gemessener Pegel"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Hochwasseralarm"
+      },
+      "data_stale": {
+        "name": "Daten veraltet",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Letzter Messwert"
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Beobachtungspegel",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Vorgeschlagener Wert"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Alarmpegel",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Vorgeschlagener Wert"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Ernstpegel",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Vorgeschlagener Wert"
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Beobachtung",
+        "alert": "Alarm",
+        "serious": "Ernst"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} meldet nichts mehr",
+      "description": "Die Station {station} hat seit {days} Tagen keinen Messwert gesendet und wurde daher wahrscheinlich stillgelegt oder verlegt. Ihre Sensoren zeigen weiter den letzten gesendeten Messwert. Ist die Station endgültig weg, entferne sie in den Einstellungen unter Geräte & Dienste aus Water Levels. Dieser Hinweis verschwindet von selbst, wenn die Station wieder meldet."
+    },
+    "migration_failed": {
+      "title": "{station} konnte nicht unter sein Land verschoben werden",
+      "description": "Water Levels hält die Stationen jedes Landes jetzt unter einem Eintrag. Die Station {station} konnte nicht automatisch verschoben werden und funktioniert daher weiter als eigener Eintrag. Um sie zu verschieben, entferne sie in den Einstellungen unter Geräte & Dienste und füge sie erneut hinzu. Die Home-Assistant-Protokolle nennen den Grund."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Für die Station {station} konnten keine aktuellen Daten aus ihrer Datenquelle gelesen werden: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels hat keine Quelle für das Land {country}. Installiere die Integration neu oder aktualisiere sie."
+    }
+  },
+  "config_subentries": {
+    "station": {
+      "initiate_flow": {
+        "user": "Station hinzufügen"
+      },
+      "entry_type": "Station",
+      "step": {
+        "user": {
+          "title": "Stationen in {country} finden",
+          "description": "Wähle einen Ort und einen Suchradius, um Pegel in {country} zu suchen. Die Suche beginnt an deinem Heimatstandort oder innerhalb von {country}, wenn dein Zuhause woanders liegt.",
+          "data": {
+            "location": "Ort"
+          },
+          "data_description": {
+            "location": "Ziehe die Nadel oder ändere den Kreis, um ein anderes Gebiet zu durchsuchen."
+          }
+        },
+        "station": {
+          "title": "Station in {country} wählen",
+          "description": "Pegel in diesem Gebiet, die nächsten zuerst. Bereits hinzugefügte Stationen werden nicht angezeigt.",
+          "data": {
+            "station": "Station"
+          },
+          "data_description": {
+            "station": "Die Pegelstation, die hinzugefügt wird. Sie wird ein eigenes Gerät unter dem Eintrag für {country}."
+          }
+        }
+      },
+      "error": {
+        "country_unreachable": "Die Datenquelle des Landes ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+        "no_nearby_stations": "In diesem Gebiet wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast. Verschiebe die Markierung oder versuche einen größeren Radius.",
+        "nearest_station": "In diesem Gebiet gibt es keine Stationen, die du nicht schon hinzugefügt hast. Die nächste ist {nearest}, {distance} km von der Markierung entfernt. Die Karte wurde dorthin verschoben. Wähle Absenden, um dort zu suchen, oder verschiebe zuerst die Markierung.",
+        "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere."
+      }
+    }
+  }
+}

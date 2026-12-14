@@ -167,6 +167,8 @@ class CanadaProvider(CountryProvider):
     attribution = "Data Source: Environment and Climate Change Canada."
     licence = "ECCC Data Services End-use Licence"
     bounds = (41.6, -141.1, 83.2, -52.5)
+    # The middle of Canada's box is in the far north, where gauges are sparse
+    search_start = (49.9, -97.1)
     coordinator_class = EcccCoordinator
 
     def __init__(self, hass: HomeAssistant) -> None:

@@ -25,7 +25,7 @@ and don't claim a rule the code doesn't meet.
 | `api.py` | `WaterlevelApi` and pure `parse_*` functions: every request to waterlevel.ie and all parsing |
 | `ea_api.py` | `EnvironmentAgencyApi` and its pure `parse_*` functions: every request to the Environment Agency API and its parsing |
 | `country.py` | Country entries: `CountryProvider` (the shared client of one country and its station coordinators), `CountryRuntime`, `COUNTRY_PROVIDERS`, `station_coordinators(entry)` and the country device. A country is one entry with each station as a `station` subentry |
-| `search.py`, `country_flow.py` | The map search every country shares (`search_country`, `found_nearby`, the location form, labels) and a country entry's **Add station** subentry flow. A country supplies only `CountryProvider.async_search` and `async_subentry_data` |
+| `search.py`, `country_flow.py` | The map search every country shares (`search_country`, `found_nearby`, the location form, labels) and a country entry's **Add station** subentry flow. A country supplies only `CountryProvider.async_search` and `async_subentry_data`. A country's search opens inside the country when home is outside it (`home_areas`, `search_start`), and an empty search names the nearest station (`search_country_or_nearest`, `nearest_reach`) |
 | `hubeau_api.py`, `hubeau_coordinator.py` | France: `HubeauApi` and `FranceProvider`/`FranceCoordinator` (one request for every station of the entry, through `SharedFetch`) |
 | `usgs_api.py`, `usgs_coordinator.py` | USA: `UsgsApi` (USGS OGC API readings, NOAA NWPS flood stages) and `UsaProvider`/`UsaCoordinator`; the first three NOAA stages a gauge defines become Watch, Alert and Serious |
 | `chmi_api.py`, `chmi_coordinator.py` | Czechia: `ChmiApi` (one file per station, metadata with flood degrees) and `CzechiaProvider`/`CzechiaCoordinator`; stations read every 30 minutes at most |
@@ -40,6 +40,7 @@ and don't claim a rule the code doesn't meet.
 | `config_flow.py` | Menu: find stations on the map (every country the circle reaches) or choose a country. Every country adds stations through the same country steps; Ireland adds browse by river and enter a station number, and Scotland a step on SEPA's daily limit. The options flow is per country |
 | `first_countries.py` | Ireland, England and Scotland as `CountryProvider`s around their unchanged coordinators and clients |
 | `migration.py` | Moves a station that is still its own entry (every station before country entries) under its country's entry, keeping devices, entities and ids. Runs in `async_setup` and when a flow starts. A station that can't be moved keeps working as a station entry, with the `migration_failed` repair issue |
+| `country_map.py`, `static/countries.svg` | The overview picture of the countries covered, served by Home Assistant and shown above the map and the country list in the add flow. After adding a country, give it a label position in `scripts/draw_country_map.py` and run the script [`test_every_country_is_in_the_overview_picture`] |
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
 | `sensor.py` | `SENSOR_DESCRIPTIONS`, keyed by OPW sensor code or summary key |
 | `binary_sensor.py`, `number.py` | Flood Alert and the three threshold numbers |
@@ -170,7 +171,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   `translation_key` that has a message under `exceptions` in `strings.json`
   [`test_raised_exceptions_are_translated`].
 - `translations/en.json` is a byte copy of `strings.json`, and every other translation
-  (`ga.json`) has the same keys and placeholders [`tests/test_metadata.py`]. A new string
+  (`ga.json`, `cy.json`, `de.json`, `es.json`, `fr.json`, `it.json`, `nl.json`, `pl.json`, `cs.json`, `sv.json`) has the same keys and placeholders [`tests/test_metadata.py`]. A new string
   goes into every translation in the same PR; mark a machine-drafted one for review by a
   fluent speaker.
 - One device per station. A country entry also has one device for the country, and its

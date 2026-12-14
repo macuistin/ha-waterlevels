@@ -45,6 +45,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 - Sensors poll every 15 minutes (matching the gauge update frequency), reading one shared OPW latest-readings file for all your stations to keep requests to waterlevel.ie low
 - Add as many stations as you like — each becomes its own device
 - No YAML configuration required
+- Setup and entity names in English, Irish, Welsh, German, Polish, French, Spanish, Italian, Dutch, Czech and Swedish (all but English are machine-drafted and need review by a fluent speaker)
 
 ---
 
@@ -287,8 +288,8 @@ After installation and restart:
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Water Levels**
 3. Choose how to find stations:
-   - **Find stations on the map**: starts at your home location; drag the pin or change the radius. Every country the circle reaches is searched together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
-   - **Choose a country**: pick the country and read who publishes its data and under what licence. Then use the same pin and radius and tick one or more stations
+   - **Find stations on the map**: starts at your home location; drag the pin or change the radius. The step shows a picture of the countries it can search, dark and named, and lists them in words. Every country the circle reaches is searched together, so a search near a border finds stations on both sides. The list is closest first and each station shows its country
+   - **Choose a country**: pick the country and read who publishes its data and under what licence. Then use the same pin and radius and tick one or more stations. The map opens at your home location, or inside the country when your home is somewhere else. If the search finds nothing, the message names the nearest station and its distance, and the map moves there so you can search around it
      - **Ireland** also offers **Browse by river** (pick a river, then a station on it) and **Enter a station number**: type the number (e.g. `14029`) or paste the station's page address from waterlevel.ie (e.g. `https://waterlevel.ie/0000014029/`)
      - **Scotland** first explains SEPA's daily limit
 4. The integration detects available sensors and creates a device for each station
@@ -300,7 +301,7 @@ Stations added before country entries, when each was an entry of its own, move u
 | Setup field | What to enter |
 |---|---|
 | Country | The country to look in. Each keeps all its stations under one entry |
-| Location | The area to search for stations. Starts at your home location with a 15 km radius |
+| Location | The area to search for stations. Starts at your home location with a 15 km radius. A country's search starts inside the country, with a 50 km radius, when your home is outside it |
 | River | The river or catchment the gauge is on, as waterlevel.ie lists it |
 | Station | A gauge on that river, or one found on the map. Stations you've already added are left out |
 | Stations | One or more gauges in that area, for the country you chose. Stations you've already added are left out |
