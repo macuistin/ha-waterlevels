@@ -87,7 +87,7 @@ async def test_station_details_and_alarm_levels_are_shown(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     _mock_info(aioclient_mock)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     coordinator = station_coordinator(entry)
@@ -119,7 +119,7 @@ async def test_levels_are_left_out_without_a_datum_offset(
     aioclient_mock.get(ALARM_URL, json=ALARM)
     _mock_station(aioclient_mock)  # no Hydro-Data readings to line the datums up with
     aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -134,7 +134,7 @@ async def test_station_without_details(
 ) -> None:
     _mock_station(aioclient_mock)
     aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -148,7 +148,7 @@ async def test_details_unreachable_are_retried_next_setup(
     aioclient_mock.get(INDEX_URL, status=500)
     _mock_station(aioclient_mock)
     aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -173,7 +173,7 @@ async def test_alarm_levels_set_the_default_thresholds(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     _mock_info(aioclient_mock)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -194,7 +194,7 @@ async def test_a_threshold_the_user_set_beats_the_alarm_levels(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     _mock_info(aioclient_mock)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     coordinator = station_coordinator(entry)
@@ -211,14 +211,15 @@ async def test_fallback_is_reported_without_alarm_levels(
 ) -> None:
     _mock_station(aioclient_mock)
     aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
     info = hass.states.get("sensor.graiguenamanagh_station_information")
     assert info.state == "fallback"
-    assert info.attributes["default_watch_level_m"] == 1.5
-    assert info.attributes["default_alert_level_m"] == 2.5
-    assert info.attributes["default_serious_level_m"] == 3.5
+    assert info.attributes["default_watch_level_m"] is None
     assert "median_annual_maximum_m" not in info.attributes
     assert station_coordinator(entry).default_thresholds()[1] == "fallback"
+    # No levels of its own, so the stage is unknown rather than a Barrow guess
+    assert hass.states.get("number.graiguenamanagh_watch_level").state == "unknown"
+    assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "unknown"

@@ -118,7 +118,7 @@ async def test_new_station_uses_suggested_thresholds(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     _mock_history(aioclient_mock)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     coordinator = station_coordinator(entry)
@@ -148,7 +148,7 @@ async def test_user_thresholds_are_kept(
 ) -> None:
     mock_restore_cache_with_extra_data(hass, [WATCH_RESTORE])
     _mock_history(aioclient_mock)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -159,18 +159,18 @@ async def test_user_thresholds_are_kept(
     assert hass.states.get("number.graiguenamanagh_alert_level").state == "1.98"
 
 
-async def test_station_without_history_keeps_defaults(
+async def test_station_without_history_has_no_thresholds(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     _mock_station(aioclient_mock)
     aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
     assert station(entry).data["suggested_thresholds"] == {}
     watch = hass.states.get("number.graiguenamanagh_watch_level")
-    assert watch.state == "1.5"
+    assert watch.state == "unknown"
     assert "suggested_value" not in watch.attributes
     assert "typical_level_m" not in hass.states.get("sensor.graiguenamanagh_flood_stage").attributes
 
@@ -181,13 +181,13 @@ async def test_history_unreachable_is_retried_next_setup(
     aioclient_mock.get(YEAR_URL, status=500)
     _mock_station(aioclient_mock)
     aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
     # Nothing stored, so the next setup looks again
     assert "suggested_thresholds" not in station(entry).data
-    assert hass.states.get("number.graiguenamanagh_watch_level").state == "1.5"
+    assert hass.states.get("number.graiguenamanagh_watch_level").state == "unknown"
 
 
 async def test_station_without_water_level_skips_history(
@@ -196,7 +196,7 @@ async def test_station_without_water_level_skips_history(
     aioclient_mock.get("https://waterlevel.ie/data/day/14029_0002.csv", text="")
     aioclient_mock.get(INDEX_URL, status=404)
     aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = _entry(hass, sensors=["0002"])
+    entry = _entry(hass, sensors=["0002"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -207,7 +207,7 @@ async def test_station_without_water_level_skips_history(
 async def test_alert_stage_option(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
     _mock_station(aioclient_mock)
     aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = _entry(hass, sensors=["0001"])
+    entry = _entry(hass, sensors=["0001"], levels=False)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 

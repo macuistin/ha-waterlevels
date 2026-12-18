@@ -361,13 +361,15 @@ class WaterlevelCoordinator(StationCoordinator):
         """The thresholds used until the user sets their own, and where they come from.
 
         The source is "alarm_levels" (the station's OPW alarm levels), "history"
-        (percentiles of its daily record) or "fallback" (the fixed Barrow values).
+        (percentiles of its daily record) or "fallback" (none: a station with neither
+        has no levels of its own, so Flood Stage is unknown until you set them).
         """
         if alarm := alarm_thresholds((self.station_info or {}).get("levels", {})):
             return dict(alarm), "alarm_levels"
         if self.suggested and all(key in self.suggested for key in THRESHOLD_ENTITIES):
             return {key: self.suggested[key] for key in THRESHOLD_ENTITIES}, "history"
-        return super().default_thresholds()
+        # The fixed Barrow values mean nothing at another gauge (a tidal pier, say)
+        return {key: None for key in THRESHOLD_ENTITIES}, "fallback"
 
     async def async_load_suggested_thresholds(self) -> None:
         """Look up thresholds from the station's OPW Hydro-Data history, once.

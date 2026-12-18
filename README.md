@@ -110,7 +110,7 @@ Each station has three adjustable threshold entities that control when the flood
 | Alert Level | Exceeded on 1% of days | 2.50 m | Significant rise — prepare |
 | Serious Level | Exceeded on 0.1% of days | 3.50 m | Major flooding in progress |
 
-Every gauge measures from its own datum, so one set of defaults can't fit every station. When you add a station, the integration reads its full daily record from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/) once, lines it up with the live readings, and suggests thresholds in the same units as Water Level. Each threshold entity shows its `suggested_value` attribute, and Flood Stage shows the station's `typical_level_m` (median daily mean) and `record_daily_mean_m`. Stations with less than a year of Hydro-Data history, or whose history can't be lined up with the live readings, keep the fallback defaults, which come from OPW flood relief scheme data for the River Barrow.
+Every gauge measures from its own datum, so one set of defaults can't fit every station. When you add a station, the integration reads its full daily record from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/) once, lines it up with the live readings, and suggests thresholds in the same units as Water Level. Each threshold entity shows its `suggested_value` attribute, and Flood Stage shows the station's `typical_level_m` (median daily mean) and `record_daily_mean_m`. Stations with less than a year of Hydro-Data history, or whose history can't be lined up with the live readings, have no thresholds, so Flood Stage is unknown until you set your own.
 
 Why 5%, 1% and 0.1%: on a typical record that means Watch is reached on about 18 days a year, which is often enough to notice a wet spell without crying wolf; Alert on about 4 days a year, the river's highest flows of most years; and Serious roughly once every three years, which most records show only in genuine floods. These are statistics, not OPW flood warnings, and they come from daily means, so short peaks run higher than the record suggests. Check them against what you know of the river.
 
@@ -146,7 +146,7 @@ You shouldn't have to research your river's flood levels. OPW publishes alarm le
 | Alert | The median of the station's yearly highest levels, a typical big flood |
 | Serious | The highest yearly maximum on record |
 
-OPW does not publish levels named alert or warning, so this mapping is the integration's own choice. At Graiguenamanagh on the Barrow it gives about 1.40, 1.47 and 2.52 m, where OPW's notes put bankfull at 1.4 m and the record flow at 2.52 m. A threshold you set yourself always wins. A station needs all three alarm levels to use them; otherwise it uses the suggestions from its daily record (see Number Entities), and failing that the fallback values. The **Station Information** diagnostic sensor shows which: its state is `alarm_levels`, `history` or `fallback`, and its attributes hold the station details, the alarm levels and the `default_watch_level_m`, `default_alert_level_m` and `default_serious_level_m`. Existing stations keep the thresholds they already have. These are statistics, not flood warnings.
+OPW does not publish levels named alert or warning, so this mapping is the integration's own choice. At Graiguenamanagh on the Barrow it gives about 1.40, 1.47 and 2.52 m, where OPW's notes put bankfull at 1.4 m and the record flow at 2.52 m. A threshold you set yourself always wins. A station needs all three alarm levels to use them; otherwise it uses the suggestions from its daily record (see Number Entities), and failing that none (Flood Stage is unknown until you set your own). The **Station Information** diagnostic sensor shows which: its state is `alarm_levels`, `history` or `fallback`, and its attributes hold the station details, the alarm levels and the `default_watch_level_m`, `default_alert_level_m` and `default_serious_level_m`. Existing stations keep the thresholds they already have. These are statistics, not flood warnings.
 
 ### Map Support
 
@@ -177,7 +177,7 @@ Every station is a device of type River gauge station (manufacturer: its source)
 
 - **Stations:** any gauge published on [waterlevel.ie](https://waterlevel.ie/hydro-data/), the OPW's network. Gauges run by other bodies (for example the EPA) are included only where waterlevel.ie publishes them. Most have a water level. Many also report temperature, battery and signal, and a few have a back-up logger or a salinity probe.
 - **Updates:** every 15 minutes, from one OPW latest-readings file shared by all your stations. Each station also reads its last 7 days of level for `week_min`, `week_max` and the trend, and uses the newer reading. Daily mean, min and max come from a summary file that waterlevel.ie updates daily, so they describe yesterday. Discharge and Flow Percentile come from OPW Hydro-Data. Coordinates and the station's history, used to suggest thresholds, are read once when you add it.
-- **Thresholds:** OPW's alarm levels, else suggestions from the station's daily record, else fallback values.
+- **Thresholds:** OPW's alarm levels, else suggestions from the station's daily record, else none, and Flood Stage is unknown until you set your own.
 - **Limits:** each station downloads its own week of readings every 15 minutes. The river and station lists are read from waterlevel.ie's web pages, so browsing by river can fail if the site changes, but adding by station number still works. A few sensors on one or two stations (rainfall intensity, total dissolved solids, a second temperature, retired probes) are left out because waterlevel.ie doesn't publish their units.
 
 ### England
@@ -248,7 +248,7 @@ Every station is a device of type River gauge station (manufacturer: its source)
 Some stations measure the sea, not a river: Irish stations named as ports, piers, quays or docks, such as Youghal Quay or Limerick Dock, and English gauges that report a tidal level. They work like any other station, but the level rises and falls with the tide twice a day.
 
 - Water Level Trend shows the tide turning, not a river rising or falling.
-- Flood thresholds on a tidal station describe the sea, not a river. Irish tidal stations usually have OPW alarm levels and a long daily record, so their thresholds start from those, not from the fixed fallback, and England's start from the station's stage scale. They are statistics, not tide or surge warnings: check them, and set your own for the height at which you want to be told.
+- Flood thresholds on a tidal station describe the sea, not a river. Irish tidal stations usually have OPW alarm levels and a long daily record, so their thresholds start from those, not from fixed values, and England's start from the station's stage scale. They are statistics, not tide or surge warnings: check them, and set your own for the height at which you want to be told.
 - A station that reports a Water Level OD gives the level above Ordnance Datum, which is a fixed reference you can compare between stations.
 
 ---
