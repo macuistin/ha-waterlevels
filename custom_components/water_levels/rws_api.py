@@ -87,8 +87,8 @@ def parse_latest(payload: object) -> dict[str, dict[str, Any]]:
         meta = item.get("AquoMetadata") if isinstance(item, dict) else None
         if not isinstance(meta, dict):
             continue
-        quantity = (meta.get("Grootheid") or {}).get("Code")
-        factor = UNITS.get(quantity, {}).get((meta.get("Eenheid") or {}).get("Code"))
+        quantity = str((meta.get("Grootheid") or {}).get("Code") or "")
+        factor = UNITS.get(quantity, {}).get(str((meta.get("Eenheid") or {}).get("Code") or ""))
         measurements = item.get("MetingenLijst")
         if factor is None or not isinstance(measurements, list) or not measurements:
             continue
