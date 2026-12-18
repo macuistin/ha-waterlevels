@@ -21,6 +21,7 @@ from .country import (
     CountryRuntime,
     async_register_country_device,
     is_country_entry,
+    make_provider,
     station_coordinators,
     station_subentries,
 )
@@ -97,7 +98,7 @@ async def _async_setup_country(hass: HomeAssistant, entry: CountryConfigEntry) -
             translation_key="unknown_country",
             translation_placeholders={"country": source},
         )
-    provider = COUNTRY_PROVIDERS[source](hass)
+    provider = make_provider(hass, source, entry.data)
     runtime = CountryRuntime(provider)
     for subentry in station_subentries(entry):
         runtime.coordinators[subentry.subentry_id] = provider.create_coordinator(

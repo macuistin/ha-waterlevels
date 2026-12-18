@@ -1,12 +1,15 @@
 """Diagnostics for Water Levels.
 
-Everything here is public data about a gauge station, so nothing is redacted.
+Everything here is public data about a gauge station, except a country's API key, which is
+redacted.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components.diagnostics import async_redact_data
+from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
 
 from .const import THRESHOLD_ENTITIES
@@ -21,7 +24,7 @@ async def async_get_config_entry_diagnostics(
     entry_info = {
         "title": entry.title,
         "version": entry.version,
-        "data": dict(entry.data),
+        "data": async_redact_data(entry.data, {CONF_API_KEY}),
         "options": dict(entry.options),
     }
     runtime = entry.runtime_data

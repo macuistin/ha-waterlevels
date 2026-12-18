@@ -41,14 +41,12 @@ rules:
   integration-owner: done      # @macuistin
   log-when-unavailable: done   # the coordinator logs the outage once and the recovery once; per-sensor failures log at debug
   parallel-updates: done       # PARALLEL_UPDATES = 0 on every platform
-  reauthentication-flow:
-    status: exempt
-    comment: waterlevel.ie needs no account
+  reauthentication-flow: done  # config_flow.py async_step_reauth; Norway's key. waterlevel.ie and the other countries need no account
   test-coverage: done          # 97% with branches; CI fails below 95% (fail_under in pyproject.toml)
 
   # ── Gold ────────────────────────────────────────────────────────────────────
   devices: done                # one device per station; a country's stations sit under its device
-  diagnostics: done            # diagnostics.py; all of it is public station data
+  diagnostics: done            # diagnostics.py; public station data, with a country's API key redacted
   discovery:
     status: exempt
     comment: A cloud service; there is nothing on the network to discover

@@ -43,6 +43,10 @@ class WaterlevelError(Exception):
     """waterlevel.ie could not be reached or returned something unusable."""
 
 
+class WaterlevelAuthError(WaterlevelError):
+    """A source refused the request because its API key is missing, wrong or revoked."""
+
+
 class StationNotFound(WaterlevelError):
     """No sensor data exists for the requested station."""
 

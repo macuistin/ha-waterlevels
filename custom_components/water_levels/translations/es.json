@@ -105,6 +105,26 @@
         "data_description": {
           "stations": "Las estaciones de aforo que se añadirán. Puedes añadir más después desde la entrada de {country}."
         }
+      },
+      "country_credentials": {
+        "title": "{country}: clave de API",
+        "description": "{publisher} comparte estos datos solo con usuarios que tienen su propia clave de API gratuita. Crea una en {key_url} y pégala aquí. Home Assistant la guarda y la envía únicamente a {publisher}.",
+        "data": {
+          "api_key": "Clave de API"
+        },
+        "data_description": {
+          "api_key": "La clave de tu cuenta con el editor de los datos."
+        }
+      },
+      "reauth_confirm": {
+        "title": "{country}: nueva clave de API",
+        "description": "La fuente de datos ya no acepta la clave de API de {country}. Crea o copia una clave en {key_url} e introdúcela aquí.",
+        "data": {
+          "api_key": "Clave de API"
+        },
+        "data_description": {
+          "api_key": "La clave de tu cuenta con el editor de los datos."
+        }
       }
     },
     "error": {
@@ -117,12 +137,14 @@
       "anywhere_unreachable": "No se pudo conectar con el servicio de ningún país para esa zona. Comprueba tu conexión a internet e inténtalo de nuevo.",
       "country_unreachable": "No se pudo conectar con la fuente de datos del país. Comprueba tu conexión a internet e inténtalo de nuevo.",
       "no_stations_selected": "Elige al menos una estación.",
-      "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra."
+      "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra.",
+      "invalid_auth": "La fuente de datos no aceptó esa clave de API. Comprueba que la has copiado entera."
     },
     "abort": {
       "already_configured": "Esta estación ya está configurada.",
       "cannot_load_rivers": "No se pudo cargar la lista de ríos de waterlevel.ie. Inténtalo más tarde o añade la estación por su número.",
-      "stations_added": "Las estaciones se añadieron a la entrada existente de ese país."
+      "stations_added": "Las estaciones se añadieron a la entrada existente de ese país.",
+      "reauth_successful": "La nueva clave de API funciona. Las estaciones se actualizarán de nuevo en breve."
     }
   },
   "options": {
@@ -437,6 +459,9 @@
     },
     "unknown_country": {
       "message": "Water Levels no tiene fuente para el país {country}. Reinstala o actualiza la integración."
+    },
+    "auth_failed": {
+      "message": "La fuente de datos de {country} no aceptó la clave de API. Introduce una nueva para continuar."
     }
   },
   "config_subentries": {

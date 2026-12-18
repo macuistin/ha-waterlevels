@@ -11,7 +11,7 @@ from typing import Any
 
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult, ConfigSubentry, ConfigSubentryData
-from homeassistant.const import CONF_LOCATION
+from homeassistant.const import CONF_API_KEY, CONF_LOCATION
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -34,7 +34,7 @@ try:
 except ImportError:  # pragma: no cover - Home Assistant before 2026.10
     import voluptuous as vol  # type: ignore[no-redef]
 
-from .api import StationNotFound, WaterlevelApi, WaterlevelError
+from .api import StationNotFound, WaterlevelApi, WaterlevelAuthError, WaterlevelError
 from .const import (
     CONF_ALERT_STAGE,
     CONF_AVAILABLE_SENSORS,
@@ -56,9 +56,11 @@ from .const import (
 from .coordinator import StationCoordinator
 from .country import (
     COUNTRY_PROVIDERS,
+    CountryProvider,
     Found,
     country_device_key,
     is_country_entry,
+    make_provider,
     station_subentries,
 )
 from .country_flow import StationSubentryFlow, async_configured_ids, station_title
@@ -127,8 +129,9 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._selected_group: str | None = None
         self._stations: dict[str, str] = {}
         self._found: dict[str, Found] = {}
-        # The country being searched, by source
+        # The country being searched, by source, and the API key typed for it if it needs one
         self._country: str = ""
+        self._api_key: str = ""
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Start at the map, which needs no country, or pick a country first."""
@@ -179,6 +182,17 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders={"country_map": await async_serve_country_map(self.hass)},
         )
 
+    def _existing_country_entry(self, source: str) -> config_entries.ConfigEntry | None:
+        return self.hass.config_entries.async_entry_for_domain_unique_id(
+            DOMAIN, country_device_key(source)
+        )
+
+    def _provider(self, source: str) -> CountryProvider:
+        """A country's provider, with the key its entry holds or the one just typed."""
+        existing = self._existing_country_entry(source)
+        data = existing.data if existing else {CONF_API_KEY: self._api_key}
+        return make_provider(self.hass, source, data)
+
     def _country_placeholders(self) -> dict[str, str]:
         provider = COUNTRY_PROVIDERS[self._country]
         return {
@@ -200,11 +214,86 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return await self.async_step_ireland()
             if self._country == SOURCE_SEPA:
                 return await self.async_step_scotland()
+            provider = COUNTRY_PROVIDERS[self._country]
+            # A country that is already set up keeps its key, so it isn't asked for again
+            if provider.needs_api_key and self._existing_country_entry(self._country) is None:
+                return await self.async_step_country_credentials()
             return await self.async_step_country_location()
         return self.async_show_form(
             step_id="country_intro",
             data_schema=vol.Schema({}),
             description_placeholders=self._country_placeholders(),
+        )
+
+    async def async_step_country_credentials(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the country's API key and test it before going on."""
+        errors: dict[str, str] = {}
+        provider = COUNTRY_PROVIDERS[self._country]
+        if user_input is not None:
+            self._api_key = user_input[CONF_API_KEY].strip()
+            error = await self._async_key_error(self._provider(self._country))
+            if error is None:
+                return await self.async_step_country_location()
+            errors["base"] = error
+        return self.async_show_form(
+            step_id="country_credentials",
+            data_schema=self._key_schema(),
+            errors=errors,
+            description_placeholders=self._country_placeholders()
+            | {"key_url": provider.api_key_url},
+        )
+
+    @staticmethod
+    def _key_schema() -> vol.Schema:
+        return vol.Schema(
+            {
+                vol.Required(CONF_API_KEY): TextSelector(
+                    TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                )
+            }
+        )
+
+    @staticmethod
+    async def _async_key_error(provider: CountryProvider) -> str | None:
+        """The error key for a key the source refuses or can't check, None if it works."""
+        try:
+            await provider.async_check_key()
+        except WaterlevelAuthError:
+            return "invalid_auth"
+        except WaterlevelError as err:
+            _LOGGER.warning("Failed to check the %s key: %s", provider.country_name, err)
+            return "country_unreachable"
+        return None
+
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
+        """The source refused the stored key, so ask for a new one."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for a new API key and test it, then reload the country with it."""
+        errors: dict[str, str] = {}
+        entry = self._get_reauth_entry()
+        provider = make_provider(self.hass, entry.data[CONF_SOURCE])
+        if user_input is not None:
+            provider.api_key = user_input[CONF_API_KEY].strip()
+            error = await self._async_key_error(provider)
+            if error is None:
+                return self.async_update_reload_and_abort(
+                    entry, data_updates={CONF_API_KEY: provider.api_key}
+                )
+            errors["base"] = error
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=self._key_schema(),
+            errors=errors,
+            description_placeholders={
+                "country": provider.country_name,
+                "key_url": provider.api_key_url,
+            },
         )
 
     async def async_step_ireland(
@@ -233,7 +322,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         placeholders = self._country_placeholders()
         suggested: dict[str, Any] | None = None
-        provider = COUNTRY_PROVIDERS[self._country](self.hass)
+        provider = self._provider(self._country)
         if user_input is not None:
             try:
                 found, nearest = await search_country_or_nearest(
@@ -305,7 +394,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         When a station can't be read, fills errors and returns None.
         """
-        provider = COUNTRY_PROVIDERS[source](self.hass)
+        provider = self._provider(source)
         subentries = []
         for item in found:
             try:
@@ -342,7 +431,8 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(unique_id)
         return self.async_create_entry(
             title=provider.country_name,
-            data={CONF_ENTRY_KIND: ENTRY_KIND_COUNTRY, CONF_SOURCE: source},
+            data={CONF_ENTRY_KIND: ENTRY_KIND_COUNTRY, CONF_SOURCE: source}
+            | ({CONF_API_KEY: provider.api_key} if provider.needs_api_key else {}),
             subentries=subentries,
         )
 
@@ -361,12 +451,22 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 errors["base"] = "no_nearby_stations"
         # The map can't shade countries, so the step names the ones it can search
-        countries = sorted(cls.country_name for cls in COUNTRY_PROVIDERS.values())
+        countries = sorted(provider.country_name for provider in self._searchable_providers())
         placeholders = {
             "countries": ", ".join(countries),
             "country_map": await async_serve_country_map(self.hass),
         }
         return self._location_form("anywhere", user_input, errors, placeholders)
+
+    def _searchable_providers(self) -> list[CountryProvider]:
+        """Every country the map can search: one that needs a key only once it is set up."""
+        providers = []
+        for source, cls in COUNTRY_PROVIDERS.items():
+            existing = self._existing_country_entry(source)
+            if cls.needs_api_key and existing is None:
+                continue
+            providers.append(make_provider(self.hass, source, existing.data if existing else None))
+        return providers
 
     async def _async_search_everywhere(self, location: dict[str, Any]) -> list[Found] | None:
         """The stations near a location in every country it can reach, closest first.
@@ -374,9 +474,9 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         A country that is down is skipped and logged. None means every country asked failed.
         """
         configured = self._async_configured_ids()
-        providers = [cls for cls in COUNTRY_PROVIDERS.values() if reaches(cls, location)]
+        providers = [p for p in self._searchable_providers() if reaches(type(p), location)]
         results = await asyncio.gather(
-            *(search_country(cls(self.hass), location, configured) for cls in providers),
+            *(search_country(provider, location, configured) for provider in providers),
             return_exceptions=True,
         )
         found: list[Found] = []

@@ -105,6 +105,26 @@
         "data_description": {
           "stations": "Les stations de jaugeage à ajouter. Vous pourrez en ajouter d'autres plus tard depuis l'entrée {country}."
         }
+      },
+      "country_credentials": {
+        "title": "{country} : clé d'API",
+        "description": "{publisher} ne partage ces données qu'avec les utilisateurs qui ont leur propre clé d'API gratuite. Créez-en une sur {key_url}, puis collez-la ici. Home Assistant la conserve et ne l'envoie qu'à {publisher}.",
+        "data": {
+          "api_key": "Clé d'API"
+        },
+        "data_description": {
+          "api_key": "La clé de votre compte chez l'éditeur des données."
+        }
+      },
+      "reauth_confirm": {
+        "title": "{country} : nouvelle clé d'API",
+        "description": "La source de données n'accepte plus la clé d'API pour {country}. Créez ou copiez une clé sur {key_url} et saisissez-la ici.",
+        "data": {
+          "api_key": "Clé d'API"
+        },
+        "data_description": {
+          "api_key": "La clé de votre compte chez l'éditeur des données."
+        }
       }
     },
     "error": {
@@ -117,12 +137,14 @@
       "anywhere_unreachable": "Impossible de joindre le service d'un pays pour cette zone. Vérifiez votre connexion internet et réessayez.",
       "country_unreachable": "Impossible de joindre la source de données du pays. Vérifiez votre connexion internet et réessayez.",
       "no_stations_selected": "Choisissez au moins une station.",
-      "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre."
+      "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre.",
+      "invalid_auth": "La source de données n'a pas accepté cette clé d'API. Vérifiez que vous l'avez copiée en entier."
     },
     "abort": {
       "already_configured": "Cette station est déjà configurée.",
       "cannot_load_rivers": "Impossible de charger la liste des cours d'eau de waterlevel.ie. Réessayez plus tard, ou ajoutez la station par son numéro.",
-      "stations_added": "Les stations ont été ajoutées à l'entrée existante de ce pays."
+      "stations_added": "Les stations ont été ajoutées à l'entrée existante de ce pays.",
+      "reauth_successful": "La nouvelle clé d'API fonctionne. Les stations seront bientôt à nouveau mises à jour."
     }
   },
   "options": {
@@ -437,6 +459,9 @@
     },
     "unknown_country": {
       "message": "Water Levels n'a aucune source pour le pays {country}. Réinstallez ou mettez à jour l'intégration."
+    },
+    "auth_failed": {
+      "message": "La source de données pour {country} n'a pas accepté la clé d'API. Saisissez-en une nouvelle pour continuer."
     }
   },
   "config_subentries": {

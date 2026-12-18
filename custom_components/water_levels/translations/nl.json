@@ -105,6 +105,26 @@
         "data_description": {
           "stations": "De meetstations die worden toegevoegd. Je kunt later meer toevoegen via de invoer voor {country}."
         }
+      },
+      "country_credentials": {
+        "title": "{country}: API-sleutel",
+        "description": "{publisher} deelt deze gegevens alleen met gebruikers die een eigen gratis API-sleutel hebben. Maak er een aan op {key_url} en plak hem hier. Home Assistant bewaart hem en stuurt hem alleen naar {publisher}.",
+        "data": {
+          "api_key": "API-sleutel"
+        },
+        "data_description": {
+          "api_key": "De sleutel van je account bij de uitgever van de gegevens."
+        }
+      },
+      "reauth_confirm": {
+        "title": "{country}: nieuwe API-sleutel",
+        "description": "De gegevensbron accepteert de API-sleutel voor {country} niet meer. Maak of kopieer een sleutel op {key_url} en voer hem hier in.",
+        "data": {
+          "api_key": "API-sleutel"
+        },
+        "data_description": {
+          "api_key": "De sleutel van je account bij de uitgever van de gegevens."
+        }
       }
     },
     "error": {
@@ -117,12 +137,14 @@
       "anywhere_unreachable": "Kan de dienst van geen enkel land voor dat gebied bereiken. Controleer je internetverbinding en probeer het opnieuw.",
       "country_unreachable": "Kan de gegevensbron van het land niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
       "no_stations_selected": "Kies minstens één station.",
-      "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander."
+      "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander.",
+      "invalid_auth": "De gegevensbron heeft die API-sleutel niet geaccepteerd. Controleer of je hem helemaal hebt gekopieerd."
     },
     "abort": {
       "already_configured": "Dit station is al geconfigureerd.",
       "cannot_load_rivers": "Kan de rivierlijst van waterlevel.ie niet laden. Probeer het later opnieuw of voeg het station toe met zijn nummer.",
-      "stations_added": "De stations zijn toegevoegd aan de bestaande invoer voor dat land."
+      "stations_added": "De stations zijn toegevoegd aan de bestaande invoer voor dat land.",
+      "reauth_successful": "De nieuwe API-sleutel werkt. De stations worden binnenkort weer bijgewerkt."
     }
   },
   "options": {
@@ -437,6 +459,9 @@
     },
     "unknown_country": {
       "message": "Water Levels heeft geen bron voor het land {country}. Installeer de integratie opnieuw of werk hem bij."
+    },
+    "auth_failed": {
+      "message": "De gegevensbron voor {country} heeft de API-sleutel niet geaccepteerd. Voer een nieuwe in om door te gaan."
     }
   },
   "config_subentries": {

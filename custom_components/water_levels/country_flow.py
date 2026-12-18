@@ -24,10 +24,10 @@ except ImportError:  # pragma: no cover - Home Assistant before 2026.10
 from .api import StationNotFound, WaterlevelError
 from .const import CONF_SOURCE, CONF_STATION, CONF_STATION_NAME, DOMAIN, SOURCE_OPW
 from .country import (
-    COUNTRY_PROVIDERS,
     CountryProvider,
     Found,
     is_country_entry,
+    make_provider,
     station_subentries,
 )
 from .search import (
@@ -75,7 +75,7 @@ class StationSubentryFlow(ConfigSubentryFlow):
     def _provider(self) -> CountryProvider:
         # `handler` is (entry id, subentry type); `_get_entry()` only exists from 2025.4
         entry = self.hass.config_entries.async_get_known_entry(self.handler[0])
-        return COUNTRY_PROVIDERS[entry.data[CONF_SOURCE]](self.hass)
+        return make_provider(self.hass, entry.data[CONF_SOURCE], entry.data)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Pick a location and radius (the home location by default)."""
