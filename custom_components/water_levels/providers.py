@@ -30,6 +30,7 @@ from .smhi_coordinator import SwedenProvider
 from .syke_coordinator import FinlandProvider
 from .usgs_coordinator import UsaProvider
 from .vandah_coordinator import DenmarkProvider
+from .waterinfo_coordinator import FlandersProvider
 
 # The coordinator of a station that is still its own entry, because it could not be moved
 # under its country. An entry with no source is OPW (Ireland).
@@ -58,6 +59,7 @@ COUNTRY_PROVIDERS[SwitzerlandProvider.source] = SwitzerlandProvider
 COUNTRY_PROVIDERS[DenmarkProvider.source] = DenmarkProvider
 COUNTRY_PROVIDERS[NorwayProvider.source] = NorwayProvider
 COUNTRY_PROVIDERS[WalesProvider.source] = WalesProvider
+COUNTRY_PROVIDERS[FlandersProvider.source] = FlandersProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:

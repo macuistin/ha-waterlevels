@@ -336,6 +336,9 @@ STATION_INFO_SOURCES = [
 PUBLISHED_LEVELS = {
     "warning": "warning_level_m",
     "alarm": "alarm_level_m",
+    "prewaak": "pre_vigilance_level_m",
+    "waak": "vigilance_level_m",
+    "prealarm": "pre_alarm_level_m",
     "mhw": "mean_high_water_level_m",
     "m_i": "mark_i_level_m",
     "m_ii": "mark_ii_level_m",
