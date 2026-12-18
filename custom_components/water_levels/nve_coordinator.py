@@ -6,7 +6,6 @@ import logging
 from typing import Any
 
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
@@ -18,7 +17,6 @@ from .const import (
     CONF_STATION,
     CONF_STATION_INFO,
     CONF_STATION_NAME,
-    DOMAIN,
     NVE_KEY_URL,
     NVE_WEB_URL,
     SOURCE_NO,
@@ -26,7 +24,7 @@ from .const import (
     WATER_LEVEL,
 )
 from .coordinator import trend_rate
-from .country import CountryProvider, CountryStationCoordinator, Found
+from .country import CountryProvider, CountryStationCoordinator, Found, auth_failed
 from .nve_api import NveApi
 
 _LOGGER = logging.getLogger(__name__)
@@ -61,11 +59,7 @@ class NorwayCoordinator(CountryStationCoordinator):
             series = await self.provider.api.readings(self.station)
         except WaterlevelAuthError as err:
             # Home Assistant asks for a new key
-            raise ConfigEntryAuthFailed(
-                translation_domain=DOMAIN,
-                translation_key="auth_failed",
-                translation_placeholders={"country": self.provider.country_name},
-            ) from err
+            raise auth_failed(self.provider) from err
         except WaterlevelError as err:
             _LOGGER.debug("Failed to fetch station %s: %s", self.station, err)
             series = {}
