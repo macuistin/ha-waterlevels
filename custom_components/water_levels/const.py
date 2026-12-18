@@ -185,3 +185,8 @@ LHMT_URL = "https://api.meteo.lt/v1/hydro-stations"
 # Finland: the Finnish Environment Institute's (SYKE) hydrology OData interface
 SOURCE_FI = "fi"
 SYKE_URL = "https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.1/odata"
+
+# Netherlands: Rijkswaterstaat's WaterWebservices (the "DD-API", open data)
+SOURCE_NL = "nl"
+RWS_URL = "https://ddapi20-waterwebservices.rijkswaterstaat.nl"
+RWS_STATION_PAGE_URL = "https://waterinfo.rws.nl/#!/details/publiek/waterhoogte/{station}"

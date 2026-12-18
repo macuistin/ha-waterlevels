@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 import logging
 from typing import Any
 
@@ -40,12 +39,9 @@ class FinlandCoordinator(CountryStationCoordinator):
     threshold_limits = (-50.0, 100.0)
     default_scan_interval = SYKE_SCAN_INTERVAL
     default_stale_hours = SYKE_STALE_HOURS
+    # A discharge place has no level
+    reading_keys = (WATER_LEVEL, "discharge")
     provider: FinlandProvider
-
-    @property
-    def last_reading_time(self) -> datetime | None:
-        """The newest reading. A discharge station has no level, so this counts every reading."""
-        return max((reading.time for reading in self._readings.values()), default=None)
 
     async def _async_update_data(self) -> dict[str, Any]:
         self.sensor_attrs = {}
