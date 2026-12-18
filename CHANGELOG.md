@@ -4,6 +4,10 @@ What each release changed, newest first.
 
 ## Unreleased
 
+## v1.1.0b3
+
+A third beta. It adds eight countries (Lithuania, Finland, the Netherlands, Sweden, Switzerland, Denmark, Flanders and, behind a free API key, Norway and Wales), a shared API key step with reauthentication, and a fix for Irish stations with no alarm levels. Norway and Wales have not been tested against the live services.
+
 **Added**
 - **Flanders**: about 1,000 gauges from Waterinfo.be, the Flemish water managers' download service, which needs no key. Water Level (metres above TAW) and Water Level Trend, with Discharge, Water Temperature, Water Speed, pH, Conductivity, Oxygen and the level downstream of a weir where a gauge measures them, read every 15 minutes. About a quarter of the gauges publish alarm levels, which become the Watch, Alert and Serious thresholds. The source is acknowledged on every entity, under the model licence for free reuse.
 - **Wales**: river gauges from Natural Resources Wales, with Water Level and Water Level Trend, read every 15 minutes in one request for all the stations. NRW gives the data only to users with their own free API key, so choosing Wales asks for it. **Not tested against the live service**, because that needs a key; please report any mismatch. The data is under the Open Government Licence v3.0.
