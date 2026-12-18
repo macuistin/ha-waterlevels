@@ -190,3 +190,7 @@ SYKE_URL = "https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.1/odata"
 SOURCE_NL = "nl"
 RWS_URL = "https://ddapi20-waterwebservices.rijkswaterstaat.nl"
 RWS_WATERINFO_URL = "https://waterinfo.rws.nl/"
+
+# Sweden: SMHI's open hydrological observations
+SOURCE_SE = "se"
+SMHI_URL = "https://opendata-download-hydroobs.smhi.se/api/version/latest"
