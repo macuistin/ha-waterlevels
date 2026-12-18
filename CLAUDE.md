@@ -33,6 +33,7 @@ and don't claim a rule the code doesn't meet.
 | `lhmt_api.py`, `lhmt_coordinator.py` | Lithuania: `LhmtApi` (one request per station, hourly levels in cm) and `LithuaniaProvider`/`LithuaniaCoordinator`; stations read every 30 minutes |
 | `syke_api.py`, `syke_coordinator.py` | Finland: `SykeApi` (SYKE's OData interface; a place measures one quantity, so a level place and a discharge place are separate stations; one value a day) and `FinlandProvider`/`FinlandCoordinator`; stations read every 3 hours and are stale after 48 (`default_stale_hours` on a coordinator sets a source's own stale default) |
 | `rws_api.py`, `rws_coordinator.py` | Netherlands: `RwsApi` (Rijkswaterstaat's WaterWebservices, a JSON POST API; many retired series per location, so the newest valid one wins) and `NetherlandsProvider`/`NetherlandsCoordinator`; one request per station every 15 minutes; the trend from the readings seen since start. A coordinator's `reading_keys` names the sensors that say a station is reporting (a discharge-only station has no level) |
+| `smhi_api.py`, `smhi_coordinator.py` | Sweden: `SmhiApi` (SMHI's discharge every 15 minutes; its level and temperature are left out, see the README) and `SwedenProvider`/`SwedenCoordinator`; discharge-only stations, with SMHI's attribution on every entity |
 | `providers.py` | `PROVIDERS`: one coordinator class per country, keyed by the entry's `source`; a country says its own update interval, options (`supports_redetect`) and extra sensors (`extra_sensors()`) on its coordinator, and adds config flow steps. Adding a country touches its own files and this registry |
 | `coordinator.py` | `StationCoordinator`, what every source shares (kept readings, thresholds, `flood_stage()`, device hooks), and the OPW `WaterlevelCoordinator`: it reads the shared latest-readings feed (`LatestReadings`) and each station's CSVs every 15 minutes |
 | `ea_coordinator.py` | `EnvironmentAgencyCoordinator`: the shared English latest-readings feed and a station's recent level; thresholds from its stage scale |
@@ -126,7 +127,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   and IMGW-PIB state no limit; their gauges report every 15 minutes to an hour, so they update
   every 15 minutes, one small request per station. ECCC publishes no rate limit (checked
   against the live API on 2026-12-13: no rate-limit headers), so its stations update every 15
-  minutes, one request each. LHMT (Lithuania) allows 180 requests a minute and asks for under 20,000 a day, and its gauges report hourly, so its stations update every 30 minutes, one request each. SYKE (Finland) states no limit and publishes one value a day, so its stations update every 3 hours. Rijkswaterstaat (Netherlands) states no limit, so its stations update every 15 minutes, one request each.
+  minutes, one request each. LHMT (Lithuania) allows 180 requests a minute and asks for under 20,000 a day, and its gauges report hourly, so its stations update every 30 minutes, one request each. SYKE (Finland) states no limit and publishes one value a day, so its stations update every 3 hours. Rijkswaterstaat (Netherlands) states no limit, so its stations update every 15 minutes, one request each. SMHI (Sweden) states no limit but asks for no repeated bulk downloads, so its stations update every 15 minutes, one request each.
 - The config flow tests the station before it adds it, and a search leaves out the stations
   already added (`async_configured_ids`), so a station can't be added twice. Setup raises `ConfigEntryNotReady` when the
   station can't be read at all.
@@ -206,7 +207,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - The HACS action, hassfest and the tests run on every pull request and must pass; never
   skip or weaken them [`test_validation_runs_on_every_pull_request`].
 - `manifest.json` keeps `domain`, `name`, `documentation`, `issue_tracker`, `codeowners`
-  and `version`, and `hacs.json` keeps the same `name`, `country` (`IE`, `GB`, `DE`, `PL`, `CA`, `FR`, `US`, `CZ`, `LU`, `LT`, `FI` and `NL`, as the sources cover Ireland, England, Scotland, Germany, Poland, Canada, France, the United States, Czechia, Luxembourg, Lithuania, Finland and the Netherlands; add a country when a source for it ships) and the minimum Home Assistant
+  and `version`, and `hacs.json` keeps the same `name`, `country` (`IE`, `GB`, `DE`, `PL`, `CA`, `FR`, `US`, `CZ`, `LU`, `LT`, `FI`, `NL` and `SE`, as the sources cover Ireland, England, Scotland, Germany, Poland, Canada, France, the United States, Czechia, Luxembourg, Lithuania, Finland, the Netherlands and Sweden; add a country when a source for it ships) and the minimum Home Assistant
   [`test_hacs_manifest_keys`].
 - `water_levels` stays the only integration under `custom_components/`
   [`test_one_integration_in_the_repo`].

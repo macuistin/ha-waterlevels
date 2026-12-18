@@ -43,8 +43,9 @@ LABELS: dict[str, tuple[float, float, str]] = {
     "Czechia": (15.4, 47.9, "middle"),
     "Luxembourg": (5.6, 50.4, "end"),
     "Lithuania": (20.8, 56.0, "end"),
-    "Finland": (21.8, 64.6, "end"),
+    "Finland": (26.2, 65.6, "middle"),
     "Netherlands": (4.6, 54.3, "middle"),
+    "Sweden": (17.0, 64.3, "middle"),
 }
 # A dark fill needs a light name on it; a name beside a small country is dark
 NAMED_OUTSIDE = {
