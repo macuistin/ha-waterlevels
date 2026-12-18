@@ -19,9 +19,9 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland, from [PEGELONLINE](https://www.pegelonline.wsv.de/) of the German federal waterways authority (WSV) for Germany, from [IMGW-PIB](https://danepubliczne.imgw.pl/) for Poland, from [Environment and Climate Change Canada](https://api.weather.gc.ca/) for Canada, from [Hub'Eau (Eaufrance)](https://hubeau.eaufrance.fr/) for France, from [USGS](https://waterdata.usgs.gov/) for the United States, from [ČHMÚ](https://www.chmi.cz/) for Czechia, from the [Administration de la gestion de l'eau](https://eau.gouvernement.lu/) for Luxembourg, and from the [Lietuvos hidrometeorologijos tarnyba](https://www.meteo.lt/) (the Lithuanian Hydrometeorological Service, LHMT) for Lithuania.
+A custom Home Assistant integration that pulls real-time river gauge data from [waterlevel.ie](https://waterlevel.ie), operated by the Irish Office of Public Works (OPW), from the [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) for England, from [SEPA](https://timeseriesdoc.sepa.org.uk/) for Scotland, from [PEGELONLINE](https://www.pegelonline.wsv.de/) of the German federal waterways authority (WSV) for Germany, from [IMGW-PIB](https://danepubliczne.imgw.pl/) for Poland, from [Environment and Climate Change Canada](https://api.weather.gc.ca/) for Canada, from [Hub'Eau (Eaufrance)](https://hubeau.eaufrance.fr/) for France, from [USGS](https://waterdata.usgs.gov/) for the United States, from [ČHMÚ](https://www.chmi.cz/) for Czechia, from the [Administration de la gestion de l'eau](https://eau.gouvernement.lu/) for Luxembourg, from the [Lietuvos hidrometeorologijos tarnyba](https://www.meteo.lt/) (the Lithuanian Hydrometeorological Service, LHMT) for Lithuania, and from the [Suomen ympäristökeskus](https://www.syke.fi/en) (the Finnish Environment Institute, SYKE) for Finland.
 
-> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada or Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau or the Lithuanian Hydrometeorological Service; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to them.
+> **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada or Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau the Lithuanian Hydrometeorological Service or SYKE; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to them.
 
 Each gauge station becomes a **device** in Home Assistant with all its sensors, flood alerts, and threshold controls grouped underneath.
 
@@ -169,6 +169,7 @@ All entities expose `latitude` and `longitude` as state attributes. Stations app
 | [Czechia](#czechia) | [ČHMÚ](https://opendata.chmi.cz/hydrology/now/) | River gauges | 30 min | None: no flood alerts for Czechia (ČHMÚ's terms) | [ČHMÚ](https://hydro.chmi.cz/hpps/) |
 | [Luxembourg](#luxembourg) | [Administration de la gestion de l'eau](https://data.public.lu/en/datasets/niveau-deau/) | River gauges with a position | 15 min | None published | [inondations.lu](https://www.inondations.lu/) |
 | [Lithuania](#lithuania) | [LHMT](https://api.meteo.lt/), Lietuvos hidrometeorologijos tarnyba | About 100 river gauges | 30 min | None published | [LHMT](https://www.meteo.lt/) |
+| [Finland](#finland) | [SYKE](https://www.syke.fi/en), Suomen ympäristökeskus | About 1,270 gauges in use (levels, mostly of lakes, and flows) | 3 h (one value a day) | None published | [SYKE](https://www.vesi.fi/) |
 
 Every station is a device of type River gauge station (manufacturer: its source) with Water Level, Water Level Trend, Flood Stage, Flood Alert, the three threshold numbers, Station Information, Last Reading, Data Age and Data Stale, plus Discharge where the gauge measures flow. Irish stations also have the extra sensors in the [sensor table](#sensors). Levels are in metres on each gauge's own datum unless a country says otherwise. Where the station's record gives no default thresholds, Flood Stage and Flood Alert show unknown until you set your own. Czech stations have no Flood Stage, Flood Alert or threshold numbers (see [Czechia](#czechia)). Outages and stale readings behave as in [How the data is updated](#how-the-data-is-updated).
 
@@ -251,6 +252,13 @@ Every station is a device of type River gauge station (manufacturer: its source)
 - **Thresholds:** LHMT publishes none, so Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** LHMT's daily discharge is published only as history, years behind, so there is no Discharge. LHMT allows 180 requests a minute from one address.
 
+### Finland
+
+- **Stations:** the places in SYKE's hydrology data that are in continuous use and measure a level (about 800, mostly lakes) or a discharge (about 460). SYKE's places measure one quantity each, so a discharge place is its own station, named with "(discharge)" after it, and has Discharge but no Water Level. Levels are converted from centimetres and stay on the gauge's own datum. Each station's device sits under a Finland device.
+- **Updates:** SYKE publishes one value a day, so stations are read every 3 hours and a value counts as stale after 48 hours. Water Level Trend shows unknown, as one value a day is too few to give a trend. Change both under the options.
+- **Thresholds:** SYKE publishes none, so Flood Stage and Flood Alert show unknown until you set your own.
+- **Limits:** values SYKE flags as possibly erroneous are left out. Water temperature, ice thickness and the level on SYKE's national height system (N2000) are separate places or conversions and are left out. SYKE states no request limit.
+
 ### Coastal and tidal stations
 
 Some stations measure the sea, not a river: Irish stations named as ports, piers, quays or docks, such as Youghal Quay or Limerick Dock, and English gauges that report a tidal level. They work like any other station, but the level rises and falls with the tide twice a day.
@@ -319,8 +327,8 @@ The flood thresholds are set on the device page after setup. Each country also h
 
 | Option | Default | What it does |
 |---|---|---|
-| Update interval | 15 min (30 min for Scotland) | How often the station reads new data. 15 minutes is the shortest allowed, except for Scotland, where SEPA's daily allowance sets 30 minutes |
-| Mark data as stale after | 3 h | How long without a reading before Data Stale turns on and each reading's `stale` attribute becomes `true` |
+| Update interval | 15 min (30 min for Scotland, Czechia and Lithuania, 3 h for Finland) | How often the station reads new data. 15 minutes is the shortest allowed, except for Scotland and Czechia, where the publisher's limits set 30 minutes |
+| Mark data as stale after | 3 h (48 h for Finland, which publishes one value a day) | How long without a reading before Data Stale turns on and each reading's `stale` attribute becomes `true` |
 | Turn Flood Alert on from | Watch | The lowest flood stage that turns Flood Alert on: Watch, Alert or Serious |
 | Check the station for new sensors | off | Looks up the sensors of every station in the entry again and adds any new ones, for example after the OPW adds a temperature probe. Ireland only |
 
@@ -499,6 +507,7 @@ All readings come from public services run by others. This integration is unoffi
 | **Czechia**: [Czech Hydrometeorological Institute (ČHMÚ)](https://www.chmi.cz/) | CC BY 4.0 and ČHMÚ's terms of use ([PDF](https://www.chmi.cz/files/portal/docs/hydro/denni_data/Podminky_uziti.pdf)) | *Source: Czech Hydrometeorological Institute (ČHMÚ).* Don't change the data's meaning or suggest ČHMÚ's endorsement. | No excessive downloading, so updates every 30 minutes. Not to be used to issue warnings, so the integration provides no flood alerts for Czechia; the data stays available to your own automations and blueprints. |
 | **Luxembourg**: [Administration de la gestion de l'eau](https://data.public.lu/en/datasets/niveau-deau/) | CC0 | *Source: Administration de la gestion de l'eau, Luxembourg (data.public.lu).* | No limit published. Readings are indicative, as [inondations.lu](https://www.inondations.lu/) says. |
 | **Lithuania**: [Lithuanian Hydrometeorological Service (LHMT)](https://www.meteo.lt/) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | *Source: Lithuanian Hydrometeorological Service (LHMT), meteo.lt.* The data is processed (units, trend, flood stage). Any data you share on is under the same CC BY-SA 4.0 licence. | 180 requests a minute and 20,000 a day from one address. One request per station every 30 minutes. |
+| **Finland**: [Finnish Environment Institute (SYKE)](https://www.syke.fi/en) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | *Source: Finnish Environment Institute (SYKE), hydrological data.* The data is processed (units, flood stage). | No limit published. One request per station every 3 hours. |
 
 Wales is not supported: Natural Resources Wales needs a per-user key and has no public endpoint.
 

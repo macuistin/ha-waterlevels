@@ -22,6 +22,7 @@ from .imgw_coordinator import PolandProvider
 from .lhmt_coordinator import LithuaniaProvider
 from .pegelonline_coordinator import GermanyProvider
 from .sepa_coordinator import SepaCoordinator
+from .syke_coordinator import FinlandProvider
 from .usgs_coordinator import UsaProvider
 
 # The coordinator of a station that is still its own entry, because it could not be moved
@@ -44,6 +45,7 @@ COUNTRY_PROVIDERS[UsaProvider.source] = UsaProvider
 COUNTRY_PROVIDERS[CzechiaProvider.source] = CzechiaProvider
 COUNTRY_PROVIDERS[LuxembourgProvider.source] = LuxembourgProvider
 COUNTRY_PROVIDERS[LithuaniaProvider.source] = LithuaniaProvider
+COUNTRY_PROVIDERS[FinlandProvider.source] = FinlandProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:
