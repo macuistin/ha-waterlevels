@@ -4,6 +4,9 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Added**
+- **Lithuania**: river gauges from the Lithuanian Hydrometeorological Service (LHMT), about 100 of them. Water Level (from centimetres), Water Level Trend and Water Temperature where the gauge measures it. LHMT publishes no flood levels, so Flood Stage and Flood Alert stay unknown until you set thresholds. Stations update every 30 minutes, one request each. The data is CC BY-SA 4.0.
+
 **Changed**
 - **Ireland**: a station with no OPW alarm levels and under a year of daily record, such as Cahore Pier, now has unknown Flood Stage and empty threshold entities, instead of the fixed River Barrow values (1.5, 2.5 and 3.5 m), which mean nothing at another gauge. Set the three thresholds yourself to get a Flood Stage and Flood Alert.
 

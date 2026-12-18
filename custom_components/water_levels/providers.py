@@ -19,6 +19,7 @@ from .eccc_coordinator import CanadaProvider
 from .first_countries import EnglandProvider, IrelandProvider, ScotlandProvider
 from .hubeau_coordinator import FranceProvider
 from .imgw_coordinator import PolandProvider
+from .lhmt_coordinator import LithuaniaProvider
 from .pegelonline_coordinator import GermanyProvider
 from .sepa_coordinator import SepaCoordinator
 from .usgs_coordinator import UsaProvider
@@ -42,6 +43,7 @@ COUNTRY_PROVIDERS[FranceProvider.source] = FranceProvider
 COUNTRY_PROVIDERS[UsaProvider.source] = UsaProvider
 COUNTRY_PROVIDERS[CzechiaProvider.source] = CzechiaProvider
 COUNTRY_PROVIDERS[LuxembourgProvider.source] = LuxembourgProvider
+COUNTRY_PROVIDERS[LithuaniaProvider.source] = LithuaniaProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:

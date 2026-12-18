@@ -30,6 +30,7 @@ and don't claim a rule the code doesn't meet.
 | `usgs_api.py`, `usgs_coordinator.py` | USA: `UsgsApi` (USGS OGC API readings, NOAA NWPS flood stages) and `UsaProvider`/`UsaCoordinator`; the first three NOAA stages a gauge defines become Watch, Alert and Serious |
 | `chmi_api.py`, `chmi_coordinator.py` | Czechia: `ChmiApi` (one file per station, metadata with flood degrees) and `CzechiaProvider`/`CzechiaCoordinator`; stations read every 30 minutes at most |
 | `age_api.py`, `age_coordinator.py` | Luxembourg: `AgeApi` (the AGE's levels file, local time converted to UTC, joined to the geoportail station layer) and `LuxembourgProvider`/`LuxembourgCoordinator` |
+| `lhmt_api.py`, `lhmt_coordinator.py` | Lithuania: `LhmtApi` (one request per station, hourly levels in cm) and `LithuaniaProvider`/`LithuaniaCoordinator`; stations read every 30 minutes |
 | `providers.py` | `PROVIDERS`: one coordinator class per country, keyed by the entry's `source`; a country says its own update interval, options (`supports_redetect`) and extra sensors (`extra_sensors()`) on its coordinator, and adds config flow steps. Adding a country touches its own files and this registry |
 | `coordinator.py` | `StationCoordinator`, what every source shares (kept readings, thresholds, `flood_stage()`, device hooks), and the OPW `WaterlevelCoordinator`: it reads the shared latest-readings feed (`LatestReadings`) and each station's CSVs every 15 minutes |
 | `ea_coordinator.py` | `EnvironmentAgencyCoordinator`: the shared English latest-readings feed and a station's recent level; thresholds from its stage scale |
@@ -123,7 +124,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   and IMGW-PIB state no limit; their gauges report every 15 minutes to an hour, so they update
   every 15 minutes, one small request per station. ECCC publishes no rate limit (checked
   against the live API on 2026-12-13: no rate-limit headers), so its stations update every 15
-  minutes, one request each.
+  minutes, one request each. LHMT (Lithuania) allows 180 requests a minute and asks for under 20,000 a day, and its gauges report hourly, so its stations update every 30 minutes, one request each.
 - The config flow tests the station before it adds it, and a search leaves out the stations
   already added (`async_configured_ids`), so a station can't be added twice. Setup raises `ConfigEntryNotReady` when the
   station can't be read at all.
@@ -203,7 +204,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - The HACS action, hassfest and the tests run on every pull request and must pass; never
   skip or weaken them [`test_validation_runs_on_every_pull_request`].
 - `manifest.json` keeps `domain`, `name`, `documentation`, `issue_tracker`, `codeowners`
-  and `version`, and `hacs.json` keeps the same `name`, `country` (`IE`, `GB`, `DE`, `PL`, `CA`, `FR`, `US`, `CZ` and `LU`, as the sources cover Ireland, England, Scotland, Germany, Poland, Canada, France, the United States, Czechia and Luxembourg; add a country when a source for it ships) and the minimum Home Assistant
+  and `version`, and `hacs.json` keeps the same `name`, `country` (`IE`, `GB`, `DE`, `PL`, `CA`, `FR`, `US`, `CZ`, `LU` and `LT`, as the sources cover Ireland, England, Scotland, Germany, Poland, Canada, France, the United States, Czechia, Luxembourg and Lithuania; add a country when a source for it ships) and the minimum Home Assistant
   [`test_hacs_manifest_keys`].
 - `water_levels` stays the only integration under `custom_components/`
   [`test_one_integration_in_the_repo`].

@@ -177,3 +177,7 @@ AGE_LEVELS_URL = "https://inondations.public.lu/dam-assets/ctie/datas/Water-Leve
 AGE_STATIONS_URL = "https://features.geoportail.lu/collections/655/items"
 # The station's name in AGE's levels file, which has no station numbers
 CONF_AGE_NAME = "age_name"
+
+# Lithuania: the Lithuanian Hydrometeorological Service's (LHMT) open API
+SOURCE_LT = "lt"
+LHMT_URL = "https://api.meteo.lt/v1/hydro-stations"
