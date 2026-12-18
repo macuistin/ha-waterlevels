@@ -89,6 +89,7 @@ async def _setup(hass: HomeAssistant) -> MockConfigEntry:
             "available_sensors": SENSORS,
             "latitude": 52.54,
             "longitude": -6.95,
+            "suggested_thresholds": {"watch": 1.5, "alert": 2.5, "serious": 3.5},
         },
     )
     entry.add_to_hass(hass)

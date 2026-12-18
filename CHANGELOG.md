@@ -2,6 +2,14 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Changed**
+- **Ireland**: a station with no OPW alarm levels and under a year of daily record, such as Cahore Pier, now has unknown Flood Stage and empty threshold entities, instead of the fixed River Barrow values (1.5, 2.5 and 3.5 m), which mean nothing at another gauge. Set the three thresholds yourself to get a Flood Stage and Flood Alert.
+
+**Upgrading**
+- Stations already set up keep the thresholds Home Assistant restored for them, Barrow values included. To get unknown instead, remove the station and add it again, or clear the three threshold entities.
+
 ## v1.1.0b2
 
 A second beta. It adds sensors that an audit of every source against its live API found missing, shows a picture of the countries covered in the add flow, fixes searching a country from a home outside it, and adds nine translations that still need a fluent speaker's review.

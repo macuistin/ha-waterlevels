@@ -78,12 +78,16 @@ def _entry(
     name: str = "Graiguenamanagh",
     sensors: list[str] | None = None,
     coords: bool = True,
+    levels: bool = True,
 ) -> MockConfigEntry:
     data = {
         "station": station,
         "station_name": name,
         "available_sensors": sensors or ["0001", "0001_daily_mean"],
     }
+    if levels:
+        # A station needs levels of its own for a Flood Stage
+        data["suggested_thresholds"] = {"watch": 1.5, "alert": 2.5, "serious": 3.5}
     if coords:
         data.update(latitude=52.54, longitude=-6.95)
     entry = MockConfigEntry(domain=DOMAIN, unique_id=f"{DOMAIN}_{station}", data=data)
