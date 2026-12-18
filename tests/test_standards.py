@@ -114,6 +114,10 @@ def test_quality_scale_lists_every_rule() -> None:
     assert set(_rules()) == set().union(*TIERS.values())
 
 
+def test_manifest_quality_scale_matches_the_held_tier() -> None:
+    assert _load(PKG / "manifest.json")["quality_scale"] == _held_tier()
+
+
 def test_held_tiers_have_no_todo() -> None:
     tiers = list(TIERS)
     held = tiers[: tiers.index(_held_tier()) + 1]

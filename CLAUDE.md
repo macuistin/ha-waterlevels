@@ -11,9 +11,14 @@ It is unofficial: never present it as made or endorsed by waterlevel.ie, the OPW
 Agency, SEPA, the WSV, IMGW-PIB or ECCC, and never copy their logos. The display name is "Water Levels";
 the domain is `water_levels`.
 
-The repo holds the Platinum tier of the Home Assistant quality scale (and so Bronze, Silver
-and Gold) and meets the HACS standard. Keep both: the rules under **Standards** say what each
-one asks of every change, and `tests/test_standards.py` checks the ones a machine can.
+The repo holds the Silver tier of the Home Assistant quality scale (and so Bronze) and meets
+the HACS standard. `manifest.json` says so with `quality_scale` (`silver`), and
+`test_manifest_quality_scale_matches_the_held_tier` keeps it equal to the tier named here. Gold
+is one rule away: `reconfiguration-flow` is `todo` in `quality_scale.yaml` (Norway and Wales
+can't change a working API key). Do that, make Gold's other rules hold, then raise the tier here,
+in the manifest and in the yaml together. The Gold and Platinum rules under **Standards** still
+apply to every change, so the gap doesn't widen. Keep it all true: the rules under **Standards**
+say what each one asks of every change, and `tests/test_standards.py` checks the ones a machine can.
 `custom_components/water_levels/quality_scale.yaml` lists each rule as done, exempt or
 todo. Keep it true: update it in the same PR as the change, give every exemption a reason,
 and don't claim a rule the code doesn't meet.
