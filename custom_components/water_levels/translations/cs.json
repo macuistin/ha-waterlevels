@@ -105,6 +105,26 @@
         "data_description": {
           "stations": "Vodoměrné stanice, které se přidají. Další můžete přidat později z položky pro {country}."
         }
+      },
+      "country_credentials": {
+        "title": "{country}: klíč API",
+        "description": "{publisher} sdílí tato data jen s uživateli, kteří mají vlastní bezplatný klíč API. Vytvořte si ho na {key_url} a vložte sem. Home Assistant ho uloží a odesílá jen {publisher}.",
+        "data": {
+          "api_key": "Klíč API"
+        },
+        "data_description": {
+          "api_key": "Klíč z vašeho účtu u vydavatele dat."
+        }
+      },
+      "reauth_confirm": {
+        "title": "{country}: nový klíč API",
+        "description": "Zdroj dat už nepřijímá klíč API pro {country}. Vytvořte nebo zkopírujte klíč na {key_url} a zadejte ho sem.",
+        "data": {
+          "api_key": "Klíč API"
+        },
+        "data_description": {
+          "api_key": "Klíč z vašeho účtu u vydavatele dat."
+        }
       }
     },
     "error": {
@@ -117,12 +137,14 @@
       "anywhere_unreachable": "Služba žádné země pro danou oblast není dostupná. Zkontrolujte připojení k internetu a zkuste to znovu.",
       "country_unreachable": "Zdroj dat země není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
       "no_stations_selected": "Vyberte alespoň jednu stanici.",
-      "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou."
+      "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou.",
+      "invalid_auth": "Zdroj dat tento klíč API nepřijal. Zkontrolujte, zda jste ho zkopírovali celý."
     },
     "abort": {
       "already_configured": "Tato stanice je už nastavená.",
       "cannot_load_rivers": "Seznam řek z waterlevel.ie se nepodařilo načíst. Zkuste to později nebo stanici přidejte podle jejího čísla.",
-      "stations_added": "Stanice byly přidány k existující položce této země."
+      "stations_added": "Stanice byly přidány k existující položce této země.",
+      "reauth_successful": "Nový klíč API funguje. Stanice se brzy zase aktualizují."
     }
   },
   "options": {
@@ -437,6 +459,9 @@
     },
     "unknown_country": {
       "message": "Water Levels nemá zdroj pro zemi {country}. Přeinstalujte nebo aktualizujte integraci."
+    },
+    "auth_failed": {
+      "message": "Zdroj dat pro {country} nepřijal klíč API. Pro pokračování zadejte nový."
     }
   },
   "config_subentries": {

@@ -105,6 +105,26 @@
         "data_description": {
           "stations": "Mätstationerna som läggs till. Du kan lägga till fler senare från posten för {country}."
         }
+      },
+      "country_credentials": {
+        "title": "{country}: API-nyckel",
+        "description": "{publisher} delar dessa data bara med användare som har en egen, kostnadsfri API-nyckel. Skapa en på {key_url} och klistra in den här. Home Assistant lagrar den och skickar den bara till {publisher}.",
+        "data": {
+          "api_key": "API-nyckel"
+        },
+        "data_description": {
+          "api_key": "Nyckeln från ditt konto hos dataleverantören."
+        }
+      },
+      "reauth_confirm": {
+        "title": "{country}: ny API-nyckel",
+        "description": "Datakällan godtar inte längre API-nyckeln för {country}. Skapa eller kopiera en nyckel på {key_url} och ange den här.",
+        "data": {
+          "api_key": "API-nyckel"
+        },
+        "data_description": {
+          "api_key": "Nyckeln från ditt konto hos dataleverantören."
+        }
       }
     },
     "error": {
@@ -117,12 +137,14 @@
       "anywhere_unreachable": "Det gick inte att nå något lands tjänst för området. Kontrollera din internetanslutning och försök igen.",
       "country_unreachable": "Det gick inte att nå landets datakälla. Kontrollera din internetanslutning och försök igen.",
       "no_stations_selected": "Välj minst en station.",
-      "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan."
+      "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan.",
+      "invalid_auth": "Datakällan godtog inte den API-nyckeln. Kontrollera att du kopierade hela nyckeln."
     },
     "abort": {
       "already_configured": "Den här stationen är redan konfigurerad.",
       "cannot_load_rivers": "Det gick inte att läsa in listan över åar från waterlevel.ie. Försök igen senare eller lägg till stationen med dess nummer.",
-      "stations_added": "Stationerna lades till i den befintliga posten för landet."
+      "stations_added": "Stationerna lades till i den befintliga posten för landet.",
+      "reauth_successful": "Den nya API-nyckeln fungerar. Stationerna uppdateras snart igen."
     }
   },
   "options": {
@@ -437,6 +459,9 @@
     },
     "unknown_country": {
       "message": "Water Levels har ingen källa för landet {country}. Installera om eller uppdatera integrationen."
+    },
+    "auth_failed": {
+      "message": "Datakällan för {country} godtog inte API-nyckeln. Ange en ny för att fortsätta."
     }
   },
   "config_subentries": {

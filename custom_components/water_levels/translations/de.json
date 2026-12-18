@@ -105,6 +105,26 @@
         "data_description": {
           "stations": "Die Pegelstationen, die hinzugefügt werden. Du kannst später weitere über den Eintrag für {country} hinzufügen."
         }
+      },
+      "country_credentials": {
+        "title": "{country}: API-Schlüssel",
+        "description": "{publisher} gibt diese Daten nur an Nutzer mit eigenem, kostenlosem API-Schlüssel weiter. Erstelle unter {key_url} einen und füge ihn hier ein. Home Assistant speichert ihn und sendet ihn nur an {publisher}.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "api_key": "Der Schlüssel aus deinem Konto beim Datenanbieter."
+        }
+      },
+      "reauth_confirm": {
+        "title": "{country}: neuer API-Schlüssel",
+        "description": "Die Datenquelle akzeptiert den API-Schlüssel für {country} nicht mehr. Erstelle oder kopiere unter {key_url} einen Schlüssel und gib ihn hier ein.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "api_key": "Der Schlüssel aus deinem Konto beim Datenanbieter."
+        }
       }
     },
     "error": {
@@ -117,12 +137,14 @@
       "anywhere_unreachable": "Der Dienst keines Landes ist für dieses Gebiet erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
       "country_unreachable": "Die Datenquelle des Landes ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
       "no_stations_selected": "Wähle mindestens eine Station.",
-      "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere."
+      "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere.",
+      "invalid_auth": "Die Datenquelle hat diesen API-Schlüssel nicht akzeptiert. Prüfe, ob du ihn vollständig kopiert hast."
     },
     "abort": {
       "already_configured": "Diese Station ist bereits konfiguriert.",
       "cannot_load_rivers": "Die Flussliste von waterlevel.ie konnte nicht geladen werden. Versuche es später erneut oder füge die Station stattdessen über ihre Nummer hinzu.",
-      "stations_added": "Die Stationen wurden dem bestehenden Eintrag für dieses Land hinzugefügt."
+      "stations_added": "Die Stationen wurden dem bestehenden Eintrag für dieses Land hinzugefügt.",
+      "reauth_successful": "Der neue API-Schlüssel funktioniert. Die Stationen werden in Kürze wieder aktualisiert."
     }
   },
   "options": {
@@ -437,6 +459,9 @@
     },
     "unknown_country": {
       "message": "Water Levels hat keine Quelle für das Land {country}. Installiere die Integration neu oder aktualisiere sie."
+    },
+    "auth_failed": {
+      "message": "Die Datenquelle für {country} hat den API-Schlüssel nicht akzeptiert. Gib einen neuen ein, um fortzufahren."
     }
   },
   "config_subentries": {

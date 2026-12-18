@@ -12,7 +12,7 @@ station entry.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 import logging
@@ -20,12 +20,13 @@ from typing import Any, ClassVar
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import Reading, StationNotFound, WaterlevelError
+from .api import Reading, StationNotFound, WaterlevelAuthError, WaterlevelError
 from .const import (
     CONF_ENTRY_KIND,
     DOMAIN,
@@ -51,11 +52,17 @@ async def get_json(
     params: dict[str, str | int] | None = None,
     headers: dict[str, str] | None = None,
 ) -> Any:
-    """Read a JSON document. Raises StationNotFound for a 404, WaterlevelError otherwise."""
+    """Read a JSON document.
+
+    Raises StationNotFound for a 404, WaterlevelAuthError when the source refuses the key
+    (401 or 403) and WaterlevelError otherwise.
+    """
     try:
         async with session.get(url, params=params, headers=headers, timeout=TIMEOUT) as resp:
             if resp.status == 404:
                 raise StationNotFound(f"Not found: {url}")
+            if resp.status in (401, 403):
+                raise WaterlevelAuthError(f"The key was refused by {url}")
             resp.raise_for_status()
             return await resp.json(content_type=None)
     except (aiohttp.ClientError, TimeoutError, ValueError) as err:
@@ -205,9 +212,24 @@ class CountryProvider:
     search_start: ClassVar[tuple[float, float] | None] = None
     # How far, in metres, an empty search looks for the nearest station to suggest
     nearest_reach: ClassVar[int] = 300_000
+    # A country whose data needs the user's own API key. The setup flow asks for it once,
+    # checks it with `async_check_key`, and keeps it in the country entry, where a reauth
+    # flow asks again if the source refuses it. `api_key_url` is where to get one.
+    needs_api_key: ClassVar[bool] = False
+    api_key_url: ClassVar[str] = ""
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
+        # Set by `make_provider` for a country that needs a key
+        self.api_key = ""
+
+    async def async_check_key(self) -> None:
+        """Make one cheap authenticated request with `api_key`.
+
+        Raises WaterlevelAuthError if the source refuses the key, and WaterlevelError if it
+        can't be reached. Only a country with `needs_api_key` implements this.
+        """
+        raise NotImplementedError
 
     async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
         """The country's stations within `radius` metres of a point, with any distance unset.
@@ -235,6 +257,16 @@ class CountryProvider:
         if issubclass(cls, CountryStationCoordinator):
             return cls(hass, entry, subentry, self)
         return cls(hass, entry, subentry)
+
+
+def make_provider(
+    hass: HomeAssistant, source: str, data: Mapping[str, Any] | None = None
+) -> CountryProvider:
+    """A country's provider, with the API key from the entry's data when it needs one."""
+    provider = COUNTRY_PROVIDERS[source](hass)
+    if provider.needs_api_key:
+        provider.api_key = str((data or {}).get(CONF_API_KEY, ""))
+    return provider
 
 
 @dataclass

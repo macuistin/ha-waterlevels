@@ -105,6 +105,26 @@
         "data_description": {
           "stations": "The gauge stations to add. You can add more later from the {country} entry."
         }
+      },
+      "country_credentials": {
+        "title": "{country}: API key",
+        "description": "{publisher} shares this data only with users who have their own free API key. Create one at {key_url}, then paste it here. Home Assistant stores it and sends it only to {publisher}.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "The key from your account with the data publisher."
+        }
+      },
+      "reauth_confirm": {
+        "title": "{country}: new API key",
+        "description": "The data source no longer accepts the API key for {country}. Create or copy a key at {key_url} and enter it here.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "The key from your account with the data publisher."
+        }
       }
     },
     "error": {
@@ -117,12 +137,14 @@
       "anywhere_unreachable": "Could not reach any country's service for that area. Check your internet connection and try again.",
       "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
       "no_stations_selected": "Choose at least one station.",
-      "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another."
+      "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another.",
+      "invalid_auth": "The data source didn't accept that API key. Check that you copied all of it."
     },
     "abort": {
       "already_configured": "This station is already configured.",
       "cannot_load_rivers": "Could not load the river list from waterlevel.ie. Try again later, or add the station by its number instead.",
-      "stations_added": "The stations were added to the existing entry for that country."
+      "stations_added": "The stations were added to the existing entry for that country.",
+      "reauth_successful": "The new API key works. The stations will update again shortly."
     }
   },
   "options": {
@@ -437,6 +459,9 @@
     },
     "unknown_country": {
       "message": "Water Levels has no source for the country {country}. Reinstall or update the integration."
+    },
+    "auth_failed": {
+      "message": "The data source for {country} didn't accept the API key. Enter a new one to carry on."
     }
   },
   "config_subentries": {

@@ -105,6 +105,26 @@
         "data_description": {
           "stations": "Y gorsafoedd mesur i'w hychwanegu. Gallwch ychwanegu rhagor yn nes ymlaen o'r cofnod {country}."
         }
+      },
+      "country_credentials": {
+        "title": "{country}: allwedd API",
+        "description": "Mae {publisher} yn rhannu'r data hwn â defnyddwyr sydd â'u hallwedd API rhad ac am ddim eu hunain yn unig. Crëwch un yn {key_url}, yna gludwch hi yma. Mae Home Assistant yn ei storio ac yn ei hanfon at {publisher} yn unig.",
+        "data": {
+          "api_key": "Allwedd API"
+        },
+        "data_description": {
+          "api_key": "Yr allwedd o'ch cyfrif gyda chyhoeddwr y data."
+        }
+      },
+      "reauth_confirm": {
+        "title": "{country}: allwedd API newydd",
+        "description": "Nid yw'r ffynhonnell ddata bellach yn derbyn yr allwedd API ar gyfer {country}. Crëwch neu copïwch allwedd yn {key_url} a'i rhoi yma.",
+        "data": {
+          "api_key": "Allwedd API"
+        },
+        "data_description": {
+          "api_key": "Yr allwedd o'ch cyfrif gyda chyhoeddwr y data."
+        }
       }
     },
     "error": {
@@ -117,12 +137,14 @@
       "anywhere_unreachable": "Methu cyrraedd gwasanaeth unrhyw wlad ar gyfer yr ardal honno. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
       "country_unreachable": "Methu cyrraedd ffynhonnell ddata'r wlad. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
       "no_stations_selected": "Dewiswch o leiaf un orsaf.",
-      "station_no_data": "Ni chanfuwyd darlleniad diweddar ar gyfer yr orsaf honno. Efallai bod ei mesurydd allan o wasanaeth, felly dewiswch un arall."
+      "station_no_data": "Ni chanfuwyd darlleniad diweddar ar gyfer yr orsaf honno. Efallai bod ei mesurydd allan o wasanaeth, felly dewiswch un arall.",
+      "invalid_auth": "Ni dderbyniodd y ffynhonnell ddata yr allwedd API honno. Gwiriwch eich bod wedi copïo'r cyfan ohoni."
     },
     "abort": {
       "already_configured": "Mae'r orsaf hon eisoes wedi'i ffurfweddu.",
       "cannot_load_rivers": "Methu llwytho rhestr yr afonydd o waterlevel.ie. Rhowch gynnig arall arni yn nes ymlaen, neu ychwanegwch yr orsaf yn ôl ei rhif.",
-      "stations_added": "Ychwanegwyd y gorsafoedd at y cofnod presennol ar gyfer y wlad honno."
+      "stations_added": "Ychwanegwyd y gorsafoedd at y cofnod presennol ar gyfer y wlad honno.",
+      "reauth_successful": "Mae'r allwedd API newydd yn gweithio. Bydd yr orsafoedd yn diweddaru eto cyn bo hir."
     }
   },
   "options": {
@@ -437,6 +459,9 @@
     },
     "unknown_country": {
       "message": "Nid oes gan Water Levels ffynhonnell ar gyfer y wlad {country}. Ailosodwch neu diweddarwch yr integreiddiad."
+    },
+    "auth_failed": {
+      "message": "Ni dderbyniodd y ffynhonnell ddata ar gyfer {country} yr allwedd API. Rhowch un newydd i barhau."
     }
   },
   "config_subentries": {
