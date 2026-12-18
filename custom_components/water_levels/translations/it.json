@@ -125,6 +125,16 @@
         "data_description": {
           "api_key": "La chiave del tuo account presso l'editore dei dati."
         }
+      },
+      "reconfigure": {
+        "title": "{country}: cambia la chiave API",
+        "description": "Inserisci una nuova chiave API per {country}. Creane o copiane una su {key_url}. Home Assistant la verifica prima di sostituire la chiave precedente.",
+        "data": {
+          "api_key": "Chiave API"
+        },
+        "data_description": {
+          "api_key": "La chiave del tuo account presso l'editore dei dati."
+        }
       }
     },
     "error": {
@@ -144,7 +154,9 @@
       "already_configured": "Questa stazione è già configurata.",
       "cannot_load_rivers": "Impossibile caricare l'elenco dei fiumi da waterlevel.ie. Riprova più tardi oppure aggiungi la stazione tramite il suo numero.",
       "stations_added": "Le stazioni sono state aggiunte alla voce esistente per quel paese.",
-      "reauth_successful": "La nuova chiave API funziona. Le stazioni si aggiorneranno di nuovo a breve."
+      "reauth_successful": "La nuova chiave API funziona. Le stazioni si aggiorneranno di nuovo a breve.",
+      "reconfigure_successful": "La nuova chiave API funziona. Le stazioni si aggiorneranno di nuovo a breve.",
+      "nothing_to_reconfigure": "Questo paese non ha alcuna chiave API da cambiare."
     }
   },
   "options": {

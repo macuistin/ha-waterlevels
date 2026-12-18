@@ -1355,3 +1355,45 @@ async def test_reauth_replaces_a_refused_key(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reauth_successful"
     assert entry.data["api_key"] == "new"
+
+
+@pytest.mark.usefixtures("real_countries")
+async def test_reconfigure_changes_a_working_key(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="country_no",
+        data={"entry_kind": "country", "source": "no", "api_key": "old"},
+    )
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["step_id"] == "reconfigure"
+    assert result["description_placeholders"]["country"] == "Norway"
+
+    aioclient_mock.get(NVE_PARAMETERS, status=403)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": "bad"})
+    assert result["errors"] == {"base": "invalid_auth"}
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(NVE_PARAMETERS, exc=aiohttp.ClientError("down"))
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": "bad"})
+    assert result["errors"] == {"base": "country_unreachable"}
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(NVE_PARAMETERS, json={"data": []})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": " new "})
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data["api_key"] == "new"
+
+
+@pytest.mark.usefixtures("real_countries")
+async def test_reconfigure_has_nothing_to_change_without_a_key(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="country_fr",
+        data={"entry_kind": "country", "source": "fr"},
+    )
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "nothing_to_reconfigure"

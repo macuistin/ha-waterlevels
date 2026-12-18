@@ -37,9 +37,11 @@ TIERS: dict[str, set[str]] = {
         "config-flow",
         "dependency-transparency",
         "docs-actions",
+        "docs-conditions",
         "docs-high-level-description",
         "docs-installation-instructions",
         "docs-removal-instructions",
+        "docs-triggers",
         "entity-event-setup",
         "entity-unique-id",
         "has-entity-name",
@@ -116,6 +118,12 @@ def test_quality_scale_lists_every_rule() -> None:
 
 def test_manifest_quality_scale_matches_the_held_tier() -> None:
     assert _load(PKG / "manifest.json")["quality_scale"] == _held_tier()
+
+
+def test_manifest_has_one_to_three_categories() -> None:
+    categories = _load(PKG / "manifest.json")["categories"]
+    assert 1 <= len(categories) <= 3
+    assert all(isinstance(c, str) and c for c in categories)
 
 
 def test_held_tiers_have_no_todo() -> None:

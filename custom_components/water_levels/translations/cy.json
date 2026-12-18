@@ -125,6 +125,16 @@
         "data_description": {
           "api_key": "Yr allwedd o'ch cyfrif gyda chyhoeddwr y data."
         }
+      },
+      "reconfigure": {
+        "title": "{country}: newid yr allwedd API",
+        "description": "Rhowch allwedd API newydd ar gyfer {country}. Crëwch neu copïwch un yn {key_url}. Mae Home Assistant yn ei phrofi cyn iddi ddisodli'r hen allwedd.",
+        "data": {
+          "api_key": "Allwedd API"
+        },
+        "data_description": {
+          "api_key": "Yr allwedd o'ch cyfrif gyda chyhoeddwr y data."
+        }
       }
     },
     "error": {
@@ -144,7 +154,9 @@
       "already_configured": "Mae'r orsaf hon eisoes wedi'i ffurfweddu.",
       "cannot_load_rivers": "Methu llwytho rhestr yr afonydd o waterlevel.ie. Rhowch gynnig arall arni yn nes ymlaen, neu ychwanegwch yr orsaf yn ôl ei rhif.",
       "stations_added": "Ychwanegwyd y gorsafoedd at y cofnod presennol ar gyfer y wlad honno.",
-      "reauth_successful": "Mae'r allwedd API newydd yn gweithio. Bydd yr orsafoedd yn diweddaru eto cyn bo hir."
+      "reauth_successful": "Mae'r allwedd API newydd yn gweithio. Bydd yr orsafoedd yn diweddaru eto cyn bo hir.",
+      "reconfigure_successful": "Mae'r allwedd API newydd yn gweithio. Bydd y gorsafoedd yn diweddaru eto cyn bo hir.",
+      "nothing_to_reconfigure": "Nid oes gan y wlad hon allwedd API i'w newid."
     }
   },
   "options": {

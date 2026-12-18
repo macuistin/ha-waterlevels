@@ -125,6 +125,16 @@
         "data_description": {
           "api_key": "The key from your account with the data publisher."
         }
+      },
+      "reconfigure": {
+        "title": "{country}: change API key",
+        "description": "Enter a new API key for {country}. Create or copy one at {key_url}. Home Assistant tests it before it replaces the old key.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "The key from your account with the data publisher."
+        }
       }
     },
     "error": {
@@ -144,7 +154,9 @@
       "already_configured": "This station is already configured.",
       "cannot_load_rivers": "Could not load the river list from waterlevel.ie. Try again later, or add the station by its number instead.",
       "stations_added": "The stations were added to the existing entry for that country.",
-      "reauth_successful": "The new API key works. The stations will update again shortly."
+      "reauth_successful": "The new API key works. The stations will update again shortly.",
+      "reconfigure_successful": "The new API key works. The stations will update again shortly.",
+      "nothing_to_reconfigure": "This country has no API key to change."
     }
   },
   "options": {

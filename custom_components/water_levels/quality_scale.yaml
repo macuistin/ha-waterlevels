@@ -1,7 +1,6 @@
 # Integration Quality Scale: Water Levels
 # https://developers.home-assistant.io/docs/core/integration-quality-scale/
-# Bronze and Silver are met in full, which is the tier manifest.json claims. One Gold rule
-# (reconfiguration-flow) is todo, so Gold and Platinum are not claimed yet.
+# Every rule, Bronze to Platinum, is done or exempt.
 # Each docs-* rule names the README.md heading that meets it (tests/test_standards.py checks).
 
 rules:
@@ -18,9 +17,15 @@ rules:
   docs-actions:
     status: exempt
     comment: The integration registers no actions
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no conditions
   docs-high-level-description: done  # README: Water Levels for Home Assistant
   docs-installation-instructions: done  # README: Installation
   docs-removal-instructions: done  # README: Removing the integration
+  docs-triggers:
+    status: exempt
+    comment: The integration provides no triggers
   entity-event-setup:
     status: exempt
     comment: No entity subscribes to events; the number entities only restore their last value
@@ -70,12 +75,7 @@ rules:
   entity-translations: done    # every entity has a translation_key and a name in strings.json
   exception-translations: done # the update failure uses translation_key update_failed
   icon-translations: done      # icons.json, with state icons for the flood stage and alert
-  reconfiguration-flow:
-    status: todo
-    comment: >-
-      Norway and Wales keep the user's API key in their country entry, and the key can only be
-      changed by the reauth flow after the source refuses it. A reconfigure step for the key is
-      still to be written. Countries without a key have nothing to reconfigure
+  reconfiguration-flow: done   # config_flow.py async_step_reconfigure changes a country's API key (Norway, Wales); a country with no key aborts with nothing_to_reconfigure
   repair-issues: done  # issues.py: a station silent for 30 days; migration.py: a station that could not be moved under its country
   stale-devices:
     status: exempt

@@ -1,6 +1,9 @@
 {
   "domain": "water_levels",
   "name": "Water Levels",
+  "categories": [
+    "weather_alerts.public_warnings"
+  ],
   "codeowners": [
     "@macuistin"
   ],
@@ -12,7 +15,7 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/macuistin/ha-waterlevels/issues",
-  "quality_scale": "silver",
+  "quality_scale": "platinum",
   "requirements": [],
   "version": "1.1.0b2"
 }

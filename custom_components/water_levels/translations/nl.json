@@ -125,6 +125,16 @@
         "data_description": {
           "api_key": "De sleutel van je account bij de uitgever van de gegevens."
         }
+      },
+      "reconfigure": {
+        "title": "{country}: API-sleutel wijzigen",
+        "description": "Voer een nieuwe API-sleutel in voor {country}. Maak er een aan of kopieer er een via {key_url}. Home Assistant test de sleutel voordat die de oude vervangt.",
+        "data": {
+          "api_key": "API-sleutel"
+        },
+        "data_description": {
+          "api_key": "De sleutel van je account bij de gegevensuitgever."
+        }
       }
     },
     "error": {
@@ -144,7 +154,9 @@
       "already_configured": "Dit station is al geconfigureerd.",
       "cannot_load_rivers": "Kan de rivierlijst van waterlevel.ie niet laden. Probeer het later opnieuw of voeg het station toe met zijn nummer.",
       "stations_added": "De stations zijn toegevoegd aan de bestaande invoer voor dat land.",
-      "reauth_successful": "De nieuwe API-sleutel werkt. De stations worden binnenkort weer bijgewerkt."
+      "reauth_successful": "De nieuwe API-sleutel werkt. De stations worden binnenkort weer bijgewerkt.",
+      "reconfigure_successful": "De nieuwe API-sleutel werkt. De stations worden binnenkort weer bijgewerkt.",
+      "nothing_to_reconfigure": "Dit land heeft geen API-sleutel die gewijzigd kan worden."
     }
   },
   "options": {
