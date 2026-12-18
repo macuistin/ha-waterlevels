@@ -27,6 +27,7 @@ from .sepa_coordinator import SepaCoordinator
 from .smhi_coordinator import SwedenProvider
 from .syke_coordinator import FinlandProvider
 from .usgs_coordinator import UsaProvider
+from .vandah_coordinator import DenmarkProvider
 
 # The coordinator of a station that is still its own entry, because it could not be moved
 # under its country. An entry with no source is OPW (Ireland).
@@ -52,6 +53,7 @@ COUNTRY_PROVIDERS[FinlandProvider.source] = FinlandProvider
 COUNTRY_PROVIDERS[NetherlandsProvider.source] = NetherlandsProvider
 COUNTRY_PROVIDERS[SwedenProvider.source] = SwedenProvider
 COUNTRY_PROVIDERS[SwitzerlandProvider.source] = SwitzerlandProvider
+COUNTRY_PROVIDERS[DenmarkProvider.source] = DenmarkProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:
