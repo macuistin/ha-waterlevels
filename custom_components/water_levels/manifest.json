@@ -11,8 +11,8 @@
   "documentation": "https://github.com/macuistin/ha-waterlevels",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "quality_scale": "silver",
   "issue_tracker": "https://github.com/macuistin/ha-waterlevels/issues",
+  "quality_scale": "silver",
   "requirements": [],
   "version": "1.1.0b2"
 }
