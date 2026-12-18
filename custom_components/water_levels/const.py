@@ -212,3 +212,11 @@ SOURCE_NRW = "nrw"
 NRW_URL = "https://api.naturalresources.wales/rivers-and-seas/v1/api"
 NRW_KEY_URL = "https://api-portal.naturalresources.wales/products"
 NRW_WEB_URL = "https://rivers-and-seas.naturalresources.wales/"
+
+# Flanders: Waterinfo (the Flemish Environment Agency, VMM, and the other Flemish water
+# managers), through its KiWIS download service
+SOURCE_FL = "vmm"
+WATERINFO_URL = "https://download.waterinfo.be/tsmdownload/KiWIS/KiWIS"
+WATERINFO_WEB_URL = "https://waterinfo.vlaanderen.be/"
+# A station's series, by sensor key, as {sensor: KiWIS time series id}
+CONF_SERIES = "series"
