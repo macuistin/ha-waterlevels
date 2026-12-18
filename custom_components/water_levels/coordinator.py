@@ -146,6 +146,9 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     # publishes one value a day says so here.
     default_stale_hours: int = DEFAULT_STALE_HOURS
     min_scan_interval: int = MIN_SCAN_INTERVAL
+    # The sensors whose newest reading says whether the station is reporting. A source with
+    # stations that have no level, only a flow, names both.
+    reading_keys: tuple[str, ...] = SENSOR_TYPES
     # Whether the integration raises flood alerts for the source: Flood Alert, Flood Stage,
     # the threshold numbers and the alert stage option. A source whose terms bar using its
     # data for warnings sets this False and leaves alerting to the user's own automations
@@ -277,7 +280,7 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     @property
     def last_reading_time(self) -> datetime | None:
         """Time of the newest reading from any of the station's live sensors."""
-        times = [r.time for k, r in self._readings.items() if k in SENSOR_TYPES]
+        times = [r.time for k, r in self._readings.items() if k in self.reading_keys]
         return max(times, default=None)
 
     def is_stale(self) -> bool:
