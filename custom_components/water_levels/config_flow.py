@@ -45,7 +45,6 @@ from .const import (
     CONF_STALE_HOURS,
     CONF_STATION,
     DEFAULT_ALERT_STAGE,
-    DEFAULT_STALE_HOURS,
     DOMAIN,
     ENTRY_KIND_COUNTRY,
     FLOOD_STAGES,
@@ -643,7 +642,7 @@ class WaterlevelOptionsFlow(config_entries.OptionsFlow):
                     ),
                     vol.Required(
                         CONF_STALE_HOURS,
-                        default=saved.get(CONF_STALE_HOURS, DEFAULT_STALE_HOURS),
+                        default=saved.get(CONF_STALE_HOURS, self._provider.default_stale_hours),
                     ): NumberSelector(
                         NumberSelectorConfig(
                             min=1,

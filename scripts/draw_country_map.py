@@ -42,9 +42,11 @@ LABELS: dict[str, tuple[float, float, str]] = {
     "Poland": (19.3, 52.6, "middle"),
     "Czechia": (15.4, 47.9, "middle"),
     "Luxembourg": (5.6, 50.4, "end"),
+    "Lithuania": (20.8, 56.0, "end"),
+    "Finland": (21.8, 64.6, "end"),
 }
 # A dark fill needs a light name on it; a name beside a small country is dark
-NAMED_OUTSIDE = {"Ireland", "Scotland", "England", "Czechia", "Luxembourg"}
+NAMED_OUTSIDE = {"Ireland", "Scotland", "England", "Czechia", "Luxembourg", "Lithuania", "Finland"}
 
 PAPER = "#f3f5f7"
 SEA = "#ffffff"
@@ -163,7 +165,7 @@ def draw(world_path: str, map_units_path: str) -> str:
     if missing:
         raise SystemExit(f"Add a label position in LABELS for: {', '.join(sorted(missing))}")
     america = Panel("america", -170.0, 16.0, -50.0, 74.0, 12.0)
-    europe = Panel("europe", -19.0, 41.0, 26.0, 61.5, america.left + america.width + 12)
+    europe = Panel("europe", -19.0, 41.0, 32.0, 66.5, america.left + america.width + 12)
     width = europe.left + europe.width + 12
     names = ", ".join(sorted(covered))
     return "\n".join(

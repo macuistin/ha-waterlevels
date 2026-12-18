@@ -142,6 +142,9 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     threshold_limits: tuple[float, float] = (0.0, 15.0)
     # Update interval in minutes: the default, and the shortest the options allow
     default_scan_interval: int = DEFAULT_SCAN_INTERVAL
+    # How old the newest reading may be before the station counts as stale. A source that
+    # publishes one value a day says so here.
+    default_stale_hours: int = DEFAULT_STALE_HOURS
     min_scan_interval: int = MIN_SCAN_INTERVAL
     # Whether the integration raises flood alerts for the source: Flood Alert, Flood Stage,
     # the threshold numbers and the alert stage option. A source whose terms bar using its
@@ -189,7 +192,9 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._readings: dict[str, Reading] = {}
         # A station counts as stale (likely offline) after this long without a reading.
         # Readings are kept through any outage; stale ones are flagged, not hidden.
-        self.stale_after = timedelta(hours=entry.options.get(CONF_STALE_HOURS, DEFAULT_STALE_HOURS))
+        self.stale_after = timedelta(
+            hours=entry.options.get(CONF_STALE_HOURS, self.default_stale_hours)
+        )
         super().__init__(
             hass,
             _LOGGER,
