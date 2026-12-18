@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
-from .api import Reading, WaterlevelError
+from .api import WaterlevelError
 from .const import (
     CONF_AVAILABLE_SENSORS,
     CONF_LATITUDE,
@@ -22,7 +22,6 @@ from .const import (
     TREND_RATE,
     WATER_LEVEL,
 )
-from .coordinator import TREND_WINDOW, trend_rate
 from .country import CountryProvider, CountryStationCoordinator, Found
 from .rws_api import RwsApi
 
@@ -40,24 +39,10 @@ class NetherlandsCoordinator(CountryStationCoordinator):
     reading_keys = (WATER_LEVEL, "discharge")
     provider: NetherlandsProvider
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        # Rijkswaterstaat gives only the newest reading, so the trend is worked out from
-        # the ones seen since Home Assistant started
-        self._history: list[Reading] = []
-
     @property
     def configuration_url(self) -> str | None:
         # Waterinfo has no stable page per location, so the device links to its home page
         return RWS_WATERINFO_URL
-
-    def _remember(self, level: Reading | None) -> None:
-        """Add a new level to the history the trend is worked out from."""
-        if level is None or any(seen.time == level.time for seen in self._history):
-            return
-        self._history = sorted([*self._history, level], key=lambda reading: reading.time)
-        newest = self._history[-1].time
-        self._history = [r for r in self._history if r.time >= newest - TREND_WINDOW]
 
     async def _async_update_data(self) -> dict[str, Any]:
         self.sensor_attrs = {}
@@ -77,8 +62,8 @@ class NetherlandsCoordinator(CountryStationCoordinator):
                 data[key] = self._keep_reading(key, reading)
         if self.last_reading_time is None:
             raise self.no_reading()
-        self._remember(self._readings.get(WATER_LEVEL))
-        data[TREND_RATE] = trend_rate(self._history)
+        # Rijkswaterstaat gives only the newest reading, so the trend comes from those seen
+        data[TREND_RATE] = self.trend_from_seen(self._readings.get(WATER_LEVEL))
         return data
 
 

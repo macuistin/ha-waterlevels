@@ -16,6 +16,7 @@ from .coordinator import StationCoordinator, WaterlevelCoordinator
 from .country import COUNTRY_PROVIDERS
 from .ea_coordinator import EnvironmentAgencyCoordinator
 from .eccc_coordinator import CanadaProvider
+from .existenz_coordinator import SwitzerlandProvider
 from .first_countries import EnglandProvider, IrelandProvider, ScotlandProvider
 from .hubeau_coordinator import FranceProvider
 from .imgw_coordinator import PolandProvider
@@ -50,6 +51,7 @@ COUNTRY_PROVIDERS[LithuaniaProvider.source] = LithuaniaProvider
 COUNTRY_PROVIDERS[FinlandProvider.source] = FinlandProvider
 COUNTRY_PROVIDERS[NetherlandsProvider.source] = NetherlandsProvider
 COUNTRY_PROVIDERS[SwedenProvider.source] = SwedenProvider
+COUNTRY_PROVIDERS[SwitzerlandProvider.source] = SwitzerlandProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:
