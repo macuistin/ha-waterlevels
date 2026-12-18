@@ -25,7 +25,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import StationNotFound, WaterlevelError
+from .api import Reading, StationNotFound, WaterlevelError
 from .const import (
     CONF_ENTRY_KIND,
     DOMAIN,
@@ -33,7 +33,13 @@ from .const import (
     SUBENTRY_STATION,
     THRESHOLD_ENTITIES,
 )
-from .coordinator import LATEST_FEED_TTL, StationCoordinator, WaterlevelConfigEntry
+from .coordinator import (
+    LATEST_FEED_TTL,
+    TREND_WINDOW,
+    StationCoordinator,
+    WaterlevelConfigEntry,
+    trend_rate,
+)
 
 _LOGGER = logging.getLogger(__name__)
 TIMEOUT = aiohttp.ClientTimeout(total=30)
@@ -117,6 +123,8 @@ class CountryStationCoordinator(StationCoordinator):
     ) -> None:
         self.provider = provider
         super().__init__(hass, entry, subentry)
+        # The newest levels seen, for a source that gives only the latest reading
+        self._history: list[Reading] = []
 
     @property
     def device_key(self) -> str:
@@ -138,6 +146,18 @@ class CountryStationCoordinator(StationCoordinator):
         publishes the station's own and says so by overriding this.
         """
         return {key: None for key in THRESHOLD_ENTITIES}, "fallback"
+
+    def trend_from_seen(self, level: Reading | None) -> float | None:
+        """The trend in m/h from the levels seen since Home Assistant started.
+
+        For a source that gives only the newest reading. Pass each update's level; it is
+        None until there are enough readings.
+        """
+        if level is not None and all(seen.time != level.time for seen in self._history):
+            self._history = sorted([*self._history, level], key=lambda reading: reading.time)
+            newest = self._history[-1].time
+            self._history = [r for r in self._history if r.time >= newest - TREND_WINDOW]
+        return trend_rate(self._history)
 
     def no_reading(self) -> UpdateFailed:
         """The error for a station nothing has ever been read from.

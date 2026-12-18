@@ -194,3 +194,9 @@ RWS_WATERINFO_URL = "https://waterinfo.rws.nl/"
 # Sweden: SMHI's open hydrological observations
 SOURCE_SE = "se"
 SMHI_URL = "https://opendata-download-hydroobs.smhi.se/api/version/latest"
+
+# Switzerland: the Federal Office for the Environment's (FOEN / BAFU) hydrological data, read
+# through Existenz, an unofficial free API that mirrors it
+SOURCE_CH = "ch"
+EXISTENZ_URL = "https://api.existenz.ch/apiv1/hydro"
+FOEN_HYDRODATA_URL = "https://www.hydrodaten.admin.ch/en/"
