@@ -194,4 +194,3 @@ RWS_STATION_PAGE_URL = "https://waterinfo.rws.nl/#!/details/publiek/waterhoogte/
 # Sweden: SMHI's open hydrological observations
 SOURCE_SE = "se"
 SMHI_URL = "https://opendata-download-hydroobs.smhi.se/api/version/latest"
-SMHI_STATION_PAGE_URL = "https://www.smhi.se/data/hydrologi/vattenforing/{station}"

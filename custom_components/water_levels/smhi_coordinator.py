@@ -17,7 +17,6 @@ from .const import (
     CONF_STATION,
     CONF_STATION_INFO,
     CONF_STATION_NAME,
-    SMHI_STATION_PAGE_URL,
     SOURCE_SE,
 )
 from .country import CountryProvider, CountryStationCoordinator, Found
@@ -36,10 +35,6 @@ class SwedenCoordinator(CountryStationCoordinator):
     # A Swedish station has a discharge and no level
     reading_keys = ("discharge",)
     provider: SwedenProvider
-
-    @property
-    def configuration_url(self) -> str | None:
-        return SMHI_STATION_PAGE_URL.format(station=self.station)
 
     async def _async_update_data(self) -> dict[str, Any]:
         self.sensor_attrs = {}
