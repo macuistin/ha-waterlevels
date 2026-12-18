@@ -18,11 +18,10 @@ from .api import Reading, StationNotFound, parse_time
 from .const import WATERINFO_URL
 from .country import get_json
 
-# Every request names the service, so they share these
+# Every KiWIS request names the service, so they share these
 BASE_PARAMS: dict[str, str | int] = {
     "service": "kisters",
     "type": "queryServices",
-    "datasource": 1,
     "format": "json",
 }
 # The 15-minute series each station reports in
@@ -62,26 +61,26 @@ LEVEL_KEY = "0001"
 DOWNSTREAM_KEY = "downstream_water_level"
 
 
-def _number(raw: object) -> float | None:
+def to_number(raw: object) -> float | None:
     if isinstance(raw, bool) or not isinstance(raw, int | float) or not math.isfinite(raw):
         return None
     return float(raw)
 
 
-def _float(raw: object) -> float | None:
+def to_float(raw: object) -> float | None:
     """A number the service sent as text."""
     try:
-        return _number(float(str(raw)))
+        return to_number(float(str(raw)))
     except ValueError:
         return None
 
 
-def _utc(raw: object) -> datetime | None:
+def to_utc(raw: object) -> datetime | None:
     parsed = parse_time(str(raw or ""))
     return parsed.astimezone(UTC) if parsed else None
 
 
-def _rows(payload: object) -> list[dict[str, str]]:
+def table_rows(payload: object) -> list[dict[str, str]]:
     """The service's table (a header row, then rows) as one dict a row."""
     if not isinstance(payload, list) or not payload or not isinstance(payload[0], list):
         return []
@@ -108,10 +107,10 @@ def parse_stations(payload: object, now: datetime) -> list[dict[str, Any]]:
     cutoff = now - timedelta(days=SILENT_AFTER_DAYS)
     stations: dict[str, dict[str, Any]] = {}
     series: dict[str, dict[tuple[str, str, str], int]] = {}
-    for row in _rows(payload):
+    for row in table_rows(payload):
         station = row.get("station_no", "")
-        newest = _utc(row.get("to"))
-        lat, lon = _float(row.get("station_latitude")), _float(row.get("station_longitude"))
+        newest = to_utc(row.get("to"))
+        lat, lon = to_float(row.get("station_latitude")), to_float(row.get("station_longitude"))
         try:
             ts_id = int(row.get("ts_id", ""))
         except ValueError:
@@ -174,8 +173,8 @@ def parse_values(payload: object) -> dict[int, list[Reading]]:
             if (
                 isinstance(row, list)
                 and len(row) >= 2
-                and (time := _utc(row[0])) is not None
-                and (value := _number(row[1])) is not None
+                and (time := to_utc(row[0])) is not None
+                and (value := to_number(row[1])) is not None
             ):
                 readings[time] = value
         found[ts_id] = [Reading(time, value) for time, value in sorted(readings.items())]
@@ -190,7 +189,7 @@ def parse_thresholds(series: object, latest: object, now: datetime) -> dict[str,
     """
     names = {
         int(row["ts_id"]): THRESHOLD_SERIES[row["ts_name"]]
-        for row in _rows(series)
+        for row in table_rows(series)
         if row.get("ts_name") in THRESHOLD_SERIES
         and row.get("ts_unitsymbol") == "m"
         and row.get("ts_id", "").isdigit()
@@ -203,38 +202,28 @@ def parse_thresholds(series: object, latest: object, now: datetime) -> dict[str,
             name = names.get(int(item["ts_id"]))
         except (KeyError, TypeError, ValueError):
             continue
-        set_on = _utc(item.get("timestamp"))
-        value = _number(item.get("ts_value"))
+        set_on = to_utc(item.get("timestamp"))
+        value = to_number(item.get("ts_value"))
         if name and value is not None and set_on and now - set_on <= THRESHOLD_MAX_AGE:
             levels[name] = value
     return levels
 
 
-class WaterinfoApi:
-    """Async access to Waterinfo's KiWIS download service."""
+class KiwisClient:
+    """Async access to a KiWIS service, which Flanders and Wallonia both publish."""
+
+    url: str
+    datasource: int
 
     def __init__(self, session: aiohttp.ClientSession) -> None:
         self._session = session
 
     async def _get(self, request: str, **params: str | int) -> Any:
         return await get_json(
-            self._session, WATERINFO_URL, {**BASE_PARAMS, "request": request, **params}
+            self._session,
+            self.url,
+            {**BASE_PARAMS, "datasource": self.datasource, "request": request, **params},
         )
-
-    async def stations(self, now: datetime) -> list[dict[str, Any]]:
-        """Every station with a recent level, and the series of its sensors."""
-        types = ",".join(sorted({spec[0] for spec in (*LEVEL_SERIES, *OTHER_SERIES.values())}))
-        payload = await self._get(
-            "getTimeseriesList",
-            ts_name=SERIES_NAME,
-            parametertype_name=types,
-            metadata="false",
-            returnfields=(
-                "station_no,station_name,ts_id,station_latitude,station_longitude,"
-                "parametertype_name,stationparameter_name,ts_unitsymbol,coverage"
-            ),
-        )
-        return parse_stations(payload, now)
 
     async def readings(
         self, series: dict[str, int], period: str = READ_PERIOD
@@ -260,6 +249,28 @@ class WaterinfoApi:
             raise StationNotFound("No recent level readings for this station")
         return have
 
+
+class WaterinfoApi(KiwisClient):
+    """Async access to Waterinfo's KiWIS download service."""
+
+    url = WATERINFO_URL
+    datasource = 1
+
+    async def stations(self, now: datetime) -> list[dict[str, Any]]:
+        """Every station with a recent level, and the series of its sensors."""
+        types = ",".join(sorted({spec[0] for spec in (*LEVEL_SERIES, *OTHER_SERIES.values())}))
+        payload = await self._get(
+            "getTimeseriesList",
+            ts_name=SERIES_NAME,
+            parametertype_name=types,
+            metadata="false",
+            returnfields=(
+                "station_no,station_name,ts_id,station_latitude,station_longitude,"
+                "parametertype_name,stationparameter_name,ts_unitsymbol,coverage"
+            ),
+        )
+        return parse_stations(payload, now)
+
     async def thresholds(self, station: str, now: datetime) -> dict[str, float]:
         """The station's current thresholds, where it has any."""
         listing = await self._get(
@@ -268,7 +279,7 @@ class WaterinfoApi:
             ts_name=",".join(THRESHOLD_SERIES),
             returnfields="ts_id,ts_name,ts_unitsymbol",
         )
-        ids = [row["ts_id"] for row in _rows(listing) if row.get("ts_id")]
+        ids = [row["ts_id"] for row in table_rows(listing) if row.get("ts_id")]
         if not ids:
             return {}
         latest = await self._get(

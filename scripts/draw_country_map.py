@@ -29,7 +29,11 @@ from custom_components.water_levels.country import COUNTRY_PROVIDERS
 
 OUTPUT = Path(__file__).parent.parent / "custom_components/water_levels/static/countries.svg"
 # Natural Earth's name where it differs from the country's name here
-NATURAL_EARTH_NAMES = {"United States": "United States of America", "Flanders": "Flemish"}
+NATURAL_EARTH_NAMES = {
+    "United States": "United States of America",
+    "Flanders": "Flemish",
+    "Wallonia": "Walloon",
+}
 # Where each country's name is written: (longitude, latitude, text anchor)
 LABELS: dict[str, tuple[float, float, str]] = {
     "Canada": (-105.0, 58.0, "middle"),
@@ -49,8 +53,9 @@ LABELS: dict[str, tuple[float, float, str]] = {
     "Switzerland": (8.2, 44.7, "middle"),
     "Denmark": (8.6, 58.4, "middle"),
     "Norway": (4.6, 62.6, "end"),
-    "Wales": (-7.4, 50.5, "end"),
-    "Flanders": (-0.3, 49.0, "end"),
+    "Wales": (-7.4, 51.0, "end"),
+    "Flanders": (-1.8, 49.1, "end"),
+    "Wallonia": (-3.0, 47.6, "end"),
 }
 # A dark fill needs a light name on it; a name beside a small country is dark
 NAMED_OUTSIDE = {
@@ -67,6 +72,7 @@ NAMED_OUTSIDE = {
     "Norway",
     "Wales",
     "Flanders",
+    "Wallonia",
 }
 
 PAPER = "#f3f5f7"
