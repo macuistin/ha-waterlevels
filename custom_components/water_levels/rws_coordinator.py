@@ -17,7 +17,7 @@ from .const import (
     CONF_STATION,
     CONF_STATION_INFO,
     CONF_STATION_NAME,
-    RWS_STATION_PAGE_URL,
+    RWS_WATERINFO_URL,
     SOURCE_NL,
     TREND_RATE,
     WATER_LEVEL,
@@ -48,7 +48,8 @@ class NetherlandsCoordinator(CountryStationCoordinator):
 
     @property
     def configuration_url(self) -> str | None:
-        return RWS_STATION_PAGE_URL.format(station=self.station)
+        # Waterinfo has no stable page per location, so the device links to its home page
+        return RWS_WATERINFO_URL
 
     def _remember(self, level: Reading | None) -> None:
         """Add a new level to the history the trend is worked out from."""
