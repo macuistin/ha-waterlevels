@@ -1,6 +1,9 @@
 {
   "domain": "water_levels",
   "name": "Water Levels",
+  "categories": [
+    "weather_alerts.public_warnings"
+  ],
   "codeowners": [
     "@macuistin"
   ],

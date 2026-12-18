@@ -14,6 +14,8 @@ the domain is `water_levels`.
 The repo holds the Platinum tier of the Home Assistant quality scale (and so Bronze, Silver
 and Gold) and meets the HACS standard. `manifest.json` says so with `quality_scale` (`platinum`),
 and `test_manifest_quality_scale_matches_the_held_tier` keeps it equal to the tier named here.
+It also sets `categories` (`weather_alerts.public_warnings`, for the Flood Alert; one to three values from
+https://contributors.home-assistant.io/core/integrations/categories/), a different key from `integration_type`.
 Keep both: the rules under **Standards** say what each one asks of every change, and
 `tests/test_standards.py` checks the ones a machine can.
 `custom_components/water_levels/quality_scale.yaml` lists each rule as done, exempt or
