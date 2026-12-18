@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 import logging
-from typing import Any
+from typing import Any, Protocol
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -46,24 +47,32 @@ def alarm_thresholds(levels: dict[str, float]) -> dict[str, float | None] | None
     return thresholds if any(value is not None for value in thresholds.values()) else None
 
 
-class FlandersCoordinator(CountryStationCoordinator):
-    """Coordinator for one Flemish station's water level, discharge and other readings."""
+class KiwisApi(Protocol):
+    """What a KiWIS-based country's client gives its stations (Flanders and Wallonia)."""
 
-    source = SOURCE_FL
-    manufacturer = "Waterinfo.be"
-    attribution = WATERINFO_ATTRIBUTION
-    # Levels are metres above the Belgian TAW datum, from the coast to the Ardennes foothills
-    threshold_limits = (-10.0, 200.0)
-    provider: FlandersProvider
+    async def stations(self, now: datetime) -> list[dict[str, Any]]: ...
 
-    @property
-    def configuration_url(self) -> str | None:
-        return WATERINFO_WEB_URL
+    async def readings(self, series: dict[str, int]) -> dict[str, list[Reading]]: ...
+
+    async def sensors(self, series: dict[str, int]) -> dict[str, int]: ...
+
+    async def thresholds(self, station: str, now: datetime) -> dict[str, float]: ...
+
+
+class KiwisCoordinator(CountryStationCoordinator):
+    """A station read from a KiWIS service: one request for its recent series."""
+
+    provider: KiwisProvider
+
+    @staticmethod
+    def thresholds_from(levels: dict[str, float]) -> dict[str, float | None] | None:
+        """Watch, alert and serious from the station's published levels, None without any."""
+        raise NotImplementedError
 
     def default_thresholds(self) -> tuple[dict[str, float | None], str]:
         """The levels the station's operator publishes; unset where it publishes none."""
         levels = (self.station_info or {}).get("levels", {})
-        if (thresholds := alarm_thresholds(levels)) is not None:
+        if (thresholds := self.thresholds_from(levels)) is not None:
             return thresholds, "alarm_levels"
         return super().default_thresholds()
 
@@ -89,26 +98,15 @@ class FlandersCoordinator(CountryStationCoordinator):
         return data
 
 
-class FlandersProvider(CountryProvider):
-    """Flanders, from Waterinfo. A station is one request."""
+class KiwisProvider(CountryProvider):
+    """A country whose stations are time series in a KiWIS service."""
 
-    source = SOURCE_FL
-    country_name = "Flanders"
-    country_code = "BE"
-    publisher = "Waterinfo.be"
-    attribution = WATERINFO_ATTRIBUTION
-    licence = "Model licence for free reuse (Flanders) v1.0"
-    bounds = (50.67, 2.54, 51.51, 5.92)
-    coordinator_class = FlandersCoordinator
-
-    def __init__(self, hass: HomeAssistant) -> None:
-        super().__init__(hass)
-        self.api = WaterinfoApi(async_get_clientsession(hass))
+    api: KiwisApi
 
     async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
         return [
             Found(
-                SOURCE_FL,
+                self.source,
                 s["station"],
                 s["name"],
                 s["latitude"],
@@ -137,3 +135,38 @@ class FlandersProvider(CountryProvider):
             CONF_LONGITUDE: found.longitude,
             CONF_STATION_INFO: info,
         }
+
+
+class FlandersCoordinator(KiwisCoordinator):
+    """Coordinator for one Flemish station's water level, discharge and other readings."""
+
+    source = SOURCE_FL
+    manufacturer = "Waterinfo.be"
+    attribution = WATERINFO_ATTRIBUTION
+    # Levels are metres above the Belgian TAW datum, from the coast to the Ardennes foothills
+    threshold_limits = (-10.0, 200.0)
+
+    @property
+    def configuration_url(self) -> str | None:
+        return WATERINFO_WEB_URL
+
+    @staticmethod
+    def thresholds_from(levels: dict[str, float]) -> dict[str, float | None] | None:
+        return alarm_thresholds(levels)
+
+
+class FlandersProvider(KiwisProvider):
+    """Flanders, from Waterinfo. A station is one request."""
+
+    source = SOURCE_FL
+    country_name = "Flanders"
+    country_code = "BE"
+    publisher = "Waterinfo.be"
+    attribution = WATERINFO_ATTRIBUTION
+    licence = "Model licence for free reuse (Flanders) v1.0"
+    bounds = (50.67, 2.54, 51.51, 5.92)
+    coordinator_class = FlandersCoordinator
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        super().__init__(hass)
+        self.api = WaterinfoApi(async_get_clientsession(hass))

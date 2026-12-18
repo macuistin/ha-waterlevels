@@ -220,3 +220,9 @@ WATERINFO_URL = "https://download.waterinfo.be/tsmdownload/KiWIS/KiWIS"
 WATERINFO_WEB_URL = "https://waterinfo.vlaanderen.be/"
 # A station's series, by sensor key, as {sensor: KiWIS time series id}
 CONF_SERIES = "series"
+
+# Wallonia: the Service public de Wallonie's hydrometry portal (SPW Mobilité et Infrastructures),
+# through its KiWIS service
+SOURCE_WL = "spw"
+SPW_URL = "https://hydrometrie.wallonie.be/services/KiWIS/KiWIS"
+SPW_WEB_URL = "https://hydrometrie.wallonie.be/"
