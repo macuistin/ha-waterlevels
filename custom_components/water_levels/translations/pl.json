@@ -125,6 +125,16 @@
         "data_description": {
           "api_key": "Klucz z Twojego konta u wydawcy danych."
         }
+      },
+      "reconfigure": {
+        "title": "{country}: zmień klucz API",
+        "description": "Wpisz nowy klucz API dla {country}. Utwórz go lub skopiuj na {key_url}. Home Assistant sprawdza go, zanim zastąpi stary klucz.",
+        "data": {
+          "api_key": "Klucz API"
+        },
+        "data_description": {
+          "api_key": "Klucz z Twojego konta u wydawcy danych."
+        }
       }
     },
     "error": {
@@ -144,7 +154,9 @@
       "already_configured": "Ta stacja jest już skonfigurowana.",
       "cannot_load_rivers": "Nie udało się wczytać listy rzek z waterlevel.ie. Spróbuj później albo dodaj stację po numerze.",
       "stations_added": "Stacje zostały dodane do istniejącej pozycji tego kraju.",
-      "reauth_successful": "Nowy klucz API działa. Stacje wkrótce znów będą się aktualizować."
+      "reauth_successful": "Nowy klucz API działa. Stacje wkrótce znów będą się aktualizować.",
+      "reconfigure_successful": "Nowy klucz API działa. Stacje wkrótce znów się zaktualizują.",
+      "nothing_to_reconfigure": "Ten kraj nie ma klucza API do zmiany."
     }
   },
   "options": {

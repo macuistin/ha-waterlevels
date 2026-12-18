@@ -296,7 +296,7 @@ Every station is a device of type River gauge station (manufacturer: its source)
 
 > **Not tested against the live service.** NVE's HydAPI needs a personal API key, and this country was written from NVE's published API description without one. The first people to use it may find a mismatch. Please report it on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
-- **API key:** NVE gives the data only to users with their own free key. Create one at [hydapi.nve.no/Users](https://hydapi.nve.no/Users) with your email address, then paste it when you choose Norway. Home Assistant checks it, stores it in the Norway entry and sends it only to NVE. If NVE stops accepting it, Home Assistant asks for a new one. The key is hidden in downloaded diagnostics.
+- **API key:** NVE gives the data only to users with their own free key. Create one at [hydapi.nve.no/Users](https://hydapi.nve.no/Users) with your email address, then paste it when you choose Norway. Home Assistant checks it, stores it in the Norway entry and sends it only to NVE. If NVE stops accepting it, Home Assistant asks for a new one. To change a working key, open the Norway entry's menu and choose **Reconfigure**. The key is hidden in downloaded diagnostics.
 - **Stations:** the gauges in HydAPI that have reported a water level or discharge in the last week. A station has Water Level (metres, on the gauge's own zero), Discharge and Water Temperature where it measures them. Each station's device sits under a Norway device. Norway's other parameters (air temperature, groundwater, snow and more) are left out for now.
 - **Updates:** every 30 minutes, one request per station for its hourly values.
 - **Thresholds:** none are used, so Flood Stage and Flood Alert show unknown until you set your own.
@@ -306,7 +306,7 @@ Every station is a device of type River gauge station (manufacturer: its source)
 
 > **Not tested against the live service.** Natural Resources Wales (NRW) gives its data only to users with a personal API key, and this country was written without one, from the field names another open Home Assistant integration reads. The first people to use it may find a mismatch. Please report it on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
-- **API key:** sign up at the [NRW API portal](https://api-portal.naturalresources.wales/products), subscribe to "Open Data – River Levels, Rainfall and Sea Data API" and copy the key. Paste it when you choose Wales. Home Assistant checks it, stores it in the Wales entry and sends it only to NRW. If NRW stops accepting it, Home Assistant asks for a new one. The key is hidden in downloaded diagnostics.
+- **API key:** sign up at the [NRW API portal](https://api-portal.naturalresources.wales/products), subscribe to "Open Data – River Levels, Rainfall and Sea Data API" and copy the key. Paste it when you choose Wales. Home Assistant checks it, stores it in the Wales entry and sends it only to NRW. If NRW stops accepting it, Home Assistant asks for a new one. To change a working key, open the Wales entry's menu and choose **Reconfigure**. The key is hidden in downloaded diagnostics.
 - **Stations:** the river gauges in NRW's station list that have reported a level in the last week. A station has Water Level in metres on the gauge's own zero. Each station's device sits under a Wales device. NRW's rainfall and sea level readings, and England's gauges along the border, are not included.
 - **Updates:** every 15 minutes, with one request for all the stations in the entry.
 - **Thresholds:** none are published, so Flood Stage and Flood Alert show unknown until you set your own.
@@ -382,7 +382,7 @@ Stations added before country entries, when each was an entry of its own, move u
 | River | The river or catchment the gauge is on, as waterlevel.ie lists it |
 | Station | A gauge on that river, or one found on the map. Stations you've already added are left out |
 | Stations | One or more gauges in that area, for the country you chose. Stations you've already added are left out |
-| API key | A personal key for a country whose publisher requires one (Norway and Wales). Home Assistant checks it before going on, and asks for a new one if the publisher stops accepting it |
+| API key | A personal key for a country whose publisher requires one (Norway and Wales). Home Assistant checks it before going on, and asks for a new one if the publisher stops accepting it. Change a working key with **Reconfigure** on the country's entry |
 | Station number or address | The number from the station's waterlevel.ie page (`14029`, or `0000014029`), or the page's address |
 
 The flood thresholds are set on the device page after setup. Each country also has options for its stations, under **Settings → Devices & Services → Water Levels → Configure**:

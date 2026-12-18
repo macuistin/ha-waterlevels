@@ -125,6 +125,16 @@
         "data_description": {
           "api_key": "La clé de votre compte chez l'éditeur des données."
         }
+      },
+      "reconfigure": {
+        "title": "{country} : changer la clé d'API",
+        "description": "Saisis une nouvelle clé d'API pour {country}. Crée-en une ou copie-la sur {key_url}. Home Assistant la teste avant de remplacer l'ancienne clé.",
+        "data": {
+          "api_key": "Clé d'API"
+        },
+        "data_description": {
+          "api_key": "La clé de ton compte chez l'éditeur des données."
+        }
       }
     },
     "error": {
@@ -144,7 +154,9 @@
       "already_configured": "Cette station est déjà configurée.",
       "cannot_load_rivers": "Impossible de charger la liste des cours d'eau de waterlevel.ie. Réessayez plus tard, ou ajoutez la station par son numéro.",
       "stations_added": "Les stations ont été ajoutées à l'entrée existante de ce pays.",
-      "reauth_successful": "La nouvelle clé d'API fonctionne. Les stations seront bientôt à nouveau mises à jour."
+      "reauth_successful": "La nouvelle clé d'API fonctionne. Les stations seront bientôt à nouveau mises à jour.",
+      "reconfigure_successful": "La nouvelle clé d'API fonctionne. Les stations seront bientôt à nouveau mises à jour.",
+      "nothing_to_reconfigure": "Ce pays n'a aucune clé d'API à changer."
     }
   },
   "options": {

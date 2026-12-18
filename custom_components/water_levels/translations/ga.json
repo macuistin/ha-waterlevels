@@ -125,6 +125,16 @@
         "data_description": {
           "api_key": "An eochair ó do chuntas le foilsitheoir na sonraí."
         }
+      },
+      "reconfigure": {
+        "title": "{country}: athraigh an eochair API",
+        "description": "Cuir isteach eochair API nua do {country}. Cruthaigh nó cóipeáil ceann ag {key_url}. Déanann Home Assistant tástáil uirthi sula n-athsholáthraíonn sí an seanchineál.",
+        "data": {
+          "api_key": "Eochair API"
+        },
+        "data_description": {
+          "api_key": "An eochair ó do chuntas leis an bhfoilsitheoir sonraí."
+        }
       }
     },
     "error": {
@@ -144,7 +154,9 @@
       "already_configured": "Tá an stáisiún seo cumraithe cheana.",
       "cannot_load_rivers": "Níorbh fhéidir liosta na n-aibhneacha a lódáil ó waterlevel.ie. Bain triail eile as ar ball, nó cuir an stáisiún leis de réir a uimhreach.",
       "stations_added": "Cuireadh na stáisiúin leis an iontráil atá ann cheana don tír sin.",
-      "reauth_successful": "Oibríonn an eochair API nua. Nuashonrófar na stáisiúin arís gan mhoill."
+      "reauth_successful": "Oibríonn an eochair API nua. Nuashonrófar na stáisiúin arís gan mhoill.",
+      "reconfigure_successful": "Oibríonn an eochair API nua. Nuashonrófar na stáisiúin arís gan mhoill.",
+      "nothing_to_reconfigure": "Níl eochair API ag an tír seo le hathrú."
     }
   },
   "options": {

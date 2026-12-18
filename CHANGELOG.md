@@ -18,7 +18,8 @@ What each release changed, newest first.
 - A source can set its own default for **Mark data as stale after**, which the options show.
 
 **Changed**
-- The integration now declares its quality scale in `manifest.json`: Silver, with Bronze. Gold needs one more rule, a way to change an API key without waiting for the publisher to refuse it.
+- The integration now declares its quality scale in `manifest.json`: Platinum.
+- **Norway** and **Wales**: you can change a working API key from the country's entry menu with **Reconfigure**, without waiting for the publisher to refuse it. The new key is tested first.
 - **Ireland**: a station with no OPW alarm levels and under a year of daily record, such as Cahore Pier, now has unknown Flood Stage and empty threshold entities, instead of the fixed River Barrow values (1.5, 2.5 and 3.5 m), which mean nothing at another gauge. Set the three thresholds yourself to get a Flood Stage and Flood Alert.
 
 **Upgrading**

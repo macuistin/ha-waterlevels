@@ -125,6 +125,16 @@
         "data_description": {
           "api_key": "Nyckeln från ditt konto hos dataleverantören."
         }
+      },
+      "reconfigure": {
+        "title": "{country}: byt API-nyckel",
+        "description": "Ange en ny API-nyckel för {country}. Skapa eller kopiera en på {key_url}. Home Assistant testar den innan den ersätter den gamla nyckeln.",
+        "data": {
+          "api_key": "API-nyckel"
+        },
+        "data_description": {
+          "api_key": "Nyckeln från ditt konto hos dataleverantören."
+        }
       }
     },
     "error": {
@@ -144,7 +154,9 @@
       "already_configured": "Den här stationen är redan konfigurerad.",
       "cannot_load_rivers": "Det gick inte att läsa in listan över åar från waterlevel.ie. Försök igen senare eller lägg till stationen med dess nummer.",
       "stations_added": "Stationerna lades till i den befintliga posten för landet.",
-      "reauth_successful": "Den nya API-nyckeln fungerar. Stationerna uppdateras snart igen."
+      "reauth_successful": "Den nya API-nyckeln fungerar. Stationerna uppdateras snart igen.",
+      "reconfigure_successful": "Den nya API-nyckeln fungerar. Stationerna uppdateras snart igen.",
+      "nothing_to_reconfigure": "Det här landet har ingen API-nyckel som kan bytas."
     }
   },
   "options": {

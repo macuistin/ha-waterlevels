@@ -11,14 +11,11 @@ It is unofficial: never present it as made or endorsed by waterlevel.ie, the OPW
 Agency, SEPA, the WSV, IMGW-PIB or ECCC, and never copy their logos. The display name is "Water Levels";
 the domain is `water_levels`.
 
-The repo holds the Silver tier of the Home Assistant quality scale (and so Bronze) and meets
-the HACS standard. `manifest.json` says so with `quality_scale` (`silver`), and
-`test_manifest_quality_scale_matches_the_held_tier` keeps it equal to the tier named here. Gold
-is one rule away: `reconfiguration-flow` is `todo` in `quality_scale.yaml` (Norway and Wales
-can't change a working API key). Do that, make Gold's other rules hold, then raise the tier here,
-in the manifest and in the yaml together. The Gold and Platinum rules under **Standards** still
-apply to every change, so the gap doesn't widen. Keep it all true: the rules under **Standards**
-say what each one asks of every change, and `tests/test_standards.py` checks the ones a machine can.
+The repo holds the Platinum tier of the Home Assistant quality scale (and so Bronze, Silver
+and Gold) and meets the HACS standard. `manifest.json` says so with `quality_scale` (`platinum`),
+and `test_manifest_quality_scale_matches_the_held_tier` keeps it equal to the tier named here.
+Keep both: the rules under **Standards** say what each one asks of every change, and
+`tests/test_standards.py` checks the ones a machine can.
 `custom_components/water_levels/quality_scale.yaml` lists each rule as done, exempt or
 todo. Keep it true: update it in the same PR as the change, give every exemption a reason,
 and don't claim a rule the code doesn't meet.
@@ -196,6 +193,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   newest reading is 30 days old, and clears it when the station reports again or the entry
   unloads [`tests/test_repairs.py`]. It is not fixable (the user removes the entry), so a
   new repair issue needs its own translation under `issues` in `strings.json`.
+- A country that holds an API key (`needs_api_key`) has a reconfigure step to change it, as well as reauth. A new such country needs no extra work, and a new credential or setting that a user may want to change needs its own reconfigure step [`test_reconfigure_changes_a_working_key` in `tests/test_config_flow.py`]. A country with nothing to change aborts with `nothing_to_reconfigure`.
 - The exemptions hold while the user adds each station (an entry, or a subentry of a country
   entry) with nothing on the network to discover. Revisit dynamic-devices, stale-devices and
   discovery if that changes.

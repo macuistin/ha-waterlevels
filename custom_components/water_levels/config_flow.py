@@ -296,6 +296,34 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             },
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the API key of a country that needs one, with the new key tested first."""
+        entry = self._get_reconfigure_entry()
+        source = entry.data.get(CONF_SOURCE)
+        if source not in COUNTRY_PROVIDERS or not COUNTRY_PROVIDERS[source].needs_api_key:
+            return self.async_abort(reason="nothing_to_reconfigure")
+        errors: dict[str, str] = {}
+        provider = make_provider(self.hass, source)
+        if user_input is not None:
+            provider.api_key = user_input[CONF_API_KEY].strip()
+            error = await self._async_key_error(provider)
+            if error is None:
+                return self.async_update_reload_and_abort(
+                    entry, data_updates={CONF_API_KEY: provider.api_key}
+                )
+            errors["base"] = error
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self._key_schema(),
+            errors=errors,
+            description_placeholders={
+                "country": provider.country_name,
+                "key_url": provider.api_key_url,
+            },
+        )
+
     async def async_step_ireland(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:

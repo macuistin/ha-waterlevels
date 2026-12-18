@@ -125,6 +125,16 @@
         "data_description": {
           "api_key": "Klíč z vašeho účtu u vydavatele dat."
         }
+      },
+      "reconfigure": {
+        "title": "{country}: změna klíče API",
+        "description": "Zadej nový klíč API pro {country}. Vytvoř ho nebo zkopíruj na {key_url}. Home Assistant ho otestuje, než nahradí starý klíč.",
+        "data": {
+          "api_key": "Klíč API"
+        },
+        "data_description": {
+          "api_key": "Klíč z tvého účtu u vydavatele dat."
+        }
       }
     },
     "error": {
@@ -144,7 +154,9 @@
       "already_configured": "Tato stanice je už nastavená.",
       "cannot_load_rivers": "Seznam řek z waterlevel.ie se nepodařilo načíst. Zkuste to později nebo stanici přidejte podle jejího čísla.",
       "stations_added": "Stanice byly přidány k existující položce této země.",
-      "reauth_successful": "Nový klíč API funguje. Stanice se brzy zase aktualizují."
+      "reauth_successful": "Nový klíč API funguje. Stanice se brzy zase aktualizují.",
+      "reconfigure_successful": "Nový klíč API funguje. Stanice se brzy znovu aktualizují.",
+      "nothing_to_reconfigure": "Tato země nemá žádný klíč API, který by šel změnit."
     }
   },
   "options": {

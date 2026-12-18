@@ -125,6 +125,16 @@
         "data_description": {
           "api_key": "Der Schlüssel aus deinem Konto beim Datenanbieter."
         }
+      },
+      "reconfigure": {
+        "title": "{country}: API-Schlüssel ändern",
+        "description": "Gib einen neuen API-Schlüssel für {country} ein. Erstelle oder kopiere unter {key_url} einen. Home Assistant testet ihn, bevor er den alten Schlüssel ersetzt.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        },
+        "data_description": {
+          "api_key": "Der Schlüssel aus deinem Konto beim Datenanbieter."
+        }
       }
     },
     "error": {
@@ -144,7 +154,9 @@
       "already_configured": "Diese Station ist bereits konfiguriert.",
       "cannot_load_rivers": "Die Flussliste von waterlevel.ie konnte nicht geladen werden. Versuche es später erneut oder füge die Station stattdessen über ihre Nummer hinzu.",
       "stations_added": "Die Stationen wurden dem bestehenden Eintrag für dieses Land hinzugefügt.",
-      "reauth_successful": "Der neue API-Schlüssel funktioniert. Die Stationen werden in Kürze wieder aktualisiert."
+      "reauth_successful": "Der neue API-Schlüssel funktioniert. Die Stationen werden in Kürze wieder aktualisiert.",
+      "reconfigure_successful": "Der neue API-Schlüssel funktioniert. Die Stationen werden in Kürze wieder aktualisiert.",
+      "nothing_to_reconfigure": "Dieses Land hat keinen API-Schlüssel, der geändert werden könnte."
     }
   },
   "options": {
