@@ -22,6 +22,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -74,7 +75,7 @@ class SharedFetch[T]:
 
     Stations ask for it in turn and the first one that finds it out of date fetches. When a
     fetch fails the last good copy stays, so a broken feed doesn't blank the stations and
-    isn't retried by each of them.
+    isn't retried by each of them. A refused API key is raised to the caller instead.
     """
 
     def __init__(self, fetch: Callable[[], Awaitable[T]], empty: T) -> None:
@@ -92,6 +93,9 @@ class SharedFetch[T]:
                 self._fetched = now
                 try:
                     self._data = await self._fetch()
+                except WaterlevelAuthError:
+                    # A refused key isn't an outage: the stations must ask for a new one
+                    raise
                 except WaterlevelError as err:
                     _LOGGER.debug("Shared feed unavailable: %s", err)
         return self._data
@@ -257,6 +261,15 @@ class CountryProvider:
         if issubclass(cls, CountryStationCoordinator):
             return cls(hass, entry, subentry, self)
         return cls(hass, entry, subentry)
+
+
+def auth_failed(provider: CountryProvider) -> ConfigEntryAuthFailed:
+    """The error that makes Home Assistant ask the user for a new API key."""
+    return ConfigEntryAuthFailed(
+        translation_domain=DOMAIN,
+        translation_key="auth_failed",
+        translation_placeholders={"country": provider.country_name},
+    )
 
 
 def make_provider(
