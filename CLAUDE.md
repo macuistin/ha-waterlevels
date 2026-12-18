@@ -145,7 +145,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   package built in CI [`test_requirements_are_pinned_pypi_packages`].
 - There are no actions. Adding one means registering it in `async_setup`, documenting it in
   the README, raising `ServiceValidationError` or `HomeAssistantError` for bad input, and
-  moving action-setup, docs-actions and action-exceptions from exempt to done.
+  moving action-setup, docs-actions and action-exceptions from exempt to done. There are no triggers or conditions either; adding one moves docs-triggers or docs-conditions from exempt to done. Check the rule list at https://contributors.home-assistant.io/core/quality-scale/ now and then, as Home Assistant adds rules (these two were added in late 2026) and `TIERS` in `tests/test_standards.py` must match it.
 - A source whose terms require a credit shows it: its coordinator sets `attribution` (IMGW-PIB's
   required sentence is `IMGW_ATTRIBUTION`), every entity carries it, and the README's Data &
   Attribution section says so. Say in that section when the integration processes the data.
