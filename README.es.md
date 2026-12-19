@@ -1,0 +1,146 @@
+<img src="docs/flags/gb.svg" alt="" height="14"> [English](README.md) · <img src="docs/flags/de.svg" alt="" height="14"> [Deutsch](README.de.md) · <img src="docs/flags/es.png" alt="" height="14"> **Español** · <img src="docs/flags/fr.svg" alt="" height="14"> [Français](README.fr.md) · <img src="docs/flags/it.svg" alt="" height="14"> [Italiano](README.it.md) · <img src="docs/flags/nl.svg" alt="" height="14"> [Nederlands](README.nl.md) · <img src="docs/flags/pl.svg" alt="" height="14"> [Polski](README.pl.md) · <img src="docs/flags/cz.svg" alt="" height="14"> [Čeština](README.cs.md) · <img src="docs/flags/se.svg" alt="" height="14"> [Svenska](README.sv.md)
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="custom_components/water_levels/brand/dark_logo.png">
+    <img src="custom_components/water_levels/brand/logo.png" alt="Water Levels" height="96">
+  </picture>
+</p>
+
+# Water Levels para Home Assistant
+
+[![HACS][hacs-badge]](https://github.com/hacs/integration)
+![Installs][analytics-badge]
+[![Release][release-badge]](https://github.com/macuistin/ha-waterlevels/releases)
+[![Commit activity][commits-badge]](https://github.com/macuistin/ha-waterlevels/commits/main)
+[![Licence][licence-badge]](LICENSE)
+
+[hacs-badge]: https://img.shields.io/badge/HACS-Default-41BDF5.svg
+[analytics-badge]: https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=integration%20usage&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.water_levels.total
+[release-badge]: https://img.shields.io/github/v/release/macuistin/ha-waterlevels
+[commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
+[licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
+
+Una integración personalizada de Home Assistant que lee datos de estaciones de aforo de ríos en tiempo real de los servicios públicos de 23 países y regiones, desde Irlanda y el Reino Unido hasta Colombia. [Estaciones compatibles](docs/countries.md) indica quién publica los datos de cada país.
+
+> **No oficial.** Esta es una integración creada por la comunidad. No está hecha, respaldada ni mantenida por waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; solo lee los datos abiertos que publican. Informe de los problemas de la integración en el [gestor de incidencias](https://github.com/macuistin/ha-waterlevels/issues) de este repositorio, no a ellos.
+
+Cada estación de aforo se convierte en un **dispositivo** en Home Assistant, con todos sus sensores, alertas de inundación y controles de umbral agrupados debajo.
+
+> [!WARNING]
+> **Este no es un servicio de alertas de inundación.** Las lecturas pueden llegar tarde, faltar o ser erróneas, y los niveles de inundación de aquí proceden de umbrales que usted define (o que se sugieren a partir de datos pasados), no de una evaluación oficial. Para avisos de inundación, use el servicio oficial de su país (enlazado en [Estaciones compatibles](docs/countries.md)) y siga las indicaciones de su autoridad local.
+
+## Casos de uso
+
+- Reciba una notificación en el móvil cuando el río cercano a su casa, granja o negocio supere el nivel que elija.
+- Compruebe si un río es seguro para remar, pescar o pasear junto a él antes de salir.
+- Represente los niveles del río junto a la lluvia de una integración meteorológica para ver con qué rapidez responde una cuenca.
+- Muestre las estaciones en una tarjeta de mapa o vigile la batería y la señal de una estación remota.
+
+## Características
+
+- Añada estaciones de aforo de 23 países y regiones: Irlanda, Inglaterra, Escocia, Gales, Alemania, Polonia, Canadá, Francia, Estados Unidos, Chequia, Luxemburgo, Lituania, Finlandia, Países Bajos, Suecia, Suiza, Dinamarca, Noruega, Flandes, Valonia, Eslovenia, Lombardía, Colombia. Noruega y Gales requieren su propia clave de API gratuita
+- Encuentre estaciones cerca de su casa (o de cualquier lugar), busque por río (Barrow, Shannon, Boyne, etc.) y elija una estación, o introduzca directamente un número de estación
+- Detecta automáticamente qué sensores hay disponibles en cada estación
+- Los sensores se consultan cada 15 minutos cuando la fuente lo permite, leyendo un único archivo o solicitud compartido para todas sus estaciones cuando la fuente lo ofrece, para reducir el número de peticiones
+- Añada tantas estaciones como quiera; cada una se convierte en su propio dispositivo
+- No requiere configuración YAML
+- Configuración y nombres de entidades en inglés, irlandés, galés, alemán, polaco, francés, español, italiano, neerlandés, checo y sueco (todos menos el inglés son borradores automáticos y necesitan la revisión de un hablante nativo)
+
+## Documentación
+
+| Página | Léala para |
+| --- | --- |
+| [Entidades](docs/entities.md) | Cada sensor, alerta de inundación y número de umbral, y cómo se eligen los umbrales por defecto |
+| [Estaciones compatibles](docs/countries.md) | Las estaciones, la frecuencia de actualización, los umbrales y los límites de cada país |
+| [Configuración](docs/configuration.md) | Cada campo y opción de configuración |
+| [Paneles y automatizaciones](docs/automations.md) | Una tarjeta de panel, el blueprint de aviso de inundación y ejemplos de automatizaciones |
+| [Actualizaciones, limitaciones y solución de problemas](docs/troubleshooting.md) | Cómo se actualizan los datos, limitaciones conocidas y soluciones a problemas habituales |
+| [Datos y atribución](docs/attribution.md) | La licencia, el crédito y los límites de peticiones de cada proveedor |
+
+## Instalación
+
+### Con HACS (recomendado)
+
+1. En Home Assistant, abra **HACS** y busque «Water Levels».
+2. Ábralo y seleccione **Descargar**.
+3. Reinicie Home Assistant.
+
+En Home Assistant 2026.11 y posteriores también puede encontrarlo en el Marketplace de Home Assistant.
+
+### Con HACS como repositorio personalizado
+
+Use este método si la integración no aparece en la búsqueda de HACS.
+
+1. En Home Assistant, abra **HACS → Integraciones**
+2. Pulse el menú de tres puntos → **Repositorios personalizados**
+3. Añada `https://github.com/macuistin/ha-waterlevels` como **Integración**
+4. Busque «Water Levels» e instálela
+5. Reinicie Home Assistant
+
+### Manual
+
+1. Descargue o clone este repositorio
+2. Copie la carpeta `custom_components/water_levels/` en el directorio `config/custom_components/` de su HA
+3. Reinicie Home Assistant
+
+## Configuración
+
+1. Vaya a **Ajustes → Dispositivos y servicios → Añadir integración** y busque **Water Levels**.
+2. Elija **Encontrar estaciones en el mapa** (arrastre el marcador o cambie el radio; se buscan todos los países que alcance el círculo) o **Elegir un país**.
+3. Marque las estaciones que quiera. Noruega y Gales piden primero su propia clave de API gratuita.
+4. La integración detecta los sensores de cada estación y crea un dispositivo para ella.
+
+Para añadir más estaciones después, use **Añadir estación** en la entrada del país. Los umbrales se ajustan en la página de cada dispositivo. [Configuración](docs/configuration.md) recoge cada campo y opción, y cómo funcionan los pasos de Irlanda para explorar por río e introducir un número de estación.
+
+## Entidades
+
+Cada estación tiene Nivel del agua, Tendencia del nivel del agua, Nivel de inundación, Alerta de inundación, tres números de umbral ajustables, Información de la estación, Última lectura, Antigüedad de los datos y Datos obsoletos, además de Caudal, temperatura y otras lecturas cuando la estación las mide. No todas las estaciones tienen todos los sensores, y algunos sensores están desactivados por defecto. Consulte [Entidades](docs/entities.md) para ver la lista completa.
+
+## Estaciones compatibles
+
+Los países y regiones de abajo llevan a la página [Estaciones compatibles](docs/countries.md), que da las estaciones, la frecuencia de actualización, los umbrales, los límites y el servicio oficial de avisos de inundación de cada país.
+
+<img src="docs/flags/ie.svg" alt="" height="14"> [Irlanda](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [Inglaterra](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Escocia](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Gales](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Alemania](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Polonia](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Canadá](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [Francia](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [Estados Unidos](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Chequia](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Luxemburgo](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Lituania](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finlandia](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Países Bajos](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Suecia](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Suiza](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Dinamarca](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Noruega](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Flandes](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Valonia](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Eslovenia](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardía](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Colombia](docs/countries.md#colombia)
+
+## Paneles y automatizaciones
+
+En [Paneles y automatizaciones](docs/automations.md) hay una tarjeta de gráfico de historial, un blueprint listo para avisarle cuando sube un río y ejemplos de alertas, ríos en crecida y estaciones sin conexión.
+
+[![Open your Home Assistant instance and show the blueprint import dialog with this blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmacuistin%2Fha-waterlevels%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fwater_levels%2Friver_rising.yaml)
+
+## Cómo se actualizan los datos
+
+Cada país se lee con la frecuencia que permite su editor, como máximo cada 15 minutos. Si una estación deja de informar, los sensores conservan su última lectura y se marcan como obsoletos. Consulte [Cómo se actualizan los datos](docs/troubleshooting.md#how-the-data-is-updated).
+
+## Limitaciones conocidas
+
+Los niveles son relativos al propio datum de cada estación, y los umbrales sugeridos son estadísticas, no avisos. Consulte [Limitaciones conocidas](docs/troubleshooting.md#known-limitations).
+
+## Solución de problemas
+
+Valores congelados, un sensor que falta o una clave de API rechazada: consulte [Solución de problemas](docs/troubleshooting.md#troubleshooting).
+
+## Eliminar la integración
+
+1. Vaya a **Ajustes → Dispositivos y servicios → Water Levels**.
+2. En cada estación, abra el menú **⋮** y elija **Eliminar**. Esto elimina el dispositivo y las entidades de la estación.
+3. Para eliminar también el código, desinstale **Water Levels** en HACS (o borre `config/custom_components/water_levels/` si la instaló a mano) y reinicie Home Assistant.
+
+## Datos y atribución
+
+Todas las lecturas proceden de servicios públicos gestionados por terceros. Esta integración no es oficial y no usa ninguno de sus logotipos. La licencia, el crédito y los límites de peticiones de cada proveedor están en la página [Datos y atribución](docs/attribution.md).
+
+## Cambios
+
+Lo que cambió cada versión está en [CHANGELOG.md](CHANGELOG.md).
+
+## Sugerencias
+
+¿Conoce una fuente de datos de ríos o niveles de agua que aún no cubrimos? [Sugiera una fuente de datos](https://github.com/macuistin/ha-waterlevels/issues/new?template=new-data-source.yml) o [solicite una función](https://github.com/macuistin/ha-waterlevels/issues/new?template=feature-request.yml).
+
+## Apoye el proyecto
+
+La integración es gratuita y funciona igual sin esto. Si le resulta útil, puede apoyar su desarrollo a través de [Buy Me a Coffee](https://buymeacoffee.com/macuistin).
+
+[![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/macuistin)
