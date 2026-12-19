@@ -4,6 +4,9 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Fixes**
+- **Norway**: searching for stations failed with "Could not reach the country's data source" even with a valid key, because the search asked NVE's Series call for three parameters at once and it accepts only one. It now asks for each on its own, and only for series with recent data.
+
 ## v1.1.0b3
 
 A third beta. It adds nine countries (Lithuania, Finland, the Netherlands, Sweden, Switzerland, Denmark, Flanders and, behind a free API key, Norway and Wales), a shared API key step with reauthentication, and a fix for Irish stations with no alarm levels. Norway and Wales have not been tested against the live services.
