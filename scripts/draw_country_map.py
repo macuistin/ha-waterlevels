@@ -3,11 +3,13 @@
 Home Assistant's map field can't be shaded by country, so the add flow shows this picture
 above it. Run it after adding a country:
 
-    python scripts/draw_country_map.py WORLD.geojson MAP_UNITS.geojson
+    python scripts/draw_country_map.py WORLD.geojson MAP_UNITS.geojson STATES.geojson
 
-The two files are Natural Earth's `ne_110m_admin_0_countries` and `ne_50m_admin_0_map_units`
-as GeoJSON (public domain, naturalearthdata.com). The second one splits the United Kingdom
-into England, Scotland, Wales and Northern Ireland. Neither is kept in the repository.
+The three files are Natural Earth's `ne_110m_admin_0_countries`, `ne_50m_admin_0_map_units`
+and `ne_10m_admin_1_states_provinces` as GeoJSON (public domain, naturalearthdata.com). The
+second one splits the United Kingdom into England, Scotland, Wales and Northern Ireland, and the
+third gives a region of a country, such as Lombardy, from its provinces. None is kept in the
+repository.
 
 A covered country is dark and named; the rest are pale and unnamed, so the picture reads
 without colour. `tests/test_standards.py` checks every country is named in it.
@@ -33,7 +35,10 @@ NATURAL_EARTH_NAMES = {
     "United States": "United States of America",
     "Flanders": "Flemish",
     "Wallonia": "Walloon",
+    "Lombardy": "Lombardia",
 }
+# The covered regions that are part of a country, by their `region` in the states file
+REGIONS = {"Lombardia"}
 # Where each country's name is written: (longitude, latitude, text anchor)
 LABELS: dict[str, tuple[float, float, str]] = {
     "Canada": (-105.0, 58.0, "middle"),
@@ -57,6 +62,7 @@ LABELS: dict[str, tuple[float, float, str]] = {
     "Flanders": (-1.8, 49.1, "end"),
     "Wallonia": (-3.0, 47.6, "end"),
     "Slovenia": (16.9, 45.0, "start"),
+    "Lombardy": (10.2, 43.2, "start"),
 }
 # A dark fill needs a light name on it; a name beside a small country is dark
 NAMED_OUTSIDE = {
@@ -75,6 +81,7 @@ NAMED_OUTSIDE = {
     "Flanders",
     "Wallonia",
     "Slovenia",
+    "Lombardy",
 }
 
 PAPER = "#f3f5f7"
@@ -147,6 +154,24 @@ class Panel:
         return "".join(parts)
 
 
+def _regions(path: str) -> dict[str, dict[str, Any]]:
+    """The covered regions as one shape each, put together from their provinces."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    shapes: dict[str, dict[str, Any]] = {}
+    for feature in data["features"]:
+        region = feature["properties"].get("region")
+        geometry = feature["geometry"]
+        polygons = (
+            geometry["coordinates"]
+            if geometry["type"] == "MultiPolygon"
+            else [geometry["coordinates"]]
+        )
+        if region in REGIONS:
+            shapes.setdefault(region, {"type": "MultiPolygon", "coordinates": []})
+            shapes[region]["coordinates"].extend(polygons)
+    return shapes
+
+
 def _features(path: str) -> dict[str, dict[str, Any]]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     return {feature["properties"]["NAME"]: feature["geometry"] for feature in data["features"]}
@@ -187,7 +212,7 @@ def _panel_svg(panel: Panel, shapes: dict[str, dict[str, Any]], covered: dict[st
     return "\n".join(out)
 
 
-def draw(world_path: str, map_units_path: str) -> str:
+def draw(world_path: str, map_units_path: str, states_path: str) -> str:
     """The whole picture as SVG."""
     covered = {cls.country_name: cls.source for cls in COUNTRY_PROVIDERS.values()}
     missing = set(covered) - set(LABELS)
@@ -204,7 +229,7 @@ def draw(world_path: str, map_units_path: str) -> str:
             f"<title>Countries you can search: {names}</title>",
             f'<rect width="100%" height="100%" rx="10" fill="{PAPER}"/>',
             _panel_svg(america, _features(world_path), covered),
-            _panel_svg(europe, _features(map_units_path), covered),
+            _panel_svg(europe, _features(map_units_path) | _regions(states_path), covered),
             f'<rect x="14" y="{LEGEND_Y - 10}" width="22" height="12" rx="2" fill="{COVERED}"/>',
             f'<text x="42" y="{LEGEND_Y}" fill="{INK}">Dark and named: you can search it</text>',
             f'<rect x="268" y="{LEGEND_Y - 10}" width="22" height="12" rx="2" fill="{OTHER}"'
@@ -217,8 +242,8 @@ def draw(world_path: str, map_units_path: str) -> str:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4:
         raise SystemExit(__doc__)
     OUTPUT.parent.mkdir(exist_ok=True)
-    OUTPUT.write_text(draw(sys.argv[1], sys.argv[2]), encoding="utf-8")
+    OUTPUT.write_text(draw(sys.argv[1], sys.argv[2], sys.argv[3]), encoding="utf-8")
     print(f"Wrote {OUTPUT} ({OUTPUT.stat().st_size / 1024:.0f} KB)")

@@ -5,6 +5,7 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
+- **Lombardy** (Italy): about 80 river gauges from ARPA Lombardia's open data portal, which needs no key. Water Level (from centimetres on the gauge's own zero) and Water Level Trend, with Discharge at about a third of them, read every 15 minutes in one request for all the stations. No flood levels are published. The data is public domain (CC0); ARPA Lombardia is named as the source on every entity. No other Italian region is covered yet.
 - **Slovenia**: about 190 gauges from the Slovenian Environment Agency (ARSO), which needs no key. Water Level (from centimetres on the gauge's own zero), Water Level Trend, Discharge and Water Temperature where a gauge measures them, read every 30 minutes in one request for all the stations. About 24 gauges publish three flood levels, which become the Watch, Alert and Serious thresholds. ARSO is named as the source on every entity; its water data page states no licence of its own, so the agency's public sector information re-use rules apply.
 
 **Fixes**
