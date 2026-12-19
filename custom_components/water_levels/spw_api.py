@@ -2,8 +2,8 @@
 
 Everything that talks to hydrometrie.wallonie.be or parses its JSON lives here, so it can be
 tested without Home Assistant. The parse_* functions are pure. The service needs no key. A
-station is a set of time series. We read the validated 10-minute level ("Production") and
-discharge. Levels are metres on the gauge's own zero.
+station is a set of time series. We read the validated 10-minute level ("Production"), discharge
+and water temperature. Levels are metres on the gauge's own zero.
 """
 
 from __future__ import annotations
@@ -24,7 +24,14 @@ from .waterinfo_api import (
 
 LEVEL_SERIES = "02b-Hauteur.10min.Production"
 FLOW_SERIES = "02b-Debit.10min"
-SERIES = {LEVEL_SERIES: LEVEL_KEY, FLOW_SERIES: "discharge"}
+# The water temperature ("Température Eau") is a 10-minute series at most stations and a 5-minute
+# one at a few; no station has both. The air temperature series are left out
+TEMPERATURE_SERIES = ("02b-Temperature.10min.Production", "02b-Temperature.5min.Production")
+SERIES = {
+    LEVEL_SERIES: LEVEL_KEY,
+    FLOW_SERIES: "discharge",
+    **dict.fromkeys(TEMPERATURE_SERIES, "water_temperature"),
+}
 # The station's alarm thresholds, by the key they are kept under. They are fixed levels, so
 # their values carry a placeholder time and are not aged
 THRESHOLD_SERIES = {

@@ -46,6 +46,10 @@ HEADER = [
     "from",
     "to",
 ]
+NAMES = (
+    "02b-Hauteur.10min.Production,02b-Debit.10min,"
+    "02b-Temperature.10min.Production,02b-Temperature.5min.Production"
+)
 RECENT = "2026-10-19T20:10:00.000+02:00"
 OLD = "2026-08-01T10:00:00.000+02:00"
 
@@ -58,12 +62,13 @@ STATIONS = [
     HEADER,
     _row("L7840", " Braine l'Alleud ", "1", "02b-Hauteur.10min.Production"),
     _row("L7840", "Braine l'Alleud", "2", "02b-Debit.10min"),
+    _row("L7840", "Braine l'Alleud", "9", "02b-Temperature.10min.Production"),
     # No recent level, no position, and rows that aren't stations or series we read
     _row("OLD", "Old gauge", "3", "02b-Hauteur.10min.Production", to=OLD),
     _row("NOPOS", "No position", "4", "02b-Hauteur.10min.Production", lat=""),
     _row("NOID", "No id", "x", "02b-Hauteur.10min.Production"),
     _row("NODATE", "No date", "5", "02b-Hauteur.10min.Production", to=""),
-    _row("OTHER", "Other series", "6", "02b-Temperature.10min.Production"),
+    _row("OTHER", "Water temperature only", "6", "02b-Temperature.5min.Production"),
     _row("", "No station", "7", "02b-Hauteur.10min.Production"),
     _row("FLOW", "Flow only", "8", "02b-Debit.10min"),
     "junk",
@@ -96,8 +101,9 @@ LEVELS = [
         ],
     },
     {"ts_id": "2", "data": [["2026-10-19T20:10:00.000+02:00", 0.12]]},
+    {"ts_id": "9", "data": [["2026-10-19T20:10:00.000+02:00", 11.4]]},
 ]
-SERIES = {"0001": 1, "discharge": 2}
+SERIES = {"0001": 1, "discharge": 2, "water_temperature": 9}
 
 
 def _entry(hass: HomeAssistant, info: dict[str, Any] | None = None) -> Any:
@@ -111,7 +117,7 @@ def _entry(hass: HomeAssistant, info: dict[str, Any] | None = None) -> Any:
                 "data": {
                     CONF_STATION: "L7840",
                     CONF_STATION_NAME: "Braine l'Alleud",
-                    CONF_AVAILABLE_SENSORS: ["0001", "discharge"],
+                    CONF_AVAILABLE_SENSORS: list(SERIES),
                     CONF_SERIES: SERIES,
                     CONF_STATION_INFO: info or {},
                     "latitude": 50.7,
@@ -167,6 +173,7 @@ async def test_a_station_shows_its_readings_thresholds_and_the_attribution(
     assert level.state == "0.4"
     assert "Service public de Wallonie" in level.attributes["attribution"]
     assert hass.states.get("sensor.braine_l_alleud_discharge").state == "0.12"
+    assert hass.states.get("sensor.braine_l_alleud_water_temperature").state == "11.4"
     coordinator = station_coordinators(entry)[0][1]
     assert coordinator.default_thresholds() == (
         {"watch": 0.3, "alert": 0.35, "serious": 0.5},
@@ -192,9 +199,7 @@ async def _search(hass: HomeAssistant) -> Any:
 async def test_a_station_is_added_from_a_search_with_its_thresholds(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now: Any
 ) -> None:
-    aioclient_mock.get(
-        f"{LIST_URL}&ts_name=02b-Hauteur.10min.Production,02b-Debit.10min", json=STATIONS
-    )
+    aioclient_mock.get(f"{LIST_URL}&ts_name={NAMES}", json=STATIONS)
     aioclient_mock.get(f"{LIST_URL}&station_no=L7840", json=THRESHOLD_LIST)
     aioclient_mock.get(LAYER_URL, json=THRESHOLD_VALUES)
     aioclient_mock.get(VALUES_URL, json=LEVELS)
@@ -219,9 +224,7 @@ async def test_a_station_is_added_from_a_search_with_its_thresholds(
 async def test_a_station_is_added_when_its_thresholds_cannot_be_read(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now: Any
 ) -> None:
-    aioclient_mock.get(
-        f"{LIST_URL}&ts_name=02b-Hauteur.10min.Production,02b-Debit.10min", json=STATIONS
-    )
+    aioclient_mock.get(f"{LIST_URL}&ts_name={NAMES}", json=STATIONS)
     aioclient_mock.get(f"{LIST_URL}&station_no=L7840", status=500)
     aioclient_mock.get(VALUES_URL, json=LEVELS)
     result = await _search(hass)
@@ -236,9 +239,7 @@ async def test_a_station_is_added_when_its_thresholds_cannot_be_read(
 async def test_a_station_with_no_thresholds_is_still_added(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now: Any
 ) -> None:
-    aioclient_mock.get(
-        f"{LIST_URL}&ts_name=02b-Hauteur.10min.Production,02b-Debit.10min", json=STATIONS
-    )
+    aioclient_mock.get(f"{LIST_URL}&ts_name={NAMES}", json=STATIONS)
     aioclient_mock.get(f"{LIST_URL}&station_no=L7840", json=[["ts_id", "ts_name"]])
     aioclient_mock.get(VALUES_URL, json=LEVELS)
     result = await _search(hass)
