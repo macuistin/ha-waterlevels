@@ -78,6 +78,11 @@ class PegelonlineCoordinator(StationCoordinator):
             return dict(marks), "gauge_marks"
         return {"watch": None, "alert": None, "serious": None}, "fallback"
 
+    def default_low_water(self) -> float | None:
+        """The gauge's mean low water (MNW), where it publishes one."""
+        mnw: float | None = (self.station_info or {}).get("levels", {}).get("mnw")
+        return mnw
+
     async def _async_update_data(self) -> dict[str, Any]:
         data: dict[str, Any] = {}
         # Reset per-update metadata, so stale attributes don't survive a failed fetch
@@ -169,6 +174,8 @@ class GermanyProvider(CountryProvider):
     licence = "Data licence Germany, Zero, version 2.0"
     bounds = (47.2, 5.8, 55.1, 15.1)
     coordinator_class = PegelonlineCoordinator
+    # 2: stations already added get their mean low water (the default Low Water Level)
+    sensors_version = 2
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(hass)

@@ -55,7 +55,8 @@ EXTRA_UNIT_FACTORS: dict[str, dict[str, float]] = {
     "TR": {"FNU": 1.0},
 }
 # The gauge marks kept in the config entry, by PEGELONLINE's short name. See thresholds.py.
-GAUGE_MARKS = {"MHW": "mhw", "M_I": "m_i", "M_II": "m_ii", "HSW": "hsw", "HHW": "hhw"}
+# MNW (mean low water) is the default Low Water Level.
+GAUGE_MARKS = {"MHW": "mhw", "M_I": "m_i", "M_II": "m_ii", "HSW": "hsw", "HHW": "hhw", "MNW": "mnw"}
 # Query that makes the station list carry each station's series, and their latest values
 _FULL = {
     "includeTimeseries": "true",

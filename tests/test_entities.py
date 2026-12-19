@@ -168,6 +168,69 @@ async def test_threshold_change_needs_no_request(
     assert aioclient_mock.call_count == calls
 
 
+async def test_low_water_has_no_level_until_one_is_set(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Ireland publishes no low level, so Low Water is unknown and the flood stage unchanged."""
+    _mock_readings(aioclient_mock, level="1.42")
+    await _setup(hass)
+    assert hass.states.get("number.graiguenamanagh_low_water_level").state == STATE_UNKNOWN
+    assert hass.states.get("binary_sensor.graiguenamanagh_low_water").state == STATE_UNKNOWN
+    assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "normal"
+    assert hass.states.get("binary_sensor.graiguenamanagh_flood_alert").state == "off"
+    number = entity_registry.async_get("number.graiguenamanagh_low_water_level")
+    assert number.entity_category is EntityCategory.CONFIG
+    assert number.unique_id == f"{DOMAIN}_14029_low_water_threshold"
+    binary = entity_registry.async_get("binary_sensor.graiguenamanagh_low_water")
+    assert binary.unique_id == f"{DOMAIN}_14029_low_water"
+
+
+async def test_low_water_follows_the_level_number(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_readings(aioclient_mock, level="1.42")
+    await _setup(hass)
+    calls = aioclient_mock.call_count
+    for low, expected in ((1.0, "off"), (1.42, "on"), (2.0, "on")):
+        await hass.services.async_call(
+            "number",
+            "set_value",
+            {"entity_id": "number.graiguenamanagh_low_water_level", "value": low},
+            blocking=True,
+        )
+        assert hass.states.get("binary_sensor.graiguenamanagh_low_water").state == expected
+    # Low water is not a flood stage: the stage and Flood Alert don't move
+    assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "normal"
+    assert hass.states.get("binary_sensor.graiguenamanagh_flood_alert").state == "off"
+    assert aioclient_mock.call_count == calls
+
+
+async def test_low_water_level_restored_after_restart(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    mock_restore_cache_with_extra_data(
+        hass,
+        [
+            (
+                State("number.graiguenamanagh_low_water_level", "1.5"),
+                {
+                    "native_value": 1.5,
+                    "native_min_value": 0.0,
+                    "native_max_value": 15.0,
+                    "native_step": 0.01,
+                    "native_unit_of_measurement": "m",
+                },
+            )
+        ],
+    )
+    _mock_readings(aioclient_mock, level="1.42")
+    await _setup(hass)
+    assert hass.states.get("number.graiguenamanagh_low_water_level").state == "1.5"
+    assert hass.states.get("binary_sensor.graiguenamanagh_low_water").state == "on"
+
+
 async def test_short_outage_keeps_last_readings(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:

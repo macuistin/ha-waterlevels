@@ -49,6 +49,7 @@ Live sensors carry these attributes: `last_reported` (the time of the reading), 
 | Entity | Description |
 |---|---|
 | Flood Alert | `On` when the flood stage reaches watch or above (you can choose the stage in the station's options). Use this to trigger automations or notifications |
+| Low Water | `On` when the water level is at or below the Low Water Level number. Unknown until that number has a value |
 | Data Stale | `On` when the station has sent nothing for 3 hours. Diagnostic; stays available during an outage so you can alert on it |
 
 ## Number Entities (Flood Thresholds)
@@ -64,6 +65,10 @@ Each station has three adjustable threshold entities that control when the flood
 Every gauge measures from its own datum, so one set of defaults can't fit every station. When you add a station, the integration reads its full daily record from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/) once, lines it up with the live readings, and suggests thresholds in the same units as Water Level. Each threshold entity shows its `suggested_value` attribute, and Flood Stage shows the station's `typical_level_m` (median daily mean) and `record_daily_mean_m`. Stations with less than a year of Hydro-Data history, or whose history can't be lined up with the live readings, have no thresholds, so Flood Stage is unknown until you set your own.
 
 Why 5%, 1% and 0.1%: on a typical record that means Watch is reached on about 18 days a year, which is often enough to notice a wet spell without crying wolf; Alert on about 4 days a year, the river's highest flows of most years; and Serious roughly once every three years, which most records show only in genuine floods. These are statistics, not OPW flood warnings, and they come from daily means, so short peaks run higher than the record suggests. Check them against what you know of the river.
+
+### Low Water Level
+
+A fourth number, **Low Water Level**, sets the level at or below which the **Low Water** binary sensor turns `On`. It is separate from the three flood thresholds: Flood Stage and Flood Alert never change because of it. It has no fallback value, because a low level means little without knowing the river. It starts empty (and Low Water is unknown) unless the source publishes a low level for the station. Today only German gauges do: PEGELONLINE's mean low water (MNW), where the gauge has one. Set your own for any other station, in the same units as Water Level. A level you set persists across restarts and is never replaced by the source's. These are statistics, not warnings.
 
 Thresholds you've set yourself are never changed by a suggestion. They persist across restarts, and you can adjust them from the device page in **Settings → Devices & Services** or use them in dashboards as interactive controls.
 

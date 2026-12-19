@@ -402,6 +402,9 @@
           },
           "highest_recorded_level_m": {
             "name": "Highest recorded level"
+          },
+          "mean_low_water_level_m": {
+            "name": "Mean low water level"
           }
         }
       }
@@ -417,6 +420,9 @@
             "name": "Last reading"
           }
         }
+      },
+      "low_water": {
+        "name": "Low Water"
       }
     },
     "number": {
@@ -443,6 +449,9 @@
             "name": "Suggested value"
           }
         }
+      },
+      "low_water_level": {
+        "name": "Low Water Level"
       }
     }
   },

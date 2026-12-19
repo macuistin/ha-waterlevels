@@ -45,6 +45,7 @@ MARKS = [
     {"shortname": "M_II", "unit": "cm", "value": 830.0},
     {"shortname": "MHW", "unit": "cm", "value": 725.0},
     {"shortname": "HHW", "unit": "cm", "value": 1069.0},
+    {"shortname": "MNW", "unit": "cm", "value": 150.0},
     {"shortname": "GlW", "unit": "cm", "value": 139.0},
     {"shortname": "HSW", "unit": "m", "value": 1.0},
 ]
@@ -117,6 +118,8 @@ def _entry(hass: HomeAssistant, **data: Any) -> MockConfigEntry:
             "station": NUMBER,
             "station_name": "Köln",
             "available_sensors": ["0001", "discharge"],
+            # Already looked at since the last change, so setup makes no second look
+            "sensors_version": 2,
             "latitude": 50.936949,
             "longitude": 6.9633,
             "station_info": {
@@ -151,7 +154,7 @@ def test_parse_station_converts_marks_to_metres() -> None:
         "has_flow": True,
         "reporting": True,
         "extras": ["water_temperature"],
-        "gauge_marks": {"m_i": 6.2, "m_ii": 8.3, "mhw": 7.25, "hhw": 10.69},
+        "gauge_marks": {"m_i": 6.2, "m_ii": 8.3, "mhw": 7.25, "hhw": 10.69, "mnw": 1.5},
     }
 
 
@@ -615,3 +618,64 @@ def test_extras_in_a_known_alternative_unit_are_converted() -> None:
     assert current["conductivity"].value == 1500.0
     assert current["water_speed"].value == 0.8
     assert current["turbidity"].value == 12.0
+
+
+async def test_mean_low_water_is_the_default_low_water_level(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_api(aioclient_mock)
+    entry = _entry(
+        hass,
+        station_info={"details": {}, "levels": {"m_i": 6.2, "m_ii": 8.3, "mnw": 3.0}},
+    )
+    await _setup(hass, entry)
+    assert hass.states.get("number.koln_low_water_level").state == "3.0"
+    # The level is 2.67 m, below the mean low water
+    assert hass.states.get("binary_sensor.koln_low_water").state == "on"
+    info = hass.states.get("sensor.koln_station_information")
+    assert info.attributes["mean_low_water_level_m"] == 3.0
+
+
+async def test_station_without_mean_low_water_has_no_low_water_level(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_api(aioclient_mock)
+    await _setup(hass, _entry(hass))
+    assert hass.states.get("number.koln_low_water_level").state == STATE_UNKNOWN
+    assert hass.states.get("binary_sensor.koln_low_water").state == STATE_UNKNOWN
+
+
+async def test_stations_already_added_get_their_mean_low_water(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The sensors_version refresh adds MNW without touching the flood thresholds."""
+    _mock_api(aioclient_mock)
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[station_json()])
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Germany",
+        unique_id="country_pegelonline",
+        data={"entry_kind": "country", "source": "pegelonline"},
+        subentries_data=[
+            {
+                "data": {
+                    "station": NUMBER,
+                    "station_name": "Köln",
+                    "available_sensors": ["0001"],
+                    "latitude": 50.936949,
+                    "longitude": 6.9633,
+                    "station_info": {"details": {}, "levels": {"m_i": 5.0, "m_ii": 9.0}},
+                },
+                "subentry_type": "station",
+                "title": "Köln",
+                "unique_id": f"pegelonline_{NUMBER}",
+            }
+        ],
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    assert hass.states.get("number.koln_low_water_level").state == "1.5"
+    assert hass.states.get("binary_sensor.koln_low_water").state == "off"
+    info = hass.states.get("sensor.koln_station_information")
+    # The stored marks, not the ones from the new look, still set the flood thresholds
+    assert info.attributes["mark_i_level_m"] == 5.0
