@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v1.1.0b5
+
+A fifth beta. New sensors now reach stations you have already added, the README is split into short pages, and Wallonia and Denmark gain sensors. Norway's station search fix and Slovenia, Lombardy and Colombia shipped in v1.1.0b4.
 
 **Changed**
 - The README is now short: what the integration is, how to install it and a quick setup. The detail moved to pages under `docs/`: `entities.md`, `countries.md` (each country's stations, updates, thresholds and limits), `configuration.md`, `automations.md`, `troubleshooting.md` (how data is updated, known limitations and fixes) and `attribution.md` (licences and credit lines). Nothing was removed.
@@ -13,6 +15,9 @@ What each release changed, newest first.
 - **Wallonia**: Water Temperature at about 20 gauges, from the SPW's water temperature series (its air temperature series are left out). Gauges you have already added get the sensor the next time the integration loads.
 - **Denmark**: Battery Voltage of the datalogger at the stations that report it. It is a diagnostic sensor and disabled by default. Stations you have already added get it the next time the integration loads.
 - **Wallonia**: Battery Voltage of the datalogger at about 20 gauges, from the logger's own 10-minute series. It is a diagnostic sensor and disabled by default. Gauges you have already added get it the next time the integration loads.
+
+**Upgrading**
+- Nothing to do. The first load after this update adds the new sensors (Wallonia water temperature and battery voltage, Denmark battery voltage) to stations you have already added, and removes nothing. The battery sensors are disabled by default.
 
 ## v1.1.0b4
 
