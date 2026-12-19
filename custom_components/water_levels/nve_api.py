@@ -121,9 +121,18 @@ class NveApi:
         await self._get("Parameters")
 
     async def stations(self, now: datetime) -> list[dict[str, Any]]:
-        """Every station with a recent level or discharge."""
-        payload = await self._get("Series", {"Parameter": ",".join(str(p) for p in PARAMETERS)})
-        return parse_series(payload, now)
+        """Every station with a recent level or discharge.
+
+        The Series call takes one parameter at a time, so each is asked for on its own, and
+        only for series with data newer than the cut-off, which keeps the lists short.
+        """
+        since = (now - timedelta(days=SILENT_AFTER_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        series: list[Any] = []
+        for parameter in PARAMETERS:
+            payload = await self._get("Series", {"Parameter": parameter, "DataFrom": since})
+            items = payload.get("data") if isinstance(payload, dict) else None
+            series.extend(items if isinstance(items, list) else [])
+        return parse_series({"data": series}, now)
 
     async def readings(self, station: str, span: str = "P1D") -> dict[str, list[Reading]]:
         """A station's hourly readings over the last `span` (an ISO 8601 period)."""

@@ -171,6 +171,26 @@ async def test_a_refused_key_is_an_auth_error(
         await NveApi(async_get_clientsession(hass), lambda: KEY).check_key()
 
 
+async def test_stations_are_asked_for_one_parameter_at_a_time(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """HydAPI's Series call takes a single parameter, and refuses a list of them."""
+    level = {"stationId": "6.10.0", "stationName": "A", "latitude": 60.0, "longitude": 10.0}
+    aioclient_mock.get(
+        f"{SERIES_URL}?Parameter=1000", json={"data": [{**level, "parameter": 1000}]}
+    )
+    aioclient_mock.get(
+        f"{SERIES_URL}?Parameter=1001", json={"data": [{**level, "parameter": 1001}]}
+    )
+    aioclient_mock.get(f"{SERIES_URL}?Parameter=1003", json={"data": []})
+    stations = await NveApi(async_get_clientsession(hass), lambda: KEY).stations(NOW)
+
+    assert [s["sensors"] for s in stations] == [["0001", "discharge"]]
+    asked = [call[1].query for call in aioclient_mock.mock_calls]
+    assert [q["Parameter"] for q in asked] == ["1000", "1001", "1003"]
+    assert all(q["DataFrom"] == "2026-10-12T18:30:00Z" for q in asked)
+
+
 async def test_a_failed_request_is_a_waterlevel_error(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
