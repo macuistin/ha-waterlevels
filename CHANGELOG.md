@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v1.1.0b4
+
+A fourth beta. It adds Slovenia, Lombardy (Italy) and Colombia, and fixes station search for Norway.
 
 **Added**
 - **Colombia**: about 180 automatic river gauges from IDEAM's raw hourly levels on the national open data portal, which needs no key. Water Level and Water Level Trend, read every 3 hours. **The portal is filled in a daily batch, so the newest value is one to two days old**, and a reading is stale only after three days. No flood levels are published. The data is under CC BY-SA 4.0 with IDEAM named on every entity; it is raw and not validated. Its times carry no time zone and are read as Colombian time (UTC-5).
