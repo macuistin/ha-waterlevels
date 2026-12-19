@@ -56,6 +56,7 @@ LABELS: dict[str, tuple[float, float, str]] = {
     "Wales": (-7.4, 51.0, "end"),
     "Flanders": (-1.8, 49.1, "end"),
     "Wallonia": (-3.0, 47.6, "end"),
+    "Slovenia": (16.9, 45.0, "start"),
 }
 # A dark fill needs a light name on it; a name beside a small country is dark
 NAMED_OUTSIDE = {
@@ -73,6 +74,7 @@ NAMED_OUTSIDE = {
     "Wales",
     "Flanders",
     "Wallonia",
+    "Slovenia",
 }
 
 PAPER = "#f3f5f7"

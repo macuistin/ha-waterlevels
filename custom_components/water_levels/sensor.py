@@ -351,6 +351,9 @@ PUBLISHED_LEVELS = {
     "spa1": "flood_degree_1_level_m",
     "spa2": "flood_degree_2_level_m",
     "spa3": "flood_degree_3_level_m",
+    "vv1": "flood_level_1_m",
+    "vv2": "flood_level_2_m",
+    "vv3": "flood_level_3_m",
 }
 
 STATION_INFO_DESCRIPTION = SensorEntityDescription(
