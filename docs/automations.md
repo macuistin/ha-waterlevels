@@ -1,33 +1,33 @@
 # Dashboards and automations
 
-Examples to copy. Replace `graiguenamanagh` with your own station's entity names.
+Examples to copy. Replace `myriver` with your own station's entity names.
 
 ## Dashboard example
 
-A history graph of the water level with its three thresholds shows at a glance how close the river is to each stage. Replace `graiguenamanagh` with your station's entity names:
+A history graph of the water level with its three thresholds shows at a glance how close the river is to each stage. Replace `myriver` with your station's entity names:
 
 ```yaml
 type: vertical-stack
 cards:
   - type: history-graph
-    title: Graiguenamanagh
+    title: My river
     hours_to_show: 72
     entities:
-      - entity: sensor.graiguenamanagh_water_level
+      - entity: sensor.myriver_water_level
         name: Level
-      - entity: number.graiguenamanagh_watch_level
+      - entity: number.myriver_watch_level
         name: Watch
-      - entity: number.graiguenamanagh_alert_level
+      - entity: number.myriver_alert_level
         name: Alert
-      - entity: number.graiguenamanagh_serious_level
+      - entity: number.myriver_serious_level
         name: Serious
   - type: glance
     entities:
-      - entity: sensor.graiguenamanagh_flood_stage
+      - entity: sensor.myriver_flood_stage
         name: Stage
-      - entity: sensor.graiguenamanagh_water_level_trend
+      - entity: sensor.myriver_water_level_trend
         name: Trend
-      - entity: sensor.graiguenamanagh_last_reading
+      - entity: sensor.myriver_last_reading
         name: Updated
         format: relative
 ```
@@ -58,7 +58,7 @@ automation:
   - alias: River at alert level
     triggers:
       - trigger: state
-        entity_id: sensor.graiguenamanagh_flood_stage
+        entity_id: sensor.myriver_flood_stage
         to: ["alert", "serious"]
     actions:
       - action: notify.mobile_app_my_phone
@@ -67,7 +67,7 @@ automation:
           message: >
             {{ state_attr(trigger.entity_id, 'friendly_name') }} is
             {{ trigger.to_state.state }}
-            ({{ states('sensor.graiguenamanagh_water_level') }} m).
+            ({{ states('sensor.myriver_water_level') }} m).
 ```
 
 Notify when the river is rising quickly past the watch level:
@@ -77,11 +77,11 @@ automation:
   - alias: River rising above watch level
     triggers:
       - trigger: state
-        entity_id: binary_sensor.graiguenamanagh_flood_alert
+        entity_id: binary_sensor.myriver_flood_alert
         to: "on"
     conditions:
       - condition: state
-        entity_id: sensor.graiguenamanagh_water_level
+        entity_id: sensor.myriver_water_level
         attribute: trend
         state: rising
     actions:
@@ -97,10 +97,10 @@ automation:
   - alias: Gauge offline
     triggers:
       - trigger: state
-        entity_id: binary_sensor.graiguenamanagh_data_stale
+        entity_id: binary_sensor.myriver_data_stale
         to: "on"
     actions:
       - action: notify.notify
         data:
-          message: The Graiguenamanagh gauge has not reported for 3 hours.
+          message: The myriver gauge has not reported for 3 hours.
 ```
