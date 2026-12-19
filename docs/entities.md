@@ -1,0 +1,108 @@
+# Entities
+
+Every sensor, binary sensor and number the integration creates, and how thresholds are chosen.
+
+## Sensors
+
+| Sensor | Unit | Description |
+|---|---|---|
+| Water Level | m | Live staff gauge level (relative to station datum), updated every 15 min |
+| Backup Water Level | m | Reading from the station's second level sensor, where it has one |
+| Water Level OD | m | Ordnance datum level — absolute height above Malin Head or Poolbeg sea level |
+| Temperature | °C | Sensor housing temperature. May read high in warm weather; not true water temperature. Disabled by default |
+| Battery Voltage | V | Gauge battery level — useful for alerting on low charge. Diagnostic, disabled by default |
+| Signal Strength | dBm | Gauge's mobile signal. Diagnostic, disabled by default |
+| Daily Mean Water Level | m | Rolling daily mean from the OPW summary CSV |
+| Daily Min Water Level | m | Rolling daily minimum |
+| Daily Max Water Level | m | Rolling daily maximum |
+| Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `stage_scale`, `gauge_marks`, `flood_stages`, `flood_degrees`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes |
+| Flood Stage | — | Current flood stage: `normal`, `watch`, `alert`, or `serious` |
+| Water Level Trend | m/h | How fast the level is rising (positive) or falling (negative), fitted over the last 3 hours of readings |
+| Discharge | m³/s | River flow. Ireland's comes from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/), only at stations where the OPW still reports flow. Other countries publish it at the gauges that measure it; each country's section under [Supported stations](countries.md) says which |
+| Flow Percentile | % | Where the current discharge sits in the station's flow record: 50 is the median, 90 means the river is flowing more than it does on 90% of days. See [Flow percentile](#flow-percentile). Only at stations with a flow record |
+| Water Temperature | °C | The water's temperature, at gauges that measure it: Germany, England, Poland, the United States, Czechia, Lithuania, the Netherlands, Switzerland, Norway, Flanders and Slovenia |
+| Air Temperature | °C | England and Germany, at stations with an air probe. Disabled by default |
+| Oxygen | mg/L | Dissolved oxygen. Germany, the United States, Switzerland and Flanders, at gauges that measure it |
+| pH | — | Acidity of the water. Germany, the United States, Switzerland and Flanders, at gauges that measure it |
+| Conductivity, Turbidity | µS/cm, FNU | Conductivity: Germany, the United States, Switzerland and Flanders. Turbidity: Germany and the United States. At gauges that measure them. Disabled by default |
+| Water Speed | m/s | How fast the water flows past the gauge. Germany and Flanders, at a few gauges. Disabled by default |
+| Clearance Height | m | Height under a bridge or lock above the water, for shipping. Germany, at a few gauges. Disabled by default |
+| Downstream Water Level | m | A second level below a weir or lock, where an England station measures one |
+| Groundwater Level, Stored Volume | m, m³ | Germany, at the few gauges that publish them. Disabled by default |
+| Rainfall | mm | Rain in the last 15 minutes where a rain gauge sits at the station: England and Scotland. Disabled by default |
+| Wind Speed, Wind Direction | m/s, ° | At England and German stations that have a wind sensor. Disabled by default |
+| Humidity, Visibility | %, m | Germany, at a few coastal gauges. Disabled by default |
+| Significant Wave Height, Maximum Wave Height, Wave Period | m, m, s | Germany, at a coastal wave gauge. Disabled by default |
+| Backup Temperature, Backup Battery Voltage | °C, V | Ireland, from a station's back-up logger, where it has one. Disabled by default |
+| Salinity | psu | Ireland, at a tidal station that measures it |
+| Ice Cover | % | How much of the surface IMGW's observer reports as ice, in tenths. Poland. Disabled by default |
+| Submerged, Floating and Emergent Vegetation Cover | % | How much of the river bed, surface and bank edge plants cover, from IMGW's observation code (none, about a third, about two thirds or full). Poland. Disabled by default |
+| Last Reading | — | Time of the station's newest reading from any sensor |
+| Data Age | min | Minutes since that reading. Diagnostic |
+
+Not all sensors are present at every station. The integration probes the API on setup and only creates entities for sensors that actually return data. To turn on a disabled sensor, open it from the device page and enable it in its settings.
+
+Live sensors carry these attributes: `last_reported` (the time of the reading), `week_min` and `week_max` (the range over the last 7 days, on Water Level), and `trend` (`rising`, `steady` or `falling` against the reading from about two hours earlier, on Water Level). Water levels can be shown in other length units from each entity's settings.
+
+## Binary Sensor
+
+| Entity | Description |
+|---|---|
+| Flood Alert | `On` when the flood stage reaches watch or above (you can choose the stage in the station's options). Use this to trigger automations or notifications |
+| Data Stale | `On` when the station has sent nothing for 3 hours. Diagnostic; stays available during an outage so you can alert on it |
+
+## Number Entities (Flood Thresholds)
+
+Each station has three adjustable threshold entities that control when the flood stage changes:
+
+| Entity | Suggested from the station's history | Fallback default | Description |
+|---|---|---|---|
+| Watch Level | Daily mean exceeded on 5% of days | 1.50 m | River rising — worth monitoring |
+| Alert Level | Exceeded on 1% of days | 2.50 m | Significant rise — prepare |
+| Serious Level | Exceeded on 0.1% of days | 3.50 m | Major flooding in progress |
+
+Every gauge measures from its own datum, so one set of defaults can't fit every station. When you add a station, the integration reads its full daily record from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/) once, lines it up with the live readings, and suggests thresholds in the same units as Water Level. Each threshold entity shows its `suggested_value` attribute, and Flood Stage shows the station's `typical_level_m` (median daily mean) and `record_daily_mean_m`. Stations with less than a year of Hydro-Data history, or whose history can't be lined up with the live readings, have no thresholds, so Flood Stage is unknown until you set your own.
+
+Why 5%, 1% and 0.1%: on a typical record that means Watch is reached on about 18 days a year, which is often enough to notice a wet spell without crying wolf; Alert on about 4 days a year, the river's highest flows of most years; and Serious roughly once every three years, which most records show only in genuine floods. These are statistics, not OPW flood warnings, and they come from daily means, so short peaks run higher than the record suggests. Check them against what you know of the river.
+
+Thresholds you've set yourself are never changed by a suggestion. They persist across restarts, and you can adjust them from the device page in **Settings → Devices & Services** or use them in dashboards as interactive controls.
+
+## Station details and alarm levels
+
+OPW Hydro-Data also publishes a metadata file and a set of reference levels for each station. When you add a station, the integration reads them once and shows them as attributes on Flood Stage:
+
+| Attribute | Description |
+|---|---|
+| `status` | The station's status in Hydro-Data, such as `Active` |
+| `catchment` | The catchment the station is in |
+| `catchment_area_km2` | The area draining to the station, in km² |
+| `river_basin_district` | The river basin district |
+| `station_class` | What the station measures, such as `Level & Flow` |
+| `median_annual_maximum_m` | The median of the station's yearly highest levels, a typical big flood |
+| `highest_annual_maximum_m` | The highest yearly maximum on record |
+
+Hydro-Data gives its levels on an absolute datum, so the two levels are shifted onto the staff gauge, the same way as the threshold suggestions, and are in the same units as Water Level. They are left out if the station's readings can't be lined up. Fields Hydro-Data leaves empty are left out too. These are statistics from the OPW's record, not flood warnings.
+
+## Flow percentile
+
+OPW Hydro-Data publishes the flows each station exceeds 1, 5, 10, 25, 50, 75, 80, 90, 95 and 99% of the time. When you add a station with Discharge, the integration reads them once and uses them to turn each new Discharge reading into a percentile, so you can see at a glance whether the river is low, normal or high for that station. A reading equal to a published flow gives that flow's percentile (the flow exceeded 50% of the time is 50), and a reading between two of them is placed between their percentiles on a logarithmic scale. A flow above the highest or below the lowest published one shows 99 or 1, because nothing is guessed beyond the record. The sensor has these attributes, all in m³/s: `median_flow_m3s`, `exceeded_5_percent_flow_m3s` and `exceeded_95_percent_flow_m3s`, and `last_reported` and `stale` from the discharge it uses. There is no Flow Percentile at a station that has no Discharge or whose flow record OPW hasn't published. If the lookup fails when the station is added, it is tried again the next time Home Assistant starts.
+
+## Levels from other countries
+
+Several countries publish reference levels for their gauges, such as Flanders, Wallonia, Slovenia, Poland, German navigation marks and NOAA's flood stages in the United States. They are shown as attributes on Station Information, in metres on the same scale as Water Level, and the ones a country maps to Watch, Alert and Serious are its default thresholds. Each country's section under [Supported stations](countries.md) says which levels it uses.
+
+## Default thresholds from alarm levels
+
+You shouldn't have to research your river's flood levels. OPW publishes alarm levels for most stations, and the integration uses them as the starting Watch, Alert and Serious thresholds, shifted onto the staff gauge like the other levels:
+
+| Threshold | Default |
+|---|---|
+| Watch | The level exceeded 1% of the time (about bankfull) |
+| Alert | The median of the station's yearly highest levels, a typical big flood |
+| Serious | The highest yearly maximum on record |
+
+OPW does not publish levels named alert or warning, so this mapping is the integration's own choice. At Graiguenamanagh on the Barrow it gives about 1.40, 1.47 and 2.52 m, where OPW's notes put bankfull at 1.4 m and the record flow at 2.52 m. A threshold you set yourself always wins. A station needs all three alarm levels to use them; otherwise it uses the suggestions from its daily record (see Number Entities), and failing that none (Flood Stage is unknown until you set your own). The **Station Information** diagnostic sensor shows which: its state is `alarm_levels`, `history` or `fallback`, and its attributes hold the station details, the alarm levels and the `default_watch_level_m`, `default_alert_level_m` and `default_serious_level_m`. Existing stations keep the thresholds they already have. These are statistics, not flood warnings.
+
+## Map Support
+
+All entities expose `latitude` and `longitude` as state attributes. Stations appear automatically on Home Assistant map cards without any extra configuration.

@@ -5,6 +5,7 @@ What each release changed, newest first.
 ## Unreleased
 
 **Changed**
+- The README is now short: what the integration is, how to install it and a quick setup. The detail moved to pages under `docs/`: `entities.md`, `countries.md` (each country's stations, updates, thresholds and limits), `configuration.md`, `automations.md`, `troubleshooting.md` (how data is updated, known limitations and fixes) and `attribution.md` (licences and credit lines). Nothing was removed.
 - A new sensor now reaches the stations you have already added. The first time the integration loads after an update that adds sensors for a country, it looks at each of that country's stations again and adds what they now offer, without removing any sensor or changing any entity id. You no longer need to remove and add a station again. If the source can't be reached at that moment, it tries again the next time.
 
 **Added**

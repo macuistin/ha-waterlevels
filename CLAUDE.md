@@ -91,7 +91,7 @@ and don't claim a rule the code doesn't meet.
   flow: one sensor key per measurement, read from the request the coordinator already makes,
   detected when the station is added and kept in `available_sensors`. Measurements most people
   won't want are disabled by default. A measurement whose unit or meaning the source doesn't
-  publish is left out, and the README's Known limitations says which. Check the live API for
+  publish is left out, and `docs/troubleshooting.md`'s Known limitations (and the country's section in `docs/countries.md`) says which. Check the live API for
   what a source really returns before adding a sensor. A sensor that isn't a river reading (a battery, say) stays out of
   a coordinator's `reading_keys`, so it never makes a silent gauge look live.
 - A change that lets a country's stations have a sensor they didn't (a new measurement, a
@@ -135,9 +135,9 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   `async_update_entry`. Tests run with Ireland, England and Scotland registered and add the
   others with the `real_countries` fixture. A new country is a `CountryProvider` in `COUNTRY_PROVIDERS`,
   and tests use `tests/fake_country.py` for what any country shares. A country's `publisher`
-  appears in the README's opening. Under **Supported stations** it has a row in the summary
-  table and a `### <country_name>` section (Stations, Updates, Thresholds, Limits), and under
-  **Data & Attribution** a table row starting `| **<country_name>**` with its `licence` [`test_every_country_is_in_the_readme`]; its attribution is read from the
+  appears in the opening of `docs/countries.md`. There it has a row in the summary
+  table and a `## <country_name>` section (Stations, Updates, Thresholds, Limits), and in
+  `docs/attribution.md` a table row starting `| **<country_name>**` with its `licence` [`test_every_country_is_in_the_readme`]; its attribution is read from the
   publisher's terms, never guessed.
 - Use `entry.runtime_data`, never `hass.data[DOMAIN]`. Only the shared latest-readings feed,
   used by every entry, lives in `hass.data`.
@@ -161,13 +161,15 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   the README, raising `ServiceValidationError` or `HomeAssistantError` for bad input, and
   moving action-setup, docs-actions and action-exceptions from exempt to done. There are no triggers or conditions either; adding one moves docs-triggers or docs-conditions from exempt to done. Check the rule list at https://contributors.home-assistant.io/core/quality-scale/ now and then, as Home Assistant adds rules (these two were added in late 2026) and `TIERS` in `tests/test_standards.py` must match it.
 - A source whose terms require a credit shows it: its coordinator sets `attribution` (IMGW-PIB's
-  required sentence is `IMGW_ATTRIBUTION`), every entity carries it, and the README's Data &
-  Attribution section says so. Say in that section when the integration processes the data.
+  required sentence is `IMGW_ATTRIBUTION`), every entity carries it, and `docs/attribution.md`
+  says so. Say in that page when the integration processes the data.
 - `brand/` keeps its icon and logos, original artwork, never waterlevel.ie or OPW logos
   [`test_brand_assets_exist`].
-- Each done docs-* rule in `quality_scale.yaml` names the README heading that meets it, and
-  that heading exists [`test_docs_rules_name_a_readme_heading`]. Change the README section in
-  the same PR as the behaviour it describes.
+- Each done docs-* rule in `quality_scale.yaml` names the page (the README or a file under `docs/`) and the heading that meets it, and
+  that heading exists [`test_docs_rules_name_a_readme_heading`]. Change that section in
+  the same PR as the behaviour it describes. The README stays short (what it is, install, quick
+  setup, links); entities, countries, configuration tables, automations, troubleshooting and
+  attribution live in `docs/`.
 
 ### Silver
 
@@ -181,7 +183,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   outage logs once and the recovery once. Setup retries only when the station can't be read
   at all; a station with only old readings sets up stale.
 - Unloading an entry unloads every platform, and anything an entry starts is stopped on unload.
-- Every setup field and option is a row in the README's Configuration tables, by its English
+- Every setup field and option is a row in the Configuration tables of `docs/configuration.md`, by its English
   label [`test_readme_documents_every_setup_field_and_option`].
 - `manifest.json` `codeowners` names the owner [`test_integration_has_an_owner`].
 - waterlevel.ie needs no account. Anything that adds credentials needs a reauth flow. A country with `needs_api_key` asks for the key in `async_step_country_credentials`, tests it with `async_check_key`, stores it in its entry under `CONF_API_KEY` (never in a subentry), and builds its provider with `make_provider(hass, source, entry.data)`. A refused key (`WaterlevelAuthError`, from a 401 or 403) raises `ConfigEntryAuthFailed` (`auth_failed(provider)`; `SharedFetch` lets a refused key through instead of keeping the old data), which starts `async_step_reauth`. Diagnostics redact the key. The map search skips such a country until its entry exists.

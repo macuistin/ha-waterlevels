@@ -104,9 +104,10 @@ def _held_tier() -> str:
     return match.group(1).lower()
 
 
-def _readme_headings() -> set[str]:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    return {m.group(1).strip() for m in re.finditer(r"^#+ (.+)$", readme, re.M)}
+def _doc_headings(name: str) -> set[str]:
+    """Headings of the README, or of a page under docs/ (``name`` like ``docs/entities.md``)."""
+    text = (ROOT / name).read_text(encoding="utf-8")
+    return {m.group(1).strip() for m in re.finditer(r"^#+ (.+)$", text, re.M)}
 
 
 # ── Every tier ────────────────────────────────────────────────────────────────
@@ -146,13 +147,14 @@ def test_exempt_rules_say_why() -> None:
 
 def test_docs_rules_name_a_readme_heading() -> None:
     text = (PKG / "quality_scale.yaml").read_text(encoding="utf-8")
-    headings = _readme_headings()
     for name, rule in _rules().items():
         if not name.startswith("docs-") or rule["status"] != "done":
             continue
-        match = re.search(rf"^\s*{name}: done\s+# README: ([^(\n]+)", text, re.M)
-        assert match, f"{name} must name its README heading"
-        assert match.group(1).strip() in headings, name
+        # "# README: Heading" or "# docs/page.md: Heading"
+        match = re.search(rf"^\s*{name}: done\s+# (README|docs/[\w-]+\.md): ([^(\n]+)", text, re.M)
+        assert match, f"{name} must name its page and heading"
+        page = "README.md" if match.group(1) == "README" else match.group(1)
+        assert match.group(2).strip() in _doc_headings(page), name
 
 
 @pytest.mark.parametrize("flow", ["config", "options"])
@@ -205,7 +207,7 @@ def test_brand_assets_exist() -> None:
 
 
 def test_readme_documents_every_setup_field_and_option() -> None:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "docs" / "configuration.md").read_text(encoding="utf-8")
     strings = _load(PKG / "strings.json")
     steps = [*strings["config"]["step"].values(), *strings["options"]["step"].values()]
     for step in steps:
@@ -314,15 +316,14 @@ def test_every_country_is_in_the_overview_picture() -> None:
 
 
 def test_every_country_is_in_the_readme() -> None:
-    """A country with a country entry is named, with its licence, where the README says so."""
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    opening = readme.split("## ", 1)[0]
-    supported = readme.split("## Supported stations", 1)[1].split("\n## ", 1)[0]
-    attribution = readme.split("## Data & Attribution", 1)[1].split("\n## ", 1)[0]
+    """A country with a country entry is named, with its licence, in the docs pages."""
+    supported = (ROOT / "docs" / "countries.md").read_text(encoding="utf-8")
+    opening = supported.split("\n## ", 1)[0]
+    attribution = (ROOT / "docs" / "attribution.md").read_text(encoding="utf-8")
     for provider in REGISTERED_COUNTRIES.values():
         assert provider.publisher in opening, provider.source
         # Supported stations has a section per country
-        assert f"\n### {provider.country_name}\n" in supported, provider.source
+        assert f"\n## {provider.country_name}\n" in supported, provider.source
         # Data & Attribution is a table with a row per country
         assert f"| **{provider.country_name}**" in attribution, provider.source
         assert provider.licence.split(" 2")[0] in attribution, provider.source
