@@ -39,7 +39,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 
 ## Features
 
-- Browse and add any of the ~500+ Irish river gauge stations, any Environment Agency river gauge in England, any SEPA river gauge in Scotland, any PEGELONLINE gauge in Germany, any IMGW-PIB gauge in Poland, or any Environment and Climate Change Canada river gauge in Canada
+- Add river gauges from 23 countries and regions: Ireland, England, Scotland, Wales, Germany, Poland, Canada, France, the United States, Czechia, Luxembourg, Lithuania, Finland, the Netherlands, Sweden, Switzerland, Denmark, Norway, Flanders, Wallonia, Slovenia, Lombardy (Italy) and Colombia. See [Supported stations](#supported-stations) for what each one offers. Norway and Wales need your own free API key
 - Find stations near your home (or any location), search by river (Barrow, Shannon, Boyne, etc.) then pick a station, or enter a station number directly
 - Auto-detects which sensors are available for each station
 - Sensors poll every 15 minutes (matching the gauge update frequency), reading one shared OPW latest-readings file for all your stations to keep requests to waterlevel.ie low
@@ -64,17 +64,17 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 | Daily Mean Water Level | m | Rolling daily mean from the OPW summary CSV |
 | Daily Min Water Level | m | Rolling daily minimum |
 | Daily Max Water Level | m | Rolling daily maximum |
-| Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `stage_scale`, `gauge_marks`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes |
+| Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `stage_scale`, `gauge_marks`, `flood_stages`, `flood_degrees`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes |
 | Flood Stage | — | Current flood stage: `normal`, `watch`, `alert`, or `serious` |
 | Water Level Trend | m/h | How fast the level is rising (positive) or falling (negative), fitted over the last 3 hours of readings |
-| Discharge | m³/s | River flow, from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/). Only at stations where the OPW still reports flow |
+| Discharge | m³/s | River flow. Ireland's comes from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/), only at stations where the OPW still reports flow. Other countries publish it at the gauges that measure it; each country's section under [Supported stations](#supported-stations) says which |
 | Flow Percentile | % | Where the current discharge sits in the station's flow record: 50 is the median, 90 means the river is flowing more than it does on 90% of days. See [Flow percentile](#flow-percentile). Only at stations with a flow record |
-| Water Temperature | °C | The water's temperature. Germany, England and Poland, at gauges that measure it |
+| Water Temperature | °C | The water's temperature, at gauges that measure it: Germany, England, Poland, the United States, Czechia, Lithuania, the Netherlands, Switzerland, Norway, Flanders and Slovenia |
 | Air Temperature | °C | England and Germany, at stations with an air probe. Disabled by default |
-| Oxygen | mg/L | Dissolved oxygen. Germany, at gauges that measure it |
-| pH | — | Acidity of the water. Germany, at gauges that measure it |
-| Conductivity, Turbidity | µS/cm, FNU | Germany, at gauges that measure them. Disabled by default |
-| Water Speed | m/s | How fast the water flows past the gauge. Germany, at a few gauges. Disabled by default |
+| Oxygen | mg/L | Dissolved oxygen. Germany, the United States, Switzerland and Flanders, at gauges that measure it |
+| pH | — | Acidity of the water. Germany, the United States, Switzerland and Flanders, at gauges that measure it |
+| Conductivity, Turbidity | µS/cm, FNU | Conductivity: Germany, the United States, Switzerland and Flanders. Turbidity: Germany and the United States. At gauges that measure them. Disabled by default |
+| Water Speed | m/s | How fast the water flows past the gauge. Germany and Flanders, at a few gauges. Disabled by default |
 | Clearance Height | m | Height under a bridge or lock above the water, for shipping. Germany, at a few gauges. Disabled by default |
 | Downstream Water Level | m | A second level below a weir or lock, where an England station measures one |
 | Groundwater Level, Stored Volume | m, m³ | Germany, at the few gauges that publish them. Disabled by default |
@@ -135,6 +135,10 @@ Hydro-Data gives its levels on an absolute datum, so the two levels are shifted 
 ### Flow percentile
 
 OPW Hydro-Data publishes the flows each station exceeds 1, 5, 10, 25, 50, 75, 80, 90, 95 and 99% of the time. When you add a station with Discharge, the integration reads them once and uses them to turn each new Discharge reading into a percentile, so you can see at a glance whether the river is low, normal or high for that station. A reading equal to a published flow gives that flow's percentile (the flow exceeded 50% of the time is 50), and a reading between two of them is placed between their percentiles on a logarithmic scale. A flow above the highest or below the lowest published one shows 99 or 1, because nothing is guessed beyond the record. The sensor has these attributes, all in m³/s: `median_flow_m3s`, `exceeded_5_percent_flow_m3s` and `exceeded_95_percent_flow_m3s`, and `last_reported` and `stale` from the discharge it uses. There is no Flow Percentile at a station that has no Discharge or whose flow record OPW hasn't published. If the lookup fails when the station is added, it is tried again the next time Home Assistant starts.
+
+### Levels from other countries
+
+Several countries publish reference levels for their gauges, such as Flanders, Wallonia, Slovenia, Poland, German navigation marks and NOAA's flood stages in the United States. They are shown as attributes on Station Information, in metres on the same scale as Water Level, and the ones a country maps to Watch, Alert and Serious are its default thresholds. Each country's section under [Supported stations](#supported-stations) says which levels it uses.
 
 ### Default thresholds from alarm levels
 
@@ -423,8 +427,8 @@ The flood thresholds are set on the device page after setup. Each country also h
 
 | Option | Default | What it does |
 |---|---|---|
-| Update interval | 15 min (30 min for Scotland, Czechia and Lithuania, 3 h for Finland) | How often the station reads new data. 15 minutes is the shortest allowed, except for Scotland and Czechia, where the publisher's limits set 30 minutes |
-| Mark data as stale after | 3 h (48 h for Finland, which publishes one value a day) | How long without a reading before Data Stale turns on and each reading's `stale` attribute becomes `true` |
+| Update interval | 15 min (30 min for Scotland, Czechia, Lithuania, Norway and Slovenia; 3 h for Finland and Colombia) | How often the station reads new data. 15 minutes is the shortest allowed, except where the publisher's limits or update rate set a longer one |
+| Mark data as stale after | 3 h (48 h for Finland, which publishes one value a day; 72 h for Colombia, whose data is a day or two old) | How long without a reading before Data Stale turns on and each reading's `stale` attribute becomes `true` |
 | Turn Flood Alert on from | Watch | The lowest flood stage that turns Flood Alert on: Watch, Alert or Serious |
 | Check the station for new sensors | off | Looks up the sensors of every station in the entry again and adds any new ones, for example after the OPW adds a temperature probe. Ireland only |
 
@@ -557,7 +561,7 @@ automation:
 - Each source gets every measurement its API publishes in a unit this integration knows. Each country's section under [Supported stations](#supported-stations) lists its limits and what is left out. Ask for a measurement on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues) if you need it.
 - Suggested thresholds come from daily means and the station's own record, and stations with less than a year of history fall back to defaults from one River Barrow station. Check them before relying on Flood Alert.
 - England's wind speed in knots and flow in megalitres a day, which a few stations report, are left out for now. Scotland's groundwater and tidal gauges, and USGS's nitrate, are not river sensors or have no sensor here, so they aren't added. France, Canada and Luxembourg publish only a level (and a flow, except Luxembourg).
-- Temperature (Ireland) is the gauge housing's temperature, not the water's. Water Temperature (England, Germany, Poland, the United States, Czechia and Lithuania) is the water's.
+- Temperature (Ireland) is the gauge housing's temperature, not the water's. Water Temperature (every country that has it, listed in the [sensor table](#sensors)) is the water's.
 - Gauges report every 15 minutes, and readings can arrive late or be revised by the OPW, so the latest value can be up to about half an hour old.
 
 ---
@@ -571,6 +575,12 @@ automation:
 **"No sensor data found for that station".** The number doesn't match a station that publishes data. Copy the address from the station's page on waterlevel.ie and paste it in.
 
 **Flood Stage is wrong for my river.** The thresholds are set per station on the device page. Compare them with the `suggested_value` attribute, and set what matches your stretch of river.
+
+**"Could not reach the country's data source" in Norway or Wales.** Home Assistant checked your key, but the publisher's service didn't answer the search. Try again later. If it keeps failing, turn on debug logging and look for "Failed to search" in the log, which holds the publisher's own error, and attach it to an [issue](https://github.com/macuistin/ha-waterlevels/issues). Norway and Wales have not been tested against the live services.
+
+**Home Assistant asks for a new API key.** NVE (Norway) or NRW (Wales) stopped accepting your key, or it was revoked. Follow the prompt and paste a new one. To change a working key without waiting, use **Reconfigure** on the country's entry.
+
+**Colombia's readings are a day or two old.** IDEAM adds its gauges' readings to its open data portal in a daily batch, so this is expected. Don't use Colombia for time-critical alerts.
 
 **Temperature, Battery Voltage or Signal Strength is missing.** They're disabled by default. Enable them from the device page.
 
