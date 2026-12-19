@@ -57,6 +57,8 @@ class WalloniaProvider(KiwisProvider):
     licence = "SPW terms of use"
     bounds = (49.49, 2.84, 50.82, 6.41)
     coordinator_class = WalloniaCoordinator
+    # 2: water temperature and battery voltage
+    sensors_version = 2
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(hass)

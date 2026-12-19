@@ -94,6 +94,13 @@ and don't claim a rule the code doesn't meet.
   publish is left out, and the README's Known limitations says which. Check the live API for
   what a source really returns before adding a sensor. A sensor that isn't a river reading (a battery, say) stays out of
   a coordinator's `reading_keys`, so it never makes a silent gauge look live.
+- A change that lets a country's stations have a sensor they didn't (a new measurement, a
+  series now read) raises that provider's `sensors_version` by one, in the same PR. Stations
+  already added are then looked up again once at the next setup (`async_refresh_sensors`),
+  which only adds sensors and series, so nobody removes and re-adds a station to get one.
+  A country whose `async_search` can't find a station again from its stored position
+  overrides `async_redetect`. Say in the PR that the bump is there, and test that an
+  existing station gets the sensor (see `tests/test_sensor_refresh.py`).
 - Search the existing constants before adding a config option, constant or entity. Say so in the
   pull request when you add one.
 - Tests drive behaviour. Do not read a source file and assert a string in it, except the

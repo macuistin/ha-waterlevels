@@ -4,10 +4,13 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Changed**
+- A new sensor now reaches the stations you have already added. The first time the integration loads after an update that adds sensors for a country, it looks at each of that country's stations again and adds what they now offer, without removing any sensor or changing any entity id. You no longer need to remove and add a station again. If the source can't be reached at that moment, it tries again the next time.
+
 **Added**
-- **Wallonia**: Water Temperature at about 20 gauges, from the SPW's water temperature series (its air temperature series are left out). Gauges you have already added get the sensor after you re-add them; nothing else about them changes.
-- **Denmark**: Battery Voltage of the datalogger at the stations that report it. It is a diagnostic sensor and disabled by default.
-- **Wallonia**: Battery Voltage of the datalogger at about 20 gauges, from the logger's own 10-minute series. It is a diagnostic sensor and disabled by default. Gauges you have already added get it after you re-add them.
+- **Wallonia**: Water Temperature at about 20 gauges, from the SPW's water temperature series (its air temperature series are left out). Gauges you have already added get the sensor the next time the integration loads.
+- **Denmark**: Battery Voltage of the datalogger at the stations that report it. It is a diagnostic sensor and disabled by default. Stations you have already added get it the next time the integration loads.
+- **Wallonia**: Battery Voltage of the datalogger at about 20 gauges, from the logger's own 10-minute series. It is a diagnostic sensor and disabled by default. Gauges you have already added get it the next time the integration loads.
 
 ## v1.1.0b4
 

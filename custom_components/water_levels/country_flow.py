@@ -22,7 +22,14 @@ except ImportError:  # pragma: no cover - Home Assistant before 2026.10
     import voluptuous as vol  # type: ignore[no-redef]
 
 from .api import StationNotFound, WaterlevelError
-from .const import CONF_SOURCE, CONF_STATION, CONF_STATION_NAME, DOMAIN, SOURCE_OPW
+from .const import (
+    CONF_SENSORS_VERSION,
+    CONF_SOURCE,
+    CONF_STATION,
+    CONF_STATION_NAME,
+    DOMAIN,
+    SOURCE_OPW,
+)
 from .country import (
     CountryProvider,
     Found,
@@ -126,7 +133,7 @@ class StationSubentryFlow(ConfigSubentryFlow):
             else:
                 return self.async_create_entry(
                     title=station_title(found, data),
-                    data=data,
+                    data={**data, CONF_SENSORS_VERSION: provider.sensors_version},
                     unique_id=station_unique_id(provider.source, found.ref),
                 )
         return self.async_show_form(
