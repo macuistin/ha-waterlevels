@@ -237,3 +237,8 @@ SOURCE_LB = "arpal"
 ARPAL_SENSORS_URL = "https://www.dati.lombardia.it/resource/nf78-nj6b.json"
 ARPAL_VALUES_URL = "https://www.dati.lombardia.it/resource/647i-nhxk.json"
 ARPAL_WEB_URL = "https://www.dati.lombardia.it/"
+
+# Colombia: IDEAM's raw river levels on the national open data portal (Socrata)
+SOURCE_CO = "ideam"
+IDEAM_URL = "https://www.datos.gov.co/resource/bdmn-sqnh.json"
+IDEAM_WEB_URL = "https://www.ideam.gov.co/"

@@ -21,6 +21,7 @@ from .eccc_coordinator import CanadaProvider
 from .existenz_coordinator import SwitzerlandProvider
 from .first_countries import EnglandProvider, IrelandProvider, ScotlandProvider
 from .hubeau_coordinator import FranceProvider
+from .ideam_coordinator import ColombiaProvider
 from .imgw_coordinator import PolandProvider
 from .lhmt_coordinator import LithuaniaProvider
 from .nrw_coordinator import WalesProvider
@@ -66,6 +67,7 @@ COUNTRY_PROVIDERS[FlandersProvider.source] = FlandersProvider
 COUNTRY_PROVIDERS[WalloniaProvider.source] = WalloniaProvider
 COUNTRY_PROVIDERS[SloveniaProvider.source] = SloveniaProvider
 COUNTRY_PROVIDERS[LombardyProvider.source] = LombardyProvider
+COUNTRY_PROVIDERS[ColombiaProvider.source] = ColombiaProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:
