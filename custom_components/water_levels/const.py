@@ -226,3 +226,8 @@ CONF_SERIES = "series"
 SOURCE_WL = "spw"
 SPW_URL = "https://hydrometrie.wallonie.be/services/KiWIS/KiWIS"
 SPW_WEB_URL = "https://hydrometrie.wallonie.be/"
+
+# Slovenia: the Slovenian Environment Agency (ARSO), which publishes every gauge in one XML file
+SOURCE_SI = "arso"
+ARSO_URL = "https://www.arso.gov.si/xml/vode/hidro_podatki_zadnji.xml"
+ARSO_WEB_URL = "https://www.arso.gov.si/en/"

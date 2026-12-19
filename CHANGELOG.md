@@ -4,6 +4,9 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Added**
+- **Slovenia**: about 190 gauges from the Slovenian Environment Agency (ARSO), which needs no key. Water Level (from centimetres on the gauge's own zero), Water Level Trend, Discharge and Water Temperature where a gauge measures them, read every 30 minutes in one request for all the stations. About 24 gauges publish three flood levels, which become the Watch, Alert and Serious thresholds. ARSO is named as the source on every entity; its water data page states no licence of its own, so the agency's public sector information re-use rules apply.
+
 **Fixes**
 - **Norway**: searching for stations failed with "Could not reach the country's data source" even with a valid key, because the search asked NVE's Series call for three parameters at once and it accepts only one. It now asks for each on its own, and only for series with recent data.
 

@@ -10,6 +10,7 @@ coordinator and register the provider here.
 from __future__ import annotations
 
 from .age_coordinator import LuxembourgProvider
+from .arso_coordinator import SloveniaProvider
 from .chmi_coordinator import CzechiaProvider
 from .const import SOURCE_EA, SOURCE_OPW, SOURCE_SEPA
 from .coordinator import StationCoordinator, WaterlevelCoordinator
@@ -62,6 +63,7 @@ COUNTRY_PROVIDERS[NorwayProvider.source] = NorwayProvider
 COUNTRY_PROVIDERS[WalesProvider.source] = WalesProvider
 COUNTRY_PROVIDERS[FlandersProvider.source] = FlandersProvider
 COUNTRY_PROVIDERS[WalloniaProvider.source] = WalloniaProvider
+COUNTRY_PROVIDERS[SloveniaProvider.source] = SloveniaProvider
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:
