@@ -29,7 +29,13 @@ from homeassistant.util import dt as dt_util
 
 from .api import Reading, StationNotFound, WaterlevelAuthError, WaterlevelError
 from .const import (
+    CONF_AVAILABLE_SENSORS,
     CONF_ENTRY_KIND,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    CONF_SENSORS_VERSION,
+    CONF_SERIES,
+    CONF_STATION,
     DOMAIN,
     ENTRY_KIND_COUNTRY,
     SUBENTRY_STATION,
@@ -221,6 +227,12 @@ class CountryProvider:
     # flow asks again if the source refuses it. `api_key_url` is where to get one.
     needs_api_key: ClassVar[bool] = False
     api_key_url: ClassVar[str] = ""
+    # Raise this by one in any change that lets the country's stations have a sensor they
+    # didn't. Each station is looked up again once at the next setup, so existing stations
+    # get the sensor without being removed and added again (see `async_refresh_sensors`).
+    sensors_version: ClassVar[int] = 1
+    # How far, in metres, from its stored position a station is looked for again
+    redetect_radius: ClassVar[int] = 2000
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
@@ -251,6 +263,21 @@ class CountryProvider:
         """
         raise NotImplementedError
 
+    async def async_redetect(self, subentry: ConfigSubentry) -> dict[str, Any] | None:
+        """What `async_subentry_data` gives now for a station already added.
+
+        None when the station can't be found again. Raises WaterlevelError when the source
+        can't be read.
+        """
+        data = subentry.data
+        latitude, longitude = data.get(CONF_LATITUDE), data.get(CONF_LONGITUDE)
+        if latitude is None or longitude is None:
+            return None
+        for found in await self.async_search(latitude, longitude, self.redetect_radius):
+            if found.ref == data[CONF_STATION]:
+                return await self.async_subentry_data(found)
+        return None
+
     def create_coordinator(
         self,
         hass: HomeAssistant,
@@ -261,6 +288,46 @@ class CountryProvider:
         if issubclass(cls, CountryStationCoordinator):
             return cls(hass, entry, subentry, self)
         return cls(hass, entry, subentry)
+
+
+def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[str, Any]:
+    """A station's stored data with the sensors a new look found added to it.
+
+    Sensors and series are only ever added, so a gauge that is quiet today keeps what it
+    had. Everything else the station stored, such as its name and thresholds, is kept.
+    """
+    sensors = list(stored.get(CONF_AVAILABLE_SENSORS, []))
+    sensors += [key for key in fresh.get(CONF_AVAILABLE_SENSORS, []) if key not in sensors]
+    merged = {**stored, CONF_AVAILABLE_SENSORS: sensors}
+    if CONF_SERIES in fresh:
+        merged[CONF_SERIES] = {**fresh[CONF_SERIES], **stored.get(CONF_SERIES, {})}
+    return merged
+
+
+async def async_refresh_sensors(
+    hass: HomeAssistant, entry: ConfigEntry[Any], provider: CountryProvider
+) -> None:
+    """Look again for the sensors of every station added before the provider's last change.
+
+    A station stores its sensors when it is added, so without this a new sensor would reach
+    only stations added afterwards. A station that can't be looked up now is tried again at
+    the next setup, and the others are not held up.
+    """
+    for subentry in station_subentries(entry):
+        if subentry.data.get(CONF_SENSORS_VERSION, 1) >= provider.sensors_version:
+            continue
+        try:
+            fresh = await provider.async_redetect(subentry)
+        except WaterlevelError as err:
+            _LOGGER.debug("Could not look again at %s station: %s", provider.source, err)
+            continue
+        if fresh is None:
+            continue
+        data = {
+            **merge_sensors(subentry.data, fresh),
+            CONF_SENSORS_VERSION: provider.sensors_version,
+        }
+        hass.config_entries.async_update_subentry(entry, subentry, data=data)
 
 
 def auth_failed(provider: CountryProvider) -> ConfigEntryAuthFailed:

@@ -41,6 +41,7 @@ from .const import (
     CONF_ENTRY_KIND,
     CONF_REDETECT,
     CONF_SCAN_INTERVAL,
+    CONF_SENSORS_VERSION,
     CONF_SOURCE,
     CONF_STALE_HOURS,
     CONF_STATION,
@@ -436,7 +437,7 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return None
             subentries.append(
                 ConfigSubentryData(
-                    data=data,
+                    data={**data, CONF_SENSORS_VERSION: provider.sensors_version},
                     subentry_type=SUBENTRY_STATION,
                     title=station_title(item, data),
                     unique_id=station_unique_id(source, item.ref),

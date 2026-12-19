@@ -64,6 +64,8 @@ TREND_RATE = "trend_rate"
 CONF_STATION = "station"
 CONF_STATION_NAME = "station_name"
 CONF_AVAILABLE_SENSORS = "available_sensors"
+# The provider's `sensors_version` when the station last looked for its sensors
+CONF_SENSORS_VERSION = "sensors_version"
 CONF_LATITUDE = "latitude"
 CONF_LONGITUDE = "longitude"
 # Flood thresholds suggested from the station's own history (see thresholds.py)

@@ -17,6 +17,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 from custom_components.water_levels.const import (
     CONF_AVAILABLE_SENSORS,
     CONF_ENTRY_KIND,
+    CONF_SENSORS_VERSION,
     CONF_SERIES,
     CONF_SOURCE,
     CONF_STATION,
@@ -27,7 +28,7 @@ from custom_components.water_levels.const import (
     SPW_URL,
     SUBENTRY_STATION,
 )
-from custom_components.water_levels.country import station_coordinators
+from custom_components.water_levels.country import station_coordinators, station_subentries
 from custom_components.water_levels.spw_api import parse_stations, parse_thresholds
 from custom_components.water_levels.spw_coordinator import alarm_thresholds
 
@@ -122,6 +123,7 @@ def _entry(hass: HomeAssistant, info: dict[str, Any] | None = None) -> Any:
                     CONF_STATION: "L7840",
                     CONF_STATION_NAME: "Braine l'Alleud",
                     CONF_AVAILABLE_SENSORS: list(SERIES),
+                    CONF_SENSORS_VERSION: 2,
                     CONF_SERIES: SERIES,
                     CONF_STATION_INFO: info or {},
                     "latitude": 50.7,
@@ -267,3 +269,32 @@ async def test_a_battery_alone_does_not_say_the_station_is_reporting(
     await hass.async_block_till_done()
 
     assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_a_gauge_added_before_the_new_sensors_gets_them_at_setup(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now: Any
+) -> None:
+    aioclient_mock.get(f"{LIST_URL}&ts_name={NAMES}", json=STATIONS)
+    aioclient_mock.get(f"{LIST_URL}&station_no=L7840", json=THRESHOLD_LIST)
+    aioclient_mock.get(LAYER_URL, json=THRESHOLD_VALUES)
+    aioclient_mock.get(VALUES_URL, json=LEVELS)
+    entry = _entry(hass)
+    (subentry,) = station_subentries(entry)
+    old = {"0001": 1, "discharge": 2}
+    hass.config_entries.async_update_subentry(
+        entry,
+        subentry,
+        data={
+            **subentry.data,
+            CONF_AVAILABLE_SENSORS: list(old),
+            CONF_SERIES: old,
+            CONF_SENSORS_VERSION: 1,
+        },
+    )
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert subentry.data[CONF_SERIES] == SERIES
+    assert hass.states.get("sensor.braine_l_alleud_water_temperature").state == "11.4"
+    assert er.async_get(hass).async_get("sensor.braine_l_alleud_battery_voltage") is not None

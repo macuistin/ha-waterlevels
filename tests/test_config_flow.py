@@ -196,6 +196,7 @@ async def test_station_number_creates_the_country_and_its_station(
         ],
         "latitude": 52.54,
         "longitude": -6.95,
+        "sensors_version": 1,
     }
 
 
