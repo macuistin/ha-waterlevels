@@ -44,6 +44,11 @@ THRESHOLD_ENTITIES = {
     "serious": {"min": 0.0, "max": 15.0, "default": 3.50},
 }
 
+# The low-water threshold number. It is kept apart from THRESHOLD_ENTITIES: the flood stage
+# sorts those upwards, and a low level is below normal, not above it. No default: a station
+# has one only where its source publishes a low level, or once the user sets it.
+LOW_WATER = "low_water"
+
 # Daily aggregate sensors derived from the summary CSV (Datetime,Value,Min,Mean,Max)
 # Key format: "{source_sensor}_daily_{stat}"
 SUMMARY_SENSOR_TYPES = {

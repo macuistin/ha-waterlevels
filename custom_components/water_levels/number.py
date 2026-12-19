@@ -7,7 +7,7 @@ from homeassistant.const import EntityCategory, UnitOfLength
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import THRESHOLD_ENTITIES, WATER_LEVEL
+from .const import LOW_WATER, THRESHOLD_ENTITIES, WATER_LEVEL
 from .coordinator import StationCoordinator
 from .country import AnyConfigEntry, station_coordinators
 from .entity import WaterlevelEntity
@@ -26,10 +26,13 @@ async def async_setup_entry(
         if not coordinator.supports_alerts or WATER_LEVEL not in coordinator.available_sensors:
             continue
         async_add_entities(
-            (
-                WaterlevelThresholdNumber(coordinator, key, cfg)
-                for key, cfg in THRESHOLD_ENTITIES.items()
-            ),
+            [
+                *(
+                    WaterlevelThresholdNumber(coordinator, key, cfg)
+                    for key, cfg in THRESHOLD_ENTITIES.items()
+                ),
+                LowWaterLevelNumber(coordinator),
+            ],
             config_subentry_id=subentry_id,
         )
 
@@ -84,3 +87,32 @@ class WaterlevelThresholdNumber(WaterlevelEntity, RestoreNumber):
     async def async_set_native_value(self, value: float) -> None:
         """Update the threshold; the flood entities recalculate from the held reading."""
         self.coordinator.set_threshold(self._threshold_key, value)
+
+
+class LowWaterLevelNumber(WaterlevelThresholdNumber):
+    """The level at or below which Low Water turns on.
+
+    Unlike the flood thresholds it has no fallback value: it starts at the level the
+    source publishes for the station, and is unknown (shown empty) when there is none.
+    """
+
+    def __init__(self, coordinator: StationCoordinator) -> None:
+        super().__init__(coordinator, LOW_WATER, {})
+
+    async def async_added_to_hass(self) -> None:
+        """Restore the level the user set before a restart."""
+        await WaterlevelEntity.async_added_to_hass(self)
+        last_data = await self.async_get_last_number_data()
+        if last_data is not None and last_data.native_value is not None:
+            self.coordinator.set_low_water(float(last_data.native_value))
+
+    @property
+    def native_value(self) -> float | None:
+        return self.coordinator.get_low_water()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, float]:
+        return {}
+
+    async def async_set_native_value(self, value: float) -> None:
+        self.coordinator.set_low_water(value)

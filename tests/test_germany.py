@@ -45,6 +45,7 @@ MARKS = [
     {"shortname": "M_II", "unit": "cm", "value": 830.0},
     {"shortname": "MHW", "unit": "cm", "value": 725.0},
     {"shortname": "HHW", "unit": "cm", "value": 1069.0},
+    {"shortname": "MNW", "unit": "cm", "value": 150.0},
     {"shortname": "GlW", "unit": "cm", "value": 139.0},
     {"shortname": "HSW", "unit": "m", "value": 1.0},
 ]
@@ -151,7 +152,7 @@ def test_parse_station_converts_marks_to_metres() -> None:
         "has_flow": True,
         "reporting": True,
         "extras": ["water_temperature"],
-        "gauge_marks": {"m_i": 6.2, "m_ii": 8.3, "mhw": 7.25, "hhw": 10.69},
+        "gauge_marks": {"m_i": 6.2, "m_ii": 8.3, "mhw": 7.25, "hhw": 10.69, "mnw": 1.5},
     }
 
 
@@ -615,3 +616,28 @@ def test_extras_in_a_known_alternative_unit_are_converted() -> None:
     assert current["conductivity"].value == 1500.0
     assert current["water_speed"].value == 0.8
     assert current["turbidity"].value == 12.0
+
+
+async def test_mean_low_water_is_the_default_low_water_level(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_api(aioclient_mock)
+    entry = _entry(
+        hass,
+        station_info={"details": {}, "levels": {"m_i": 6.2, "m_ii": 8.3, "mnw": 3.0}},
+    )
+    await _setup(hass, entry)
+    assert hass.states.get("number.koln_low_water_level").state == "3.0"
+    # The level is 2.67 m, below the mean low water
+    assert hass.states.get("binary_sensor.koln_low_water").state == "on"
+    info = hass.states.get("sensor.koln_station_information")
+    assert info.attributes["mean_low_water_level_m"] == 3.0
+
+
+async def test_station_without_mean_low_water_has_no_low_water_level(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_api(aioclient_mock)
+    await _setup(hass, _entry(hass))
+    assert hass.states.get("number.koln_low_water_level").state == STATE_UNKNOWN
+    assert hass.states.get("binary_sensor.koln_low_water").state == STATE_UNKNOWN

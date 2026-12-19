@@ -57,6 +57,7 @@ def _station_diagnostics(coordinator: StationCoordinator) -> dict[str, Any]:
         "data": coordinator.data,
         "sensor_attributes": coordinator.sensor_attrs,
         "thresholds": {key: coordinator.get_threshold(key) for key in THRESHOLD_ENTITIES},
+        "low_water_level": coordinator.get_low_water(),
         "default_thresholds": coordinator.default_thresholds()[0],
         "default_thresholds_source": coordinator.default_thresholds()[1],
         "station_info": coordinator.station_info,

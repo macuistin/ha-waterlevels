@@ -78,6 +78,11 @@ class PegelonlineCoordinator(StationCoordinator):
             return dict(marks), "gauge_marks"
         return {"watch": None, "alert": None, "serious": None}, "fallback"
 
+    def default_low_water(self) -> float | None:
+        """The gauge's mean low water (MNW), where it publishes one."""
+        mnw: float | None = (self.station_info or {}).get("levels", {}).get("mnw")
+        return mnw
+
     async def _async_update_data(self) -> dict[str, Any]:
         data: dict[str, Any] = {}
         # Reset per-update metadata, so stale attributes don't survive a failed fetch

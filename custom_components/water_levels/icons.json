@@ -57,6 +57,10 @@
         "default": "mdi:home-flood",
         "state": { "off": "mdi:waves" }
       },
+      "low_water": {
+        "default": "mdi:water-minus",
+        "state": { "off": "mdi:waves" }
+      },
       "data_stale": {
         "default": "mdi:cloud-alert",
         "state": { "off": "mdi:cloud-check" }
@@ -65,7 +69,8 @@
     "number": {
       "watch_level": { "default": "mdi:alert-outline" },
       "alert_level": { "default": "mdi:alert" },
-      "serious_level": { "default": "mdi:alert-octagon" }
+      "serious_level": { "default": "mdi:alert-octagon" },
+      "low_water_level": { "default": "mdi:water-minus" }
     }
   }
 }

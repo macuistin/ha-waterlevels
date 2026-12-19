@@ -186,6 +186,9 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._thresholds: dict[str, float | None] = dict(self.default_thresholds()[0])
         # Thresholds set by the user (or restored from a previous run)
         self._user_thresholds: set[str] = set()
+        # The level at or below which the water is low, and whether the user set it
+        self._low_water: float | None = self.default_low_water()
+        self._low_water_set = False
         # Lowest flood stage that turns Flood Alert on
         self.alert_stage: str = entry.options.get(CONF_ALERT_STAGE, DEFAULT_ALERT_STAGE)
         # Extra per-sensor metadata (e.g. last_reported, week_min/max, trend)
@@ -257,8 +260,17 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """
         return {key: cfg["default"] for key, cfg in THRESHOLD_ENTITIES.items()}, "fallback"
 
+    def default_low_water(self) -> float | None:
+        """The low-water level the source publishes for the station, or None.
+
+        Most sources publish none, and then Low Water stays unknown until the user sets one.
+        """
+        return None
+
     def _apply_default_thresholds(self) -> None:
         """Move every threshold the user hasn't set to the current defaults."""
+        if not self._low_water_set:
+            self._low_water = self.default_low_water()
         defaults, _ = self.default_thresholds()
         for key, value in defaults.items():
             if key not in self._user_thresholds:
@@ -276,6 +288,23 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._thresholds[key] = value
         self._user_thresholds.add(key)
         self.async_update_listeners()
+
+    def get_low_water(self) -> float | None:
+        """Return the level at or below which the water counts as low."""
+        return self._low_water
+
+    def set_low_water(self, value: float | None) -> None:
+        """Store the low-water level from its number entity and refresh the entities."""
+        self._low_water = value
+        self._low_water_set = True
+        self.async_update_listeners()
+
+    def is_low_water(self) -> bool | None:
+        """True at or below the low-water level; None without a level or a low-water level."""
+        level = (self.data or {}).get(WATER_LEVEL)
+        if not self.supports_alerts or level is None or self._low_water is None:
+            return None
+        return bool(level <= self._low_water)
 
     @property
     def last_reading_time(self) -> datetime | None:

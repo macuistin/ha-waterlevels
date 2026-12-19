@@ -402,6 +402,9 @@
           },
           "highest_recorded_level_m": {
             "name": "Högsta registrerade nivå"
+          },
+          "mean_low_water_level_m": {
+            "name": "Genomsnittlig lågvattennivå"
           }
         }
       }
@@ -417,6 +420,9 @@
             "name": "Senaste avläsning"
           }
         }
+      },
+      "low_water": {
+        "name": "Lågvatten"
       }
     },
     "number": {
@@ -443,6 +449,9 @@
             "name": "Föreslaget värde"
           }
         }
+      },
+      "low_water_level": {
+        "name": "Lågvattennivå"
       }
     }
   },

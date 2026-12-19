@@ -402,6 +402,9 @@
           },
           "highest_recorded_level_m": {
             "name": "Leibhéal is airde a taifeadadh"
+          },
+          "mean_low_water_level_m": {
+            "name": "Meánleibhéal íseal uisce"
           }
         }
       }
@@ -417,6 +420,9 @@
             "name": "Léamh deireanach"
           }
         }
+      },
+      "low_water": {
+        "name": "Uisce Íseal"
       }
     },
     "number": {
@@ -443,6 +449,9 @@
             "name": "Luach molta"
           }
         }
+      },
+      "low_water_level": {
+        "name": "Leibhéal Uisce Íseal"
       }
     }
   },

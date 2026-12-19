@@ -32,6 +32,7 @@ async def async_setup_entry(
         entities: list[BinarySensorEntity] = []
         if coordinator.supports_alerts and WATER_LEVEL in coordinator.available_sensors:
             entities.append(FloodAlertBinarySensor(coordinator))
+            entities.append(LowWaterBinarySensor(coordinator))
         if any(key in SENSOR_TYPES for key in coordinator.available_sensors):
             entities.append(DataStaleBinarySensor(coordinator))
         async_add_entities(entities, config_subentry_id=subentry_id)
@@ -52,6 +53,32 @@ class FloodAlertBinarySensor(WaterlevelEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         return self.coordinator.is_alert()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return when the water level was reported and whether it is stale, and the location."""
+        return {
+            **self.coordinator.sensor_attrs.get(WATER_LEVEL, {}),
+            **self._location_attributes(),
+        }
+
+
+class LowWaterBinarySensor(WaterlevelEntity, BinarySensorEntity):
+    """On when the water level is at or below the Low Water Level number.
+
+    Unknown with no water level, or while that number has no value (most sources publish
+    no low level, so the user sets one).
+    """
+
+    _attr_translation_key = "low_water"
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, coordinator: StationCoordinator) -> None:
+        super().__init__(coordinator, "low_water")
+
+    @property
+    def is_on(self) -> bool | None:
+        return self.coordinator.is_low_water()
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

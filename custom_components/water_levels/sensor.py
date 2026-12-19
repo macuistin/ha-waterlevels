@@ -348,6 +348,7 @@ PUBLISHED_LEVELS = {
     "m_ii": "mark_ii_level_m",
     "hsw": "highest_navigable_level_m",
     "hhw": "highest_recorded_level_m",
+    "mnw": "mean_low_water_level_m",
     "spa1": "flood_degree_1_level_m",
     "spa2": "flood_degree_2_level_m",
     "spa3": "flood_degree_3_level_m",
