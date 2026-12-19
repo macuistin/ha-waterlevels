@@ -218,7 +218,7 @@ NRW_WEB_URL = "https://rivers-and-seas.naturalresources.wales/"
 SOURCE_FL = "vmm"
 WATERINFO_URL = "https://download.waterinfo.be/tsmdownload/KiWIS/KiWIS"
 WATERINFO_WEB_URL = "https://waterinfo.vlaanderen.be/"
-# A station's series, by sensor key, as {sensor: KiWIS time series id}
+# A station's series, by sensor key, as {sensor: the source's series or sensor id}
 CONF_SERIES = "series"
 
 # Wallonia: the Service public de Wallonie's hydrometry portal (SPW Mobilité et Infrastructures),
@@ -231,3 +231,9 @@ SPW_WEB_URL = "https://hydrometrie.wallonie.be/"
 SOURCE_SI = "arso"
 ARSO_URL = "https://www.arso.gov.si/xml/vode/hidro_podatki_zadnji.xml"
 ARSO_WEB_URL = "https://www.arso.gov.si/en/"
+
+# Lombardy (Italy): ARPA Lombardia's hydrometric sensors on the region's open data portal
+SOURCE_LB = "arpal"
+ARPAL_SENSORS_URL = "https://www.dati.lombardia.it/resource/nf78-nj6b.json"
+ARPAL_VALUES_URL = "https://www.dati.lombardia.it/resource/647i-nhxk.json"
+ARPAL_WEB_URL = "https://www.dati.lombardia.it/"
