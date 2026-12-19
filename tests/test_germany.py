@@ -118,6 +118,8 @@ def _entry(hass: HomeAssistant, **data: Any) -> MockConfigEntry:
             "station": NUMBER,
             "station_name": "Köln",
             "available_sensors": ["0001", "discharge"],
+            # Already looked at since the last change, so setup makes no second look
+            "sensors_version": 2,
             "latitude": 50.936949,
             "longitude": 6.9633,
             "station_info": {
@@ -641,3 +643,39 @@ async def test_station_without_mean_low_water_has_no_low_water_level(
     await _setup(hass, _entry(hass))
     assert hass.states.get("number.koln_low_water_level").state == STATE_UNKNOWN
     assert hass.states.get("binary_sensor.koln_low_water").state == STATE_UNKNOWN
+
+
+async def test_stations_already_added_get_their_mean_low_water(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The sensors_version refresh adds MNW without touching the flood thresholds."""
+    _mock_api(aioclient_mock)
+    aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[station_json()])
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Germany",
+        unique_id="country_pegelonline",
+        data={"entry_kind": "country", "source": "pegelonline"},
+        subentries_data=[
+            {
+                "data": {
+                    "station": NUMBER,
+                    "station_name": "Köln",
+                    "available_sensors": ["0001"],
+                    "latitude": 50.936949,
+                    "longitude": 6.9633,
+                    "station_info": {"details": {}, "levels": {"m_i": 5.0, "m_ii": 9.0}},
+                },
+                "subentry_type": "station",
+                "title": "Köln",
+                "unique_id": f"pegelonline_{NUMBER}",
+            }
+        ],
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    assert hass.states.get("number.koln_low_water_level").state == "1.5"
+    assert hass.states.get("binary_sensor.koln_low_water").state == "off"
+    info = hass.states.get("sensor.koln_station_information")
+    # The stored marks, not the ones from the new look, still set the flood thresholds
+    assert info.attributes["mark_i_level_m"] == 5.0

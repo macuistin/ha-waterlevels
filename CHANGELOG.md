@@ -8,7 +8,7 @@ What each release changed, newest first.
 - **Low Water** binary sensor and **Low Water Level** number at every station that has a Flood Alert. Low Water is `On` when the water level is at or below the number. It is a fourth alert level kept apart from Watch, Alert and Serious: Flood Stage, Flood Alert and their thresholds are unchanged. The number starts empty (Low Water is unknown) unless the source publishes a low level. Only German gauges do, through PEGELONLINE's mean low water (MNW), which is also shown on Station Information as `mean_low_water_level_m`. For every other country, set your own level. The new strings are machine-drafted in every language except English and need review by a fluent speaker.
 
 **Upgrading**
-- Nothing to do. Existing stations gain the two new entities and keep every stored setting. German stations added before this release have no mean low water stored; remove and add the station again to get it, or set the number yourself.
+- Nothing to do. Existing stations gain the two new entities and keep every stored setting. The first load after this update looks at each German station again and adds its mean low water, without changing its flood thresholds or removing anything.
 
 ## v1.1.0b5
 

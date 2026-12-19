@@ -36,6 +36,7 @@ from .const import (
     CONF_SENSORS_VERSION,
     CONF_SERIES,
     CONF_STATION,
+    CONF_STATION_INFO,
     DOMAIN,
     ENTRY_KIND_COUNTRY,
     SUBENTRY_STATION,
@@ -290,6 +291,10 @@ class CountryProvider:
         return cls(hass, entry, subentry)
 
 
+# Published levels that merge_sensors adds to a station already stored
+LOW_LEVEL_KEYS = frozenset({"mnw"})
+
+
 def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[str, Any]:
     """A station's stored data with the sensors a new look found added to it.
 
@@ -299,6 +304,18 @@ def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[s
     sensors = list(stored.get(CONF_AVAILABLE_SENSORS, []))
     sensors += [key for key in fresh.get(CONF_AVAILABLE_SENSORS, []) if key not in sensors]
     merged = {**stored, CONF_AVAILABLE_SENSORS: sensors}
+    # A low-water level the station didn't have before is added too. Every other published
+    # level is kept as stored, because it feeds the flood thresholds the user may rely on.
+    new_low = {
+        key: value
+        for key, value in (fresh.get(CONF_STATION_INFO) or {}).get("levels", {}).items()
+        if key in LOW_LEVEL_KEYS
+        and key not in (stored.get(CONF_STATION_INFO) or {}).get("levels", {})
+    }
+    if new_low:
+        info = dict(stored.get(CONF_STATION_INFO) or {})
+        info["levels"] = {**info.get("levels", {}), **new_low}
+        merged[CONF_STATION_INFO] = info
     if CONF_SERIES in fresh:
         merged[CONF_SERIES] = {**fresh[CONF_SERIES], **stored.get(CONF_SERIES, {})}
     return merged

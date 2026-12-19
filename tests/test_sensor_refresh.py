@@ -148,6 +148,14 @@ def test_a_new_look_only_adds_sensors_and_series() -> None:
         CONF_SERIES: {"0001": 9, "new": 2},
         CONF_STATION_INFO: {},
     }
+    fresh_low = {**fresh, CONF_STATION_INFO: {"levels": {"mnw": 1.5, "watch": 9.0}}}
+    # A low level is added; a published level the station already had is never replaced
+    assert merge_sensors(stored, fresh_low)[CONF_STATION_INFO] == {
+        "levels": {"watch": 1.0, "mnw": 1.5}
+    }
+    assert merge_sensors({"station_name": "Mine"}, fresh_low)[CONF_STATION_INFO] == {
+        "levels": {"mnw": 1.5}
+    }
     assert merge_sensors(stored, fresh) == {
         "station_name": "Mine",
         CONF_AVAILABLE_SENSORS: ["0001", "gone", "new"],
