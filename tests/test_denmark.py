@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -42,6 +43,7 @@ NOW = datetime(2026, 10, 19, 18, 30, tzinfo=UTC)
 STATIONS_URL = f"{VANDAH_URL}/stations"
 LEVELS_URL = f"{VANDAH_URL}/water-levels"
 FLOWS_URL = f"{VANDAH_URL}/water-flows"
+BATTERY_URL = f"{VANDAH_URL}/measurements/results/all"
 
 
 def _exam(kind: int, latest: str | None) -> dict[str, Any]:
@@ -101,6 +103,23 @@ STATIONS = [
         "locationType": "Vandløb",
         "location": {"x": None, "y": 2, "srid": "25832"},
     },
+    {
+        "stationId": "6",
+        "name": "Logger only",
+        "locationType": "Vandløb",
+        "location": {"x": 538230, "y": 6195276, "srid": "25832"},
+        # A battery with no level or flow doesn't make a gauge
+        "measurementPoints": ["junk", {"number": 1, "examinations": [_exam(42, RECENT)]}],
+    },
+    {
+        "stationId": "7",
+        "name": "Bæk, Logger",
+        "locationType": "Vandløb",
+        "location": {"x": 722000, "y": 6176000, "srid": "25832"},
+        "measurementPoints": [
+            {"number": 1, "examinations": [_exam(25, RECENT), _exam(42, RECENT)]}
+        ],
+    },
     "junk",
 ]
 
@@ -139,6 +158,9 @@ LEVELS = _results(
     ],
 )
 FLOWS = _results(1, 27, "l/s", [("2026-10-19T18:10:00.00Z", 3731.9)])
+BATTERY = _results(
+    1, 42, "volt", [("2026-10-19T18:10:00.00Z", 12.6), ("2026-10-19T17:10:00.00Z", 12.7)]
+)
 
 
 def _entry(hass: HomeAssistant, sensors: list[str] | None = None) -> Any:
@@ -185,7 +207,8 @@ def test_utm_zone_32_becomes_latitude_and_longitude(
 
 def test_stations_are_waters_with_a_recent_level_or_flow() -> None:
     stations = {s["station"]: s for s in parse_stations(STATIONS, NOW)}
-    assert set(stations) == {"21006846", "45001611"}
+    assert set(stations) == {"21006846", "45001611", "7"}
+    assert stations["7"]["sensors"] == ["0001", "0003"]
     gudena = stations["21006846"]
     assert (gudena["point"], gudena["sensors"], gudena["river"]) == (
         1,
@@ -230,15 +253,22 @@ async def test_a_station_needs_a_recent_reading(
 
 
 async def test_a_station_shows_its_readings_trend_and_the_attribution(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry,
 ) -> None:
     aioclient_mock.get(LEVELS_URL, json=LEVELS)
     aioclient_mock.get(FLOWS_URL, json=FLOWS)
-    entry = _entry(hass)
+    aioclient_mock.get(BATTERY_URL, json=BATTERY)
+    entry = _entry(hass, ["0001", "discharge", "0003"])
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
     assert entry.state is ConfigEntryState.LOADED
+    assert aioclient_mock.mock_calls[-1][1].query["examinationTypeSc"] == "42"
+    battery = entity_registry.async_get("sensor.gudena_astedbro_battery_voltage")
+    assert battery is not None
+    assert battery.disabled_by is er.RegistryEntryDisabler.INTEGRATION
     level = hass.states.get("sensor.gudena_astedbro_water_level")
     assert level.state == "0.701"
     assert "danske offentlige data" in level.attributes["attribution"]

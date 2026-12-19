@@ -2,6 +2,12 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Added**
+- **Wallonia**: Water Temperature at about 20 gauges, from the SPW's water temperature series (its air temperature series are left out). Gauges you have already added get the sensor after you re-add them; nothing else about them changes.
+- **Denmark**: Battery Voltage of the datalogger at the stations that report it. It is a diagnostic sensor and disabled by default.
+
 ## v1.1.0b4
 
 A fourth beta. It adds Slovenia, Lombardy (Italy) and Colombia, and fixes station search for Norway.

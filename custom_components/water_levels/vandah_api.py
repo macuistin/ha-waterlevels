@@ -21,6 +21,9 @@ from .country import get_json
 # Examination types for a level and a flow reading, and the places that measure them
 LEVEL_TYPE = 25
 FLOW_TYPE = 27
+# The datalogger's battery voltage, in volts. It is read from the general measurements endpoint,
+# which needs the examination type asked for
+BATTERY_TYPE = 42
 LOCATION_TYPES = {"Vandløb", "Sø", "Hav", "Havn"}
 # A station with no reading newer than this is left out of the list and can't be added
 SILENT_AFTER_DAYS = 7
@@ -30,7 +33,10 @@ READ_WINDOW = timedelta(hours=6)
 ENDPOINTS = {
     "0001": ("water-levels", LEVEL_TYPE, 0.01),
     "discharge": ("water-flows", FLOW_TYPE, 0.001),
+    "0003": ("measurements/results/all", BATTERY_TYPE, 1.0),
 }
+# A station has to report one of these to be listed; its battery alone doesn't make it a gauge
+GAUGE_SENSORS = {"0001", "discharge"}
 
 # GRS80 ellipsoid and UTM zone 32N
 _A = 6378137.0
@@ -121,7 +127,7 @@ def _first_reporting_point(points: object, cutoff: str) -> tuple[int, list[str]]
             if isinstance(e, dict) and str(e.get("latestResult") or "") > cutoff
         }
         sensors = [key for key, (_, kind, _) in ENDPOINTS.items() if kind in types]
-        if sensors:
+        if GAUGE_SENSORS & set(sensors):
             return point["number"], sensors
     return None
 
@@ -174,7 +180,9 @@ class VandahApi:
         """
         station, point = place
         endpoint, kind, factor = ENDPOINTS[sensor]
-        params = {"stationId": station, **_window(now, span)}
+        params: dict[str, str | int] = {"stationId": station, **_window(now, span)}
+        if endpoint.startswith("measurements/"):
+            params["examinationTypeSc"] = kind
         payload = await get_json(self._session, f"{VANDAH_URL}/{endpoint}", params)
         return parse_results(payload, point, kind, factor)
 
