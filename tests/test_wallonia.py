@@ -6,9 +6,10 @@ from datetime import UTC, datetime
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import CONF_LOCATION, CONF_RADIUS
+from homeassistant.const import CONF_LOCATION, CONF_RADIUS, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
@@ -48,7 +49,8 @@ HEADER = [
 ]
 NAMES = (
     "02b-Hauteur.10min.Production,02b-Debit.10min,"
-    "02b-Temperature.10min.Production,02b-Temperature.5min.Production"
+    "02b-Temperature.10min.Production,02b-Temperature.5min.Production,"
+    "02a-Batterie.10min.Original"
 )
 RECENT = "2026-10-19T20:10:00.000+02:00"
 OLD = "2026-08-01T10:00:00.000+02:00"
@@ -63,6 +65,7 @@ STATIONS = [
     _row("L7840", " Braine l'Alleud ", "1", "02b-Hauteur.10min.Production"),
     _row("L7840", "Braine l'Alleud", "2", "02b-Debit.10min"),
     _row("L7840", "Braine l'Alleud", "9", "02b-Temperature.10min.Production"),
+    _row("L7840", "Braine l'Alleud", "10", "02a-Batterie.10min.Original"),
     # No recent level, no position, and rows that aren't stations or series we read
     _row("OLD", "Old gauge", "3", "02b-Hauteur.10min.Production", to=OLD),
     _row("NOPOS", "No position", "4", "02b-Hauteur.10min.Production", lat=""),
@@ -102,8 +105,9 @@ LEVELS = [
     },
     {"ts_id": "2", "data": [["2026-10-19T20:10:00.000+02:00", 0.12]]},
     {"ts_id": "9", "data": [["2026-10-19T20:10:00.000+02:00", 11.4]]},
+    {"ts_id": "10", "data": [["2026-10-19T20:10:00.000+02:00", 12.6]]},
 ]
-SERIES = {"0001": 1, "discharge": 2, "water_temperature": 9}
+SERIES = {"0001": 1, "discharge": 2, "water_temperature": 9, "0003": 10}
 
 
 def _entry(hass: HomeAssistant, info: dict[str, Any] | None = None) -> Any:
@@ -174,6 +178,10 @@ async def test_a_station_shows_its_readings_thresholds_and_the_attribution(
     assert "Service public de Wallonie" in level.attributes["attribution"]
     assert hass.states.get("sensor.braine_l_alleud_discharge").state == "0.12"
     assert hass.states.get("sensor.braine_l_alleud_water_temperature").state == "11.4"
+    battery = er.async_get(hass).async_get("sensor.braine_l_alleud_battery_voltage")
+    assert battery is not None
+    assert battery.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    assert battery.entity_category is EntityCategory.DIAGNOSTIC
     coordinator = station_coordinators(entry)[0][1]
     assert coordinator.default_thresholds() == (
         {"watch": 0.3, "alert": 0.35, "serious": 0.5},
@@ -248,3 +256,14 @@ async def test_a_station_with_no_thresholds_is_still_added(
     )
     (subentry,) = result["result"].subentries.values()
     assert "levels" not in subentry.data[CONF_STATION_INFO]
+
+
+async def test_a_battery_alone_does_not_say_the_station_is_reporting(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(VALUES_URL, json=[LEVELS[-1]])
+    entry = _entry(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.SETUP_RETRY
