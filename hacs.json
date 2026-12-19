@@ -1,6 +1,6 @@
 {
   "name": "Water Levels",
   "content_in_root": false,
-  "country": ["IE", "GB", "DE", "PL", "CA", "FR", "US", "CZ", "LU", "LT", "FI", "NL", "SE", "CH", "DK", "NO", "BE", "SI"],
+  "country": ["IE", "GB", "DE", "PL", "CA", "FR", "US", "CZ", "LU", "LT", "FI", "NL", "SE", "CH", "DK", "NO", "BE", "SI", "IT"],
   "homeassistant": "2025.3.0"
 }
