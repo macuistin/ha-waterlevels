@@ -7,6 +7,7 @@ What each release changed, newest first.
 **Added**
 - **Wallonia**: Water Temperature at about 20 gauges, from the SPW's water temperature series (its air temperature series are left out). Gauges you have already added get the sensor after you re-add them; nothing else about them changes.
 - **Denmark**: Battery Voltage of the datalogger at the stations that report it. It is a diagnostic sensor and disabled by default.
+- **Wallonia**: Battery Voltage of the datalogger at about 20 gauges, from the logger's own 10-minute series. It is a diagnostic sensor and disabled by default. Gauges you have already added get it after you re-add them.
 
 ## v1.1.0b4
 

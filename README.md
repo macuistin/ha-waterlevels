@@ -325,7 +325,7 @@ Every station is a device of type River gauge station (manufacturer: its source)
 
 ### Wallonia
 
-- **Stations:** the gauges on the SPW's hydrometry portal that have reported a level in the last week (about 190), from its open KiWIS service. A station has Water Level in metres on the gauge's own zero, Discharge at about four in five, and Water Temperature at about 20. Each station's device sits under a Wallonia device. Rain gauges and gauges that report only flow are not included, and neither are the portal's air temperature series.
+- **Stations:** the gauges on the SPW's hydrometry portal that have reported a level in the last week (about 190), from its open KiWIS service. A station has Water Level in metres on the gauge's own zero, Discharge at about four in five, Water Temperature at about 20, and Battery Voltage of its datalogger at about 20 (a diagnostic sensor, disabled by default). Each station's device sits under a Wallonia device. Rain gauges and gauges that report only flow are not included, and neither are the portal's air temperature series.
 - **Updates:** every 15 minutes, one request for a station. Gauges report every 10 minutes.
 - **Thresholds:** about 170 gauges publish alarm thresholds 1 to 3, which become Watch, Alert and Serious. A fourth, where a gauge has one, is shown on Station Information. Without any, Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** the portal states no request limit and gives no guarantee of availability. Its terms allow you to download the data but not to pass it on to anyone else, so this integration only reads it for your own Home Assistant. Station names are the portal's own, with no water body.

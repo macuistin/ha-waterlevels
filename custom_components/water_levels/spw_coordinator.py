@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import SOURCE_WL, SPW_WEB_URL
+from .const import SOURCE_WL, SPW_WEB_URL, WATER_LEVEL
 from .spw_api import SpwApi
 from .waterinfo_coordinator import KiwisCoordinator, KiwisProvider
 
@@ -26,13 +26,16 @@ def alarm_thresholds(levels: dict[str, float]) -> dict[str, float | None] | None
 
 
 class WalloniaCoordinator(KiwisCoordinator):
-    """Coordinator for one Walloon station's water level and discharge."""
+    """Coordinator for one Walloon station's water level, discharge, temperature and battery."""
 
     source = SOURCE_WL
     manufacturer = "Service public de Wallonie"
     attribution = SPW_ATTRIBUTION
     # Levels are metres on the gauge's own zero
     threshold_limits = (-10.0, 30.0)
+    # The logger's battery keeps reporting when the gauge doesn't, so it doesn't say the
+    # station is reporting
+    reading_keys = (WATER_LEVEL, "discharge")
 
     @property
     def configuration_url(self) -> str | None:
