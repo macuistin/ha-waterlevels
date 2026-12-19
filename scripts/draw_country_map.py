@@ -63,6 +63,7 @@ LABELS: dict[str, tuple[float, float, str]] = {
     "Wallonia": (-3.0, 47.6, "end"),
     "Slovenia": (16.9, 45.0, "start"),
     "Lombardy": (10.2, 43.2, "start"),
+    "Colombia": (-73.0, 4.0, "middle"),
 }
 # A dark fill needs a light name on it; a name beside a small country is dark
 NAMED_OUTSIDE = {
@@ -220,7 +221,9 @@ def draw(world_path: str, map_units_path: str, states_path: str) -> str:
         raise SystemExit(f"Add a label position in LABELS for: {', '.join(sorted(missing))}")
     america = Panel("america", -170.0, 16.0, -50.0, 74.0, 12.0)
     europe = Panel("europe", -19.0, 41.0, 32.0, 66.5, america.left + america.width + 12)
-    width = europe.left + europe.width + 12
+    # Colombia lies south of the American panel, so it has one of its own
+    south = Panel("south", -82.0, -5.0, -66.0, 14.0, europe.left + europe.width + 12)
+    width = south.left + south.width + 12
     names = ", ".join(sorted(covered))
     return "\n".join(
         [
@@ -230,6 +233,7 @@ def draw(world_path: str, map_units_path: str, states_path: str) -> str:
             f'<rect width="100%" height="100%" rx="10" fill="{PAPER}"/>',
             _panel_svg(america, _features(world_path), covered),
             _panel_svg(europe, _features(map_units_path) | _regions(states_path), covered),
+            _panel_svg(south, _features(world_path), covered),
             f'<rect x="14" y="{LEGEND_Y - 10}" width="22" height="12" rx="2" fill="{COVERED}"/>',
             f'<text x="42" y="{LEGEND_Y}" fill="{INK}">Dark and named: you can search it</text>',
             f'<rect x="268" y="{LEGEND_Y - 10}" width="22" height="12" rx="2" fill="{OTHER}"'
