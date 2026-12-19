@@ -1,7 +1,7 @@
 # Integration Quality Scale: Water Levels
 # https://developers.home-assistant.io/docs/core/integration-quality-scale/
 # Every rule, Bronze to Platinum, is done or exempt.
-# Each docs-* rule names the README.md heading that meets it (tests/test_standards.py checks).
+# Each docs-* rule names the page (README.md or a file under docs/) and heading that meets it (tests/test_standards.py checks).
 
 rules:
   # ── Bronze ──────────────────────────────────────────────────────────────────
@@ -41,8 +41,8 @@ rules:
     status: exempt
     comment: The integration registers no actions
   config-entry-unloading: done
-  docs-configuration-parameters: done  # README: Configuration (the options table)
-  docs-installation-parameters: done  # README: Configuration (the setup field table)
+  docs-configuration-parameters: done  # docs/configuration.md: Options
+  docs-installation-parameters: done  # docs/configuration.md: Setup fields
   entity-unavailable: done     # last readings kept through any outage and flagged stale; UpdateFailed only when nothing was ever read; flood stage is unknown with no level
   integration-owner: done      # @macuistin
   log-when-unavailable: done   # the coordinator logs the outage once and the recovery once; per-sensor failures log at debug
@@ -59,12 +59,12 @@ rules:
   discovery-update-info:
     status: exempt
     comment: A cloud service; there is nothing on the network to discover
-  docs-data-update: done  # README: How the data is updated
-  docs-examples: done  # README: Automation examples
-  docs-known-limitations: done  # README: Known limitations
-  docs-supported-devices: done  # README: Supported stations
-  docs-supported-functions: done  # README: Entities
-  docs-troubleshooting: done  # README: Troubleshooting
+  docs-data-update: done  # docs/troubleshooting.md: How the data is updated
+  docs-examples: done  # docs/automations.md: Automation examples
+  docs-known-limitations: done  # docs/troubleshooting.md: Known limitations
+  docs-supported-devices: done  # docs/countries.md: Supported stations
+  docs-supported-functions: done  # docs/entities.md: Entities
+  docs-troubleshooting: done  # docs/troubleshooting.md: Troubleshooting
   docs-use-cases: done  # README: Use cases
   dynamic-devices:
     status: exempt
