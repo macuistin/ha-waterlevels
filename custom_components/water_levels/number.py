@@ -28,8 +28,8 @@ async def async_setup_entry(
         async_add_entities(
             [
                 *(
-                    WaterlevelThresholdNumber(coordinator, key, cfg)
-                    for key, cfg in THRESHOLD_ENTITIES.items()
+                    WaterlevelThresholdNumber(coordinator, key, threshold_defaults)
+                    for key, threshold_defaults in THRESHOLD_ENTITIES.items()
                 ),
                 LowWaterLevelNumber(coordinator),
             ],
@@ -53,7 +53,7 @@ class WaterlevelThresholdNumber(WaterlevelEntity, RestoreNumber):
         self,
         coordinator: StationCoordinator,
         threshold_key: str,
-        cfg: dict[str, float],
+        threshold_defaults: dict[str, float],
     ) -> None:
         super().__init__(coordinator, f"{threshold_key}_threshold")
         self._threshold_key = threshold_key

@@ -225,8 +225,10 @@ class WaterlevelCoordinator(StationCoordinator):
         self._add_trend_rate(data)
         self._raise_if_never_read(live_keys)
         for key in summary_keys:
-            cfg = SUMMARY_SENSOR_TYPES[key]
-            data[key] = self._summaries.get(cfg["summary_source"], {}).get(cfg["summary_col"])
+            summary_config = SUMMARY_SENSOR_TYPES[key]
+            data[key] = self._summaries.get(summary_config["summary_source"], {}).get(
+                summary_config["summary_col"]
+            )
         self._add_water_level_trend()
         return data
 
@@ -256,10 +258,10 @@ class WaterlevelCoordinator(StationCoordinator):
     async def _read_hydro_sensors(self, data: dict[str, Any]) -> None:
         """Add the sensors that only Hydro-Data publishes."""
         for key in (k for k in self.available_sensors if k in HYDRO_SENSOR_TYPES):
-            cfg = HYDRO_SENSOR_TYPES[key]
+            hydro_config = HYDRO_SENSOR_TYPES[key]
             try:
                 readings = await self.api.hydro_series(
-                    self.station, cfg["hydro_param"], "week", cfg["hydro_series"]
+                    self.station, hydro_config["hydro_param"], "week", hydro_config["hydro_series"]
                 )
             except WaterlevelError as err:
                 _LOGGER.debug("Failed to fetch %s for station %s: %s", key, self.station, err)
