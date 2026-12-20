@@ -141,7 +141,7 @@ def parse_latest(geo: dict[str, Any]) -> dict[str, dict[str, Reading]]:
     return latest
 
 
-def parse_hydro_series(payload: object, shortname: str | None = None) -> list[Reading]:  # noqa: C901
+def parse_hydro_series(payload: object, shortname: str | None = None) -> list[Reading]:
     """Parse an OPW Hydro-Data series file into readings, oldest first.
 
     The file is a list of series ({ts_shortname, columns, data: [[time, value, ...]]}).
@@ -152,19 +152,24 @@ def parse_hydro_series(payload: object, shortname: str | None = None) -> list[Re
             continue
         if shortname and series.get("ts_shortname") != shortname:
             continue
-        readings = []
-        for row in series.get("data") or []:
-            if len(row) < 2 or row[1] is None:
-                continue
-            try:
-                value = float(row[1])
-            except (TypeError, ValueError):
-                continue
-            if (time := parse_time(str(row[0]))) is not None:
-                readings.append(Reading(time, value))
-        if readings:
+        if readings := _parse_series_rows(series.get("data") or []):
             return readings
     return []
+
+
+def _parse_series_rows(rows: list[list[Any]]) -> list[Reading]:
+    """The readings in a series' [[time, value, ...]] rows, skipping rows without a value."""
+    readings = []
+    for row in rows:
+        if len(row) < 2 or row[1] is None:
+            continue
+        try:
+            value = float(row[1])
+        except (TypeError, ValueError):
+            continue
+        if (time := parse_time(str(row[0]))) is not None:
+            readings.append(Reading(time, value))
+    return readings
 
 
 # Hydro-Data alarm-level series, by the name of the level they hold. The percentiles
@@ -400,7 +405,7 @@ class WaterlevelApi:
         """Stations on a river group as {station: name}."""
         return parse_group_stations(await self._get_text(GROUP_URL.format(group_id=group_id)))
 
-    async def detect_station(self, station: str) -> tuple[str | None, list[str]]:  # noqa: C901, PLR0912, PLR0915
+    async def detect_station(self, station: str) -> tuple[str | None, list[str]]:
         """Return (station name from its page, available sensor keys).
 
         Sensors are read from the station page's links; if the page can't be read,
@@ -409,35 +414,51 @@ class WaterlevelApi:
         Raises StationNotFound if nothing is found, or WaterlevelError if waterlevel.ie
         can't be reached at all.
         """
-        name: str | None = None
-        available: list[str] = []
+        name, available = await self._sensors_from_station_page(station)
+        if not available:
+            available = await self._probe_sensor_csvs(station)
+        available.extend(await self._summary_sensors(station, available))
+        if not available:
+            raise StationNotFound(f"No sensor data found for station {station}")
+        available.extend(await self._hydro_sensors(station))
+        return name, available
+
+    async def _sensors_from_station_page(self, station: str) -> tuple[str | None, list[str]]:
+        """The station's name and the sensors its page links to, or none if it can't be read."""
         try:
             html = await self._get_text(
                 STATION_PAGE_URL.format(station_padded=station.zfill(10)), PROBE_TIMEOUT
             )
         except WaterlevelError as err:
             _LOGGER.debug("Could not fetch station page: %s", err)
-        else:
-            name, codes = parse_station_page(html)
-            available = [key for key in SENSOR_TYPES if key in codes]
-        if not available:
-            unreachable = 0
-            for key in SENSOR_TYPES:
-                try:
-                    url = BASE_URL.format(period="day", station=station, sensor=key)
-                    if (await self._get_text(url, PROBE_TIMEOUT)).strip():
-                        available.append(key)
-                except StationNotFound:
-                    pass
-                except WaterlevelError:
-                    unreachable += 1
-            if unreachable == len(SENSOR_TYPES):
-                # Not one answer: waterlevel.ie is down, not the station missing
-                raise WaterlevelError(f"Could not reach waterlevel.ie for station {station}")
-        # Daily min/mean/max, for each source sensor that has a summary
+            return None, []
+        name, codes = parse_station_page(html)
+        return name, [key for key in SENSOR_TYPES if key in codes]
+
+    async def _probe_sensor_csvs(self, station: str) -> list[str]:
+        """The sensors whose day CSV has data. Raises WaterlevelError if none could be asked."""
+        available: list[str] = []
+        unreachable = 0
+        for key in SENSOR_TYPES:
+            try:
+                url = BASE_URL.format(period="day", station=station, sensor=key)
+                if (await self._get_text(url, PROBE_TIMEOUT)).strip():
+                    available.append(key)
+            except StationNotFound:
+                pass
+            except WaterlevelError:
+                unreachable += 1
+        if unreachable == len(SENSOR_TYPES):
+            # Not one answer: waterlevel.ie is down, not the station missing
+            raise WaterlevelError(f"Could not reach waterlevel.ie for station {station}")
+        return available
+
+    async def _summary_sensors(self, station: str, available: list[str]) -> list[str]:
+        """Daily min/mean/max sensors, for each source sensor that has a summary."""
         sources = dict.fromkeys(
             summary_config["summary_source"] for summary_config in SUMMARY_SENSOR_TYPES.values()
         )
+        found: list[str] = []
         for source in sources:
             if source not in available:
                 continue
@@ -447,14 +468,16 @@ class WaterlevelApi:
             except WaterlevelError:
                 continue
             if summary_has_daily_rows(text):
-                available.extend(
+                found.extend(
                     key
                     for key, summary_config in SUMMARY_SENSOR_TYPES.items()
                     if summary_config["summary_source"] == source
                 )
-        if not available:
-            raise StationNotFound(f"No sensor data found for station {station}")
-        # Flow from OPW Hydro-Data, where it's measured and still reported
+        return found
+
+    async def _hydro_sensors(self, station: str) -> list[str]:
+        """Flow from OPW Hydro-Data, where it's measured and still reported."""
+        found: list[str] = []
         for key, hydro_config in HYDRO_SENSOR_TYPES.items():
             try:
                 readings = await self.hydro_series(
@@ -463,5 +486,5 @@ class WaterlevelApi:
             except WaterlevelError:
                 continue
             if readings and datetime.now(UTC) - readings[-1].time < HYDRO_MAX_AGE:
-                available.append(key)
-        return name, available
+                found.append(key)
+        return found
