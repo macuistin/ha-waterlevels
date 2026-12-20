@@ -66,47 +66,57 @@ def parse_feed(text: str) -> list[dict[str, Any]]:
         root = ET.fromstring(text)
     except ET.ParseError:
         return []
-    found = []
-    for item in root.iter("postaja"):
-        lat, lon = _number(item.get("wgs84_sirina")), _number(item.get("wgs84_dolzina"))
-        if not item.get("sifra") or lat is None or lon is None:
-            continue
-        river = (item.findtext("reka") or "").strip()
-        place = (item.findtext("merilno_mesto") or "").strip()
-        when = _time(item.findtext("datum_cet"))
-        readings: dict[str, Reading] = {}
-        for tag, (key, factor) in MEASURES.items():
-            value = _number(item.findtext(tag))
-            if value is not None and when is not None:
-                readings[key] = Reading(when, round(value * factor, 4))
-        levels = {
+    stations = (_parse_station(item) for item in root.iter("postaja"))
+    return [station for station in stations if station is not None]
+
+
+def _parse_station(item: ET.Element) -> dict[str, Any] | None:
+    """One `postaja` element as a station dict, or None when it has no id or position."""
+    lat, lon = _number(item.get("wgs84_sirina")), _number(item.get("wgs84_dolzina"))
+    if not item.get("sifra") or lat is None or lon is None:
+        return None
+    river = (item.findtext("reka") or "").strip()
+    place = (item.findtext("merilno_mesto") or "").strip()
+    return {
+        "station": item.get("sifra"),
+        "name": (item.findtext("ime_kratko") or f"{river} {place}").strip(),
+        "water_body": river,
+        "latitude": lat,
+        "longitude": lon,
+        "readings": _parse_readings(item),
+        "levels": {
             key: round(value / 100, 4)
             for tag, key in FLOOD_LEVELS
             if (value := _number(item.findtext(tag))) is not None
+        },
+        "details": _parse_details(item, river),
+    }
+
+
+def _parse_readings(item: ET.Element) -> dict[str, Reading]:
+    """The newest reading of each measure, all stamped with the station's reading time."""
+    when = _time(item.findtext("datum_cet"))
+    readings: dict[str, Reading] = {}
+    for tag, (key, factor) in MEASURES.items():
+        value = _number(item.findtext(tag))
+        if value is not None and when is not None:
+            readings[key] = Reading(when, round(value * factor, 4))
+    return readings
+
+
+def _parse_details(item: ET.Element, river: str) -> dict[str, Any]:
+    """The water body, the gauge zero elevation and the flood flows the station publishes."""
+    details: dict[str, Any] = {"water_body": river} if river else {}
+    if (zero := _number(item.get("kota_0"))) is not None:
+        details["gauge_zero_elevation_m"] = zero
+    details.update(
+        {
+            label: value
+            for tag, label in FLOOD_FLOWS
+            if (value := _number(item.findtext(tag))) is not None
         }
-        details: dict[str, Any] = {"water_body": river} if river else {}
-        if (zero := _number(item.get("kota_0"))) is not None:
-            details["gauge_zero_elevation_m"] = zero
-        details.update(
-            {
-                label: value
-                for tag, label in FLOOD_FLOWS
-                if (value := _number(item.findtext(tag))) is not None
-            }
-        )
-        found.append(
-            {
-                "station": item.get("sifra"),
-                "name": (item.findtext("ime_kratko") or f"{river} {place}").strip(),
-                "water_body": river,
-                "latitude": lat,
-                "longitude": lon,
-                "readings": readings,
-                "levels": levels,
-                "details": details,
-            }
-        )
-    return found
+    )
+    return details
 
 
 class ArsoApi:
