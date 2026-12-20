@@ -8,6 +8,7 @@ under the Open Government Licence v3.0.
 from __future__ import annotations
 
 from datetime import datetime
+from http import HTTPStatus
 import logging
 from typing import Any
 
@@ -238,7 +239,7 @@ class EnvironmentAgencyApi:
     async def _get_json(self, url: str, params: dict[str, str | int] | None = None) -> Any:
         try:
             async with self._session.get(url, params=params, timeout=TIMEOUT) as resp:
-                if resp.status == 404:
+                if resp.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
                 resp.raise_for_status()
                 return await resp.json(content_type=None)

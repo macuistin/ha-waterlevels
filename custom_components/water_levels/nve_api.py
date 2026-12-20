@@ -16,7 +16,7 @@ from typing import Any
 import aiohttp
 
 from .api import Reading, StationNotFound, parse_time
-from .const import NVE_URL
+from .const import NVE_KEY_HEADER, NVE_URL
 from .country import get_json
 
 # What HydAPI calls each parameter, the sensor it fills, and the units it may come in with
@@ -113,7 +113,7 @@ class NveApi:
 
     async def _get(self, path: str, params: dict[str, str | int] | None = None) -> Any:
         return await get_json(
-            self._session, f"{NVE_URL}/{path}", params, headers={"X-API-Key": self._key()}
+            self._session, f"{NVE_URL}/{path}", params, headers={NVE_KEY_HEADER: self._key()}
         )
 
     async def check_key(self) -> None:

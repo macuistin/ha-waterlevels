@@ -12,13 +12,14 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import datetime, timedelta
+from http import HTTPStatus
 import math
 from typing import Any
 
 import aiohttp
 
 from .api import Reading, StationNotFound, WaterlevelAuthError, WaterlevelError, parse_time
-from .const import NRW_URL
+from .const import NRW_KEY_HEADER, NRW_URL
 from .country import TIMEOUT
 
 # The name NRW gives a river gauge's level parameter, which is in metres
@@ -99,10 +100,10 @@ class NrwApi:
         ordinary WaterlevelError.
         """
         url = f"{NRW_URL}/StationData"
-        headers = {"Ocp-Apim-Subscription-Key": self._key()}
+        headers = {NRW_KEY_HEADER: self._key()}
         try:
             async with self._session.get(url, headers=headers, timeout=TIMEOUT) as resp:
-                if resp.status == 401:
+                if resp.status == HTTPStatus.UNAUTHORIZED:
                     raise WaterlevelAuthError(f"The key was refused by {url}")
                 resp.raise_for_status()
                 return await resp.json(content_type=None)

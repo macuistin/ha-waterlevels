@@ -14,9 +14,10 @@ import re
 from typing import Any
 
 import aiohttp
+from aiohttp import hdrs
 
 from .api import Reading, StationNotFound, WaterlevelError, parse_time
-from .const import SYKE_URL
+from .const import JSON_MEDIA_TYPE, SYKE_URL
 from .country import get_json
 
 # SYKE's quantity ids for a place, and the table each one's daily values are in
@@ -31,7 +32,7 @@ SUSPECT_FLAG = 4
 RECENT_DAYS = 10
 # A station whose newest reading is older than this is treated as not reporting
 SILENT_AFTER_DAYS = 14
-HEADERS = {"Accept": "application/json"}
+HEADERS: dict[str, str] = {hdrs.ACCEPT: JSON_MEDIA_TYPE}
 COORDINATE = re.compile(r"^(\d{2})(\d{2})(\d{2})$")
 # A server page holds 500 places; follow the links to the rest, but never forever
 MAX_PAGES = 20
