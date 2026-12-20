@@ -14,6 +14,9 @@ Kevin's standard: code is well structured, atomic and readable.
 - **Self-documenting.** Names say what a thing is or does. A comment says why (a constraint, a
   source quirk, a past bug), never what the next line does. Never use `noqa` to hide a long
   function; split it, and delete the `noqa` when you touch the function.
+- **No magic values.** A string or number with a meaning gets a named constant. HTTP header names
+  and status codes come from a library, never typed as literals (`aiohttp.hdrs` and
+  `http.HTTPStatus`). Check `const.py` for an existing constant before adding one.
 - **Atomic commits.** One logical change per commit, with the tests and docs it needs, and the
   suite green at every commit. A pure move or rename is its own commit with no edits inside the
   moved code. A commit that touches more than about 25 files is only a move or a rename.
