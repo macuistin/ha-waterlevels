@@ -123,9 +123,9 @@ class RwsApi:
     async def _post(self, path: str, body: dict[str, Any]) -> Any:
         url = f"{RWS_URL}/{path}"
         try:
-            async with self._session.post(url, json=body, timeout=TIMEOUT) as resp:
-                resp.raise_for_status()
-                payload = await resp.json(content_type=None)
+            async with self._session.post(url, json=body, timeout=TIMEOUT) as response:
+                response.raise_for_status()
+                payload = await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise WaterlevelError(f"Error fetching {url}: {err}") from err
         if isinstance(payload, dict) and payload.get("Succesvol") is False:

@@ -118,9 +118,9 @@ class ArsoApi:
     async def feed(self) -> list[dict[str, Any]]:
         """Every station with its newest readings, in one request."""
         try:
-            async with self._session.get(ARSO_URL, timeout=TIMEOUT) as resp:
-                resp.raise_for_status()
-                text = await resp.text(encoding="utf-8")
+            async with self._session.get(ARSO_URL, timeout=TIMEOUT) as response:
+                response.raise_for_status()
+                text = await response.text(encoding="utf-8")
         except (aiohttp.ClientError, TimeoutError, UnicodeDecodeError) as err:
             raise WaterlevelError(f"Error fetching {ARSO_URL}: {err}") from err
         stations = parse_feed(text)

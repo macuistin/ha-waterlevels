@@ -133,9 +133,9 @@ class AgeApi:
     async def levels(self) -> dict[str, list[Reading]]:
         """Every station's readings of the last week."""
         try:
-            async with self._session.get(AGE_LEVELS_URL, timeout=TIMEOUT) as resp:
-                resp.raise_for_status()
-                text = await resp.text(encoding="utf-8")
+            async with self._session.get(AGE_LEVELS_URL, timeout=TIMEOUT) as response:
+                response.raise_for_status()
+                text = await response.text(encoding="utf-8")
         except (aiohttp.ClientError, TimeoutError, UnicodeDecodeError) as err:
             raise WaterlevelError(f"Error fetching {AGE_LEVELS_URL}: {err}") from err
         return parse_levels(text)

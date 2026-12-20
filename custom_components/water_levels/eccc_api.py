@@ -110,9 +110,9 @@ class EcccApi:
         try:
             async with self._session.get(
                 url, params={"f": "json", **params}, timeout=TIMEOUT
-            ) as resp:
-                resp.raise_for_status()
-                return await resp.json(content_type=None)
+            ) as response:
+                response.raise_for_status()
+                return await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise WaterlevelError(f"Error fetching {url} from ECCC: {err}") from err
 

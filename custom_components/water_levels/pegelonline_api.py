@@ -212,11 +212,11 @@ class PegelonlineApi:
 
     async def _get_json(self, url: str, params: dict[str, str] | None = None) -> Any:
         try:
-            async with self._session.get(url, params=params, timeout=TIMEOUT) as resp:
-                if resp.status == HTTPStatus.NOT_FOUND:
+            async with self._session.get(url, params=params, timeout=TIMEOUT) as response:
+                if response.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
-                resp.raise_for_status()
-                return await resp.json(content_type=None)
+                response.raise_for_status()
+                return await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise WaterlevelError(f"Error fetching {url}: {err}") from err
 

@@ -327,21 +327,21 @@ class WaterlevelApi:
 
     async def _get_text(self, url: str, client_timeout: aiohttp.ClientTimeout = TIMEOUT) -> str:
         try:
-            async with self._session.get(url, timeout=client_timeout) as resp:
-                if resp.status == HTTPStatus.NOT_FOUND:
+            async with self._session.get(url, timeout=client_timeout) as response:
+                if response.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
-                resp.raise_for_status()
-                return await resp.text()
+                response.raise_for_status()
+                return await response.text()
         except (aiohttp.ClientError, TimeoutError) as err:
             raise WaterlevelError(f"Error fetching {url}: {err}") from err
 
     async def _get_json(self, url: str) -> Any:
         try:
-            async with self._session.get(url, timeout=TIMEOUT) as resp:
-                if resp.status == HTTPStatus.NOT_FOUND:
+            async with self._session.get(url, timeout=TIMEOUT) as response:
+                if response.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
-                resp.raise_for_status()
-                return await resp.json(content_type=None)
+                response.raise_for_status()
+                return await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise WaterlevelError(f"Error fetching {url}: {err}") from err
 

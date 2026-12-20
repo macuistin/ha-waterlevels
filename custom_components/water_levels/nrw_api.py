@@ -102,11 +102,11 @@ class NrwApi:
         url = f"{NRW_URL}/StationData"
         headers = {NRW_KEY_HEADER: self._key()}
         try:
-            async with self._session.get(url, headers=headers, timeout=TIMEOUT) as resp:
-                if resp.status == HTTPStatus.UNAUTHORIZED:
+            async with self._session.get(url, headers=headers, timeout=TIMEOUT) as response:
+                if response.status == HTTPStatus.UNAUTHORIZED:
                     raise WaterlevelAuthError(f"The key was refused by {url}")
-                resp.raise_for_status()
-                return await resp.json(content_type=None)
+                response.raise_for_status()
+                return await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise WaterlevelError(f"Error fetching {url}: {err}") from err
 
