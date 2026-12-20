@@ -484,16 +484,9 @@ class WaterlevelCoordinator(StationCoordinator):
         self.flow_percentiles = percentiles
         self._async_store(**{CONF_FLOW_PERCENTILES: percentiles})
 
-    async def _async_update_data(self) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915
-        data: dict[str, Any] = {}
-        # Reset per-update metadata — prevents stale attrs surviving a failed fetch
-        self.sensor_attrs = {}
-
-        # Lazily fetch GPS coordinates once per session if missing at setup time
-        if self.latitude is None and not self._coord_fetch_attempted:
-            self._coord_fetch_attempted = True
-            if coords := await self.api.station_coords(self.station):
-                self.latitude, self.longitude = coords
+    async def _async_update_data(self) -> dict[str, Any]:
+        self.sensor_attrs = {}  # a failed fetch must not leave last update's attributes behind
+        await self._async_fetch_coordinates_once()
 
         live_keys = [k for k in self.available_sensors if k in SENSOR_TYPES]
         summary_keys = [k for k in self.available_sensors if k in SUMMARY_SENSOR_TYPES]
@@ -503,21 +496,44 @@ class WaterlevelCoordinator(StationCoordinator):
             self._week[WATER_LEVEL] = fetched
         await self._refresh_summaries(summary_keys)
 
+        data: dict[str, Any] = {}
         for key in live_keys:
-            reading = latest.get(key)
-            if key == WATER_LEVEL and (week := self._week.get(WATER_LEVEL)):
-                # The week CSV has the history the trend and week stats need;
-                # use whichever of it and the feed is newer for the current value
-                if reading is None or week[-1].time > reading.time:
-                    reading = week[-1]
-                values = [r.value for r in week]
-                self.sensor_attrs.setdefault(key, {}).update(
-                    week_min=round(min(values), 3), week_max=round(max(values), 3)
-                )
-            if reading is None:
-                reading = await self._fetch_last_reading(key)
-            data[key] = self._keep_reading(key, reading)
+            data[key] = self._keep_reading(key, await self._current_reading(key, latest))
+        await self._read_hydro_sensors(data)
+        self._add_flow_percentile(data)
+        self._add_trend_rate(data)
+        self._raise_if_never_read(live_keys)
+        for key in summary_keys:
+            cfg = SUMMARY_SENSOR_TYPES[key]
+            data[key] = self._summaries.get(cfg["summary_source"], {}).get(cfg["summary_col"])
+        self._add_water_level_trend()
+        return data
 
+    async def _async_fetch_coordinates_once(self) -> None:
+        """Look up the station's position once per session when setup had none."""
+        if self.latitude is None and not self._coord_fetch_attempted:
+            self._coord_fetch_attempted = True
+            if coords := await self.api.station_coords(self.station):
+                self.latitude, self.longitude = coords
+
+    async def _current_reading(self, key: str, latest: dict[str, Reading]) -> Reading | None:
+        """The newest reading of a live sensor, from the feed or the station's CSVs."""
+        reading = latest.get(key)
+        if key == WATER_LEVEL and (week := self._week.get(WATER_LEVEL)):
+            # The week CSV has the history the trend and week stats need;
+            # use whichever of it and the feed is newer for the current value
+            if reading is None or week[-1].time > reading.time:
+                reading = week[-1]
+            values = [r.value for r in week]
+            self.sensor_attrs.setdefault(key, {}).update(
+                week_min=round(min(values), 3), week_max=round(max(values), 3)
+            )
+        if reading is None:
+            reading = await self._fetch_last_reading(key)
+        return reading
+
+    async def _read_hydro_sensors(self, data: dict[str, Any]) -> None:
+        """Add the sensors that only Hydro-Data publishes."""
         for key in (k for k in self.available_sensors if k in HYDRO_SENSOR_TYPES):
             cfg = HYDRO_SENSOR_TYPES[key]
             try:
@@ -529,6 +545,7 @@ class WaterlevelCoordinator(StationCoordinator):
                 readings = []
             data[key] = self._keep_reading(key, readings[-1] if readings else None)
 
+    def _add_flow_percentile(self, data: dict[str, Any]) -> None:
         if self.flow_percentiles and "discharge" in data:
             data[FLOW_PERCENTILE] = flow_percentile(data["discharge"], self.flow_percentiles)
             # The percentile is as old as the flow it comes from
@@ -538,18 +555,23 @@ class WaterlevelCoordinator(StationCoordinator):
                 if k in ("last_reported", "stale")
             }
 
-        # Rate of change from the last few hours of water levels
+    def _add_trend_rate(self, data: dict[str, Any]) -> None:
+        """Rate of change from the last few hours of water levels."""
         if week := self._week.get(WATER_LEVEL):
             current = self._readings.get(WATER_LEVEL)
             if current and current.time > week[-1].time:
                 week = [*week, current]
             data[TREND_RATE] = trend_rate(week)
 
+    def _raise_if_never_read(self, live_keys: list[str]) -> None:
+        """Fail the update only for a station nothing has ever been read from.
+
+        With no reading there is no last value to show, so entities go unavailable
+        (and setup retries). Once there is a reading, it is kept through any outage
+        and Data Stale reports its age. The coordinator logs this once, and again
+        when the station recovers.
+        """
         if live_keys and self.last_reading_time is None:
-            # Nothing has ever been read, so there is no last value to show. Entities
-            # go unavailable (and setup retries); once there is a reading, it is kept
-            # through any outage and Data Stale reports its age.
-            # The coordinator logs this once, and again when the station recovers.
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="update_failed",
@@ -559,26 +581,24 @@ class WaterlevelCoordinator(StationCoordinator):
                 },
             )
 
-        # Populate daily-summary sensor values
-        for key in summary_keys:
-            cfg = SUMMARY_SENSOR_TYPES[key]
-            data[key] = self._summaries.get(cfg["summary_source"], {}).get(cfg["summary_col"])
-
-        # Compare the water level with a reading from about TREND_LOOKBACK earlier
-        if (current := self._readings.get(WATER_LEVEL)) and (week := self._week.get(WATER_LEVEL)):
-            target = current.time - TREND_LOOKBACK
-            earlier = min(week, key=lambda r: abs(r.time - target))
-            if abs(earlier.time - target) <= TREND_LOOKBACK_TOLERANCE:
-                delta = current.value - earlier.value
-                if delta > TREND_THRESHOLD:
-                    trend = "rising"
-                elif delta < -TREND_THRESHOLD:
-                    trend = "falling"
-                else:
-                    trend = "steady"
-                self.sensor_attrs.setdefault(WATER_LEVEL, {})["trend"] = trend
-
-        return data
+    def _add_water_level_trend(self) -> None:
+        """Compare the water level with a reading from about TREND_LOOKBACK earlier."""
+        current = self._readings.get(WATER_LEVEL)
+        week = self._week.get(WATER_LEVEL)
+        if not (current and week):
+            return
+        target = current.time - TREND_LOOKBACK
+        earlier = min(week, key=lambda r: abs(r.time - target))
+        if abs(earlier.time - target) > TREND_LOOKBACK_TOLERANCE:
+            return
+        delta = current.value - earlier.value
+        if delta > TREND_THRESHOLD:
+            trend = "rising"
+        elif delta < -TREND_THRESHOLD:
+            trend = "falling"
+        else:
+            trend = "steady"
+        self.sensor_attrs.setdefault(WATER_LEVEL, {})["trend"] = trend
 
     async def _fetch_week(self, sensor: str) -> list[Reading]:
         """Week of readings for a sensor, or [] if it can't be fetched."""
