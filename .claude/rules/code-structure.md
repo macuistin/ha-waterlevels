@@ -14,6 +14,10 @@ Kevin's standard: code is well structured, atomic and readable.
 - **Self-documenting.** Names say what a thing is or does. A comment says why (a constraint, a
   source quirk, a past bug), never what the next line does. Never use `noqa` to hide a long
   function; split it, and delete the `noqa` when you touch the function.
+- **Clear names.** Classes, functions, variables and constants are named in full, readable words
+  for what they are or do (`station_coordinator`, not `sc`). No codes or abbreviations except ones
+  the domain uses (`km`, `etag`, `url`). A module takes the name of what it holds. Keep a name
+  that is a published contract: a unique id, an entity name, a config key or a source code.
 - **No magic values.** A string or number with a meaning gets a named constant. HTTP header names
   and status codes come from a library, never typed as literals (`aiohttp.hdrs` and
   `http.HTTPStatus`). Check `const.py` for an existing constant before adding one.
