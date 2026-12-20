@@ -14,7 +14,7 @@ from .arpal_coordinator import LombardyProvider
 from .arso_coordinator import SloveniaProvider
 from .chmi_coordinator import CzechiaProvider
 from .const import SOURCE_EA, SOURCE_OPW, SOURCE_SEPA
-from .coordinator import StationCoordinator, WaterlevelCoordinator
+from .coordinator import StationCoordinator
 from .country import COUNTRY_PROVIDERS
 from .ea_coordinator import EnvironmentAgencyCoordinator
 from .eccc_coordinator import CanadaProvider
@@ -26,6 +26,7 @@ from .imgw_coordinator import PolandProvider
 from .lhmt_coordinator import LithuaniaProvider
 from .nrw_coordinator import WalesProvider
 from .nve_coordinator import NorwayProvider
+from .opw_coordinator import WaterlevelCoordinator
 from .pegelonline_coordinator import GermanyProvider
 from .rws_coordinator import NetherlandsProvider
 from .sepa_coordinator import SepaCoordinator

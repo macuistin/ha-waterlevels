@@ -17,10 +17,11 @@ from custom_components.water_levels.const import (
     SOURCE_PEGELONLINE,
     SOURCE_SEPA,
 )
-from custom_components.water_levels.coordinator import StationCoordinator, WaterlevelCoordinator
+from custom_components.water_levels.coordinator import StationCoordinator
 from custom_components.water_levels.ea_coordinator import EnvironmentAgencyCoordinator
 from custom_components.water_levels.eccc_coordinator import EcccCoordinator
 from custom_components.water_levels.imgw_coordinator import ImgwCoordinator
+from custom_components.water_levels.opw_coordinator import WaterlevelCoordinator
 from custom_components.water_levels.pegelonline_coordinator import PegelonlineCoordinator
 from custom_components.water_levels.providers import PROVIDERS, provider_for
 from custom_components.water_levels.sepa_coordinator import SepaCoordinator

@@ -33,10 +33,10 @@ from .const import (
     SOURCE_SEPA,
     WATER_LEVEL,
 )
-from .coordinator import WaterlevelCoordinator
 from .country import CountryProvider, Found
 from .ea_api import EnvironmentAgencyApi
 from .ea_coordinator import EnvironmentAgencyCoordinator
+from .opw_coordinator import WaterlevelCoordinator
 from .sepa_api import SepaApi
 from .sepa_coordinator import SepaCoordinator
 
