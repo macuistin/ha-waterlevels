@@ -27,8 +27,8 @@ from custom_components.water_levels.const import (
     NRW_URL,
     SUBENTRY_STATION,
 )
+from custom_components.water_levels.countries.wales.api import NrwApi, parse_stations
 from custom_components.water_levels.country import station_coordinators
-from custom_components.water_levels.nrw_api import NrwApi, parse_stations
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 

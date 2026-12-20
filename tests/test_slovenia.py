@@ -16,7 +16,6 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.water_levels.api import StationNotFound, WaterlevelError
-from custom_components.water_levels.arso_api import ArsoApi, parse_feed
 from custom_components.water_levels.const import (
     ARSO_URL,
     CONF_AVAILABLE_SENSORS,
@@ -29,6 +28,7 @@ from custom_components.water_levels.const import (
     ENTRY_KIND_COUNTRY,
     SUBENTRY_STATION,
 )
+from custom_components.water_levels.countries.slovenia.api import ArsoApi, parse_feed
 from custom_components.water_levels.country import station_coordinators
 
 pytestmark = pytest.mark.usefixtures("real_countries")

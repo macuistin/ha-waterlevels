@@ -27,14 +27,14 @@ from custom_components.water_levels.const import (
     SUBENTRY_STATION,
     SYKE_URL,
 )
-from custom_components.water_levels.country import station_coordinators
-from custom_components.water_levels.syke_api import (
+from custom_components.water_levels.countries.finland.api import (
     DISCHARGE_QUANTITY,
     LEVEL_QUANTITY,
     SykeApi,
     parse_readings,
     parse_stations,
 )
+from custom_components.water_levels.country import station_coordinators
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 

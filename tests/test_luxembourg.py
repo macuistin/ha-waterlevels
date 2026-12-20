@@ -15,12 +15,6 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.water_levels.age_api import (
-    AgeApi,
-    parse_levels,
-    parse_locations,
-    station_slug,
-)
 from custom_components.water_levels.api import StationNotFound, WaterlevelError
 from custom_components.water_levels.const import (
     AGE_LEVELS_URL,
@@ -34,6 +28,12 @@ from custom_components.water_levels.const import (
     DOMAIN,
     ENTRY_KIND_COUNTRY,
     SUBENTRY_STATION,
+)
+from custom_components.water_levels.countries.luxembourg.api import (
+    AgeApi,
+    parse_levels,
+    parse_locations,
+    station_slug,
 )
 from custom_components.water_levels.country import station_coordinators
 

@@ -25,9 +25,13 @@ from custom_components.water_levels.const import (
     NVE_URL,
     SUBENTRY_STATION,
 )
+from custom_components.water_levels.countries.norway.api import (
+    NveApi,
+    parse_observations,
+    parse_series,
+)
 from custom_components.water_levels.country import station_coordinators
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
-from custom_components.water_levels.nve_api import NveApi, parse_observations, parse_series
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 

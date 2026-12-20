@@ -22,7 +22,7 @@ from custom_components.water_levels.const import (
     ECCC_REALTIME_URL,
     ECCC_STATIONS_URL,
 )
-from custom_components.water_levels.eccc_api import (
+from custom_components.water_levels.countries.canada.api import (
     EcccApi,
     parse_daily_means,
     parse_readings,

@@ -29,15 +29,15 @@ from custom_components.water_levels.const import (
     SUBENTRY_STATION,
     WATERINFO_URL,
 )
-from custom_components.water_levels.country import station_coordinators
-from custom_components.water_levels.waterinfo_api import (
+from custom_components.water_levels.countries.flanders.api import (
     WaterinfoApi,
     choose_series,
     parse_stations,
     parse_thresholds,
     parse_values,
 )
-from custom_components.water_levels.waterinfo_coordinator import alarm_thresholds
+from custom_components.water_levels.countries.flanders.coordinator import alarm_thresholds
+from custom_components.water_levels.country import station_coordinators
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 

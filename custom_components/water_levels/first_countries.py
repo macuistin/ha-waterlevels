@@ -33,12 +33,12 @@ from .const import (
     SOURCE_SEPA,
     WATER_LEVEL,
 )
+from .countries.england.api import EnvironmentAgencyApi
+from .countries.england.coordinator import EnvironmentAgencyCoordinator
+from .countries.ireland.coordinator import WaterlevelCoordinator
+from .countries.scotland.api import SepaApi
+from .countries.scotland.coordinator import SepaCoordinator
 from .country import CountryProvider, Found
-from .ea_api import EnvironmentAgencyApi
-from .ea_coordinator import EnvironmentAgencyCoordinator
-from .opw_coordinator import WaterlevelCoordinator
-from .sepa_api import SepaApi
-from .sepa_coordinator import SepaCoordinator
 
 # The Environment Agency search is limited to this distance, in km
 MAX_EA_DISTANCE_KM = 100

@@ -223,7 +223,7 @@ def test_integration_has_an_owner() -> None:
 
 
 def test_raised_exceptions_are_translated() -> None:
-    code = "\n".join(path.read_text(encoding="utf-8") for path in PKG.glob("*.py"))
+    code = "\n".join(path.read_text(encoding="utf-8") for path in PKG.rglob("*.py"))
     raised = set(re.findall(r'translation_domain=DOMAIN,\s*translation_key="(\w+)"', code))
     assert raised == set(_load(PKG / "strings.json")["exceptions"])
 
@@ -238,7 +238,7 @@ def test_mypy_is_strict_and_runs_in_ci() -> None:
 
 
 def test_type_ignores_name_their_error() -> None:
-    for path in PKG.glob("*.py"):
+    for path in PKG.rglob("*.py"):
         for line in path.read_text(encoding="utf-8").splitlines():
             assert not re.search(r"type: ignore(?!\[)", line), f"{path.name}: {line.strip()}"
 

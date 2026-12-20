@@ -27,13 +27,13 @@ from custom_components.water_levels.const import (
     IDEAM_URL,
     SUBENTRY_STATION,
 )
-from custom_components.water_levels.country import station_coordinators
-from custom_components.water_levels.ideam_api import (
+from custom_components.water_levels.countries.colombia.api import (
     IdeamApi,
     parse_levels,
     parse_stations,
     station_name,
 )
+from custom_components.water_levels.country import station_coordinators
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 

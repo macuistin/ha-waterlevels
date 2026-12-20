@@ -26,9 +26,9 @@ from custom_components.water_levels.const import (
     NVE_URL,
     SENSOR_TYPES,
 )
+from custom_components.water_levels.countries.norway.coordinator import NorwayProvider
 from custom_components.water_levels.country import COUNTRY_PROVIDERS
 from custom_components.water_levels.country_map import COUNTRY_MAP_URL
-from custom_components.water_levels.nve_coordinator import NorwayProvider
 from custom_components.water_levels.search import start_location
 
 from .fake_country import STATIONS, FakeProvider, country_entry

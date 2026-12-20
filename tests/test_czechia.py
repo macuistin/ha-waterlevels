@@ -17,8 +17,6 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.water_levels.api import Reading, StationNotFound, WaterlevelError
-from custom_components.water_levels.chmi_api import ChmiApi, parse_data, parse_stations
-from custom_components.water_levels.chmi_coordinator import CzechiaCoordinator
 from custom_components.water_levels.const import (
     CHMI_URL,
     CONF_AVAILABLE_SENSORS,
@@ -32,6 +30,8 @@ from custom_components.water_levels.const import (
     ENTRY_KIND_COUNTRY,
     SUBENTRY_STATION,
 )
+from custom_components.water_levels.countries.czechia.api import ChmiApi, parse_data, parse_stations
+from custom_components.water_levels.countries.czechia.coordinator import CzechiaCoordinator
 from custom_components.water_levels.country import station_coordinators
 
 pytestmark = pytest.mark.usefixtures("real_countries")

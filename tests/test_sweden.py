@@ -27,8 +27,12 @@ from custom_components.water_levels.const import (
     SMHI_URL,
     SUBENTRY_STATION,
 )
+from custom_components.water_levels.countries.sweden.api import (
+    SmhiApi,
+    parse_readings,
+    parse_stations,
+)
 from custom_components.water_levels.country import station_coordinators
-from custom_components.water_levels.smhi_api import SmhiApi, parse_readings, parse_stations
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 
