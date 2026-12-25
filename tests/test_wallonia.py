@@ -28,9 +28,9 @@ from custom_components.water_levels.const import (
     SPW_URL,
     SUBENTRY_STATION,
 )
+from custom_components.water_levels.countries.wallonia.api import parse_stations, parse_thresholds
+from custom_components.water_levels.countries.wallonia.coordinator import alarm_thresholds
 from custom_components.water_levels.country import station_coordinators, station_subentries
-from custom_components.water_levels.spw_api import parse_stations, parse_thresholds
-from custom_components.water_levels.spw_coordinator import alarm_thresholds
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 

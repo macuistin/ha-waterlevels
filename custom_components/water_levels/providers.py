@@ -9,33 +9,33 @@ coordinator and register the provider here.
 
 from __future__ import annotations
 
-from .age_coordinator import LuxembourgProvider
-from .arpal_coordinator import LombardyProvider
-from .arso_coordinator import SloveniaProvider
-from .chmi_coordinator import CzechiaProvider
 from .const import SOURCE_EA, SOURCE_OPW, SOURCE_SEPA
 from .coordinator import StationCoordinator
+from .countries.canada.coordinator import CanadaProvider
+from .countries.colombia.coordinator import ColombiaProvider
+from .countries.czechia.coordinator import CzechiaProvider
+from .countries.denmark.coordinator import DenmarkProvider
+from .countries.england.coordinator import EnvironmentAgencyCoordinator
+from .countries.finland.coordinator import FinlandProvider
+from .countries.flanders.coordinator import FlandersProvider
+from .countries.france.coordinator import FranceProvider
+from .countries.germany.coordinator import GermanyProvider
+from .countries.ireland.coordinator import WaterlevelCoordinator
+from .countries.lithuania.coordinator import LithuaniaProvider
+from .countries.lombardy.coordinator import LombardyProvider
+from .countries.luxembourg.coordinator import LuxembourgProvider
+from .countries.netherlands.coordinator import NetherlandsProvider
+from .countries.norway.coordinator import NorwayProvider
+from .countries.poland.coordinator import PolandProvider
+from .countries.scotland.coordinator import SepaCoordinator
+from .countries.slovenia.coordinator import SloveniaProvider
+from .countries.sweden.coordinator import SwedenProvider
+from .countries.switzerland.coordinator import SwitzerlandProvider
+from .countries.usa.coordinator import UsaProvider
+from .countries.wales.coordinator import WalesProvider
+from .countries.wallonia.coordinator import WalloniaProvider
 from .country import COUNTRY_PROVIDERS
-from .ea_coordinator import EnvironmentAgencyCoordinator
-from .eccc_coordinator import CanadaProvider
-from .existenz_coordinator import SwitzerlandProvider
 from .first_countries import EnglandProvider, IrelandProvider, ScotlandProvider
-from .hubeau_coordinator import FranceProvider
-from .ideam_coordinator import ColombiaProvider
-from .imgw_coordinator import PolandProvider
-from .lhmt_coordinator import LithuaniaProvider
-from .nrw_coordinator import WalesProvider
-from .nve_coordinator import NorwayProvider
-from .opw_coordinator import WaterlevelCoordinator
-from .pegelonline_coordinator import GermanyProvider
-from .rws_coordinator import NetherlandsProvider
-from .sepa_coordinator import SepaCoordinator
-from .smhi_coordinator import SwedenProvider
-from .spw_coordinator import WalloniaProvider
-from .syke_coordinator import FinlandProvider
-from .usgs_coordinator import UsaProvider
-from .vandah_coordinator import DenmarkProvider
-from .waterinfo_coordinator import FlandersProvider
 
 # The coordinator of a station that is still its own entry, because it could not be moved
 # under its country. An entry with no source is OPW (Ireland).

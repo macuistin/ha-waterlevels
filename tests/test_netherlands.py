@@ -27,8 +27,12 @@ from custom_components.water_levels.const import (
     RWS_URL,
     SUBENTRY_STATION,
 )
+from custom_components.water_levels.countries.netherlands.api import (
+    RwsApi,
+    parse_catalogue,
+    parse_latest,
+)
 from custom_components.water_levels.country import station_coordinators
-from custom_components.water_levels.rws_api import RwsApi, parse_catalogue, parse_latest
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 

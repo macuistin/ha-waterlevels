@@ -27,12 +27,12 @@ from custom_components.water_levels.const import (
     LHMT_URL,
     SUBENTRY_STATION,
 )
-from custom_components.water_levels.country import station_coordinators
-from custom_components.water_levels.lhmt_api import (
+from custom_components.water_levels.countries.lithuania.api import (
     LhmtApi,
     parse_observations,
     parse_stations,
 )
+from custom_components.water_levels.country import station_coordinators
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 

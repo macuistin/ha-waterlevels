@@ -19,7 +19,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 
 from custom_components.water_levels.api import StationNotFound, WaterlevelError
 from custom_components.water_levels.const import DOMAIN, SEPA_BASE_URL
-from custom_components.water_levels.sepa_api import (
+from custom_components.water_levels.countries.scotland.api import (
     SepaApi,
     parse_series_ids,
     parse_stations,

@@ -14,8 +14,8 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 
 from custom_components.water_levels.api import WaterlevelApi
 from custom_components.water_levels.const import DOMAIN, GEOJSON_URL, LATEST_GEOJSON_URL
+from custom_components.water_levels.countries.ireland.coordinator import WaterlevelCoordinator
 from custom_components.water_levels.first_countries import detect_station as _detect_station
-from custom_components.water_levels.opw_coordinator import WaterlevelCoordinator
 
 DAY = "https://waterlevel.ie/data/day/14029_0001.csv"
 WEEK = "https://waterlevel.ie/data/week/14029_0001.csv"

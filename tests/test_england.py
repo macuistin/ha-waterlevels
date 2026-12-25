@@ -21,8 +21,7 @@ from custom_components.water_levels.const import (
     EA_LATEST_URL,
     EA_STATION_URL,
 )
-from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
-from custom_components.water_levels.ea_api import (
+from custom_components.water_levels.countries.england.api import (
     EnvironmentAgencyApi,
     parse_latest,
     parse_readings,
@@ -32,6 +31,7 @@ from custom_components.water_levels.ea_api import (
     pick_extra_measures,
     pick_measures,
 )
+from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
 from custom_components.water_levels.thresholds import stage_scale_thresholds
 
 from .common import coordinator as station_coordinator, device as station_device, station

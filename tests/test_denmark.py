@@ -30,13 +30,13 @@ from custom_components.water_levels.const import (
     SUBENTRY_STATION,
     VANDAH_URL,
 )
-from custom_components.water_levels.country import station_coordinators
-from custom_components.water_levels.vandah_api import (
+from custom_components.water_levels.countries.denmark.api import (
     VandahApi,
     parse_results,
     parse_stations,
     utm32_to_wgs84,
 )
+from custom_components.water_levels.country import station_coordinators
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 

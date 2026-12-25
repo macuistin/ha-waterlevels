@@ -16,7 +16,6 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.water_levels.api import StationNotFound, WaterlevelError
-from custom_components.water_levels.arpal_api import ArpalApi, parse_stations, parse_values
 from custom_components.water_levels.const import (
     ARPAL_SENSORS_URL,
     ARPAL_VALUES_URL,
@@ -29,6 +28,11 @@ from custom_components.water_levels.const import (
     DOMAIN,
     ENTRY_KIND_COUNTRY,
     SUBENTRY_STATION,
+)
+from custom_components.water_levels.countries.lombardy.api import (
+    ArpalApi,
+    parse_stations,
+    parse_values,
 )
 from custom_components.water_levels.country import station_coordinators
 

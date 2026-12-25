@@ -22,7 +22,7 @@ from custom_components.water_levels.const import (
     PEGELONLINE_STATION_URL,
     PEGELONLINE_STATIONS_URL,
 )
-from custom_components.water_levels.pegelonline_api import (
+from custom_components.water_levels.countries.germany.api import (
     PegelonlineApi,
     parse_current,
     parse_gauge_marks,

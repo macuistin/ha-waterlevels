@@ -27,12 +27,12 @@ from custom_components.water_levels.const import (
     EXISTENZ_URL,
     SUBENTRY_STATION,
 )
-from custom_components.water_levels.country import station_coordinators
-from custom_components.water_levels.existenz_api import (
+from custom_components.water_levels.countries.switzerland.api import (
     ExistenzApi,
     parse_latest,
     parse_stations,
 )
+from custom_components.water_levels.country import station_coordinators
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 
