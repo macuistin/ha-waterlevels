@@ -15,6 +15,7 @@ import asyncio
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+from http import HTTPStatus
 import logging
 from typing import Any, ClassVar
 
@@ -67,9 +68,9 @@ async def get_json(
     """
     try:
         async with session.get(url, params=params, headers=headers, timeout=TIMEOUT) as resp:
-            if resp.status == 404:
+            if resp.status == HTTPStatus.NOT_FOUND:
                 raise StationNotFound(f"Not found: {url}")
-            if resp.status in (401, 403):
+            if resp.status in (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN):
                 raise WaterlevelAuthError(f"The key was refused by {url}")
             resp.raise_for_status()
             return await resp.json(content_type=None)

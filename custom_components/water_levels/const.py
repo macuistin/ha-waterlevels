@@ -249,3 +249,8 @@ ARPAL_WEB_URL = "https://www.dati.lombardia.it/"
 SOURCE_CO = "ideam"
 IDEAM_URL = "https://www.datos.gov.co/resource/bdmn-sqnh.json"
 IDEAM_WEB_URL = "https://www.ideam.gov.co/"
+
+# Header names no standard library defines: the key each keyed source expects
+NVE_KEY_HEADER = "X-API-Key"
+NRW_KEY_HEADER = "Ocp-Apim-Subscription-Key"
+JSON_MEDIA_TYPE = "application/json"

@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 import html as html_lib
+from http import HTTPStatus
 import logging
 import re
 from typing import Any
@@ -327,7 +328,7 @@ class WaterlevelApi:
     async def _get_text(self, url: str, client_timeout: aiohttp.ClientTimeout = TIMEOUT) -> str:
         try:
             async with self._session.get(url, timeout=client_timeout) as resp:
-                if resp.status == 404:
+                if resp.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
                 resp.raise_for_status()
                 return await resp.text()
@@ -337,7 +338,7 @@ class WaterlevelApi:
     async def _get_json(self, url: str) -> Any:
         try:
             async with self._session.get(url, timeout=TIMEOUT) as resp:
-                if resp.status == 404:
+                if resp.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
                 resp.raise_for_status()
                 return await resp.json(content_type=None)

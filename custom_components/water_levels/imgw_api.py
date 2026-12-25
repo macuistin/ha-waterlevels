@@ -13,6 +13,7 @@ module returns is in metres.
 
 from __future__ import annotations
 
+from http import HTTPStatus
 from typing import Any
 
 import aiohttp
@@ -139,7 +140,7 @@ class ImgwApi:
     async def _get_json(self, url: str) -> Any:
         try:
             async with self._session.get(url, timeout=TIMEOUT) as resp:
-                if resp.status == 404:
+                if resp.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
                 resp.raise_for_status()
                 return await resp.json(content_type=None)

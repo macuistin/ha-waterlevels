@@ -11,6 +11,7 @@ module returns is in metres, as every other source's levels are.
 from __future__ import annotations
 
 from datetime import UTC
+from http import HTTPStatus
 from typing import Any
 
 import aiohttp
@@ -212,7 +213,7 @@ class PegelonlineApi:
     async def _get_json(self, url: str, params: dict[str, str] | None = None) -> Any:
         try:
             async with self._session.get(url, params=params, timeout=TIMEOUT) as resp:
-                if resp.status == 404:
+                if resp.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
                 resp.raise_for_status()
                 return await resp.json(content_type=None)
