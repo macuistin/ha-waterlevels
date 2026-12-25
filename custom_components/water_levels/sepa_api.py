@@ -95,9 +95,9 @@ class SepaApi:
         try:
             async with self._session.get(
                 SEPA_BASE_URL, params={**SEPA_PARAMS, "request": request, **params}, timeout=TIMEOUT
-            ) as resp:
-                resp.raise_for_status()
-                payload = await resp.json(content_type=None)
+            ) as response:
+                response.raise_for_status()
+                payload = await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise WaterlevelError(f"Error fetching {request} from SEPA: {err}") from err
         if isinstance(payload, dict):

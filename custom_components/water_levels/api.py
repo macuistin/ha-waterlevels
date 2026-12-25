@@ -327,21 +327,21 @@ class WaterlevelApi:
 
     async def _get_text(self, url: str, client_timeout: aiohttp.ClientTimeout = TIMEOUT) -> str:
         try:
-            async with self._session.get(url, timeout=client_timeout) as resp:
-                if resp.status == HTTPStatus.NOT_FOUND:
+            async with self._session.get(url, timeout=client_timeout) as response:
+                if response.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
-                resp.raise_for_status()
-                return await resp.text()
+                response.raise_for_status()
+                return await response.text()
         except (aiohttp.ClientError, TimeoutError) as err:
             raise WaterlevelError(f"Error fetching {url}: {err}") from err
 
     async def _get_json(self, url: str) -> Any:
         try:
-            async with self._session.get(url, timeout=TIMEOUT) as resp:
-                if resp.status == HTTPStatus.NOT_FOUND:
+            async with self._session.get(url, timeout=TIMEOUT) as response:
+                if response.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
-                resp.raise_for_status()
-                return await resp.json(content_type=None)
+                response.raise_for_status()
+                return await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise WaterlevelError(f"Error fetching {url}: {err}") from err
 
@@ -435,7 +435,9 @@ class WaterlevelApi:
                 # Not one answer: waterlevel.ie is down, not the station missing
                 raise WaterlevelError(f"Could not reach waterlevel.ie for station {station}")
         # Daily min/mean/max, for each source sensor that has a summary
-        sources = dict.fromkeys(cfg["summary_source"] for cfg in SUMMARY_SENSOR_TYPES.values())
+        sources = dict.fromkeys(
+            summary_config["summary_source"] for summary_config in SUMMARY_SENSOR_TYPES.values()
+        )
         for source in sources:
             if source not in available:
                 continue
@@ -447,16 +449,16 @@ class WaterlevelApi:
             if summary_has_daily_rows(text):
                 available.extend(
                     key
-                    for key, cfg in SUMMARY_SENSOR_TYPES.items()
-                    if cfg["summary_source"] == source
+                    for key, summary_config in SUMMARY_SENSOR_TYPES.items()
+                    if summary_config["summary_source"] == source
                 )
         if not available:
             raise StationNotFound(f"No sensor data found for station {station}")
         # Flow from OPW Hydro-Data, where it's measured and still reported
-        for key, cfg in HYDRO_SENSOR_TYPES.items():
+        for key, hydro_config in HYDRO_SENSOR_TYPES.items():
             try:
                 readings = await self.hydro_series(
-                    station, cfg["hydro_param"], "week", cfg["hydro_series"]
+                    station, hydro_config["hydro_param"], "week", hydro_config["hydro_series"]
                 )
             except WaterlevelError:
                 continue

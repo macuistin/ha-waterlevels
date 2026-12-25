@@ -200,7 +200,10 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         The base class has no data to suggest from, so it returns the fixed fallback.
         """
-        return {key: cfg["default"] for key, cfg in THRESHOLD_ENTITIES.items()}, "fallback"
+        return {
+            key: threshold_defaults["default"]
+            for key, threshold_defaults in THRESHOLD_ENTITIES.items()
+        }, "fallback"
 
     def default_low_water(self) -> float | None:
         """The low-water level the source publishes for the station, or None.

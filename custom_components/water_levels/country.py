@@ -67,13 +67,13 @@ async def get_json(
     (401 or 403) and WaterlevelError otherwise.
     """
     try:
-        async with session.get(url, params=params, headers=headers, timeout=TIMEOUT) as resp:
-            if resp.status == HTTPStatus.NOT_FOUND:
+        async with session.get(url, params=params, headers=headers, timeout=TIMEOUT) as response:
+            if response.status == HTTPStatus.NOT_FOUND:
                 raise StationNotFound(f"Not found: {url}")
-            if resp.status in (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN):
+            if response.status in (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN):
                 raise WaterlevelAuthError(f"The key was refused by {url}")
-            resp.raise_for_status()
-            return await resp.json(content_type=None)
+            response.raise_for_status()
+            return await response.json(content_type=None)
     except (aiohttp.ClientError, TimeoutError, ValueError) as err:
         raise WaterlevelError(f"Error fetching {url}: {err}") from err
 
