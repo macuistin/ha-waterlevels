@@ -12,6 +12,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # The Home Assistant test plugin does not load with habluetooth 10 (requirements_test.txt).
+    # Drop this with the limit there.
+    ignore:
+      - dependency-name: habluetooth
+        versions: [">=10"]
     groups:
       python-test-dependencies:
         patterns: ["*"]
