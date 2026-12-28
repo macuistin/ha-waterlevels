@@ -21,7 +21,7 @@ async def async_setup_entry(
     entry: CountryConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    for subentry_id, coordinator in station_coordinators(entry):
+    for _, coordinator in station_coordinators(entry):
         # Only create threshold entities if the station has a water level sensor
         if not coordinator.supports_alerts or WATER_LEVEL not in coordinator.available_sensors:
             continue
@@ -29,8 +29,7 @@ async def async_setup_entry(
             [
                 *(WaterlevelThresholdNumber(coordinator, key) for key in THRESHOLD_ENTITIES),
                 LowWaterLevelNumber(coordinator),
-            ],
-            config_subentry_id=subentry_id,
+            ]
         )
 
 

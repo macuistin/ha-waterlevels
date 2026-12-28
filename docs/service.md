@@ -37,7 +37,7 @@ Every other country is read only through the service.
 
 ## Stations the service doesn't have
 
-The service lists most gauges of each country, not every one. If you had a station it doesn't list, its sensors are unavailable and a notice in **Settings → System → Repairs** names it. The publisher may have closed the gauge or given it a new number. Remove the station, or add another one close to it. Home Assistant looks for it again each time it starts, and the notice goes by itself once the service has it.
+The service lists most gauges of each country, not every one. If you had a station it doesn't list, its sensors are unavailable and a notice in **Settings → System → Repairs** names it. The publisher may have closed the gauge or given it a new number. Remove the station (its **⋮** menu, **Remove device**, or the repair), or add another one close to it. Home Assistant looks for it again each time it starts, and the notice goes by itself once the service has it.
 
 ## When the service is down
 

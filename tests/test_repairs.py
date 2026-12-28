@@ -21,8 +21,8 @@ YESTERDAY = datetime.fromisoformat("2026-10-18T18:00:00+00:00")
 
 
 def _issue(hass: HomeAssistant, entry: ConfigEntry[Any]) -> ir.IssueEntry | None:
-    # One per station: the entry's id and the station's subentry id
-    issue_id = f"station_not_reporting_{entry.entry_id}_{station(entry).subentry_id}"
+    # One per station: the entry's id and the station's id
+    issue_id = f"station_not_reporting_{entry.entry_id}_{station(entry).station_id}"
     return ir.async_get(hass).async_get_issue(DOMAIN, issue_id)
 
 

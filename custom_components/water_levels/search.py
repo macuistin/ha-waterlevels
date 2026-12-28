@@ -44,9 +44,9 @@ from .country import (
     CountryProvider,
     Found,
     holds_stations,
-    station_subentries,
 )
 from .service_api import ServiceFull
+from .stations import stations_of
 
 _LOGGER = logging.getLogger(__name__)
 DEFAULT_NEARBY_RADIUS = 15000  # metres
@@ -60,7 +60,7 @@ NEAR_KILOMETRES = 10
 
 
 def station_unique_id(country: str, ref: str) -> str:
-    """The unique id of a station's subentry, to tell which stations are already added."""
+    """The unique id of a station, to tell which stations are already added."""
     return f"{country}_{ref}"
 
 
@@ -129,7 +129,7 @@ def async_configured_ids(hass: HomeAssistant) -> set[str | None]:
     """The unique ids of every station already added, as `station_unique_id` gives them."""
     ids: set[str | None] = set()
     for entry in hass.config_entries.async_entries(DOMAIN):
-        ids.update(sub.unique_id for sub in station_subentries(entry))
+        ids.update(station.unique_id for station in stations_of(entry))
         if not holds_stations(entry):
             # A station that could not be moved under its country is still its own entry
             ids.add(

@@ -10,7 +10,6 @@ from dataclasses import dataclass
 import logging
 from typing import Any, ClassVar
 
-from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant
 
 from .api import StationNotFound, WaterlevelError
@@ -35,6 +34,7 @@ from .service_api import async_get_service, series_path
 from .service_readings import SharedReadings
 from .service_sensors import MAY_MEASURE, sensor_key
 from .service_station import ServiceStation
+from .stations import Station
 
 _LOGGER = logging.getLogger(__name__)
 # Finland's stations had SYKE's number of the place that measures, one for each quantity
@@ -90,7 +90,7 @@ class ServiceCountryProvider(CountryProvider):
             return [station["id"]]
         return [str(station[place]) for place in FINNISH_PLACES if place in station]
 
-    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+    async def async_station_data(self, found: Found) -> dict[str, Any]:
         station = found.data or await self._station(found.ref)
         if station is None:
             raise StationNotFound(f"The service has no station {found.ref}")
@@ -107,9 +107,9 @@ class ServiceCountryProvider(CountryProvider):
             **self._page(station),
         }
 
-    async def async_redetect(self, subentry: ConfigSubentry) -> dict[str, Any] | None:
+    async def async_redetect(self, saved: Station) -> dict[str, Any] | None:
         """Look a station up in the service: how it is read, and any sensor it has gained."""
-        ref = subentry.data[CONF_STATION]
+        ref = saved.data[CONF_STATION]
         station = await self._station(ref)
         if station is None:
             return None
@@ -120,7 +120,7 @@ class ServiceCountryProvider(CountryProvider):
             measurements = self._by_key(self._listed(station))
         if self.source == SOURCE_FI:
             # Its level and its flow were two stations here, and each stays what it was
-            had = subentry.data[CONF_AVAILABLE_SENSORS]
+            had = saved.data[CONF_AVAILABLE_SENSORS]
             measurements = {key: name for key, name in measurements.items() if key in had}
         return {
             CONF_SERVICE_STATION: station["id"],
@@ -182,9 +182,9 @@ class ServiceCountryProvider(CountryProvider):
             return {CONF_RLOI_ID: station["page"]}
         return {}
 
-    def can_read(self, subentry: ConfigSubentry) -> bool:
+    def can_read(self, station: Station) -> bool:
         """Whether the station has been found in the service."""
-        return CONF_SERVICE_STATION in subentry.data
+        return CONF_SERVICE_STATION in station.data
 
 
 def through_service(

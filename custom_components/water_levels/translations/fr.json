@@ -58,6 +58,48 @@
   "options": {
     "step": {
       "init": {
+        "title": "Water Levels",
+        "description": "Choisissez comment trouver une station à ajouter, ou modifiez les réglages de toutes vos stations. Pour retirer une station, supprimez son appareil.",
+        "menu_options": {
+          "nearby": "Les plus proches de mon domicile",
+          "name": "Chercher par nom de rivière ou de lieu",
+          "map": "Choisir sur la carte",
+          "settings": "Options des stations"
+        }
+      },
+      "name": {
+        "title": "Chercher par nom",
+        "description": "Saisissez le nom d'une rivière ou d'un lieu. Chaque station dont le nom ou la rivière contient ces mots est listée, les plus proches de votre domicile d'abord.",
+        "data": {
+          "name": "Rivière ou lieu",
+          "country": "Pays"
+        },
+        "data_description": {
+          "name": "Par exemple une rivière, une ville ou un pont. Les accents et les majuscules ne comptent pas.",
+          "country": "Où chercher. Les pays de votre domicile sont présélectionnés, et vous pouvez en ajouter d'autres."
+        }
+      },
+      "map": {
+        "title": "Choisir sur la carte",
+        "description": "Choisissez un lieu et un rayon de recherche. Tous les pays que touche le cercle sont interrogés en même temps, une frontière n'est donc pas un problème. La recherche part de votre domicile.",
+        "data": {
+          "location": "Lieu"
+        },
+        "data_description": {
+          "location": "Déplacez l'épingle ou modifiez le cercle pour chercher dans une autre zone."
+        }
+      },
+      "stations": {
+        "title": "Choisir des stations",
+        "description": "Les stations trouvées, les plus proches d'abord, chacune avec sa distance et son pays. Cochez celles que vous voulez. Les stations déjà ajoutées ne sont pas listées.",
+        "data": {
+          "stations": "Stations"
+        },
+        "data_description": {
+          "stations": "Les stations de jaugeage à ajouter."
+        }
+      },
+      "settings": {
         "title": "Options des stations",
         "description": "Ces réglages valent pour toutes vos stations. Une station dont l'éditeur actualise moins souvent n'est lue qu'au rythme de ses mises à jour.",
         "data": {
@@ -76,7 +118,14 @@
     },
     "error": {
       "country_unreachable": "Impossible de joindre la source de données du pays. Vérifiez votre connexion internet et réessayez.",
-      "service_full": "Le service Water Levels ne peut pas accueillir d'autres foyers pour le moment. Réessayez dans quelques jours."
+      "no_nearby_stations": "Aucune station non encore ajoutée n'a été trouvée dans cette zone. Déplacez le repère ou essayez un rayon plus grand.",
+      "nearest_station": "Aucune station non encore ajoutée ne se trouve dans cette zone. La plus proche est {nearest}, à {distance} km du repère. La carte s'y est déplacée : sélectionnez Valider pour chercher autour, ou déplacez d'abord le repère.",
+      "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre.",
+      "too_many_stations": "Vous pouvez avoir jusqu'à {limit} stations. Choisissez-en moins ou supprimez-en une dont vous n'avez plus besoin.",
+      "service_full": "Le service Water Levels ne peut pas accueillir d'autres foyers pour le moment. Réessayez dans quelques jours.",
+      "no_station_named": "Aucune station dont le nom ou la rivière contient \"{name}\" n'a été trouvée dans ces pays. Vérifiez l'orthographe, ajoutez un pays, ou revenez en arrière et choisissez sur la carte.",
+      "name_needed": "Saisissez un nom et choisissez au moins un pays.",
+      "no_stations_selected": "Choisissez au moins une station."
     }
   },
   "entity": {
@@ -393,68 +442,6 @@
     },
     "not_looked_up": {
       "message": "Le service Water Levels n'a pu être interrogé sur aucune de vos stations. Home Assistant réessaiera."
-    }
-  },
-  "config_subentries": {
-    "station": {
-      "initiate_flow": {
-        "user": "Ajouter une station"
-      },
-      "entry_type": "Station",
-      "step": {
-        "user": {
-          "title": "Ajouter une station",
-          "description": "Comment voulez-vous trouver une station ?",
-          "menu_options": {
-            "nearby": "Les plus proches de mon domicile",
-            "name": "Chercher par nom de rivière ou de lieu",
-            "map": "Choisir sur la carte"
-          }
-        },
-        "name": {
-          "title": "Chercher par nom",
-          "description": "Saisissez le nom d'une rivière ou d'un lieu. Chaque station dont le nom ou la rivière contient ces mots est listée, les plus proches de votre domicile d'abord.",
-          "data": {
-            "name": "Rivière ou lieu",
-            "country": "Pays"
-          },
-          "data_description": {
-            "name": "Par exemple une rivière, une ville ou un pont. Les accents et les majuscules ne comptent pas.",
-            "country": "Où chercher. Les pays de votre domicile sont présélectionnés, et vous pouvez en ajouter d'autres."
-          }
-        },
-        "map": {
-          "title": "Choisir sur la carte",
-          "description": "Choisissez un lieu et un rayon de recherche. Tous les pays que touche le cercle sont interrogés en même temps, une frontière n'est donc pas un problème. La recherche part de votre domicile.",
-          "data": {
-            "location": "Lieu"
-          },
-          "data_description": {
-            "location": "Déplacez l'épingle ou modifiez le cercle pour chercher dans une autre zone."
-          }
-        },
-        "stations": {
-          "title": "Choisir des stations",
-          "description": "Les stations trouvées, les plus proches d'abord, chacune avec sa distance et son pays. Cochez celles que vous voulez. Les stations déjà ajoutées ne sont pas listées.",
-          "data": {
-            "stations": "Stations"
-          },
-          "data_description": {
-            "stations": "Les stations de jaugeage à ajouter."
-          }
-        }
-      },
-      "error": {
-        "country_unreachable": "Impossible de joindre la source de données du pays. Vérifiez votre connexion internet et réessayez.",
-        "no_nearby_stations": "Aucune station non encore ajoutée n'a été trouvée dans cette zone. Déplacez le repère ou essayez un rayon plus grand.",
-        "nearest_station": "Aucune station non encore ajoutée ne se trouve dans cette zone. La plus proche est {nearest}, à {distance} km du repère. La carte s'y est déplacée : sélectionnez Valider pour chercher autour, ou déplacez d'abord le repère.",
-        "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre.",
-        "too_many_stations": "Vous pouvez avoir jusqu'à {limit} stations. Choisissez-en moins ou supprimez-en une dont vous n'avez plus besoin.",
-        "service_full": "Le service Water Levels ne peut pas accueillir d'autres foyers pour le moment. Réessayez dans quelques jours.",
-        "no_station_named": "Aucune station dont le nom ou la rivière contient \"{name}\" n'a été trouvée dans ces pays. Vérifiez l'orthographe, ajoutez un pays, ou revenez en arrière et choisissez sur la carte.",
-        "name_needed": "Saisissez un nom et choisissez au moins un pays.",
-        "no_stations_selected": "Choisissez au moins une station."
-      }
     }
   }
 }

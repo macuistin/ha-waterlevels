@@ -58,6 +58,48 @@
   "options": {
     "step": {
       "init": {
+        "title": "Water Levels",
+        "description": "Elige cómo encontrar una estación para añadirla, o cambia los ajustes de todas tus estaciones. Para quitar una estación, elimina su dispositivo.",
+        "menu_options": {
+          "nearby": "Las más cercanas a mi casa",
+          "name": "Buscar por nombre de río o lugar",
+          "map": "Elegir en el mapa",
+          "settings": "Opciones de la estación"
+        }
+      },
+      "name": {
+        "title": "Buscar por nombre",
+        "description": "Escribe el nombre de un río o de un lugar. Se listan todas las estaciones cuyo nombre o río contiene esas palabras, las más cercanas a tu casa primero.",
+        "data": {
+          "name": "Río o lugar",
+          "country": "Países"
+        },
+        "data_description": {
+          "name": "Por ejemplo un río, una ciudad o un puente. Los acentos y las mayúsculas no importan.",
+          "country": "Dónde buscar. Empieza con los países de tu ubicación, y puedes añadir cualquier otro."
+        }
+      },
+      "map": {
+        "title": "Elegir en el mapa",
+        "description": "Elige una ubicación y un radio de búsqueda. Se buscan a la vez todos los países que toca el círculo, así que una frontera no es un problema. Empieza en tu ubicación de casa.",
+        "data": {
+          "location": "Ubicación"
+        },
+        "data_description": {
+          "location": "Arrastra el marcador o cambia el círculo para buscar en otra zona."
+        }
+      },
+      "stations": {
+        "title": "Elige estaciones",
+        "description": "Las estaciones encontradas, las más cercanas primero, cada una con su distancia y su país. Marca las que quieras. Las estaciones que ya has añadido no aparecen.",
+        "data": {
+          "stations": "Estaciones"
+        },
+        "data_description": {
+          "stations": "Las estaciones de aforo que se añadirán."
+        }
+      },
+      "settings": {
         "title": "Opciones de la estación",
         "description": "Estos ajustes son para todas tus estaciones. Una estación cuyo editor actualiza con menos frecuencia solo se lee cada vez que se actualiza.",
         "data": {
@@ -76,7 +118,14 @@
     },
     "error": {
       "country_unreachable": "No se pudo conectar con la fuente de datos del país. Comprueba tu conexión a internet e inténtalo de nuevo.",
-      "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días."
+      "no_nearby_stations": "No se encontraron en esa zona estaciones que no hayas añadido ya. Mueve el marcador o prueba con un radio mayor.",
+      "nearest_station": "No hay en esa zona estaciones que no hayas añadido ya. La más cercana es {nearest}, a {distance} km del marcador. El mapa se ha movido allí, así que selecciona Enviar para buscar a su alrededor, o mueve antes el marcador.",
+      "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra.",
+      "too_many_stations": "Puedes tener hasta {limit} estaciones. Elige menos o quita una que ya no necesites.",
+      "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días.",
+      "no_station_named": "No se encontró ninguna estación con \"{name}\" en su nombre o en el de su río en esos países. Revisa cómo está escrito, añade un país, o vuelve atrás y elige en el mapa.",
+      "name_needed": "Escribe un nombre y elige al menos un país.",
+      "no_stations_selected": "Elige al menos una estación."
     }
   },
   "entity": {
@@ -393,68 +442,6 @@
     },
     "not_looked_up": {
       "message": "No se pudo preguntar al servicio de Water Levels por ninguna de tus estaciones. Home Assistant lo intentará de nuevo."
-    }
-  },
-  "config_subentries": {
-    "station": {
-      "initiate_flow": {
-        "user": "Añadir estación"
-      },
-      "entry_type": "Estación",
-      "step": {
-        "user": {
-          "title": "Añadir una estación",
-          "description": "¿Cómo quieres encontrar una estación?",
-          "menu_options": {
-            "nearby": "Las más cercanas a mi casa",
-            "name": "Buscar por nombre de río o lugar",
-            "map": "Elegir en el mapa"
-          }
-        },
-        "name": {
-          "title": "Buscar por nombre",
-          "description": "Escribe el nombre de un río o de un lugar. Se listan todas las estaciones cuyo nombre o río contiene esas palabras, las más cercanas a tu casa primero.",
-          "data": {
-            "name": "Río o lugar",
-            "country": "Países"
-          },
-          "data_description": {
-            "name": "Por ejemplo un río, una ciudad o un puente. Los acentos y las mayúsculas no importan.",
-            "country": "Dónde buscar. Empieza con los países de tu ubicación, y puedes añadir cualquier otro."
-          }
-        },
-        "map": {
-          "title": "Elegir en el mapa",
-          "description": "Elige una ubicación y un radio de búsqueda. Se buscan a la vez todos los países que toca el círculo, así que una frontera no es un problema. Empieza en tu ubicación de casa.",
-          "data": {
-            "location": "Ubicación"
-          },
-          "data_description": {
-            "location": "Arrastra el marcador o cambia el círculo para buscar en otra zona."
-          }
-        },
-        "stations": {
-          "title": "Elige estaciones",
-          "description": "Las estaciones encontradas, las más cercanas primero, cada una con su distancia y su país. Marca las que quieras. Las estaciones que ya has añadido no aparecen.",
-          "data": {
-            "stations": "Estaciones"
-          },
-          "data_description": {
-            "stations": "Las estaciones de aforo que se añadirán."
-          }
-        }
-      },
-      "error": {
-        "country_unreachable": "No se pudo conectar con la fuente de datos del país. Comprueba tu conexión a internet e inténtalo de nuevo.",
-        "no_nearby_stations": "No se encontraron en esa zona estaciones que no hayas añadido ya. Mueve el marcador o prueba con un radio mayor.",
-        "nearest_station": "No hay en esa zona estaciones que no hayas añadido ya. La más cercana es {nearest}, a {distance} km del marcador. El mapa se ha movido allí, así que selecciona Enviar para buscar a su alrededor, o mueve antes el marcador.",
-        "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra.",
-        "too_many_stations": "Puedes tener hasta {limit} estaciones. Elige menos o quita una que ya no necesites.",
-        "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días.",
-        "no_station_named": "No se encontró ninguna estación con \"{name}\" en su nombre o en el de su río en esos países. Revisa cómo está escrito, añade un país, o vuelve atrás y elige en el mapa.",
-        "name_needed": "Escribe un nombre y elige al menos un país.",
-        "no_stations_selected": "Elige al menos una estación."
-      }
     }
   }
 }

@@ -28,14 +28,14 @@ async def async_setup_entry(
     entry: CountryConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    for subentry_id, coordinator in station_coordinators(entry):
+    for _, coordinator in station_coordinators(entry):
         entities: list[BinarySensorEntity] = []
         if coordinator.supports_alerts and WATER_LEVEL in coordinator.available_sensors:
             entities.append(FloodAlertBinarySensor(coordinator))
             entities.append(LowWaterBinarySensor(coordinator))
         if any(key in SENSOR_TYPES for key in coordinator.available_sensors):
             entities.append(DataStaleBinarySensor(coordinator))
-        async_add_entities(entities, config_subentry_id=subentry_id)
+        async_add_entities(entities)
 
 
 class FloodAlertBinarySensor(WaterlevelEntity, BinarySensorEntity):

@@ -8,7 +8,7 @@ import logging
 from typing import TYPE_CHECKING, Any, ClassVar
 
 from homeassistant.components.sensor import SensorEntity
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -39,6 +39,7 @@ from .const import (
     THRESHOLD_ENTITIES,
     WATER_LEVEL,
 )
+from .stations import Station, async_store_in_station, station_of
 
 if TYPE_CHECKING:
     from .country import CountryProvider
@@ -96,7 +97,7 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     # The country's key, the prefix of its stations' device keys
     source: ClassVar[str]
-    # The entry that holds the station as a subentry
+    # The entry that holds the station
     config_entry: ConfigEntry[Any]
     # How the station appears in Home Assistant's device registry
     manufacturer: str
@@ -122,14 +123,14 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self,
         hass: HomeAssistant,
         entry: ConfigEntry[Any],
-        subentry: ConfigSubentry,
+        saved: Station,
         provider: CountryProvider,
     ) -> None:
         self.provider = provider
-        # The station's own data is in its subentry, and the options (intervals, alert stage)
+        # The station's own data is saved with it, and the options (intervals, alert stage)
         # are the entry's
-        self.subentry = subentry
-        data = subentry.data
+        self.station_id = saved.station_id
+        data = saved.data
         self.entry_data: Mapping[str, Any] = data
         self.station: str = data[CONF_STATION]
         self.station_name: str = data[CONF_STATION_NAME]
@@ -192,20 +193,26 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return {**options, **data.get(CONF_KEPT_OPTIONS, {})}
 
     def _async_store(self, **changes: Any) -> None:
-        """Keep what was looked up about the station, in its subentry."""
-        # The subentry object is replaced on every update, so read the current one
-        subentry = self.config_entry.subentries[self.subentry.subentry_id]
-        self.hass.config_entries.async_update_subentry(
-            self.config_entry, subentry, data={**subentry.data, **changes}
-        )
+        """Keep what was looked up about the station, with what it has saved."""
+        # What is saved changes with every update, so read it as it is now
+        saved = station_of(self.config_entry, self.station_id)
+        if saved is not None:
+            async_store_in_station(
+                self.hass, self.config_entry, self.station_id, {**saved.data, **changes}
+            )
 
-    @property
-    def device_key(self) -> str:
-        """The station's key in unique ids and device identifiers.
+    @classmethod
+    def device_key_of(cls, ref: str) -> str:
+        """The key of the station with a number, in unique ids and device identifiers.
 
         The country's prefix keeps keys from colliding with any other country's.
         """
-        return f"{self.source}_{self.station}"
+        return f"{cls.source}_{ref}"
+
+    @property
+    def device_key(self) -> str:
+        """The station's key in unique ids and device identifiers."""
+        return self.device_key_of(self.station)
 
     @property
     def device_model(self) -> str:

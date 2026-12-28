@@ -6,7 +6,7 @@ from datetime import timedelta
 import logging
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import UpdateFailed
@@ -31,6 +31,7 @@ from .const import (
 from .coordinator import TREND_WINDOW, StationCoordinator, trend_rate
 from .country import CountryProvider, Found
 from .imgw_api import VEGETATION_KEYS, ImgwApi
+from .stations import Station
 from .thresholds import imgw_alarm_thresholds
 
 _LOGGER = logging.getLogger(__name__)
@@ -58,18 +59,18 @@ class ImgwCoordinator(StationCoordinator):
         self,
         hass: HomeAssistant,
         entry: ConfigEntry[Any],
-        subentry: ConfigSubentry,
+        saved: Station,
         provider: PolandProvider,
     ) -> None:
-        super().__init__(hass, entry, subentry, provider)
+        super().__init__(hass, entry, saved, provider)
         self.api = provider.api
         # IMGW gives only the newest reading, so the trend is worked out from the ones
         # seen since Home Assistant started
         self._history: list[Reading] = []
 
-    @property
-    def device_key(self) -> str:
-        return f"pl_{self.station}"
+    @classmethod
+    def device_key_of(cls, ref: str) -> str:
+        return f"pl_{ref}"
 
     @property
     def configuration_url(self) -> str | None:
@@ -155,7 +156,7 @@ def _found(station: dict[str, Any]) -> Found:
 
 
 def poland_station_data(station: dict[str, Any]) -> dict[str, Any]:
-    """The subentry data for an IMGW station from ImgwApi."""
+    """What is kept of an IMGW station from ImgwApi."""
     details = {"river": station["river"], "voivodeship": station["voivodeship"]}
     return {
         CONF_SOURCE: SOURCE_IMGW,
@@ -193,7 +194,7 @@ class PolandProvider(CountryProvider):
     async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
         return [_found(item) for item in await self.api.stations()]
 
-    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+    async def async_station_data(self, found: Found) -> dict[str, Any]:
         station = await self.api.station(found.ref)
         # A station can stay listed long after its gauge stops reporting
         if station["level"] is None:

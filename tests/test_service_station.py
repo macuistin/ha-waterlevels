@@ -28,10 +28,11 @@ from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
 from custom_components.water_levels.service_api import DATA_CLIENT, PASS_URL
 from custom_components.water_levels.service_sensors import day_so_far, sensor_key
+from custom_components.water_levels.stations import async_forget_station, stations_of
 
-from .common import coordinator, device, station
+from .common import coordinator, device, station, station_ids
 from .fake_service import NOW, FakeService
-from .flows import configure, pick, search, start, start_map
+from .flows import configure, open_settings, pick, search, start, start_map
 from .service_stations import set_up, shared_entry, stored_station
 
 pytestmark = pytest.mark.usefixtures("every_country")
@@ -80,7 +81,7 @@ async def test_a_station_is_found_and_added_through_the_service(
     assert result["step_id"] == "stations"
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    (added,) = result["result"].subentries.values()
+    (added,) = stations_of(result["result"])
     assert added.title == "Kingston, River Thames"
     assert added.unique_id == "ea_3400TH"
     assert added.data == {
@@ -153,7 +154,7 @@ async def test_a_home_can_have_only_so_many_stations(
     service.max_stations = 3
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert len(entry.subentries) == 4
+    assert len(stations_of(entry)) == 4
 
 
 async def test_a_service_with_no_room_says_so(hass: HomeAssistant, service: FakeService) -> None:
@@ -175,7 +176,7 @@ async def test_an_irish_station_keeps_the_codes_of_its_sensors(
     }
     result = await search(hass, "opw", area)
     result = await pick(hass, result["flow_id"], "opw:14029")
-    (added,) = result["result"].subentries.values()
+    (added,) = stations_of(result["result"])
     assert added.title == "Graiguenamanagh"
     # Levels that fail are left out
     assert added.data["measurements"] == {"0001": "level", "0002": "waterTemperature"}
@@ -202,7 +203,7 @@ async def test_a_finnish_station_goes_by_the_place_that_measures(
     area = {CONF_LOCATION: {"latitude": 65.0, "longitude": 25.5, CONF_RADIUS: 5000}}
     result = await configure(hass, flow_id, area)
     result = await configure(hass, flow_id, {"stations": ["fi:1234"]})
-    (added,) = result["result"].subentries.values()
+    (added,) = stations_of(result["result"])
     assert added.data["station"] == "1234"
     assert added.data["service_station"] == "FI1"
 
@@ -228,7 +229,7 @@ async def test_what_is_not_of_the_river_is_read_too(
     flow_id = await start(hass, "pegelonline")
     await configure(hass, flow_id, _near(COLOGNE))
     result = await configure(hass, flow_id, {"stations": ["pegelonline:3400TH"]})
-    (added,) = result["result"].subentries.values()
+    (added,) = stations_of(result["result"])
     assert added.data["measurements"] == {"0001": "level", "wind_speed": "windSpeed"}
     await hass.async_block_till_done(wait_background_tasks=True)
     assert coordinator(result["result"]).default_low_water() == 1.39
@@ -385,7 +386,6 @@ async def test_a_sensor_switched_off_is_not_read(hass: HomeAssistant, service: F
         DOMAIN,
         f"{DOMAIN}_ea_3400TH_water_temperature",
         config_entry=entry,
-        config_subentry_id=station(entry).subentry_id,
         disabled_by=er.RegistryEntryDisabler.USER,
     )
     await set_up(hass, entry)
@@ -400,7 +400,7 @@ async def test_a_swedish_station_has_a_flow_and_no_level(
     service.series("smhi", "2357", "flow", 13.1)
     result = await search(hass, "se", _near({"lat": 68.2, "lon": 19.99}))
     result = await pick(hass, result["flow_id"], "se:2357")
-    (added,) = result["result"].subentries.values()
+    (added,) = stations_of(result["result"])
     assert added.data["measurements"] == {"discharge": "flow"}
     await hass.async_block_till_done(wait_background_tasks=True)
     assert hass.states.get("sensor.abisko_discharge").state == "13.1"
@@ -526,7 +526,7 @@ async def test_a_station_the_service_does_not_have_gets_a_notice(
     service.series("opw", "14029", "level", 1.5)
     entry = shared_entry(hass, _before("14029", "Graigue"), _before("14019", "Levitstown"))
     await set_up(hass, entry)
-    known, missing = entry.subentries
+    known, missing = station_ids(entry)
 
     # The others are read, and no request is made for the missing one
     assert entry.state is ConfigEntryState.LOADED
@@ -540,7 +540,7 @@ async def test_a_station_the_service_does_not_have_gets_a_notice(
     assert notice.translation_placeholders == {"station": "Levitstown"}
 
     # Removing the station takes the notice away
-    hass.config_entries.async_remove_subentry(entry, missing)
+    async_forget_station(hass, entry, missing)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert entry.state is ConfigEntryState.LOADED
     assert _notice(hass, entry, missing) is None
@@ -552,7 +552,7 @@ async def test_a_missing_station_is_read_once_the_service_has_it(
     service.stations("opw")
     entry = shared_entry(hass, _before("14029", "Graigue"))
     await set_up(hass, entry)
-    (graigue,) = entry.subentries
+    (graigue,) = station_ids(entry)
     assert entry.state is ConfigEntryState.LOADED
     assert _notice(hass, entry, graigue) is not None
 
@@ -571,7 +571,7 @@ async def test_a_station_from_before_waits_while_the_service_is_down(hass: HomeA
     assert entry.state is ConfigEntryState.SETUP_RETRY
     assert entry.error_reason_translation_key == "not_looked_up"
     # Not knowing is not the same as the service not having it
-    assert _notice(hass, entry, station(entry).subentry_id) is None
+    assert _notice(hass, entry, station(entry).station_id) is None
 
 
 async def test_a_station_that_could_not_be_looked_up_is_tried_again_soon(
@@ -617,7 +617,7 @@ async def test_finnish_and_welsh_stations_from_before(
     welsh = _before("4059", "Chepstow", source="nrw", available_sensors=["0001"])
     entry = shared_entry(hass, place, welsh)
     await set_up(hass, entry)
-    first, second = entry.subentries.values()
+    first, second = stations_of(entry)
     # The place that measures the flow has only the flow, as it always had
     assert first.data["available_sensors"] == ["discharge"]
     assert first.data["service_station"] == "FI1"
@@ -646,7 +646,7 @@ async def test_a_norwegian_station_from_before_needs_no_key(
     )
     entry.add_to_hass(hass)
     await set_up(hass, entry)
-    assert entry.data == {"entry_kind": "shared"}
+    assert set(entry.data) == {"entry_kind", "held_stations"}
     assert station(entry).data["service_station"] == "6.10.0"
     # It gains what the service reads besides, under the same device
     assert station(entry).data["available_sensors"] == ["0001", "air_temperature"]
@@ -658,7 +658,7 @@ async def test_a_norwegian_station_from_before_needs_no_key(
 
 
 async def _save_options(hass: HomeAssistant, entry: MockConfigEntry, **more: Any) -> Any:
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_settings(hass, entry)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"scan_interval": 30, "stale_hours": 6, **more}
     )
@@ -717,7 +717,7 @@ async def test_the_notice_can_remove_the_station(hass: HomeAssistant, service: F
     service.series("opw", "14029", "level", 1.5)
     entry = shared_entry(hass, _before("14029", "Graigue"), _before("14019", "Levitstown"))
     await set_up(hass, entry)
-    known, missing = entry.subentries
+    known, missing = station_ids(entry)
     notice = _notice(hass, entry, missing)
     assert notice is not None
     assert notice.is_fixable
@@ -728,12 +728,12 @@ async def test_the_notice_can_remove_the_station(hass: HomeAssistant, service: F
     assert asked["type"] is FlowResultType.FORM
     assert asked["step_id"] == "confirm"
     assert asked["description_placeholders"] == {"station": "Levitstown"}
-    assert missing in entry.subentries
+    assert missing in station_ids(entry)
 
     done = await repairs.async_configure(asked["flow_id"], {})
     await hass.async_block_till_done(wait_background_tasks=True)
     assert done["type"] is FlowResultType.CREATE_ENTRY
-    assert list(entry.subentries) == [known]
+    assert station_ids(entry) == [known]
     assert _notice(hass, entry, missing) is None
     assert hass.states.get("sensor.graigue_water_level").state == "1.5"
 
@@ -746,16 +746,16 @@ async def test_the_notice_of_a_station_already_removed_only_closes(
     service.series("opw", "14029", "level", 1.5)
     entry = shared_entry(hass, _before("14029", "Graigue"), _before("14019", "Levitstown"))
     await set_up(hass, entry)
-    known, missing = entry.subentries
+    known, missing = station_ids(entry)
     notice = _notice(hass, entry, missing)
     assert notice is not None
     repairs = hass.data[REPAIRS_DOMAIN]["flow_manager"]
     asked = await repairs.async_init(DOMAIN, data={"issue_id": notice.issue_id})
 
     # Removed in another window while the repair was open
-    hass.config_entries.async_remove_subentry(entry, missing)
+    async_forget_station(hass, entry, missing)
     await hass.async_block_till_done(wait_background_tasks=True)
 
     done = await repairs.async_configure(asked["flow_id"], {})
     assert done["type"] is FlowResultType.CREATE_ENTRY
-    assert list(entry.subentries) == [known]
+    assert station_ids(entry) == [known]

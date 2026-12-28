@@ -8,7 +8,6 @@ from unittest.mock import patch
 from xml.etree import ElementTree
 
 from homeassistant import config_entries
-from homeassistant.config_entries import ConfigSubentry
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -17,12 +16,12 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.water_levels.api import WaterlevelError
-from custom_components.water_levels.config_flow import WaterlevelConfigFlow
 from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.country_map import COUNTRY_MAP_URL
 from custom_components.water_levels.migration import async_migrate_entries
 from custom_components.water_levels.search import start_location
 from custom_components.water_levels.service_catalogue import async_get_catalogue
+from custom_components.water_levels.stations import Station, stations_of
 
 from .fake_country import STATIONS, FakeProvider, country_entry
 from .fake_service import FakeService
@@ -48,9 +47,9 @@ IRISH_STATIONS = [
 STATIONS_PATH = "/v2/sources/{country}/stations"
 
 
-def _added(result: dict[str, Any]) -> ConfigSubentry:
+def _added(result: dict[str, Any]) -> Station:
     """The one station a finished flow created with its entry."""
-    (subentry,) = result["result"].subentries.values()
+    (subentry,) = stations_of(result["result"])
     return subentry
 
 
@@ -105,7 +104,7 @@ async def test_the_map_lists_the_closest_first(
 
     result = await pick(hass, result["flow_id"], "opw:14029")
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert len(entry.subentries) == 2
+    assert len(stations_of(entry)) == 2
 
 
 async def test_the_map_names_the_country_of_each_station(
@@ -155,7 +154,7 @@ async def test_the_map_creates_the_shared_entry(
     result = await pick(hass, flow_id, picked)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Water Levels"
-    assert result["data"] == {"entry_kind": "shared"}
+    assert set(result["data"]) == {"entry_kind", "held_stations"}
     assert result["result"].unique_id == "shared_stations"
     assert _added(result).unique_id == picked.replace(":", "_")
     # The map gave the station's name
@@ -168,7 +167,7 @@ async def test_stations_of_two_countries_are_added_at_once(
     flow_id = await start_map(hass)
     await configure(hass, flow_id, EVERYWHERE)
     result = await pick(hass, flow_id, "opw:14029", "ea:3400TH")
-    added = {sub.unique_id for sub in result["result"].subentries.values()}
+    added = {sub.unique_id for sub in stations_of(result["result"])}
     assert added == {"opw_14029", "ea_3400TH"}
 
 
@@ -210,7 +209,7 @@ async def test_a_station_the_service_cannot_read_stays_on_the_step(
     assert result["errors"] == {"base": "station_no_data"}
 
 
-# --- Any country: one entry, a subentry per station --------------------------------------
+# --- Any country: one entry that holds every station --------------------------------------
 
 # The first fake station is here, the second 13 km away, and the third is not in range
 FAKELAND = {CONF_LOCATION: {"latitude": 53.0, "longitude": -7.0, CONF_RADIUS: 50000}}
@@ -233,14 +232,15 @@ async def test_the_shared_entry_is_created_with_its_stations(hass: HomeAssistant
     result = await configure(hass, flow_id, {"stations": ["fake:A1", "fake:B2"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Water Levels"
-    assert result["data"] == {"entry_kind": "shared"}
+    assert set(result["data"]) == {"entry_kind", "held_stations"}
     entry = result["result"]
     assert entry.unique_id == "shared_stations"
-    subentries = sorted(entry.subentries.values(), key=lambda sub: sub.unique_id)
-    assert [sub.unique_id for sub in subentries] == ["fake_A1", "fake_B2"]
-    assert subentries[0].subentry_type == "station"
-    assert subentries[0].title == "Upper Weir, River Fake"
-    assert subentries[0].data["station"] == "A1"
+    upper, lower = stations_of(entry)
+    assert [upper.unique_id, lower.unique_id] == ["fake_A1", "fake_B2"]
+    assert upper.title == "Upper Weir, River Fake"
+    assert upper.data["station"] == "A1"
+    # Nothing is a subentry, so the integration's page has one row for each station
+    assert not entry.subentries
 
 
 @pytest.mark.usefixtures("fake_country")
@@ -259,7 +259,7 @@ async def test_add_station_adds_several_stations_at_once(hass: HomeAssistant) ->
     await configure(hass, flow_id, wide)
     result = await configure(hass, flow_id, {"stations": ["fake:B2", "fake:C3"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    added = sorted(sub.unique_id for sub in entry.subentries.values())
+    added = sorted(sub.unique_id for sub in stations_of(entry))
     assert added == ["fake_A1", "fake_B2", "fake_C3"]
     assert len(hass.config_entries.async_entries(DOMAIN)) == 1
 
@@ -385,7 +385,7 @@ async def test_the_map_includes_the_other_countries(
     result = await configure(hass, flow_id, {"stations": ["fake:B2"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["result"].unique_id == "shared_stations"
-    assert [sub.unique_id for sub in result["result"].subentries.values()] == ["fake_B2"]
+    assert [sub.unique_id for sub in stations_of(result["result"])] == ["fake_B2"]
 
 
 @pytest.mark.usefixtures("fake_country")
@@ -398,7 +398,7 @@ async def test_the_map_skips_an_other_country_that_is_down(
     assert {value.split(":")[0] for value in listed(result)} == {"opw", "ea", "sepa"}
 
 
-# --- Add station: the entry's own button ---------------------------------------------------
+# --- Add station: in the entry's Configure ---------------------------------------------------
 
 
 @pytest.mark.usefixtures("fake_country")
@@ -412,8 +412,10 @@ async def test_add_station_adds_a_station_to_the_country(hass: HomeAssistant) ->
 
     result = await configure(hass, flow_id, {"stations": ["fake:B2"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Lower Bridge, River Fake"
-    assert sorted(sub.unique_id for sub in entry.subentries.values()) == ["fake_A1", "fake_B2"]
+    assert [each.title for each in stations_of(entry)] == ["Upper Weir", "Lower Bridge, River Fake"]
+    assert [each.unique_id for each in stations_of(entry)] == ["fake_A1", "fake_B2"]
+    # The settings are left as they were
+    assert entry.options == {}
 
 
 @pytest.mark.usefixtures("fake_country")
@@ -449,10 +451,11 @@ async def test_add_station_when_the_country_is_down(hass: HomeAssistant) -> None
 
 
 @pytest.mark.usefixtures("fake_country")
-async def test_only_the_shared_entry_has_an_add_station_button(hass: HomeAssistant) -> None:
-    flow = WaterlevelConfigFlow
-    assert set(flow.async_get_supported_subentry_types(await _fake_entry(hass))) == {"station"}
-    assert flow.async_get_supported_subentry_types(_own_entry(hass)) == {}
+async def test_an_entry_an_earlier_version_left_has_only_the_settings(hass: HomeAssistant) -> None:
+    # A station that could not be moved takes no more stations
+    result = await hass.config_entries.options.async_init(_own_entry(hass).entry_id)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "settings"
 
 
 @pytest.mark.usefixtures("fake_country")
@@ -654,7 +657,7 @@ async def test_add_station_finds_by_name_too(hass: HomeAssistant) -> None:
     assert result["errors"] == {"base": "no_stations_selected"}
     result = await pick(hass, result["flow_id"], "fake:B2")
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert len(entry.subentries) == 2
+    assert len(stations_of(entry)) == 2
 
 
 @pytest.mark.usefixtures("fake_country")

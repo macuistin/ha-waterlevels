@@ -117,7 +117,7 @@ class KiwisProvider(CountryProvider):
             for s in await self.api.stations(dt_util.utcnow())
         ]
 
-    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+    async def async_station_data(self, found: Found) -> dict[str, Any]:
         series = await self.api.sensors(found.data["series"])
         info: dict[str, Any] = {"details": {"water_body": found.river} if found.river else {}}
         try:

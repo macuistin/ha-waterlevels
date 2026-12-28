@@ -22,7 +22,7 @@ If the service or a publisher can't be reached, or a gauge stops reporting, the 
 
 **Values look frozen.** The station has sent no reading for a while, or the service or its publisher can't be reached, so the sensors show the last reading. Data Stale, Last Reading, Data Age and each sensor's `last_reported` attribute show how old it is. Open the station's own page, linked as **Visit** on its device, to see what the publisher shows. The values update on their own at the next successful update. A station that had already stopped reporting when you added it still sets up this way, showing its last reading with Data Stale on.
 
-**"You can have up to 10 stations".** The service reads up to 10 for one home. Remove one you no longer need. Stations read directly from their publisher don't count ([which ones](service.md#stations-read-directly-from-the-publisher)).
+**"You can have up to 10 stations".** The service reads up to 10 for one home. Remove one you no longer need: open its **⋮** menu on the integration's page and choose **Remove device**. Stations read directly from their publisher don't count ([which ones](service.md#stations-read-directly-from-the-publisher)).
 
 **"The Water Levels service can't take any more homes at the moment".** The service has a limit on how many homes it reads for. Try again in a few days.
 

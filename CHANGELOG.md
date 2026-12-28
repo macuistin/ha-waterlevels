@@ -5,13 +5,15 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
-- **Nearest to my home.** Setup and **Add station** can list the ten gauges closest to your home location, with nothing to fill in.
+- **One row for each station.** The integration's page listed each station twice, as a station and as the device under it. Now a station is one row, its device. The stations of every earlier version, version 1 included, move by themselves and keep their devices, entities, ids, thresholds and history.
+- **Remove device** on a station's **⋮** menu removes that station.
+- **Nearest to my home.** Setup and adding a station can list the ten gauges closest to your home location, with nothing to fill in.
 - **Search by river or place name.** Type a few words of a station's name or its river's. It looks in the countries of your home location, and you can add any other.
-- **Add station** adds several stations at once, as first setup does.
+- Adding a station adds several at once, as first setup does.
 - **All stations** in the full gauge of the dashboard cards: a list of every station with its last 24 hours, and a tap opens that station's gauge. Its words are machine-drafted in every language except English and need review by a fluent speaker.
 
 **Changed**
-- **One Add station button.** The integration's page had **Add service** and **Add station**, which did the same. There is one entry, so only **Add station** is left.
+- **Adding a station is in Configure.** The integration's page had **Add service** and **Add station**, which did the same. Both are gone: the cog on the **Water Levels** entry opens the three ways to find a station, and **Station options**.
 - Setup opens with the three ways to find a gauge: nearest to home, by name, or on the map.
 - The stations found are a list to tick. Each shows its river, its distance, its country and its number. More than ten are a dropdown you can search.
 - The new texts are machine-drafted in every language except English and need review by a fluent speaker.

@@ -28,9 +28,10 @@ from custom_components.water_levels.const import (
     SPW_URL,
     SUBENTRY_STATION,
 )
-from custom_components.water_levels.country import station_coordinators, station_subentries
+from custom_components.water_levels.country import station_coordinators
 from custom_components.water_levels.spw_api import parse_stations, parse_thresholds
 from custom_components.water_levels.spw_coordinator import alarm_thresholds
+from custom_components.water_levels.stations import stations_of
 
 from .flows import configure, search
 
@@ -214,7 +215,7 @@ async def test_a_station_is_added_from_a_search_with_its_thresholds(
 
     result = await configure(hass, result["flow_id"], {"stations": ["spw:L7840"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    (subentry,) = result["result"].subentries.values()
+    (subentry,) = stations_of(result["result"])
     assert subentry.unique_id == "spw_L7840"
     assert subentry.data[CONF_SERIES] == SERIES
     assert subentry.data[CONF_STATION_INFO]["levels"] == {
@@ -233,7 +234,7 @@ async def test_a_station_is_added_when_its_thresholds_cannot_be_read(
     result = await _search(hass)
     result = await configure(hass, result["flow_id"], {"stations": ["spw:L7840"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    (subentry,) = result["result"].subentries.values()
+    (subentry,) = stations_of(result["result"])
     assert "levels" not in subentry.data[CONF_STATION_INFO]
 
 
@@ -245,7 +246,7 @@ async def test_a_station_with_no_thresholds_is_still_added(
     aioclient_mock.get(VALUES_URL, json=LEVELS)
     result = await _search(hass)
     result = await configure(hass, result["flow_id"], {"stations": ["spw:L7840"]})
-    (subentry,) = result["result"].subentries.values()
+    (subentry,) = stations_of(result["result"])
     assert "levels" not in subentry.data[CONF_STATION_INFO]
 
 
@@ -268,7 +269,8 @@ async def test_a_gauge_added_before_the_new_sensors_gets_them_at_setup(
     aioclient_mock.get(LAYER_URL, json=THRESHOLD_VALUES)
     aioclient_mock.get(VALUES_URL, json=LEVELS)
     entry = _entry(hass)
-    (subentry,) = station_subentries(entry)
+    # As an earlier version kept it, so this also moves it out of its subentry
+    (subentry,) = entry.subentries.values()
     old = {"0001": 1, "discharge": 2}
     hass.config_entries.async_update_subentry(
         entry,
@@ -284,6 +286,7 @@ async def test_a_gauge_added_before_the_new_sensors_gets_them_at_setup(
     await hass.async_block_till_done()
 
     assert entry.state is ConfigEntryState.LOADED
-    assert subentry.data[CONF_SERIES] == SERIES
+    (saved,) = stations_of(entry)
+    assert saved.data[CONF_SERIES] == SERIES
     assert hass.states.get("sensor.braine_l_alleud_water_temperature").state == "11.4"
     assert er.async_get(hass).async_get("sensor.braine_l_alleud_battery_voltage") is not None

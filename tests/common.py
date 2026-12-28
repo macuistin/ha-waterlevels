@@ -4,17 +4,18 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
 from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.coordinator import StationCoordinator
+from custom_components.water_levels.stations import Station, stations_of
 
 
-def station(entry: ConfigEntry[Any], index: int = 0) -> ConfigSubentry:
-    """One of a country entry's station subentries, the first by default."""
-    return list(entry.subentries.values())[index]
+def station(entry: ConfigEntry[Any], index: int = 0) -> Station:
+    """One of an entry's stations, the first by default."""
+    return stations_of(entry)[index]
 
 
 def coordinator(entry: ConfigEntry[Any], index: int = 0) -> StationCoordinator:
@@ -45,3 +46,8 @@ def device_owner(found: dr.DeviceEntry) -> dict[str, set[str | None]]:
     if hasattr(found, "config_subentry_id"):
         return {found.config_entry_id: {found.config_subentry_id}}
     return found.config_entries_subentries
+
+
+def station_ids(entry: ConfigEntry[Any]) -> list[str]:
+    """The ids of an entry's stations, in the order they were added."""
+    return [each.station_id for each in stations_of(entry)]

@@ -79,10 +79,12 @@ SEPA_SCAN_INTERVAL = 30
 SEPA_STATION_PAGE_URL = "https://waterlevels.sepa.org.uk/Station/{station}"
 
 # A config entry is one station (every entry made before country entries), or a country.
-# A country entry holds one subentry per station.
+# Earlier versions held one subentry per station. Only migration.py reads them now.
 CONF_ENTRY_KIND = "entry_kind"
 ENTRY_KIND_COUNTRY = "country"
 SUBENTRY_STATION = "station"
+# Where the shared entry keeps its stations, by their ids
+CONF_HELD_STATIONS = "held_stations"
 
 # France: Hub'Eau's hydrometry API (Eaufrance, from the Vigicrues network)
 SOURCE_FR = "fr"

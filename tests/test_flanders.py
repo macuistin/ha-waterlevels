@@ -30,6 +30,7 @@ from custom_components.water_levels.const import (
     WATERINFO_URL,
 )
 from custom_components.water_levels.country import station_coordinators
+from custom_components.water_levels.stations import stations_of
 from custom_components.water_levels.waterinfo_api import (
     WaterinfoApi,
     choose_series,
@@ -330,7 +331,7 @@ async def test_a_station_is_added_from_a_search_with_its_thresholds(
 
     result = await configure(hass, result["flow_id"], {"stations": ["vmm:L07_286"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    (subentry,) = result["result"].subentries.values()
+    (subentry,) = stations_of(result["result"])
     assert subentry.unique_id == "vmm_L07_286"
     assert subentry.data[CONF_AVAILABLE_SENSORS] == ["0001", "discharge"]
     assert subentry.data[CONF_SERIES] == {"0001": 63071042, "discharge": 68262042}
@@ -351,7 +352,7 @@ async def test_a_station_is_added_when_its_thresholds_cannot_be_read(
     result = await _search(hass)
     result = await configure(hass, result["flow_id"], {"stations": ["vmm:L07_286"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    (subentry,) = result["result"].subentries.values()
+    (subentry,) = stations_of(result["result"])
     assert "levels" not in subentry.data[CONF_STATION_INFO]
 
 
@@ -363,7 +364,7 @@ async def test_a_station_with_no_thresholds_is_still_added(
     aioclient_mock.get(VALUES_URL, json=LEVELS)
     result = await _search(hass)
     result = await configure(hass, result["flow_id"], {"stations": ["vmm:L07_286"]})
-    (subentry,) = result["result"].subentries.values()
+    (subentry,) = stations_of(result["result"])
     assert "levels" not in subentry.data[CONF_STATION_INFO]
 
 

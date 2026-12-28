@@ -8,35 +8,38 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, UnknownFlow
 
-from custom_components.water_levels.const import DOMAIN, SUBENTRY_STATION
+from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.country import COUNTRY_PROVIDERS, is_shared_entry
 from custom_components.water_levels.country_map import COUNTRY_MAP_URL
 
 
 def _manager(hass: HomeAssistant, flow_id: str) -> Any:
-    """The flows of first setup, or those of Add station, whichever has this one."""
+    """The flows of first setup, or those of the entry's Configure, whichever has this one."""
     try:
         hass.config_entries.flow.async_get(flow_id)
     except UnknownFlow:
-        return hass.config_entries.subentries
+        return hass.config_entries.options
     return hass.config_entries.flow
 
 
 async def configure(hass: HomeAssistant, flow_id: str, user_input: dict[str, Any]) -> Any:
-    """Answer a step, of first setup or of Add station."""
+    """Answer a step, of first setup or of the entry's Configure."""
     return await _manager(hass, flow_id).async_configure(flow_id, user_input)
 
 
 async def start_menu(hass: HomeAssistant) -> Any:
-    """Open first setup, or Add station once there is an entry: the ways to find a station."""
+    """Open first setup, or Configure once there is an entry: the ways to find a station."""
     entry = next(filter(is_shared_entry, hass.config_entries.async_entries(DOMAIN)), None)
     if entry is None:
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
         assert result["description_placeholders"] == {"country_map": COUNTRY_MAP_URL}
     else:
-        result = await hass.config_entries.subentries.async_init(
-            (entry.entry_id, SUBENTRY_STATION), context={"source": SOURCE_USER}
-        )
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        assert result["type"] is FlowResultType.MENU
+        assert result["step_id"] == "init"
+        # Configure also has the settings of every station
+        assert result["menu_options"] == ["nearby", "name", "map", "settings"]
+        return result
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "user"
     assert result["menu_options"] == ["nearby", "name", "map"]
@@ -86,3 +89,12 @@ def listed(result: Any) -> list[str]:
 async def pick(hass: HomeAssistant, flow_id: str, *stations: str) -> Any:
     """Add stations from the list."""
     return await configure(hass, flow_id, {"stations": list(stations)})
+
+
+async def open_settings(hass: HomeAssistant, entry: Any) -> Any:
+    """Open the entry's Configure and choose the settings of every station."""
+    menu = await hass.config_entries.options.async_init(entry.entry_id)
+    assert menu["type"] is FlowResultType.MENU
+    result = await configure(hass, menu["flow_id"], {"next_step_id": "settings"})
+    assert result["step_id"] == "settings"
+    return result

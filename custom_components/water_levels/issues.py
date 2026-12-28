@@ -5,14 +5,15 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import StationCoordinator
-from .repairs import CONF_ENTRY_ID, CONF_SUBENTRY_ID
+from .repairs import CONF_ENTRY_ID, CONF_STATION_ID
+from .stations import Station
 
 # A gauge that has reported nothing for this long has most likely been decommissioned.
 # Shorter outages are shown by Data Stale and Last Reading, which need no action.
@@ -21,8 +22,8 @@ DEAD_AFTER = timedelta(days=30)
 
 def issue_id(coordinator: StationCoordinator) -> str:
     """The repair issue's id: one per station, so it can't be raised twice."""
-    entry_id, subentry_id = coordinator.config_entry.entry_id, coordinator.subentry.subentry_id
-    return f"station_not_reporting_{entry_id}_{subentry_id}"
+    entry_id = coordinator.config_entry.entry_id
+    return f"station_not_reporting_{entry_id}_{coordinator.station_id}"
 
 
 @callback
@@ -54,22 +55,22 @@ def async_delete_station_issue(hass: HomeAssistant, coordinator: StationCoordina
 
 @callback
 def async_report_unlisted_station(
-    hass: HomeAssistant, entry: ConfigEntry[Any], subentry: ConfigSubentry
+    hass: HomeAssistant, entry: ConfigEntry[Any], station: Station
 ) -> None:
     """Say that the service doesn't have a station, until the entry unloads.
 
     Each setup looks for the station again, so the issue goes once the service has it. The
     repair itself removes the station (`repairs.py`).
     """
-    unlisted_id = f"station_not_in_service_{entry.entry_id}_{subentry.subentry_id}"
+    unlisted_id = f"station_not_in_service_{entry.entry_id}_{station.station_id}"
     ir.async_create_issue(
         hass,
         DOMAIN,
         unlisted_id,
-        data={CONF_ENTRY_ID: entry.entry_id, CONF_SUBENTRY_ID: subentry.subentry_id},
+        data={CONF_ENTRY_ID: entry.entry_id, CONF_STATION_ID: station.station_id},
         is_fixable=True,
         severity=ir.IssueSeverity.WARNING,
         translation_key="station_not_in_service",
-        translation_placeholders={"station": subentry.title},
+        translation_placeholders={"station": station.title},
     )
     entry.async_on_unload(lambda: ir.async_delete_issue(hass, DOMAIN, unlisted_id))

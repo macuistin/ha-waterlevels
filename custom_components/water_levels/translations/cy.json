@@ -58,6 +58,48 @@
   "options": {
     "step": {
       "init": {
+        "title": "Water Levels",
+        "description": "Dewiswch sut i ddod o hyd i orsaf i'w hychwanegu, neu newidiwch osodiadau eich holl orsafoedd. I dynnu gorsaf, dilëwch ei dyfais.",
+        "menu_options": {
+          "nearby": "Agosaf at fy nghartref",
+          "name": "Chwilio yn ôl enw afon neu le",
+          "map": "Dewis ar y map",
+          "settings": "Dewisiadau gorsaf"
+        }
+      },
+      "name": {
+        "title": "Chwilio yn ôl enw",
+        "description": "Teipiwch enw afon neu le. Rhestrir pob gorsaf sydd â'r geiriau hynny yn ei henw neu yn enw ei hafon, yr agosaf at eich cartref yn gyntaf.",
+        "data": {
+          "name": "Afon neu le",
+          "country": "Gwledydd"
+        },
+        "data_description": {
+          "name": "Er enghraifft afon, tref neu bont. Nid yw acenion na phriflythrennau o bwys.",
+          "country": "Ble i chwilio. Mae'n dechrau gyda gwledydd lleoliad eich cartref, a gallwch ychwanegu unrhyw un arall."
+        }
+      },
+      "map": {
+        "title": "Dewis ar y map",
+        "description": "Dewiswch leoliad a radiws chwilio. Chwilir ym mhob gwlad y mae'r cylch yn ei chyrraedd ar yr un pryd, felly nid yw ffin yn broblem. Mae'n dechrau yn eich lleoliad cartref.",
+        "data": {
+          "location": "Lleoliad"
+        },
+        "data_description": {
+          "location": "Llusgwch y pin neu newidiwch y cylch i chwilio ardal wahanol."
+        }
+      },
+      "stations": {
+        "title": "Dewiswch orsafoedd",
+        "description": "Y gorsafoedd a ganfuwyd, yr agosaf yn gyntaf, pob un â'i phellter a'i gwlad. Ticiwch y rhai rydych chi eu heisiau. Nid yw gorsafoedd rydych chi eisoes wedi'u hychwanegu wedi'u rhestru.",
+        "data": {
+          "stations": "Gorsafoedd"
+        },
+        "data_description": {
+          "stations": "Y gorsafoedd mesur i'w hychwanegu."
+        }
+      },
+      "settings": {
         "title": "Dewisiadau gorsaf",
         "description": "Mae'r gosodiadau hyn ar gyfer eich holl orsafoedd. Dim ond mor aml ag y mae'n diweddaru y darllenir gorsaf y mae ei chyhoeddwr yn arafach.",
         "data": {
@@ -76,7 +118,14 @@
     },
     "error": {
       "country_unreachable": "Methu cyrraedd ffynhonnell ddata'r wlad. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
-      "service_full": "Ni all gwasanaeth Water Levels dderbyn rhagor o gartrefi ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig ddyddiau."
+      "no_nearby_stations": "Ni chanfuwyd unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Symudwch y pin neu rhowch gynnig ar radiws mwy.",
+      "nearest_station": "Nid oes unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Yr agosaf yw {nearest}, {distance} km o'r pin. Mae'r map wedi symud yno, felly dewiswch Cyflwyno i chwilio o'i gwmpas, neu symudwch y pin yn gyntaf.",
+      "station_no_data": "Ni chanfuwyd darlleniad diweddar ar gyfer yr orsaf honno. Efallai bod ei mesurydd allan o wasanaeth, felly dewiswch un arall.",
+      "too_many_stations": "Gallwch gael hyd at {limit} gorsaf. Dewiswch lai, neu tynnwch un nad oes ei hangen arnoch mwyach.",
+      "service_full": "Ni all gwasanaeth Water Levels dderbyn rhagor o gartrefi ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig ddyddiau.",
+      "no_station_named": "Ni chanfuwyd gorsaf â \"{name}\" yn ei henw nac yn enw ei hafon yn y gwledydd hynny. Gwiriwch y sillafu, ychwanegwch wlad, neu ewch yn ôl a dewis ar y map.",
+      "name_needed": "Teipiwch enw a dewiswch o leiaf un wlad.",
+      "no_stations_selected": "Dewiswch o leiaf un orsaf."
     }
   },
   "entity": {
@@ -393,68 +442,6 @@
     },
     "not_looked_up": {
       "message": "Methwyd holi gwasanaeth Water Levels am unrhyw un o'ch gorsafoedd. Bydd Home Assistant yn ceisio eto."
-    }
-  },
-  "config_subentries": {
-    "station": {
-      "initiate_flow": {
-        "user": "Ychwanegu gorsaf"
-      },
-      "entry_type": "Gorsaf",
-      "step": {
-        "user": {
-          "title": "Ychwanegu gorsaf",
-          "description": "Sut hoffech chi ddod o hyd i orsaf?",
-          "menu_options": {
-            "nearby": "Agosaf at fy nghartref",
-            "name": "Chwilio yn ôl enw afon neu le",
-            "map": "Dewis ar y map"
-          }
-        },
-        "name": {
-          "title": "Chwilio yn ôl enw",
-          "description": "Teipiwch enw afon neu le. Rhestrir pob gorsaf sydd â'r geiriau hynny yn ei henw neu yn enw ei hafon, yr agosaf at eich cartref yn gyntaf.",
-          "data": {
-            "name": "Afon neu le",
-            "country": "Gwledydd"
-          },
-          "data_description": {
-            "name": "Er enghraifft afon, tref neu bont. Nid yw acenion na phriflythrennau o bwys.",
-            "country": "Ble i chwilio. Mae'n dechrau gyda gwledydd lleoliad eich cartref, a gallwch ychwanegu unrhyw un arall."
-          }
-        },
-        "map": {
-          "title": "Dewis ar y map",
-          "description": "Dewiswch leoliad a radiws chwilio. Chwilir ym mhob gwlad y mae'r cylch yn ei chyrraedd ar yr un pryd, felly nid yw ffin yn broblem. Mae'n dechrau yn eich lleoliad cartref.",
-          "data": {
-            "location": "Lleoliad"
-          },
-          "data_description": {
-            "location": "Llusgwch y pin neu newidiwch y cylch i chwilio ardal wahanol."
-          }
-        },
-        "stations": {
-          "title": "Dewiswch orsafoedd",
-          "description": "Y gorsafoedd a ganfuwyd, yr agosaf yn gyntaf, pob un â'i phellter a'i gwlad. Ticiwch y rhai rydych chi eu heisiau. Nid yw gorsafoedd rydych chi eisoes wedi'u hychwanegu wedi'u rhestru.",
-          "data": {
-            "stations": "Gorsafoedd"
-          },
-          "data_description": {
-            "stations": "Y gorsafoedd mesur i'w hychwanegu."
-          }
-        }
-      },
-      "error": {
-        "country_unreachable": "Methu cyrraedd ffynhonnell ddata'r wlad. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
-        "no_nearby_stations": "Ni chanfuwyd unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Symudwch y pin neu rhowch gynnig ar radiws mwy.",
-        "nearest_station": "Nid oes unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Yr agosaf yw {nearest}, {distance} km o'r pin. Mae'r map wedi symud yno, felly dewiswch Cyflwyno i chwilio o'i gwmpas, neu symudwch y pin yn gyntaf.",
-        "station_no_data": "Ni chanfuwyd darlleniad diweddar ar gyfer yr orsaf honno. Efallai bod ei mesurydd allan o wasanaeth, felly dewiswch un arall.",
-        "too_many_stations": "Gallwch gael hyd at {limit} gorsaf. Dewiswch lai, neu tynnwch un nad oes ei hangen arnoch mwyach.",
-        "service_full": "Ni all gwasanaeth Water Levels dderbyn rhagor o gartrefi ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig ddyddiau.",
-        "no_station_named": "Ni chanfuwyd gorsaf â \"{name}\" yn ei henw nac yn enw ei hafon yn y gwledydd hynny. Gwiriwch y sillafu, ychwanegwch wlad, neu ewch yn ôl a dewis ar y map.",
-        "name_needed": "Teipiwch enw a dewiswch o leiaf un wlad.",
-        "no_stations_selected": "Dewiswch o leiaf un orsaf."
-      }
     }
   }
 }

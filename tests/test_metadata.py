@@ -67,8 +67,8 @@ def _shared_strings(strings: dict) -> list[str]:
     """Strings every source reaches: the options form and the update failure message."""
     options = strings["options"]
     return [
-        options["step"]["init"]["description"],
-        options["step"]["init"]["data_description"]["scan_interval"],
+        options["step"]["settings"]["description"],
+        options["step"]["settings"]["data_description"]["scan_interval"],
         *options["error"].values(),
         strings["exceptions"]["update_failed"]["message"],
     ]
