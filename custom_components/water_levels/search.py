@@ -8,8 +8,10 @@ way.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Iterable
 from dataclasses import replace
+import logging
 import math
 from typing import Any
 
@@ -28,6 +30,7 @@ from .api import WaterlevelError
 from .const import CONF_LATITUDE, CONF_LONGITUDE
 from .country import CountryProvider, Found
 
+_LOGGER = logging.getLogger(__name__)
 DEFAULT_NEARBY_RADIUS = 15000  # metres
 # A search that opens in a country the home isn't in knows nothing of where the user wants
 COUNTRY_START_RADIUS = 50000  # metres
@@ -84,6 +87,33 @@ async def search_country(
         location[CONF_LATITUDE], location[CONF_LONGITUDE], location[CONF_RADIUS]
     )
     return found_nearby(location, configured, stations)[:MAX_RESULTS]
+
+
+async def search_countries(
+    providers: list[CountryProvider], location: dict[str, Any], configured: set[str | None]
+) -> list[Found]:
+    """The stations near a location in every country it can reach, closest first.
+
+    A country that is down is skipped and logged. Raises WaterlevelError if every one failed.
+    """
+    reached = [provider for provider in providers if reaches(type(provider), location)]
+    results = await asyncio.gather(
+        *(search_country(provider, location, configured) for provider in reached),
+        return_exceptions=True,
+    )
+    found: list[Found] = []
+    failures: list[WaterlevelError] = []
+    for provider, result in zip(reached, results, strict=True):
+        if isinstance(result, WaterlevelError):
+            _LOGGER.warning("Failed to search %s: %s", provider.country_name, result)
+            failures.append(result)
+        elif isinstance(result, BaseException):
+            raise result
+        else:
+            found.extend(result)
+    if failures and len(failures) == len(reached):
+        raise failures[0]
+    return sorted(found, key=lambda item: item.distance)
 
 
 async def search_country_or_nearest(

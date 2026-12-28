@@ -39,11 +39,11 @@ Každá vodoměrná stanice se v Home Assistantu stane **zařízením** a všech
 
 ## Funkce
 
-- Přidávejte říční stanice z 23 zemí a regionů: Irsko, Anglie, Skotsko, Wales, Německo, Polsko, Kanada, Francie, Spojené státy, Česko, Lucembursko, Litva, Finsko, Nizozemsko, Švédsko, Švýcarsko, Dánsko, Norsko, Flandry, Valonsko, Slovinsko, Lombardsko, Kolumbie. Norsko a Wales vyžadují váš vlastní bezplatný klíč API
-- Najděte stanice poblíž svého domova (nebo kdekoli jinde), vyhledávejte podle řeky (Barrow, Shannon, Boyne apod.) a vyberte stanici, nebo zadejte číslo stanice přímo
+- Přidávejte říční stanice z 23 zemí a regionů: Irsko, Anglie, Skotsko, Wales, Německo, Polsko, Kanada, Francie, Spojené státy, Česko, Lucembursko, Litva, Finsko, Nizozemsko, Švédsko, Švýcarsko, Dánsko, Norsko, Flandry, Valonsko, Slovinsko, Lombardsko, Kolumbie. Norsko vyžaduje váš vlastní bezplatný klíč API
+- Najděte stanice na mapě, poblíž svého domova nebo kdekoli jinde, nebo zadejte přímo číslo irské stanice
 - Automaticky zjistí, které senzory jsou pro každou stanici dostupné
 - Senzory se dotazují každých 15 minut, kde to zdroj umožňuje; pokud zdroj nabízí jeden sdílený soubor nebo požadavek pro všechny vaše stanice, čte se ten, aby počet požadavků zůstal nízký
-- Přidejte libovolný počet stanic, každá se stane samostatným zařízením
+- Přidejte až 10 stanic, každá se stane samostatným zařízením. Stanice, které už máte, zůstanou všechny
 - Není potřeba žádná konfigurace v YAML
 - Nastavení a názvy entit v angličtině, irštině, velštině, němčině, polštině, francouzštině, španělštině, italštině, nizozemštině, češtině a švédštině (vše kromě angličtiny je strojově předpřipravené a vyžaduje kontrolu rodilým mluvčím)
 
@@ -88,10 +88,10 @@ Použijte, pokud se integrace ve vyhledávání HACS nezobrazuje.
 
 1. Přejděte do **Nastavení → Zařízení a služby → Přidat integraci** a vyhledejte **Water Levels**.
 2. Zvolte **Najít stanice na mapě** (přetáhněte špendlík nebo změňte poloměr; prohledají se všechny země, kterých se kruh dotýká) nebo **Vybrat zemi**.
-3. Zaškrtněte stanice, které chcete. Norsko a Wales se nejprve zeptají na váš vlastní bezplatný klíč API.
+3. Zaškrtněte stanice, které chcete. Norsko se nejprve zeptá na váš vlastní bezplatný klíč API.
 4. Integrace zjistí senzory každé stanice a vytvoří pro ni zařízení.
 
-Chcete-li později přidat další stanice, použijte **Přidat stanici** u položky dané země. Prahy se nastavují na stránce každého zařízení. [Konfigurace](docs/configuration.md) uvádí každé pole a volbu a vysvětluje irské kroky procházení podle řeky a zadání čísla stanice.
+Chcete-li později přidat další stanice, použijte **Přidat stanici** u položky Water Levels. Prahy se nastavují na stránce každého zařízení. [Konfigurace](docs/configuration.md) uvádí každé pole a volbu.
 
 ## Entity
 
@@ -111,7 +111,7 @@ Karta s grafem historie, hotový blueprint, který vás upozorní, když řeka s
 
 ## Jak se data aktualizují
 
-Každá země se čte tak často, jak vydavatel dovoluje, nejvýše každých 15 minut. Pokud stanice přestane hlásit, senzory si ponechají poslední hodnotu a označí se jako zastaralé. Viz [Jak se data aktualizují](docs/troubleshooting.md#how-the-data-is-updated).
+Každá země se čte tak často, jak vydavatel dovoluje, nejvýše každých 15 minut. Pokud stanice přestane hlásit, senzory si ponechají poslední hodnotu a označí se jako zastaralé. Viz [Jak se data aktualizují](docs/troubleshooting.md#how-the-data-is-updated). Většina stanic se čte prostřednictvím [služby Water Levels](docs/service.md), která vidí vaši internetovou adresu a čtené stanice. Účet není potřeba.
 
 ## Známá omezení
 

@@ -341,7 +341,7 @@ async def test_diagnostics(hass: HomeAssistant, aioclient_mock: AiohttpClientMoc
     entry = await _setup(hass)
 
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
-    assert diagnostics["entry"]["data"]["source"] == "opw"
+    assert diagnostics["entry"]["data"] == {"entry_kind": "shared"}
     diag = diagnostics["stations"][STATION]
     assert diag["coordinator"]["last_update_success"] is True
     assert diag["coordinator"]["update_interval_seconds"] == 900

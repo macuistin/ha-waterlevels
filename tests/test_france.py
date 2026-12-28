@@ -352,7 +352,7 @@ async def test_france_is_added_from_a_search(
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     entry = result["result"]
-    assert entry.unique_id == "country_fr"
+    assert entry.unique_id == "shared_stations"
     (subentry,) = entry.subentries.values()
     assert subentry.unique_id == f"fr_{PARIS}"
     assert subentry.data[CONF_AVAILABLE_SENSORS] == ["0001", "discharge"]

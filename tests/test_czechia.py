@@ -284,21 +284,6 @@ async def test_a_station_without_degrees_has_none_on_station_information(
     assert "default_watch_level_m" not in info.attributes
 
 
-async def test_the_options_offer_no_alert_stage_for_czechia(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    aioclient_mock.get(f"{CHMI_URL}/data/0-203-1-{SPINDLER}.json", json=DATA)
-    entry = _entry(hass)
-    await _setup(hass, entry)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert "alert_stage" not in result["data_schema"].schema
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"scan_interval": 30, "stale_hours": 6}
-    )
-    assert result["type"] == "create_entry"
-    assert "alert_stage" not in entry.options
-
-
 async def test_a_failed_download_keeps_the_last_readings(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now: Any
 ) -> None:

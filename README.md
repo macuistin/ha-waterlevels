@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-A custom Home Assistant integration that reads real-time river gauge data from the public services of 23 countries and regions, from Ireland and the United Kingdom to Colombia. [Supported stations](docs/countries.md) lists who publishes each country's data.
+A custom Home Assistant integration that shows real-time river gauge data published by the public services of 23 countries and regions, from Ireland and the United Kingdom to Colombia. Most of it is read through the [Water Levels service](docs/service.md), so you need no account and, except for Norway, no API key. [Supported stations](docs/countries.md) lists who publishes each country's data.
 
 > **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada or Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia or IDEAM; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to them.
 
@@ -40,11 +40,11 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 
 ## Features
 
-- Add river gauges from 23 countries and regions: Ireland, England, Scotland, Wales, Germany, Poland, Canada, France, the United States, Czechia, Luxembourg, Lithuania, Finland, the Netherlands, Sweden, Switzerland, Denmark, Norway, Flanders, Wallonia, Slovenia, Lombardy (Italy) and Colombia. Norway and Wales need your own free API key
-- Find stations near your home (or any location), search by river (Barrow, Shannon, Boyne, etc.) then pick a station, or enter a station number directly
+- Add river gauges from 23 countries and regions: Ireland, England, Scotland, Wales, Germany, Poland, Canada, France, the United States, Czechia, Luxembourg, Lithuania, Finland, the Netherlands, Sweden, Switzerland, Denmark, Norway, Flanders, Wallonia, Slovenia, Lombardy (Italy) and Colombia. Norway needs your own free API key
+- Find stations on the map, near your home or any location, or enter an Irish station number directly
 - Auto-detects which sensors are available for each station
-- Sensors poll every 15 minutes where the source allows it, reading one shared file or request for all your stations where the source offers one, to keep requests low
-- Add as many stations as you like, each becomes its own device
+- Sensors poll every 15 minutes where the source allows it, asking for all your stations together, to keep requests low
+- Add up to 10 stations, each its own device. Stations you had before version 2 are all kept, also when you have more
 - No YAML configuration required
 - Setup and entity names in English, Irish, Welsh, German, Polish, French, Spanish, Italian, Dutch, Czech and Swedish (all but English are machine-drafted and need review by a fluent speaker)
 
@@ -55,6 +55,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 | [Entities](docs/entities.md) | Every sensor, flood alert and threshold number, and how default thresholds are chosen |
 | [Supported stations](docs/countries.md) | Each country's stations, update rate, thresholds and limits |
 | [Configuration](docs/configuration.md) | Every setup field and option |
+| [The Water Levels service](docs/service.md) | What the service does, what it sees of your home, and its limits |
 | [Dashboard cards](docs/dashboard-cards.md) | The river card, the list of rivers and the full gauge that come with the integration |
 | [Dashboards and automations](docs/automations.md) | A dashboard card, the flood warning blueprint and automation examples |
 | [Updates, limitations and troubleshooting](docs/troubleshooting.md) | How data is updated, known limitations and fixes for common problems |
@@ -90,10 +91,10 @@ Use this if the integration doesn't appear in the HACS search.
 
 1. Go to **Settings → Devices & Services → Add Integration** and search for **Water Levels**.
 2. Choose **Find stations on the map** (drag the pin or change the radius; every country the circle reaches is searched) or **Choose a country**.
-3. Tick the stations you want. Norway and Wales ask for your own free API key first.
+3. Tick the stations you want. Norway asks for your own free API key first.
 4. The integration detects each station's sensors and creates a device for it.
 
-To add more stations later, use **Add station** on the country's entry. The thresholds are set on each device's page. [Configuration](docs/configuration.md) has every setup field and option, and how Ireland's browse by river and station number steps work.
+To add more stations later, use **Add station** on the Water Levels entry. The thresholds are set on each device's page. [Configuration](docs/configuration.md) has every setup field and option.
 
 ## Entities
 
@@ -117,7 +118,7 @@ A history graph card, a ready-made blueprint that notifies you when a river rise
 
 ## How the data is updated
 
-Each country is read as often as its publisher allows, at most every 15 minutes. If a gauge stops reporting, sensors keep their last reading and are flagged stale. See [How the data is updated](docs/troubleshooting.md#how-the-data-is-updated).
+Most stations are read through the [Water Levels service](docs/service.md), which sees your home's internet address and the stations you read, and saves neither. Each country is read as often as its publisher allows, at most every 15 minutes. If a gauge stops reporting, sensors keep their last reading and are flagged stale. See [How the data is updated](docs/troubleshooting.md#how-the-data-is-updated).
 
 ## Known limitations
 

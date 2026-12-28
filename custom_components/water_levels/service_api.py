@@ -1,0 +1,288 @@
+"""The Water Levels service: every request to it, and all parsing of its answers.
+
+The service reads each publisher once for everybody and gives the readings in one form: metres,
+m³/s and °C, with times in UTC. Each Home Assistant asks it for a pass of its own, which needs no
+account and says nothing about who asks.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from http import HTTPStatus
+import json
+import logging
+from typing import Any
+
+import aiohttp
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+
+from .api import Reading, StationNotFound, WaterlevelError
+from .const import DOMAIN, SERVICE_ACCOUNT_URL, SERVICE_READINGS_URL
+
+_LOGGER = logging.getLogger(__name__)
+TIMEOUT = aiohttp.ClientTimeout(total=30)
+PASS_URL = f"{SERVICE_ACCOUNT_URL}/v2/auth/home-assistant-pass"
+LIMITS_URL = f"{SERVICE_ACCOUNT_URL}/v2/config"
+BATCH_URL = f"{SERVICE_READINGS_URL}/v1/batch"
+# The most questions the service takes in one request
+BATCH_SIZE = 20
+# A pass is good for 30 days, and is renewed well before it ends
+RENEW_BEFORE = timedelta(days=10)
+# After the service gave no pass, nothing asks for one again for this long. Every station of a
+# home asks at start, and each would otherwise wait for the service in turn.
+PASS_RETRY = timedelta(minutes=1)
+STORAGE_VERSION = 1
+STORAGE_KEY = f"{DOMAIN}.service_pass"
+DATA_CLIENT = f"{DOMAIN}_service_client"
+# How long a country's list of stations is good for: the setup steps ask for it several times
+STATIONS_TTL = timedelta(hours=1)
+# The service's word for "no more homes for now"
+INSTALLATIONS_FULL = "installations_full"
+
+
+class ServiceFull(WaterlevelError):
+    """The service takes no more Home Assistants for now."""
+
+
+@dataclass(frozen=True)
+class ServicePass:
+    """What this Home Assistant shows the service, and when it stops being good."""
+
+    token: str
+    expires: datetime
+
+
+@dataclass(frozen=True)
+class SeriesAnswer:
+    """One series of a batch. No `readings` means the copy already held is still the newest."""
+
+    readings: list[Reading] | None
+    etag: str | None
+
+
+def parse_readings(document: Any) -> list[Reading]:
+    """`{"readings": [[seconds, value], ...]}` as readings, oldest first."""
+    try:
+        return [
+            Reading(datetime.fromtimestamp(seconds, UTC), float(value))
+            for seconds, value in document["readings"]
+        ]
+    except (KeyError, TypeError, ValueError) as err:
+        raise WaterlevelError(f"The service's readings have another form: {err}") from err
+
+
+def series_path(country: str, station: str, sensor: str) -> str:
+    """The last day of one sensor, as a batch and a single request both name it."""
+    return f"/v2/sources/{country}/stations/{station}/series?sensor={sensor}"
+
+
+def _parse_answer(answer: dict[str, Any]) -> SeriesAnswer | None:
+    """One answer of a batch, or None where the publisher or the service failed."""
+    if answer.get("status") == HTTPStatus.NOT_MODIFIED:
+        return SeriesAnswer(None, answer.get("etag"))
+    if answer.get("status") != HTTPStatus.OK:
+        return None
+    try:
+        return SeriesAnswer(parse_readings(json.loads(answer["body"])), answer.get("etag"))
+    except (KeyError, TypeError, ValueError, WaterlevelError) as err:
+        _LOGGER.debug("An answer of the service can't be read: %s", err)
+        return None
+
+
+class ServiceClient:
+    """Reads the service with the pass this Home Assistant was given. There is only one client."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self._session = async_get_clientsession(hass)
+        self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY, private=True)
+        self._pass: ServicePass | None = None
+        self._pass_lock = asyncio.Lock()
+        self._pass_failure: tuple[datetime, WaterlevelError] | None = None
+        self._stations: dict[str, tuple[datetime, list[dict[str, Any]]]] = {}
+
+    async def stations(self, country: str) -> list[dict[str, Any]]:
+        """Every station of a country, as `docs/api.md` of the service gives them."""
+        now = dt_util.utcnow()
+        held = self._stations.get(country)
+        if held is not None and now - held[0] < STATIONS_TTL:
+            return held[1]
+        document = await self._get(f"/v2/sources/{country}/stations")
+        stations: list[dict[str, Any]] = document.get("stations", [])
+        self._stations[country] = (now, stations)
+        return stations
+
+    async def series(self, path: str) -> list[Reading]:
+        """The readings at one address of a station."""
+        return parse_readings(await self._get(path))
+
+    async def levels(self, country: str, station: str) -> dict[str, float]:
+        """The watch, alert and serious levels of a station, each only where there is one."""
+        levels = await self._get(f"/v2/sources/{country}/stations/{station}/levels")
+        return {stage: float(level) for stage, level in levels.items()}
+
+    async def flow_percentiles(self, country: str, station: str) -> dict[str, float]:
+        """The flow exceeded each percent of the time ({"p05": m³/s, ...}), or {} with none."""
+        record = await self._get(f"/v2/sources/{country}/stations/{station}/record")
+        exceeded = record.get("flowExceeded", {})
+        return {f"p{int(percent):02d}": float(flow) for percent, flow in exceeded.items()}
+
+    async def days(self, country: str, station: str) -> list[Reading]:
+        """A level for each day of the last ten years."""
+        return await self.series(f"/v2/sources/{country}/stations/{station}/days")
+
+    async def max_stations(self) -> int:
+        """How many stations one home may add."""
+        limits = await self._request("GET", LIMITS_URL, {})
+        try:
+            return int(limits["account"]["followedStations"]["maxOnFreePlan"])
+        except (KeyError, TypeError, ValueError) as err:
+            raise WaterlevelError(f"The service's limits have another form: {err}") from err
+
+    async def batch(self, held: dict[str, str | None]) -> dict[str, SeriesAnswer]:
+        """The newest readings at up to `BATCH_SIZE` paths, given the ETag of each copy held.
+
+        A path without an answer could not be read this time.
+        """
+        paths = list(held)
+        questions = [
+            {"path": path, **({"ifNoneMatch": etag} if etag else {})} for path, etag in held.items()
+        ]
+        document = await self._with_pass("POST", BATCH_URL, {"requests": questions})
+        answers = zip(paths, document.get("results", []), strict=False)
+        parsed = ((path, _parse_answer(answer)) for path, answer in answers)
+        return {path: answer for path, answer in parsed if answer is not None}
+
+    async def async_forget_pass(self) -> None:
+        """Forget the pass, once Home Assistant has no station left."""
+        self._pass = None
+        await self._store.async_remove()
+
+    async def _get(self, path: str) -> dict[str, Any]:
+        return await self._with_pass("GET", f"{SERVICE_READINGS_URL}{path}", None)
+
+    async def _with_pass(self, method: str, url: str, body: Any) -> dict[str, Any]:
+        """Ask with the pass, and once more with a new one if the service no longer knows it."""
+        used = await self._current_pass()
+        try:
+            return await self._request(method, url, _authorised(used), body)
+        except _PassRefused:
+            _LOGGER.debug("The service no longer knows the pass, so a new one is asked for")
+        renewed = await self._replace_pass(used)
+        return await self._request(method, url, _authorised(renewed), body)
+
+    async def _current_pass(self) -> ServicePass:
+        """The pass held, renewed when it ends soon, or a first one."""
+        async with self._pass_lock:
+            if self._pass is None:
+                self._pass = await self._stored_pass()
+            held = self._pass
+            if held is None:
+                return await self._new_pass({})
+            if held.expires - dt_util.utcnow() > RENEW_BEFORE:
+                return held
+            try:
+                return await self._new_pass(_authorised(held))
+            except _PassRefused:
+                return await self._new_pass({})
+            except WaterlevelError:
+                # There are days left to renew it in
+                if held.expires > dt_util.utcnow():
+                    return held
+                raise
+
+    async def _replace_pass(self, refused: ServicePass) -> ServicePass:
+        """A new pass, unless another request has just replaced the refused one."""
+        async with self._pass_lock:
+            if self._pass is not None and self._pass != refused:
+                return self._pass
+            return await self._new_pass({})
+
+    async def _stored_pass(self) -> ServicePass | None:
+        stored = await self._store.async_load()
+        return _parse_pass(stored) if stored else None
+
+    async def _new_pass(self, headers: dict[str, str]) -> ServicePass:
+        now = dt_util.utcnow()
+        if self._pass_failure is not None and now - self._pass_failure[0] < PASS_RETRY:
+            raise self._pass_failure[1]
+        try:
+            given = await self._request("POST", PASS_URL, headers)
+        except _PassRefused:
+            raise
+        except WaterlevelError as err:
+            self._pass_failure = (now, err)
+            raise
+        new = _parse_pass(given)
+        if new is None:
+            raise WaterlevelError("The service's pass has another form")
+        self._pass = new
+        await self._store.async_save({"pass": given["pass"], "expiresAt": given["expiresAt"]})
+        return new
+
+    async def _request(
+        self, method: str, url: str, headers: dict[str, str], body: Any = None
+    ) -> dict[str, Any]:
+        """One request. Home Assistant's own session names itself, as the service asks."""
+        try:
+            async with self._session.request(
+                method, url, headers=headers, json=body, timeout=TIMEOUT
+            ) as answer:
+                if answer.status == HTTPStatus.UNAUTHORIZED:
+                    raise _PassRefused(f"The pass was refused by {url}")
+                if answer.status == HTTPStatus.NOT_FOUND:
+                    raise StationNotFound(f"Not found: {url}")
+                if answer.status == HTTPStatus.FORBIDDEN:
+                    raise _refusal(await answer.text())
+                answer.raise_for_status()
+                document = await answer.json(content_type=None)
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            raise WaterlevelError(f"Error fetching {url}: {err}") from err
+        if not isinstance(document, dict):
+            raise WaterlevelError(f"The answer of {url} has another form")
+        return document
+
+
+class _PassRefused(WaterlevelError):
+    """The service doesn't know the pass, or it has ended."""
+
+
+def _authorised(held: ServicePass) -> dict[str, str]:
+    return {"Authorization": f"Bearer {held.token}"}
+
+
+def _refusal(body: str) -> WaterlevelError:
+    """Why the service refuses this home."""
+    if INSTALLATIONS_FULL in body:
+        return ServiceFull("The service takes no more homes for now")
+    return WaterlevelError("The service refused the request")
+
+
+def _parse_pass(given: dict[str, Any]) -> ServicePass | None:
+    """A pass as the service gives it and as it is stored, or None in another form."""
+    try:
+        return ServicePass(given["pass"], datetime.fromtimestamp(given["expiresAt"], UTC))
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def in_batches(paths: Iterable[str]) -> list[list[str]]:
+    """The paths in groups the service takes in one request."""
+    ordered = list(paths)
+    return [ordered[at : at + BATCH_SIZE] for at in range(0, len(ordered), BATCH_SIZE)]
+
+
+def async_get_service(hass: HomeAssistant) -> ServiceClient:
+    """The one client of the service, made on first use.
+
+    The setup steps use it before there is an entry, so it lives in hass.data.
+    """
+    client: ServiceClient | None = hass.data.get(DATA_CLIENT)
+    if client is None:
+        client = hass.data[DATA_CLIENT] = ServiceClient(hass)
+    return client

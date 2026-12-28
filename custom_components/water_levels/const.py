@@ -9,7 +9,6 @@ GEOJSON_URL = "https://waterlevel.ie/geojson/"
 # Latest reading of every sensor on every station, in one file
 LATEST_GEOJSON_URL = "https://waterlevel.ie/geojson/latest/"
 GROUP_LIST_URL = "https://waterlevel.ie/group/list/"
-GROUP_URL = "https://waterlevel.ie/group/{group_id}/"
 HYDRO_DATA_URL = "https://waterlevel.ie/hydro-data/"
 # OPW Hydro-Data time series for a station. param: S (level) or Q (flow);
 # period: week (15-minute values) or year (daily values over the full record)
@@ -249,3 +248,22 @@ ARPAL_WEB_URL = "https://www.dati.lombardia.it/"
 SOURCE_CO = "ideam"
 IDEAM_URL = "https://www.datos.gov.co/resource/bdmn-sqnh.json"
 IDEAM_WEB_URL = "https://www.ideam.gov.co/"
+
+# The Water Levels service, which reads the publishers so that no user needs an account or a
+# key with any of them. The account host gives each Home Assistant its pass.
+SERVICE_READINGS_URL = "https://api.waterlevels.stream"
+SERVICE_ACCOUNT_URL = "https://account.waterlevels.stream"
+# Who reads a station's publisher: the service, or this integration where the service can't
+CONF_READ_BY = "read_by"
+READ_BY_SERVICE = "service"
+READ_BY_INTEGRATION = "integration"
+# The station's id in the service, where it isn't the station's own number
+CONF_SERVICE_STATION = "service_station"
+# The service's name of each of the station's sensors, by our sensor key
+CONF_MEASUREMENTS = "measurements"
+# A country's options that a station kept when its country's entry became the shared one
+CONF_KEPT_OPTIONS = "kept_options"
+# The one entry that holds the stations of every country
+ENTRY_KIND_SHARED = "shared"
+SHARED_ENTRY_UNIQUE_ID = "shared_stations"
+SHARED_ENTRY_TITLE = "Water Levels"

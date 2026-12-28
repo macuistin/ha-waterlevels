@@ -39,11 +39,11 @@ Chaque station hydrométrique devient un **appareil** dans Home Assistant, avec 
 
 ## Fonctionnalités
 
-- Ajoutez des stations hydrométriques de 23 pays et régions : Irlande, Angleterre, Écosse, Pays de Galles, Allemagne, Pologne, Canada, France, États-Unis, Tchéquie, Luxembourg, Lituanie, Finlande, Pays-Bas, Suède, Suisse, Danemark, Norvège, Flandre, Wallonie, Slovénie, Lombardie, Colombie. La Norvège et le pays de Galles nécessitent votre propre clé d'API gratuite
-- Trouvez des stations près de chez vous (ou de n'importe quel lieu), cherchez par rivière (Barrow, Shannon, Boyne, etc.) puis choisissez une station, ou saisissez directement un numéro de station
+- Ajoutez des stations hydrométriques de 23 pays et régions : Irlande, Angleterre, Écosse, Pays de Galles, Allemagne, Pologne, Canada, France, États-Unis, Tchéquie, Luxembourg, Lituanie, Finlande, Pays-Bas, Suède, Suisse, Danemark, Norvège, Flandre, Wallonie, Slovénie, Lombardie, Colombie. La Norvège nécessite votre propre clé d'API gratuite
+- Trouvez des stations sur la carte, près de chez vous ou de n'importe quel lieu, ou saisissez directement un numéro de station irlandaise
 - Détecte automatiquement les capteurs disponibles pour chaque station
 - Les capteurs sont interrogés toutes les 15 minutes lorsque la source le permet, en lisant un seul fichier ou une seule requête partagés pour toutes vos stations lorsque la source le propose, afin de limiter les requêtes
-- Ajoutez autant de stations que vous voulez ; chacune devient son propre appareil
+- Ajoutez jusqu'à 10 stations ; chacune devient son propre appareil. Celles que vous aviez déjà sont toutes conservées
 - Aucune configuration YAML requise
 - Configuration et noms d'entités en anglais, irlandais, gallois, allemand, polonais, français, espagnol, italien, néerlandais, tchèque et suédois (tous sauf l'anglais sont des traductions automatiques à faire relire par un locuteur natif)
 
@@ -88,10 +88,10 @@ Utilisez cette méthode si l'intégration n'apparaît pas dans la recherche HACS
 
 1. Allez dans **Paramètres → Appareils et services → Ajouter une intégration** et cherchez **Water Levels**.
 2. Choisissez **Trouver des stations sur la carte** (déplacez le repère ou changez le rayon ; tous les pays atteints par le cercle sont explorés) ou **Choisir un pays**.
-3. Cochez les stations souhaitées. La Norvège et le pays de Galles demandent d'abord votre propre clé d'API gratuite.
+3. Cochez les stations souhaitées. La Norvège demande d'abord votre propre clé d'API gratuite.
 4. L'intégration détecte les capteurs de chaque station et crée un appareil pour elle.
 
-Pour ajouter d'autres stations plus tard, utilisez **Ajouter une station** sur l'entrée du pays. Les seuils se règlent sur la page de chaque appareil. [Configuration](docs/configuration.md) détaille chaque champ et option, ainsi que les étapes irlandaises de recherche par rivière et de saisie d'un numéro de station.
+Pour ajouter d'autres stations plus tard, utilisez **Ajouter une station** sur l'entrée Water Levels. Les seuils se règlent sur la page de chaque appareil. [Configuration](docs/configuration.md) détaille chaque champ et option.
 
 ## Entités
 
@@ -111,7 +111,7 @@ Une carte de graphique d'historique, un blueprint prêt à l'emploi qui vous pr�
 
 ## Comment les données sont mises à jour
 
-Chaque pays est lu aussi souvent que son éditeur le permet, au plus toutes les 15 minutes. Si une station cesse de transmettre, les capteurs conservent leur dernière mesure et sont signalés comme périmés. Voir [Comment les données sont mises à jour](docs/troubleshooting.md#how-the-data-is-updated).
+Chaque pays est lu aussi souvent que son éditeur le permet, au plus toutes les 15 minutes. Si une station cesse de transmettre, les capteurs conservent leur dernière mesure et sont signalés comme périmés. Voir [Comment les données sont mises à jour](docs/troubleshooting.md#how-the-data-is-updated). La plupart des stations sont lues par le [service Water Levels](docs/service.md), qui voit votre adresse internet et les stations lues. Aucun compte n'est nécessaire.
 
 ## Limites connues
 

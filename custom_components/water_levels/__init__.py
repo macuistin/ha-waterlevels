@@ -17,40 +17,50 @@ from .card_resource import (
     async_remove_card_resource,
     async_serve_cards,
 )
-from .const import CONF_AVAILABLE_SENSORS, CONF_SOURCE, DOMAIN
+from .const import CONF_AVAILABLE_SENSORS, CONF_KEPT_OPTIONS, CONF_SOURCE, DOMAIN
 from .coordinator import StationCoordinator, WaterlevelConfigEntry
 from .country import (
     COUNTRY_PROVIDERS,
     AnyConfigEntry,
     CountryConfigEntry,
+    CountryProvider,
     CountryRuntime,
     async_link_station_devices,
     async_refresh_sensors,
     async_register_country_device,
+    async_remove_unused_countries,
+    holds_stations,
     is_country_entry,
     make_provider,
     station_coordinators,
+    station_source,
     station_subentries,
 )
 from .issues import async_delete_station_issue, async_update_station_issue
-from .migration import async_migrate_station_entries
+from .migration import async_migrate_entries
 from .providers import provider_for
+from .service_api import async_get_service
+from .service_country import ServiceCountryProvider
+from .service_readings import SharedReadings
+
+# What an entry was set up with that needs a reload when it changes
+type _ReloadKey = tuple[Any, ...]
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Serve the cards, and move stations that are still their own entry under their country."""
+    """Serve the cards, and move every station into the one shared entry."""
     await async_serve_cards(hass)
-    await async_migrate_station_entries(hass)
+    await async_migrate_entries(hass)
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: AnyConfigEntry) -> bool:
     await async_add_card_resource(hass)
-    if is_country_entry(entry):
-        return await _async_setup_country(hass, cast(CountryConfigEntry, entry))
+    if holds_stations(entry):
+        return await _async_setup_stations(hass, cast(CountryConfigEntry, entry))
     # Only a station that could not be moved under its country is still its own entry
     return await _async_setup_station(hass, cast(WaterlevelConfigEntry, entry))
 
@@ -93,24 +103,39 @@ async def _async_setup_station(hass: HomeAssistant, entry: WaterlevelConfigEntry
         raise err
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    _async_listen_for_changes(entry)
+    _async_listen_for_changes(entry, _reload_key(entry))
     _async_watch_station(hass, entry, coordinator)
     return True
 
 
-async def _async_setup_country(hass: HomeAssistant, entry: CountryConfigEntry) -> bool:
-    """Set up a country: one shared provider and a coordinator for each station subentry."""
-    source = entry.data[CONF_SOURCE]
-    if source not in COUNTRY_PROVIDERS:
+def _make_providers(hass: HomeAssistant, entry: CountryConfigEntry) -> dict[str, CountryProvider]:
+    """A provider for each country the entry has a station of, or for a country entry's own."""
+    sources = {station_source(entry, subentry) for subentry in station_subentries(entry)}
+    if is_country_entry(entry):
+        sources.add(entry.data[CONF_SOURCE])
+    if unknown := sources - COUNTRY_PROVIDERS.keys():
         raise ConfigEntryNotReady(
             translation_domain=DOMAIN,
             translation_key="unknown_country",
-            translation_placeholders={"country": source},
+            translation_placeholders={"country": ", ".join(sorted(unknown))},
         )
-    provider = make_provider(hass, source, entry.data)
-    runtime = CountryRuntime(provider)
-    await async_refresh_sensors(hass, entry, provider)
+    providers = {source: make_provider(hass, source, entry.data) for source in sorted(sources)}
+    # One round of requests to the service for the stations of every country
+    readings = SharedReadings(async_get_service(hass))
+    for provider in providers.values():
+        if isinstance(provider, ServiceCountryProvider):
+            provider.readings = readings
+    return providers
+
+
+async def _async_setup_stations(hass: HomeAssistant, entry: CountryConfigEntry) -> bool:
+    """Set up an entry that holds stations: a provider per country, a coordinator per station."""
+    runtime = CountryRuntime(_make_providers(hass, entry))
+    for provider in runtime.providers.values():
+        await async_refresh_sensors(hass, entry, provider)
+    set_up_with = _reload_key(entry)
     for subentry in station_subentries(entry):
+        provider = runtime.providers[station_source(entry, subentry)]
         runtime.coordinators[subentry.subentry_id] = provider.create_coordinator(
             hass, entry, subentry
         )
@@ -121,36 +146,48 @@ async def _async_setup_country(hass: HomeAssistant, entry: CountryConfigEntry) -
     if runtime.coordinators and all(errors):
         raise next(err for err in errors if err is not None)
     entry.runtime_data = runtime
-    country_device = async_register_country_device(hass, entry, provider)
+    countries = {
+        source: async_register_country_device(hass, entry, provider)
+        for source, provider in runtime.providers.items()
+    }
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    async_link_station_devices(hass, entry, country_device)
-    _async_listen_for_changes(entry)
+    async_link_station_devices(hass, entry, countries)
+    async_remove_unused_countries(hass, entry, countries)
+    _async_listen_for_changes(entry, set_up_with)
     for coordinator in runtime.coordinators.values():
         _async_watch_station(hass, entry, coordinator)
     return True
 
 
-def _async_listen_for_changes(entry: AnyConfigEntry) -> None:
-    """Reload for option or sensor changes, and when a country gains or loses a station.
+def _async_listen_for_changes(entry: AnyConfigEntry, set_up_with: _ReloadKey) -> None:
+    """Reload for option or sensor changes, and when the entry gains or loses a station.
 
     Not when a station stores its threshold suggestions.
     """
-    reload_key = _reload_key(entry)
+    reloading = False
 
     async def _async_entry_updated(hass: HomeAssistant, entry: AnyConfigEntry) -> None:
-        if _reload_key(entry) != reload_key:
+        nonlocal reloading
+        # One save changes several stations and then the options: let it finish, and reload once
+        await asyncio.sleep(0)
+        if not reloading and _reload_key(entry) != set_up_with:
+            reloading = True
             await hass.config_entries.async_reload(entry.entry_id)
 
     entry.async_on_unload(entry.add_update_listener(_async_entry_updated))
 
 
-def _reload_key(entry: ConfigEntry[Any]) -> tuple[Any, ...]:
-    # A station's sensors, not all its data: it also stores what it looks up about itself
+def _reload_key(entry: ConfigEntry[Any]) -> _ReloadKey:
+    # A station's sensors and options, not all its data: it also stores what it looks up about
+    # itself
     return (
         dict(entry.options),
         tuple(entry.data.get(CONF_AVAILABLE_SENSORS, [])),
         {
-            sub.subentry_id: tuple(sub.data.get(CONF_AVAILABLE_SENSORS, []))
+            sub.subentry_id: (
+                tuple(sub.data.get(CONF_AVAILABLE_SENSORS, [])),
+                dict(sub.data.get(CONF_KEPT_OPTIONS, {})),
+            )
             for sub in station_subentries(entry)
         },
     )
@@ -163,6 +200,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: AnyConfigEntry) -> bool
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: AnyConfigEntry) -> None:
-    """Take the cards off the dashboards with the last entry."""
+    """Take the cards off the dashboards, and forget the service's pass, with the last entry."""
     if not hass.config_entries.async_entries(DOMAIN):
+        await async_get_service(hass).async_forget_pass()
         await async_remove_card_resource(hass)

@@ -9,7 +9,6 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-import html as html_lib
 import logging
 import re
 from typing import Any
@@ -19,8 +18,6 @@ import aiohttp
 from .const import (
     BASE_URL,
     GEOJSON_URL,
-    GROUP_LIST_URL,
-    GROUP_URL,
     HYDRO_ALARM_URL,
     HYDRO_SENSOR_TYPES,
     HYDRO_SERIES_URL,
@@ -283,31 +280,6 @@ def _links(html: str, path: str) -> Iterator[re.Match[str]]:
     )
 
 
-def _link_text(match: re.Match[str]) -> str:
-    """A link's text, without tags, entities or extra whitespace."""
-    text = html_lib.unescape(re.sub(r"<[^>]+>", "", match.group(match.lastindex or 0)))
-    return " ".join(text.split())
-
-
-def parse_groups(html: str) -> dict[str, str]:
-    """Parse the river group list page into {group_id: river name}, sorted by name."""
-    groups: dict[str, str] = {}
-    for m in _links(html, r"group/(\d+)"):
-        gid, name = m.group(1), _link_text(m)
-        display = re.sub(r"\s*[-\u2013]\s*water level.*$", "", name, flags=re.I).strip()
-        groups[gid] = display or name
-    return dict(sorted(groups.items(), key=lambda kv: kv[1]))
-
-
-def parse_group_stations(html: str) -> dict[str, str]:
-    """Parse a river group page into {station: station name}, sorted by name."""
-    stations: dict[str, str] = {}
-    for m in _links(html, r"(\d{10})"):
-        if int(m.group(1)) and (name := _link_text(m)):
-            stations[str(int(m.group(1))).zfill(5)] = name
-    return dict(sorted(stations.items(), key=lambda kv: kv[1]))
-
-
 def parse_station_page(html: str) -> tuple[str | None, set[str]]:
     """Return (station name, sensor codes linked) from a station page."""
     name = None
@@ -390,14 +362,6 @@ class WaterlevelApi:
         except (WaterlevelError, KeyError, TypeError, ValueError) as err:
             _LOGGER.debug("Could not fetch coordinates for station %s: %s", station, err)
             return None
-
-    async def groups(self) -> dict[str, str]:
-        """River groups as {group_id: name}."""
-        return parse_groups(await self._get_text(GROUP_LIST_URL))
-
-    async def group_stations(self, group_id: str) -> dict[str, str]:
-        """Stations on a river group as {station: name}."""
-        return parse_group_stations(await self._get_text(GROUP_URL.format(group_id=group_id)))
 
     async def detect_station(self, station: str) -> tuple[str | None, list[str]]:  # noqa: C901, PLR0912, PLR0915
         """Return (station name from its page, available sensor keys).

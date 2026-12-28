@@ -7,8 +7,6 @@ from datetime import UTC, datetime
 from custom_components.water_levels.api import (
     Reading,
     find_station_coords,
-    parse_group_stations,
-    parse_groups,
     parse_latest,
     parse_latest_stations,
     parse_series,
@@ -97,39 +95,6 @@ def test_find_station_coords() -> None:
     }
     assert find_station_coords(geo, "14029") == (52.54, -6.95)
     assert find_station_coords(geo, "14019") is None
-
-
-def test_parse_groups_and_stations() -> None:
-    assert parse_groups(
-        '<a href="/group/7/">River Barrow - Water Levels</a><a href="/group/3/">Shannon</a>'
-    ) == {"7": "River Barrow", "3": "Shannon"}
-    assert parse_group_stations(
-        '<a href="/0000014029/">Graiguenamanagh</a><a href="/0000000000/">Bad</a>'
-    ) == {"14029": "Graiguenamanagh"}
-
-
-def test_parse_groups_and_stations_from_absolute_links() -> None:
-    """Links may be absolute, carry other attributes, wrap their text or use entities."""
-    groups = """
-    <ul>
-      <li><a class="group" href="https://waterlevel.ie/group/25/">Ballysadare - water level</a></li>
-      <li><a href='https://waterlevel.ie/group/4'>
-        <span>Barrow &amp; Nore</span> - water level</a></li>
-      <li><a href="https://waterlevel.ie/group/30/">Lough Corrib - OD</a></li>
-      <li><a href="https://example.com/group/9/">Elsewhere</a></li>
-    </ul>
-    """
-    assert parse_groups(groups) == {
-        "25": "Ballysadare",
-        "4": "Barrow & Nore",
-        "30": "Lough Corrib - OD",
-    }
-    stations = """
-    <li><a href="https://waterlevel.ie/0000014003/" title="Borness">Borness</a></li>
-    <li><a href="https://waterlevel.ie/0000014003/0001/">Water level</a></li>
-    <li><a href="https://www.waterlevel.ie/0000014004/">Clonbulloge</a></li>
-    """
-    assert parse_group_stations(stations) == {"14003": "Borness", "14004": "Clonbulloge"}
 
 
 def test_parse_station_page() -> None:

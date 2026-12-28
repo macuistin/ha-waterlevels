@@ -24,7 +24,6 @@ from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from .api import Reading, StationNotFound, WaterlevelAuthError, WaterlevelError
@@ -33,12 +32,17 @@ from .const import (
     CONF_ENTRY_KIND,
     CONF_LATITUDE,
     CONF_LONGITUDE,
+    CONF_MEASUREMENTS,
+    CONF_READ_BY,
     CONF_SENSORS_VERSION,
     CONF_SERIES,
+    CONF_SERVICE_STATION,
+    CONF_SOURCE,
     CONF_STATION,
     CONF_STATION_INFO,
     DOMAIN,
     ENTRY_KIND_COUNTRY,
+    ENTRY_KIND_SHARED,
     SUBENTRY_STATION,
     THRESHOLD_ENTITIES,
 )
@@ -177,18 +181,6 @@ class CountryStationCoordinator(StationCoordinator):
             self._history = [r for r in self._history if r.time >= newest - TREND_WINDOW]
         return trend_rate(self._history)
 
-    def no_reading(self) -> UpdateFailed:
-        """The error for a station nothing has ever been read from.
-
-        Entities go unavailable and setup retries. Once there is a reading it is kept
-        through any outage, and Data Stale reports its age.
-        """
-        return UpdateFailed(
-            translation_domain=DOMAIN,
-            translation_key="update_failed",
-            translation_placeholders={"station": self.station, "error": "no reading available"},
-        )
-
 
 class CountryProvider:
     """A country's source, shared by every station of its country entry.
@@ -312,12 +304,16 @@ def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[s
         if key in LOW_LEVEL_KEYS
         and key not in (stored.get(CONF_STATION_INFO) or {}).get("levels", {})
     }
+    for name in (CONF_READ_BY, CONF_SERVICE_STATION):
+        if name in fresh:
+            merged[name] = fresh[name]
     if new_low:
         info = dict(stored.get(CONF_STATION_INFO) or {})
         info["levels"] = {**info.get("levels", {}), **new_low}
         merged[CONF_STATION_INFO] = info
-    if CONF_SERIES in fresh:
-        merged[CONF_SERIES] = {**fresh[CONF_SERIES], **stored.get(CONF_SERIES, {})}
+    for names in (CONF_SERIES, CONF_MEASUREMENTS):
+        if names in fresh:
+            merged[names] = {**fresh[names], **stored.get(names, {})}
     return merged
 
 
@@ -331,6 +327,8 @@ async def async_refresh_sensors(
     the next setup, and the others are not held up.
     """
     for subentry in station_subentries(entry):
+        if station_source(entry, subentry) != provider.source:
+            continue
         if subentry.data.get(CONF_SENSORS_VERSION, 1) >= provider.sensors_version:
             continue
         try:
@@ -368,9 +366,9 @@ def make_provider(
 
 @dataclass
 class CountryRuntime:
-    """A loaded country entry: the shared provider and a coordinator per station subentry."""
+    """A loaded entry: a provider for each country and a coordinator for each station subentry."""
 
-    provider: CountryProvider
+    providers: dict[str, CountryProvider]
     coordinators: dict[str, StationCoordinator] = field(default_factory=dict)
 
 
@@ -384,6 +382,22 @@ COUNTRY_PROVIDERS: dict[str, type[CountryProvider]] = {}
 def is_country_entry(entry: ConfigEntry[Any]) -> bool:
     """True for a country entry, false for a station entry."""
     return entry.data.get(CONF_ENTRY_KIND) == ENTRY_KIND_COUNTRY
+
+
+def is_shared_entry(entry: ConfigEntry[Any]) -> bool:
+    """True for the one entry that holds the stations of every country."""
+    return entry.data.get(CONF_ENTRY_KIND) == ENTRY_KIND_SHARED
+
+
+def holds_stations(entry: ConfigEntry[Any]) -> bool:
+    """True for an entry with its stations as subentries, false for a station entry."""
+    return is_shared_entry(entry) or is_country_entry(entry)
+
+
+def station_source(entry: ConfigEntry[Any], subentry: ConfigSubentry) -> str:
+    """The country a station is of: its own in the shared entry, else its entry's."""
+    source: str = (subentry if is_shared_entry(entry) else entry).data[CONF_SOURCE]
+    return source
 
 
 def station_subentries(entry: ConfigEntry[Any]) -> list[ConfigSubentry]:
@@ -420,15 +434,34 @@ def async_register_country_device(
     )
 
 
-def async_link_station_devices(
-    hass: HomeAssistant, entry: CountryConfigEntry, country_device: dr.DeviceEntry
+def async_remove_unused_countries(
+    hass: HomeAssistant, entry: CountryConfigEntry, countries: Mapping[str, dr.DeviceEntry]
 ) -> None:
-    """Put the stations' devices under the country's, once the platforms have made them.
+    """Remove the device of a country whose last station is gone from the shared entry."""
+    registry = dr.async_get(hass)
+    used = {device.id for device in countries.values()}
+    unused = {(DOMAIN, country_device_key(source)) for source in COUNTRY_PROVIDERS}
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if device.id not in used and device.identifiers & unused:
+            registry.async_remove_device(device.id)
+
+
+def async_link_station_devices(
+    hass: HomeAssistant, entry: CountryConfigEntry, countries: Mapping[str, dr.DeviceEntry]
+) -> None:
+    """Put each station's device under its country's, once the platforms have made them.
 
     Set here and not in the entities' device info: `via_device` stops working in Home
     Assistant 2027.8, and the oldest version supported doesn't know its replacement there.
     """
+    runtime = entry.runtime_data
+    country_of = {
+        runtime.coordinators[subentry.subentry_id].device_key: station_source(entry, subentry)
+        for subentry in station_subentries(entry)
+        if subentry.subentry_id in runtime.coordinators
+    }
     registry = dr.async_get(hass)
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
-        if device.id != country_device.id:
-            registry.async_update_device(device.id, via_device_id=country_device.id)
+        for _, key in device.identifiers:
+            if key in country_of:
+                registry.async_update_device(device.id, via_device_id=countries[country_of[key]].id)

@@ -12,7 +12,7 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
 
-from .const import THRESHOLD_ENTITIES
+from .const import CONF_READ_BY, THRESHOLD_ENTITIES
 from .coordinator import StationCoordinator
 from .country import AnyConfigEntry, CountryRuntime
 
@@ -54,6 +54,8 @@ def _station_diagnostics(coordinator: StationCoordinator) -> dict[str, Any]:
             "latitude": coordinator.latitude,
             "longitude": coordinator.longitude,
         },
+        # Whether the service or the publisher is asked, for a report of a wrong reading
+        "read_by": coordinator.entry_data.get(CONF_READ_BY),
         "data": coordinator.data,
         "sensor_attributes": coordinator.sensor_attrs,
         "thresholds": {key: coordinator.get_threshold(key) for key in THRESHOLD_ENTITIES},

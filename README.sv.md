@@ -39,11 +39,11 @@ Varje mätstation blir en **enhet** i Home Assistant, med alla sina sensorer, ö
 
 ## Funktioner
 
-- Lägg till mätstationer från 23 länder och regioner: Irland, England, Skottland, Wales, Tyskland, Polen, Kanada, Frankrike, USA, Tjeckien, Luxemburg, Litauen, Finland, Nederländerna, Sverige, Schweiz, Danmark, Norge, Flandern, Vallonien, Slovenien, Lombardiet, Colombia. Norge och Wales kräver din egen kostnadsfria API-nyckel
-- Hitta stationer nära ditt hem (eller var som helst), sök på flod (Barrow, Shannon, Boyne osv.) och välj en station, eller ange ett stationsnummer direkt
+- Lägg till mätstationer från 23 länder och regioner: Irland, England, Skottland, Wales, Tyskland, Polen, Kanada, Frankrike, USA, Tjeckien, Luxemburg, Litauen, Finland, Nederländerna, Sverige, Schweiz, Danmark, Norge, Flandern, Vallonien, Slovenien, Lombardiet, Colombia. Norge kräver din egen kostnadsfria API-nyckel
+- Hitta stationer på kartan, nära ditt hem eller var som helst, eller ange ett irländskt stationsnummer direkt
 - Identifierar automatiskt vilka sensorer som finns för varje station
 - Sensorerna uppdateras var 15:e minut där källan tillåter det, och en delad fil eller förfrågan läses för alla dina stationer där källan erbjuder det, för att hålla nere antalet anrop
-- Lägg till hur många stationer du vill, varje station blir en egen enhet
+- Lägg till upp till 10 stationer, varje station blir en egen enhet. Stationer du redan har behålls alla
 - Ingen YAML-konfiguration behövs
 - Inställning och entitetsnamn på engelska, irländska, walesiska, tyska, polska, franska, spanska, italienska, nederländska, tjeckiska och svenska (alla utom engelska är maskinöversatta utkast som behöver granskas av en modersmålstalare)
 
@@ -88,10 +88,10 @@ Använd detta om integrationen inte visas i HACS-sökningen.
 
 1. Gå till **Inställningar → Enheter och tjänster → Lägg till integration** och sök efter **Water Levels**.
 2. Välj **Hitta stationer på kartan** (dra nålen eller ändra radien; alla länder som cirkeln når genomsöks) eller **Välj ett land**.
-3. Kryssa i de stationer du vill ha. Norge och Wales frågar först efter din egen kostnadsfria API-nyckel.
+3. Kryssa i de stationer du vill ha. Norge frågar först efter din egen kostnadsfria API-nyckel.
 4. Integrationen identifierar varje stations sensorer och skapar en enhet för den.
 
-För att lägga till fler stationer senare, använd **Lägg till station** på landets post. Trösklarna ställer du in på varje enhets sida. [Konfiguration](docs/configuration.md) har varje inställningsfält och alternativ, och förklarar hur Irlands steg för att bläddra efter flod och ange stationsnummer fungerar.
+För att lägga till fler stationer senare, använd **Lägg till station** på posten Water Levels. Trösklarna ställer du in på varje enhets sida. [Konfiguration](docs/configuration.md) har varje inställningsfält och alternativ.
 
 ## Entiteter
 
@@ -111,7 +111,7 @@ Ett historikdiagramkort, en färdig blueprint som varnar dig när en flod stiger
 
 ## Hur data uppdateras
 
-Varje land läses så ofta som utgivaren tillåter, högst var 15:e minut. Om en station slutar rapportera behåller sensorerna sin senaste avläsning och markeras som inaktuella. Se [Hur data uppdateras](docs/troubleshooting.md#how-the-data-is-updated).
+Varje land läses så ofta som utgivaren tillåter, högst var 15:e minut. Om en station slutar rapportera behåller sensorerna sin senaste avläsning och markeras som inaktuella. Se [Hur data uppdateras](docs/troubleshooting.md#how-the-data-is-updated). De flesta stationer läses genom [tjänsten Water Levels](docs/service.md), som ser din internetadress och de stationer som läses. Inget konto behövs.
 
 ## Kända begränsningar
 

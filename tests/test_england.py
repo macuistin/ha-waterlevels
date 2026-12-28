@@ -9,7 +9,6 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -537,26 +536,6 @@ async def test_diagnostics(hass: HomeAssistant, aioclient_mock: AiohttpClientMoc
     assert diagnostics["default_thresholds_source"] == "stage_scale"
     assert station(entry).data["station"] == "3400TH"
     assert diagnostics["flood_stage"] == "watch"
-
-
-async def test_options_do_not_offer_redetect(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    _mock_api(aioclient_mock)
-    entry = _entry(hass)
-    await _setup(hass, entry)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert {str(key) for key in result["data_schema"].schema} == {
-        "scan_interval",
-        "stale_hours",
-        "alert_stage",
-    }
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"scan_interval": 30, "stale_hours": 3, "alert_stage": "alert"}
-    )
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    await hass.async_block_till_done()
-    assert entry.options["scan_interval"] == 30
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")

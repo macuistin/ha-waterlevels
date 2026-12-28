@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Station toevoegen",
-        "description": "Zoek stations op de kaart, in welk land ze ook liggen, of kies eerst een land.",
+        "description": "Zoek stations op de kaart, in welk land ze ook liggen, of kies eerst een land.\n\nDe meeste stations worden gelezen via de dienst van Water Levels, die je internetadres ziet en de stations die je leest.",
         "menu_options": {
           "anywhere": "Stations zoeken op de kaart",
           "country": "Een land kiezen"
@@ -14,28 +14,7 @@
         "description": "Hoe wil je het station vinden? Ierse stations komen van waterlevel.ie (OPW).",
         "menu_options": {
           "country_location": "Stations bij een locatie zoeken",
-          "river": "Bladeren op rivier",
           "station_number": "Een stationsnummer invoeren"
-        }
-      },
-      "river": {
-        "title": "Een rivier kiezen",
-        "description": "Kies de rivier of het stroomgebied waar de peilschaal staat.",
-        "data": {
-          "group": "Rivier"
-        },
-        "data_description": {
-          "group": "De rivier of het stroomgebied waar de peilschaal staat, zoals vermeld op waterlevel.ie."
-        }
-      },
-      "select_station": {
-        "title": "Een station kiezen",
-        "description": "Meetstations aan de {river_name}. Stations die je al hebt toegevoegd worden niet getoond.",
-        "data": {
-          "station": "Station"
-        },
-        "data_description": {
-          "station": "Het meetstation dat wordt toegevoegd. Het wordt een eigen apparaat onder de invoer van zijn land."
         }
       },
       "station_number": {
@@ -48,13 +27,9 @@
           "station": "Het nummer op de waterlevel.ie-pagina van het station, of het adres van die pagina."
         }
       },
-      "scotland": {
-        "title": "Schotland: het daglimiet van SEPA",
-        "description": "SEPA beperkt hoeveel gegevens anonieme gebruikers per dag mogen lezen. Dat limiet wordt gedeeld door alles op je internetadres, en SEPA zegt niet of regelmatig opvragen gewenst is. Schotse stations worden daarom elke 30 minuten bijgewerkt in plaats van elke 15, en elk station dat je toevoegt telt mee voor het limiet. Als het limiet is bereikt, houden de stations hun laatste metingen en markeren ze die als verouderd tot het limiet wordt hersteld."
-      },
       "anywhere": {
         "title": "Stations zoeken op de kaart",
-        "description": "![Kaart van de landen waarin je kunt zoeken, donker en met naam]({country_map})\n\nKies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie.\n\n**Landen waarin je kunt zoeken:** {countries}. Een cirkel die geen ervan raakt, vindt niets.\n\nSchotse stations worden elke 30 minuten bijgewerkt in plaats van elke 15, omdat SEPA beperkt hoeveel gegevens anonieme gebruikers per dag mogen lezen.",
+        "description": "![Kaart van de landen waarin je kunt zoeken, donker en met naam]({country_map})\n\nKies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie.\n\n**Landen waarin je kunt zoeken:** {countries}. Een cirkel die geen ervan raakt, vindt niets.",
         "data": {
           "location": "Locatie"
         },
@@ -64,17 +39,17 @@
       },
       "anywhere_station": {
         "title": "Een station kiezen",
-        "description": "Meetstations in dat gebied, de dichtstbijzijnde eerst, elk met zijn land. Stations die je al hebt toegevoegd worden niet getoond. Een station komt bij de invoer van zijn land, die wordt aangemaakt als je er nog geen hebt.",
+        "description": "Meetstations in dat gebied, de dichtstbijzijnde eerst, elk met zijn land. Stations die je al hebt toegevoegd worden niet getoond.",
         "data": {
           "station": "Station"
         },
         "data_description": {
-          "station": "Het meetstation dat wordt toegevoegd. Het wordt een eigen apparaat onder de invoer van zijn land."
+          "station": "Het meetstation dat wordt toegevoegd."
         }
       },
       "country": {
         "title": "Een land kiezen",
-        "description": "![Kaart van de landen die je kunt kiezen, donker en met naam]({country_map})\n\nElk land houdt al zijn stations onder één invoer, die één verbinding met de gegevensbron deelt.",
+        "description": "![Kaart van de landen die je kunt kiezen, donker en met naam]({country_map})\n\nDe kaart opent in het land dat je kiest. Stations van alle landen staan samen onder één invoer.",
         "data": {
           "country": "Land"
         },
@@ -84,7 +59,7 @@
       },
       "country_intro": {
         "title": "{country}: over de gegevens",
-        "description": "Stations in {country} komen van {publisher}. {attribution} Licentie: {licence}.\n\nWater Levels is een onofficiële communityintegratie. Het is niet gemaakt of goedgekeurd door {publisher}. De metingen zijn alleen ter informatie: vertrouw er niet op voor overstromingswaarschuwingen of veiligheidsbeslissingen.\n\nDaarna kies je een gebied en voeg je een of meer stations toe. Ze staan samen onder één invoer voor {country}."
+        "description": "Stations in {country} komen van {publisher}. {attribution} Licentie: {licence}.\n\nWater Levels is een onofficiële communityintegratie. Het is niet gemaakt of goedgekeurd door {publisher}. De metingen zijn alleen ter informatie: vertrouw er niet op voor overstromingswaarschuwingen of veiligheidsbeslissingen.\n\nDaarna kies je een gebied en voeg je een of meer stations toe."
       },
       "country_location": {
         "title": "Stations zoeken in {country}",
@@ -98,12 +73,12 @@
       },
       "country_stations": {
         "title": "Stations kiezen in {country}",
-        "description": "Rivierpeilschalen in dat gebied, de dichtstbijzijnde eerst. Stations die je al hebt toegevoegd worden niet getoond. Elk station wordt een eigen apparaat onder de invoer voor {country}.",
+        "description": "Rivierpeilschalen in dat gebied, de dichtstbijzijnde eerst. Stations die je al hebt toegevoegd worden niet getoond.",
         "data": {
           "stations": "Stations"
         },
         "data_description": {
-          "stations": "De meetstations die worden toegevoegd. Je kunt later meer toevoegen via de invoer voor {country}."
+          "stations": "De meetstations die worden toegevoegd."
         }
       },
       "country_credentials": {
@@ -138,22 +113,21 @@
       }
     },
     "error": {
-      "cannot_connect": "Kan waterlevel.ie niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
       "invalid_station": "Dat lijkt niet op een stationsnummer. Voer alleen cijfers in of plak het adres van de stationspagina.",
       "station_not_found": "Geen sensorgegevens gevonden voor dat station. Controleer of het bestaat op waterlevel.ie.",
-      "no_stations": "Er zijn aan deze rivier geen stations gevonden die je nog niet hebt toegevoegd.",
       "no_nearby_stations": "Er zijn in dat gebied geen stations gevonden die je nog niet hebt toegevoegd. Verplaats de speld of probeer een grotere straal.",
       "nearest_station": "Er zijn in dat gebied geen stations die je nog niet hebt toegevoegd. Het dichtstbijzijnde is {nearest}, {distance} km van de speld. De kaart is daarheen verplaatst, dus kies Verzenden om daar te zoeken, of verplaats eerst de speld.",
       "anywhere_unreachable": "Kan de dienst van geen enkel land voor dat gebied bereiken. Controleer je internetverbinding en probeer het opnieuw.",
       "country_unreachable": "Kan de gegevensbron van het land niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
       "no_stations_selected": "Kies minstens één station.",
       "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander.",
-      "invalid_auth": "De gegevensbron heeft die API-sleutel niet geaccepteerd. Controleer of je hem helemaal hebt gekopieerd."
+      "invalid_auth": "De gegevensbron heeft die API-sleutel niet geaccepteerd. Controleer of je hem helemaal hebt gekopieerd.",
+      "too_many_stations": "Je kunt maximaal {limit} stations hebben. Kies er minder of verwijder er een die je niet meer nodig hebt.",
+      "service_full": "De dienst van Water Levels kan op dit moment geen huizen meer toelaten. Probeer het over een paar dagen opnieuw."
     },
     "abort": {
       "already_configured": "Dit station is al geconfigureerd.",
-      "cannot_load_rivers": "Kan de rivierlijst van waterlevel.ie niet laden. Probeer het later opnieuw of voeg het station toe met zijn nummer.",
-      "stations_added": "De stations zijn toegevoegd aan de bestaande invoer voor dat land.",
+      "stations_added": "De stations zijn toegevoegd aan je invoer Water Levels.",
       "reauth_successful": "De nieuwe API-sleutel werkt. De stations worden binnenkort weer bijgewerkt.",
       "reconfigure_successful": "De nieuwe API-sleutel werkt. De stations worden binnenkort weer bijgewerkt.",
       "nothing_to_reconfigure": "Dit land heeft geen API-sleutel die gewijzigd kan worden."
@@ -163,7 +137,7 @@
     "step": {
       "init": {
         "title": "Stationsopties",
-        "description": "Stations in Ierland, Engeland, Duitsland en Polen worden ongeveer elke 15 minuten bijgewerkt, en hun uitgevers vragen ze niet vaker op te vragen. Stations in Schotland worden elke 30 minuten bijgewerkt, om binnen het daglimiet van SEPA te blijven.",
+        "description": "Deze instellingen gelden voor al je stations. Een station waarvan de uitgever minder vaak bijwerkt, wordt alleen zo vaak gelezen als het wordt bijgewerkt.",
         "data": {
           "scan_interval": "Updateinterval",
           "stale_hours": "Gegevens als verouderd markeren na",
@@ -171,7 +145,7 @@
           "redetect_sensors": "Het station controleren op nieuwe sensoren"
         },
         "data_description": {
-          "scan_interval": "Hoe vaak nieuwe gegevens uit de bron van het station worden gelezen. Het kortste toegestane interval is 15 minuten, of 30 minuten voor een station in Schotland.",
+          "scan_interval": "Hoe vaak nieuwe metingen worden gelezen. Het kortste toegestane interval is 15 minuten.",
           "stale_hours": "Als het station zo lang geen meting heeft gestuurd, gaat Gegevens verouderd aan. De andere entiteiten blijven de laatste meting tonen, met een attribuut stale.",
           "alert_stage": "Het laagste overstromingsniveau dat de binaire sensor Overstromingsalarm inschakelt.",
           "redetect_sensors": "Zoekt welke sensoren het station nu heeft en voegt nieuwe toe."
@@ -179,8 +153,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Kan de gegevensbron van het station niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
-      "station_not_found": "De gegevensbron van het station vermeldt geen sensorgegevens meer voor dit station."
+      "country_unreachable": "Kan de gegevensbron van het land niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
+      "service_full": "De dienst van Water Levels kan op dit moment geen huizen meer toelaten. Probeer het over een paar dagen opnieuw."
     }
   },
   "entity": {
@@ -470,8 +444,8 @@
       "description": "Station {station} heeft al {days} dagen geen meting gestuurd en is dus waarschijnlijk buiten gebruik gesteld of verplaatst. De sensoren tonen nog de laatste verzonden meting. Als het station voorgoed weg is, verwijder het dan uit Water Levels in Instellingen, Apparaten en services. Dit probleem verdwijnt vanzelf als het station weer meldt."
     },
     "migration_failed": {
-      "title": "{station} kon niet onder zijn land worden verplaatst",
-      "description": "Water Levels houdt de stations van elk land nu onder één invoer. Station {station} kon niet automatisch worden verplaatst en werkt daarom nog als eigen invoer. Om het te verplaatsen, verwijder je het in Instellingen, Apparaten en services en voeg je het opnieuw toe. De logboeken van Home Assistant vermelden waarom het niet kon worden verplaatst."
+      "title": "{station} kon niet naar de gedeelde invoer worden verplaatst",
+      "description": "Water Levels houdt nu alle stations onder één invoer. Station {station} kon niet automatisch worden verplaatst en werkt daarom nog als eigen invoer. Om het te verplaatsen, verwijder je het in Instellingen, Apparaten en services en voeg je het opnieuw toe. De logboeken van Home Assistant vermelden waarom het niet kon worden verplaatst."
     }
   },
   "exceptions": {
@@ -511,13 +485,35 @@
           "data_description": {
             "station": "Het meetstation dat wordt toegevoegd. Het wordt een eigen apparaat onder de invoer voor {country}."
           }
+        },
+        "map": {
+          "title": "Stations zoeken op de kaart",
+          "description": "Kies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie.",
+          "data": {
+            "location": "Locatie"
+          },
+          "data_description": {
+            "location": "Sleep de speld of verander de cirkel om een ander gebied te doorzoeken."
+          }
+        },
+        "map_station": {
+          "title": "Een station kiezen",
+          "description": "Meetstations in dat gebied, de dichtstbijzijnde eerst, elk met zijn land. Stations die je al hebt toegevoegd worden niet getoond.",
+          "data": {
+            "station": "Station"
+          },
+          "data_description": {
+            "station": "Het meetstation dat wordt toegevoegd."
+          }
         }
       },
       "error": {
         "country_unreachable": "Kan de gegevensbron van het land niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
         "no_nearby_stations": "Er zijn in dat gebied geen stations gevonden die je nog niet hebt toegevoegd. Verplaats de speld of probeer een grotere straal.",
         "nearest_station": "Er zijn in dat gebied geen stations die je nog niet hebt toegevoegd. Het dichtstbijzijnde is {nearest}, {distance} km van de speld. De kaart is daarheen verplaatst, dus kies Verzenden om daar te zoeken, of verplaats eerst de speld.",
-        "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander."
+        "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander.",
+        "too_many_stations": "Je kunt maximaal {limit} stations hebben. Kies er minder of verwijder er een die je niet meer nodig hebt.",
+        "service_full": "De dienst van Water Levels kan op dit moment geen huizen meer toelaten. Probeer het over een paar dagen opnieuw."
       }
     }
   }

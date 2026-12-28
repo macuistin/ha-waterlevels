@@ -39,11 +39,11 @@ Każda stacja pomiarowa staje się w Home Assistant **urządzeniem** z wszystkim
 
 ## Funkcje
 
-- Dodawaj stacje rzeczne z 23 krajów i regionów: Irlandia, Anglia, Szkocja, Walia, Niemcy, Polska, Kanada, Francja, Stany Zjednoczone, Czechy, Luksemburg, Litwa, Finlandia, Holandia, Szwecja, Szwajcaria, Dania, Norwegia, Flandria, Walonia, Słowenia, Lombardia, Kolumbia. Norwegia i Walia wymagają własnego bezpłatnego klucza API
-- Znajdź stacje w pobliżu domu (lub dowolnego miejsca), szukaj według rzeki (Barrow, Shannon, Boyne itd.) i wybierz stację albo wpisz numer stacji bezpośrednio
+- Dodawaj stacje rzeczne z 23 krajów i regionów: Irlandia, Anglia, Szkocja, Walia, Niemcy, Polska, Kanada, Francja, Stany Zjednoczone, Czechy, Luksemburg, Litwa, Finlandia, Holandia, Szwecja, Szwajcaria, Dania, Norwegia, Flandria, Walonia, Słowenia, Lombardia, Kolumbia. Norwegia wymaga własnego bezpłatnego klucza API
+- Znajdź stacje na mapie, w pobliżu domu lub dowolnego miejsca, albo wpisz bezpośrednio numer irlandzkiej stacji
 - Automatycznie wykrywa, które czujniki są dostępne dla każdej stacji
 - Czujniki są odpytywane co 15 minut tam, gdzie źródło na to pozwala; gdy źródło to umożliwia, jeden wspólny plik lub zapytanie obsługuje wszystkie twoje stacje, co ogranicza liczbę zapytań
-- Dodawaj dowolną liczbę stacji, każda staje się osobnym urządzeniem
+- Dodaj do 10 stacji, każda staje się osobnym urządzeniem. Stacje, które już masz, pozostają wszystkie
 - Nie wymaga konfiguracji w YAML
 - Konfiguracja i nazwy encji po angielsku, irlandzku, walijsku, niemiecku, polsku, francusku, hiszpańsku, włosku, niderlandzku, czesku i szwedzku (wszystkie poza angielskim to tłumaczenia maszynowe wymagające sprawdzenia przez osobę władającą językiem)
 
@@ -88,10 +88,10 @@ Użyj tego, jeśli integracja nie pojawia się w wyszukiwarce HACS.
 
 1. Przejdź do **Ustawienia → Urządzenia i usługi → Dodaj integrację** i wyszukaj **Water Levels**.
 2. Wybierz **Znajdź stacje na mapie** (przeciągnij pinezkę lub zmień promień; przeszukiwane są wszystkie kraje, do których sięga okrąg) albo **Wybierz kraj**.
-3. Zaznacz stacje, które chcesz dodać. Norwegia i Walia najpierw proszą o własny bezpłatny klucz API.
+3. Zaznacz stacje, które chcesz dodać. Norwegia najpierw prosi o własny bezpłatny klucz API.
 4. Integracja wykrywa czujniki każdej stacji i tworzy dla niej urządzenie.
 
-Aby później dodać kolejne stacje, użyj **Dodaj stację** we wpisie kraju. Progi ustawia się na stronie każdego urządzenia. [Konfiguracja](docs/configuration.md) zawiera każde pole i opcję oraz opis irlandzkich kroków przeglądania według rzeki i wpisywania numeru stacji.
+Aby później dodać kolejne stacje, użyj **Dodaj stację** we wpisie Water Levels. Progi ustawia się na stronie każdego urządzenia. [Konfiguracja](docs/configuration.md) zawiera każde pole i opcję.
 
 ## Encje
 
@@ -111,7 +111,7 @@ Karta wykresu historii, gotowy blueprint powiadamiający o wzroście poziomu rze
 
 ## Jak aktualizowane są dane
 
-Każdy kraj jest odczytywany tak często, jak pozwala wydawca, co najwyżej co 15 minut. Jeśli stacja przestanie raportować, czujniki zachowują ostatni odczyt i są oznaczane jako nieaktualne. Zobacz [Jak aktualizowane są dane](docs/troubleshooting.md#how-the-data-is-updated).
+Każdy kraj jest odczytywany tak często, jak pozwala wydawca, co najwyżej co 15 minut. Jeśli stacja przestanie raportować, czujniki zachowują ostatni odczyt i są oznaczane jako nieaktualne. Zobacz [Jak aktualizowane są dane](docs/troubleshooting.md#how-the-data-is-updated). Większość stacji jest odczytywana przez [usługę Water Levels](docs/service.md), która widzi Twój adres internetowy i odczytywane stacje. Konto nie jest potrzebne.
 
 ## Znane ograniczenia
 
