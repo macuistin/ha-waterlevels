@@ -39,7 +39,7 @@ Elk peilstation wordt een **apparaat** in Home Assistant, met al zijn sensoren, 
 
 ## Functies
 
-- Voeg peilstations toe uit meer dan 30 landen, van Ierland en het Verenigd Koninkrijk tot Japan, Brazilië en Nieuw-Zeeland. Nieuwe landen verschijnen zonder update op de kaart. Noorwegen heeft uw eigen gratis API-sleutel nodig
+- Voeg peilstations toe uit meer dan 30 landen, van Ierland en het Verenigd Koninkrijk tot Japan, Brazilië en Nieuw-Zeeland. Nieuwe landen verschijnen zonder update op de kaart
 - Vind stations op de kaart, bij u in de buurt of op een willekeurige plek, of voer direct een Iers stationsnummer in
 - Detecteert automatisch welke sensoren beschikbaar zijn voor elk station
 - Sensoren worden elke 15 minuten opgevraagd waar de bron dat toelaat, waarbij één gedeeld bestand of één gedeeld verzoek voor al uw stations wordt gelezen als de bron dat biedt, om het aantal verzoeken laag te houden
@@ -88,7 +88,7 @@ Gebruik dit als de integratie niet in de HACS-zoekresultaten verschijnt.
 
 1. Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen** en zoek naar **Water Levels**.
 2. Sleep de pin of wijzig de straal. Alle landen die de cirkel raakt worden doorzocht.
-3. Vink de gewenste stations aan. Die in Noorwegen hebben uw eigen gratis API-sleutel nodig, waar tijdens het instellen om wordt gevraagd.
+3. Vink de gewenste stations aan.
 4. De integratie detecteert de sensoren van elk station en maakt er een apparaat voor aan.
 
 Om later meer stations toe te voegen, gebruikt u **Station toevoegen** bij het item Water Levels. De drempels stelt u in op de pagina van elk apparaat. [Configuratie](docs/configuration.md) bevat elk installatieveld en elke optie.

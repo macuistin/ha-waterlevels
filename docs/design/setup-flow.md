@@ -4,8 +4,8 @@ Status: revision 2 (after an architecture and UX review), partly built. See "Wha
 Ireland, England and Scotland keep working throughout.
 
 **Since version 2 one entry holds the stations of every country** (`shared_stations`), and most
-countries are read through the [Water Levels service](../service.md), so only Norway needs a key.
-What this page says about one entry per country is how it was, and how Norway still is.
+countries are read through the [Water Levels service](../service.md), so no country needs a key.
+What this page says about one entry per country, and about API keys, is how it was.
 
 **The country picker is gone too.** Setup opens on the map, and the countries come from the service
 (`service_catalogue.py`), so nobody chooses, adds or manages one. "Choose a country", the country

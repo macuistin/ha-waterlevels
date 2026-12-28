@@ -39,7 +39,7 @@ Każda stacja pomiarowa staje się w Home Assistant **urządzeniem** z wszystkim
 
 ## Funkcje
 
-- Dodawaj stacje rzeczne z ponad 30 krajów, od Irlandii i Wielkiej Brytanii po Japonię, Brazylię i Nową Zelandię. Nowe kraje pojawiają się na mapie bez aktualizacji. Norwegia wymaga własnego bezpłatnego klucza API
+- Dodawaj stacje rzeczne z ponad 30 krajów, od Irlandii i Wielkiej Brytanii po Japonię, Brazylię i Nową Zelandię. Nowe kraje pojawiają się na mapie bez aktualizacji
 - Znajdź stacje na mapie, w pobliżu domu lub dowolnego miejsca, albo wpisz bezpośrednio numer irlandzkiej stacji
 - Automatycznie wykrywa, które czujniki są dostępne dla każdej stacji
 - Czujniki są odpytywane co 15 minut tam, gdzie źródło na to pozwala; gdy źródło to umożliwia, jeden wspólny plik lub zapytanie obsługuje wszystkie twoje stacje, co ogranicza liczbę zapytań
@@ -88,7 +88,7 @@ Użyj tego, jeśli integracja nie pojawia się w wyszukiwarce HACS.
 
 1. Przejdź do **Ustawienia → Urządzenia i usługi → Dodaj integrację** i wyszukaj **Water Levels**.
 2. Przeciągnij pinezkę lub zmień promień. Przeszukiwane są wszystkie kraje, do których sięga okrąg.
-3. Zaznacz stacje, które chcesz dodać. Stacje w Norwegii wymagają własnego bezpłatnego klucza API, o który pyta konfiguracja.
+3. Zaznacz stacje, które chcesz dodać.
 4. Integracja wykrywa czujniki każdej stacji i tworzy dla niej urządzenie.
 
 Aby później dodać kolejne stacje, użyj **Dodaj stację** we wpisie Water Levels. Progi ustawia się na stronie każdego urządzenia. [Konfiguracja](docs/configuration.md) zawiera każde pole i opcję.

@@ -6,7 +6,7 @@ This integration reads real-time river gauge data from [waterlevel.ie](https://w
 
 Licences, credit lines and limits are on the [Data & Attribution](attribution.md) page.
 
-Most countries are read through the [Water Levels service](service.md), which also reads [more countries](#more-countries) than those in this table. The sections below say how it or Home Assistant reads each publisher. Poland, Flanders, Wallonia, Sweden and Norway are read by Home Assistant itself.
+Most countries are read through the [Water Levels service](service.md), which also reads [more countries](#more-countries) than those in this table. The sections below say how it or Home Assistant reads each publisher. Poland, Flanders, Wallonia and Sweden are read by Home Assistant itself.
 
 | Country | Source | Stations | Updates | Default thresholds from | Official flood warnings |
 | --- | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Most countries are read through the [Water Levels service](service.md), which al
 | <img src="flags/se.svg" alt="" height="14"> [Sweden](#sweden) | [SMHI](https://opendata.smhi.se/apidocs/hydroobs/) | About 265 stations with a discharge | 15 min | None published | [SMHI](https://www.smhi.se/en/weather/warnings) |
 | <img src="flags/ch.svg" alt="" height="14"> [Switzerland](#switzerland) | [FOEN](https://www.hydrodaten.admin.ch/en/), through the unofficial [Existenz](https://api.existenz.ch/) API | Federal gauges that report a level or flow | 15 min | None published | [hydrodaten.admin.ch](https://www.hydrodaten.admin.ch/en/) |
 | <img src="flags/dk.svg" alt="" height="14"> [Denmark](#denmark) | [Danmarks Miljøportal](https://vandah.miljoeportal.dk/), VanDa | About 1,200 river, lake and coastal gauges | 15 min | None published | [Danmarks Miljøportal](https://vandah.miljoeportal.dk/) |
-| <img src="flags/no.svg" alt="" height="14"> [Norway](#norway) | [NVE](https://hydapi.nve.no/UserDocumentation/), HydAPI (needs your own free API key) | River gauges with a level or discharge | 30 min (hourly values) | None published | [Sildre](https://sildre.nve.no/) |
+| <img src="flags/no.svg" alt="" height="14"> [Norway](#norway) | [NVE](https://hydapi.nve.no/UserDocumentation/), HydAPI | River gauges with a level | 30 min (hourly values) | Flood levels at most gauges | [Sildre](https://sildre.nve.no/) |
 | <img src="flags/gb-wls.svg" alt="" height="14"> [Wales](#wales) | [Natural Resources Wales](https://api-portal.naturalresources.wales/) | River gauges with a level | 15 min | None published | [Rivers and seas](https://rivers-and-seas.naturalresources.wales/) |
 | <img src="flags/be.svg" alt="" height="14"> [Flanders](#flanders) | [Waterinfo.be](https://waterinfo.vlaanderen.be/), the KiWIS download service | About 1,000 gauges with a level | 15 min | Alarm levels where published | [Waterinfo.be](https://waterinfo.vlaanderen.be/) |
 | <img src="flags/be.svg" alt="" height="14"> [Wallonia](#wallonia) | [SPW](https://hydrometrie.wallonie.be/), hydrometry portal | About 190 gauges with a level | 10 min data, read every 15 min | Alarm thresholds where published | [Hydrométrie](https://hydrometrie.wallonie.be/) |
@@ -159,13 +159,12 @@ The [Water Levels service](service.md) reads more countries than this page descr
 
 ## Norway
 
-> **Not tested against the live service.** NVE's HydAPI needs a personal API key, and this country was written from NVE's published API description without one. The first people to use it may find a mismatch. Please report it on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
+> **Not tested against the live service yet.** It was written from NVE's published API description. If a reading looks wrong, please report it on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
-- **API key:** NVE gives the data only to users with their own free key. Create one at [hydapi.nve.no/Users](https://hydapi.nve.no/Users) with your email address, then paste it when you choose Norway. Home Assistant checks it, stores it in the Norway entry and sends it only to NVE. If NVE stops accepting it, Home Assistant asks for a new one. To change a working key, open the Norway entry's menu and choose **Reconfigure**. The key is hidden in downloaded diagnostics.
-- **Stations:** the gauges in HydAPI that have reported a water level or discharge in the last week. A station has Water Level (metres, on the gauge's own zero), Discharge and Water Temperature where it measures them. Each station's device sits under a Norway device. Norway's other parameters (air temperature, groundwater, snow and more) are left out for now.
-- **Updates:** every 30 minutes, one request per station for its hourly values.
-- **Thresholds:** none are used, so Flood Stage and Flood Alert show unknown until you set your own.
-- **Limits:** NVE gives each key a request limit and blocks a client that goes over it, but doesn't publish the number. Hourly values are means, so the level can be up to an hour old.
+- **Stations:** about 560 gauges of the Norwegian Water Resources and Energy Directorate (NVE) that report a level. A station has Water Level in metres, and Discharge, Water Temperature and Air Temperature where it measures them. Lakes and dams mostly count from sea level, the others from the gauge's own zero. Each station's device sits under a Norway device. Gauges that report a discharge and no level are not read, and groundwater and snow are left out.
+- **Updates:** every 30 minutes, through the service. You need no API key: the service has its own. A key you entered in an earlier version is no longer used or kept.
+- **Thresholds:** NVE's yellow, orange and red flood levels are the defaults for Watch, Alert and Serious at most gauges you add: the mean flood, and the floods of one year in 5 and one in 50. NVE works most of them out by computer, so check them against your river.
+- **Limits:** the values are hourly means, so the level can be up to an hour old.
 
 ## Wales
 

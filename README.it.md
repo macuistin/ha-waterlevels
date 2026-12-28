@@ -39,7 +39,7 @@ Ogni stazione idrometrica diventa un **dispositivo** in Home Assistant, con tutt
 
 ## Funzionalità
 
-- Aggiungi idrometri di più di 30 paesi, dall'Irlanda e dal Regno Unito al Giappone, al Brasile e alla Nuova Zelanda. I nuovi paesi compaiono sulla mappa senza aggiornamenti. La Norvegia richiede una tua chiave API gratuita
+- Aggiungi idrometri di più di 30 paesi, dall'Irlanda e dal Regno Unito al Giappone, al Brasile e alla Nuova Zelanda. I nuovi paesi compaiono sulla mappa senza aggiornamenti
 - Trova le stazioni sulla mappa, vicino a casa o a qualsiasi luogo, oppure inserisci direttamente il numero di una stazione irlandese
 - Rileva automaticamente quali sensori sono disponibili per ogni stazione
 - I sensori vengono interrogati ogni 15 minuti dove la fonte lo consente, leggendo un unico file o una sola richiesta condivisa per tutte le tue stazioni quando la fonte lo offre, per ridurre le richieste
@@ -88,7 +88,7 @@ Usa questo metodo se l'integrazione non compare nella ricerca di HACS.
 
 1. Vai su **Impostazioni → Dispositivi e servizi → Aggiungi integrazione** e cerca **Water Levels**.
 2. Trascina il segnaposto o cambia il raggio. Vengono cercati tutti i paesi raggiunti dal cerchio.
-3. Seleziona le stazioni che vuoi. Quelle della Norvegia richiedono una tua chiave API gratuita, che viene chiesta durante la configurazione.
+3. Seleziona le stazioni che vuoi.
 4. L'integrazione rileva i sensori di ogni stazione e crea un dispositivo per essa.
 
 Per aggiungere altre stazioni in seguito, usa **Aggiungi stazione** nella voce Water Levels. Le soglie si impostano nella pagina di ciascun dispositivo. [Configurazione](docs/configuration.md) elenca ogni campo e opzione.

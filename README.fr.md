@@ -39,7 +39,7 @@ Chaque station hydrométrique devient un **appareil** dans Home Assistant, avec 
 
 ## Fonctionnalités
 
-- Ajoutez des stations hydrométriques de plus de 30 pays, de l'Irlande et du Royaume-Uni au Japon, au Brésil et à la Nouvelle-Zélande. Les nouveaux pays apparaissent sur la carte sans mise à jour. La Norvège nécessite votre propre clé d'API gratuite
+- Ajoutez des stations hydrométriques de plus de 30 pays, de l'Irlande et du Royaume-Uni au Japon, au Brésil et à la Nouvelle-Zélande. Les nouveaux pays apparaissent sur la carte sans mise à jour
 - Trouvez des stations sur la carte, près de chez vous ou de n'importe quel lieu, ou saisissez directement un numéro de station irlandaise
 - Détecte automatiquement les capteurs disponibles pour chaque station
 - Les capteurs sont interrogés toutes les 15 minutes lorsque la source le permet, en lisant un seul fichier ou une seule requête partagés pour toutes vos stations lorsque la source le propose, afin de limiter les requêtes
@@ -88,7 +88,7 @@ Utilisez cette méthode si l'intégration n'apparaît pas dans la recherche HACS
 
 1. Allez dans **Paramètres → Appareils et services → Ajouter une intégration** et cherchez **Water Levels**.
 2. Déplacez le repère ou changez le rayon. Tous les pays atteints par le cercle sont explorés.
-3. Cochez les stations souhaitées. Celles de Norvège demandent votre propre clé d'API gratuite, à saisir pendant la configuration.
+3. Cochez les stations souhaitées.
 4. L'intégration détecte les capteurs de chaque station et crée un appareil pour elle.
 
 Pour ajouter d'autres stations plus tard, utilisez **Ajouter une station** sur l'entrée Water Levels. Les seuils se règlent sur la page de chaque appareil. [Configuration](docs/configuration.md) détaille chaque champ et option.

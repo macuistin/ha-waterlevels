@@ -39,7 +39,7 @@ Varje mätstation blir en **enhet** i Home Assistant, med alla sina sensorer, ö
 
 ## Funktioner
 
-- Lägg till mätstationer från mer än 30 länder, från Irland och Storbritannien till Japan, Brasilien och Nya Zeeland. Nya länder dyker upp på kartan utan uppdatering. Norge kräver din egen kostnadsfria API-nyckel
+- Lägg till mätstationer från mer än 30 länder, från Irland och Storbritannien till Japan, Brasilien och Nya Zeeland. Nya länder dyker upp på kartan utan uppdatering
 - Hitta stationer på kartan, nära ditt hem eller var som helst, eller ange ett irländskt stationsnummer direkt
 - Identifierar automatiskt vilka sensorer som finns för varje station
 - Sensorerna uppdateras var 15:e minut där källan tillåter det, och en delad fil eller förfrågan läses för alla dina stationer där källan erbjuder det, för att hålla nere antalet anrop
@@ -88,7 +88,7 @@ Använd detta om integrationen inte visas i HACS-sökningen.
 
 1. Gå till **Inställningar → Enheter och tjänster → Lägg till integration** och sök efter **Water Levels**.
 2. Dra nålen eller ändra radien. Alla länder som cirkeln når genomsöks.
-3. Kryssa i de stationer du vill ha. Stationerna i Norge kräver din egen kostnadsfria API-nyckel, som installationen frågar efter.
+3. Kryssa i de stationer du vill ha.
 4. Integrationen identifierar varje stations sensorer och skapar en enhet för den.
 
 För att lägga till fler stationer senare, använd **Lägg till station** på posten Water Levels. Trösklarna ställer du in på varje enhets sida. [Konfiguration](docs/configuration.md) har varje inställningsfält och alternativ.

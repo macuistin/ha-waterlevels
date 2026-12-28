@@ -39,7 +39,7 @@ Každá vodoměrná stanice se v Home Assistantu stane **zařízením** a všech
 
 ## Funkce
 
-- Přidávejte říční stanice z více než 30 zemí, od Irska a Spojeného království po Japonsko, Brazílii a Nový Zéland. Nové země se na mapě objeví bez aktualizace. Norsko vyžaduje váš vlastní bezplatný klíč API
+- Přidávejte říční stanice z více než 30 zemí, od Irska a Spojeného království po Japonsko, Brazílii a Nový Zéland. Nové země se na mapě objeví bez aktualizace
 - Najděte stanice na mapě, poblíž svého domova nebo kdekoli jinde, nebo zadejte přímo číslo irské stanice
 - Automaticky zjistí, které senzory jsou pro každou stanici dostupné
 - Senzory se dotazují každých 15 minut, kde to zdroj umožňuje; pokud zdroj nabízí jeden sdílený soubor nebo požadavek pro všechny vaše stanice, čte se ten, aby počet požadavků zůstal nízký
@@ -88,7 +88,7 @@ Použijte, pokud se integrace ve vyhledávání HACS nezobrazuje.
 
 1. Přejděte do **Nastavení → Zařízení a služby → Přidat integraci** a vyhledejte **Water Levels**.
 2. Přetáhněte špendlík nebo změňte poloměr. Prohledají se všechny země, kterých se kruh dotýká.
-3. Zaškrtněte stanice, které chcete. Stanice v Norsku vyžadují váš vlastní bezplatný klíč API, o který si nastavení řekne.
+3. Zaškrtněte stanice, které chcete.
 4. Integrace zjistí senzory každé stanice a vytvoří pro ni zařízení.
 
 Chcete-li později přidat další stanice, použijte **Přidat stanici** u položky Water Levels. Prahy se nastavují na stránce každého zařízení. [Konfigurace](docs/configuration.md) uvádí každé pole a volbu.

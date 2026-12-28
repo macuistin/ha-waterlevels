@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-A custom Home Assistant integration that shows real-time river gauge data published by the public services of more than 30 countries, from Ireland and the United Kingdom to Japan and New Zealand. Most of it is read through the [Water Levels service](docs/service.md), so you need no account and, except for Norway, no API key. [Supported stations](docs/countries.md) lists who publishes each country's data.
+A custom Home Assistant integration that shows real-time river gauge data published by the public services of more than 30 countries, from Ireland and the United Kingdom to Japan and New Zealand. Most of it is read through the [Water Levels service](docs/service.md), so you need no account and no API key. [Supported stations](docs/countries.md) lists who publishes each country's data.
 
 > **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada or Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia or IDEAM; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to them.
 
@@ -40,7 +40,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 
 ## Features
 
-- Add river gauges in more than 30 countries, from Ireland and the United Kingdom to Japan, Brazil and New Zealand. Norway needs your own free API key
+- Add river gauges in more than 30 countries, from Ireland and the United Kingdom to Japan, Brazil and New Zealand
 - Find stations on the map, near your home or anywhere else. The circle decides which countries are searched, so there is no country to choose
 - A country added to the [Water Levels service](docs/service.md) is on the map without an update of the integration
 - Auto-detects which sensors are available for each station
@@ -92,7 +92,7 @@ Use this if the integration doesn't appear in the HACS search.
 
 1. Go to **Settings → Devices & Services → Add Integration** and search for **Water Levels**.
 2. Drag the pin or change the radius. Every country the circle reaches is searched.
-3. Tick the stations you want. Norway's need your own free API key, which setup asks for.
+3. Tick the stations you want.
 4. The integration detects each station's sensors and creates a device for it.
 
 To add more stations later, use **Add station** on the Water Levels entry. The thresholds are set on each device's page. [Configuration](docs/configuration.md) has every setup field and option.
@@ -127,7 +127,7 @@ Levels are relative to each station's own datum, and suggested thresholds are st
 
 ## Troubleshooting
 
-Values frozen, a missing sensor or a rejected API key: see [Troubleshooting](docs/troubleshooting.md#troubleshooting).
+Values frozen, a missing sensor: see [Troubleshooting](docs/troubleshooting.md#troubleshooting).
 
 ## Removing the integration
 

@@ -4,7 +4,7 @@ Most stations are read through the Water Levels service, a server run by the aut
 
 ## Why there is a service
 
-- **No API key.** Wales asks each reader for a key of their own. The service has one, so you don't need it.
+- **No API key.** Wales and Norway ask each reader for a key of their own. The service has them, so you need none.
 - **One map for every country.** You point at a river, and stations of every country sit under one entry.
 - **New countries by themselves.** The service tells Home Assistant which countries it reads, who publishes each and how to credit them. One it gains is on the map within a day, with no update.
 - **Fewer requests to the publishers.** A gauge that many homes watch is read once for all of them.
@@ -34,8 +34,6 @@ These need no key and sit in the same entry. The service never hears of them, an
 | Poland, Flanders and Wallonia | The publishers' terms let you read their data yourself, but don't clearly let a service pass it on |
 | Sweden | SMHI publishes a flow and no level, and the service is built around levels |
 | A station you had before the service, which the service doesn't list | It keeps working as it did |
-
-**Norway** is read directly too and needs your own free API key, so it keeps an entry of its own that holds the key.
 
 ## When the service is down
 
