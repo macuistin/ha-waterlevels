@@ -371,7 +371,14 @@
     },
     "station_not_in_service": {
       "title": "Nid yw {station} yng ngwasanaeth Water Levels",
-      "description": "Nid oes gan wasanaeth Water Levels orsaf {station}, felly nid yw ei synwyryddion ar gael. Efallai fod y cyhoeddwr wedi cau'r mesurydd neu wedi rhoi rhif newydd iddo. Os nad oes ei hangen arnoch mwyach, tynnwch hi o Water Levels yn Gosodiadau, Dyfeisiau a gwasanaethau, neu ychwanegwch orsaf arall gerllaw. Mae Water Levels yn chwilio amdani eto bob tro y bydd Home Assistant yn cychwyn."
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Nid yw {station} yng ngwasanaeth Water Levels",
+            "description": "Nid oes gan wasanaeth Water Levels orsaf {station}, felly nid yw ei synwyryddion ar gael. Efallai fod y cyhoeddwr wedi cau'r mesurydd neu wedi rhoi rhif newydd iddo. Dewiswch Cyflwyno i'w thynnu o Home Assistant, gyda'i endidau a'i hanes, neu caewch hwn ac ychwanegwch orsaf arall gerllaw yn gyntaf. Mae Water Levels yn chwilio amdani eto bob tro y bydd Home Assistant yn cychwyn."
+          }
+        }
+      }
     }
   },
   "exceptions": {

@@ -371,7 +371,14 @@
     },
     "station_not_in_service": {
       "title": "{station} non è nel servizio Water Levels",
-      "description": "Il servizio Water Levels non ha la stazione {station}, quindi i suoi sensori non sono disponibili. L'ente potrebbe aver chiuso la stazione o averle dato un nuovo numero. Se non ti serve più, rimuovila da Water Levels in Impostazioni, Dispositivi e servizi, oppure aggiungi un'altra stazione vicina. Water Levels la cerca di nuovo a ogni avvio di Home Assistant."
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} non è nel servizio Water Levels",
+            "description": "Il servizio Water Levels non ha la stazione {station}, quindi i suoi sensori non sono disponibili. L'ente potrebbe aver chiuso la stazione o averle dato un nuovo numero. Seleziona Invia per rimuoverla da Home Assistant, con le sue entità e la sua cronologia, oppure chiudi e aggiungi prima un'altra stazione vicina. Water Levels la cerca di nuovo a ogni avvio di Home Assistant."
+          }
+        }
+      }
     }
   },
   "exceptions": {

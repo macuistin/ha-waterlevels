@@ -371,7 +371,14 @@
     },
     "station_not_in_service": {
       "title": "{station} ist nicht im Water-Levels-Dienst",
-      "description": "Der Water-Levels-Dienst hat keine Station {station}, daher sind ihre Sensoren nicht verfügbar. Der Betreiber hat den Pegel vielleicht geschlossen oder ihm eine neue Nummer gegeben. Wenn du sie nicht mehr brauchst, entferne sie in den Einstellungen unter Geräte & Dienste aus Water Levels oder füge eine andere Station in der Nähe hinzu. Water Levels sucht bei jedem Start von Home Assistant erneut nach ihr."
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} ist nicht im Water-Levels-Dienst",
+            "description": "Der Water-Levels-Dienst hat keine Station {station}, daher sind ihre Sensoren nicht verfügbar. Der Betreiber hat den Pegel vielleicht geschlossen oder ihm eine neue Nummer gegeben. Wähle Absenden, um sie mit ihren Entitäten und ihrem Verlauf aus Home Assistant zu entfernen, oder schließe dies und füge zuerst eine andere Station in der Nähe hinzu. Water Levels sucht bei jedem Start von Home Assistant erneut nach ihr."
+          }
+        }
+      }
     }
   },
   "exceptions": {

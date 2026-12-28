@@ -371,7 +371,14 @@
     },
     "station_not_in_service": {
       "title": "Níl {station} i seirbhís Water Levels",
-      "description": "Níl stáisiún {station} ag seirbhís Water Levels, mar sin níl a bhraiteoirí ar fáil. B’fhéidir gur dhún an foilsitheoir an tomhsaire nó gur thug sé uimhir nua dó. Mura bhfuil sé uait a thuilleadh, bain é de Water Levels in Socruithe, Feistí agus seirbhísí, nó cuir leis stáisiún eile atá in aice láimhe. Lorgaíonn Water Levels arís é gach uair a thosaíonn Home Assistant."
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Níl {station} i seirbhís Water Levels",
+            "description": "Níl stáisiún {station} ag seirbhís Water Levels, mar sin níl a bhraiteoirí ar fáil. B’fhéidir gur dhún an foilsitheoir an tomhsaire nó gur thug sé uimhir nua dó. Roghnaigh Cuir isteach chun é a bhaint de Home Assistant, lena aonáin agus a stair, nó dún é seo agus cuir stáisiún eile in aice láimhe leis ar dtús. Lorgaíonn Water Levels arís é gach uair a thosaíonn Home Assistant."
+          }
+        }
+      }
     }
   },
   "exceptions": {

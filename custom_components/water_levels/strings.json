@@ -371,7 +371,14 @@
     },
     "station_not_in_service": {
       "title": "{station} is not in the Water Levels service",
-      "description": "The Water Levels service has no station {station}, so its sensors are unavailable. The publisher may have closed the gauge or given it a new number. If you no longer need it, remove it from Water Levels in Settings, Devices & services, or add another station close to it. Water Levels looks for it again each time Home Assistant starts."
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} is not in the Water Levels service",
+            "description": "The Water Levels service has no station {station}, so its sensors are unavailable. The publisher may have closed the gauge or given it a new number. Select Submit to remove it from Home Assistant, with its entities and history, or close this and add another station close to it first. Water Levels looks for it again each time Home Assistant starts."
+          }
+        }
+      }
     }
   },
   "exceptions": {
