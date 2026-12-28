@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.0.0b2
+
+The second beta of version 2. Each station is one row on the integration's page, adding a station takes one of three quick ways, and the full gauge of the dashboard cards lists all your stations.
 
 **Added**
 - **One row for each station.** The integration's page listed each station twice, as a station and as the device under it. Now a station is one row, its device. The stations of every earlier version, version 1 included, move by themselves and keep their devices, entities, ids, thresholds and history.
@@ -20,6 +22,10 @@ What each release changed, newest first.
 - The repair for a station the Water Levels service doesn't have can now remove the station itself. It asks first.
 - **No more country devices.** The integration's page listed a device for each country before any station, with nothing in it. They are gone, and each station's device names its publisher. Nothing changes for your stations, entities or history.
 - Irish stations are devices like every other station. Some were listed as services, with their number as model.
+
+**Upgrading**
+- Your stations move to the new layout by themselves at the first start, from version 1 and from 2.0.0b1. Nothing changes for your entities, thresholds, automations or history.
+- Going back to 2.0.0b1 afterwards would show no stations. Restore a backup taken before the update if you need to go back.
 
 ## v2.0.0b1
 
