@@ -1,0 +1,79 @@
+/**
+ * Enough of a page for a card to draw itself in: each part keeps the markup put in it and
+ * what listens to it. Import it before the card, which needs these when it is loaded.
+ */
+
+const parts = new Map();
+
+function newPart() {
+  const attributes = {};
+  const listeners = {};
+  return {
+    innerHTML: '',
+    hidden: false,
+    attributes,
+    setAttribute: (name, value) => { attributes[name] = value; },
+    addEventListener: (type, listener) => { listeners[type] = listener; },
+    send: (type, event = {}) => listeners[type]?.(event),
+    showModal() {},
+    focus() {},
+    close() { listeners.close?.(); },
+  };
+}
+
+/** The part of the card that a selector finds. */
+export function partNamed(selector) {
+  if (!parts.has(selector)) parts.set(selector, newPart());
+  return parts.get(selector);
+}
+
+export const clearPage = () => parts.clear();
+
+/** Resolves once what was asked for has been answered and drawn. */
+export const wait = () => new Promise((resolve) => { setTimeout(resolve, 5); });
+
+globalThis.ResizeObserver = class {
+  observe() {}
+  disconnect() {}
+};
+globalThis.document = { documentElement: { lang: 'en' } };
+globalThis.cancelAnimationFrame = () => {};
+globalThis.HTMLElement = class {
+  isConnected = true;
+  style = { setProperty() {} };
+  attachShadow() {
+    this.shadowRoot = {
+      childElementCount: 0,
+      innerHTML: '',
+      querySelector(selector) { return this.innerHTML ? partNamed(selector) : null; },
+      querySelectorAll: () => [],
+    };
+  }
+  toggleAttribute() {}
+  getRootNode() { return {}; }
+  remove() { this.isConnected = false; }
+};
+
+/** A browser's history, whose moves are answered a moment later, as in a browser. */
+export function fakeHistory() {
+  const states = [null];
+  let at = 0;
+  let listeners = [];
+  globalThis.window = {
+    addEventListener: (_, listener, { once } = {}) => listeners.push({ listener, once }),
+    removeEventListener: (_, listener) => { listeners = listeners.filter((l) => l.listener !== listener); },
+  };
+  globalThis.history = {
+    get state() { return states[at]; },
+    pushState(state) { states.splice(at += 1, states.length, state); },
+    go(steps) {
+      setTimeout(() => {
+        at += steps;
+        const told = listeners;
+        listeners = listeners.filter((l) => !l.once);
+        told.forEach((l) => l.listener());
+      });
+    },
+  };
+  return { back: () => globalThis.history.go(-1), get steps() { return at; }, get listeners() { return listeners.length; } };
+}

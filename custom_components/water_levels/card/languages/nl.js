@@ -15,6 +15,7 @@ export default {
   now: 'Nu',
   close: 'Sluiten',
   about: 'Over deze metingen',
+  all_stations: 'Alle stations',
   play: 'De afgelopen 24 uur afspelen',
   stop: 'Stoppen',
   replay: 'De afgelopen 24 uur terugkijken',

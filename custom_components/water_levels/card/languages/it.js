@@ -15,6 +15,7 @@ export default {
   now: 'Adesso',
   close: 'Chiudi',
   about: 'Informazioni su queste letture',
+  all_stations: 'Tutte le stazioni',
   play: 'Riproduci le ultime 24 ore',
   stop: 'Ferma',
   replay: 'Rivedi le ultime 24 ore',

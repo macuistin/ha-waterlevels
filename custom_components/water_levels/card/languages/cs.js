@@ -15,6 +15,7 @@ export default {
   now: 'Nyní',
   close: 'Zavřít',
   about: 'O těchto údajích',
+  all_stations: 'Všechny stanice',
   play: 'Přehrát posledních 24 hodin',
   stop: 'Zastavit',
   replay: 'Projít posledních 24 hodin',

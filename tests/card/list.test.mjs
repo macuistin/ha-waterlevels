@@ -3,33 +3,13 @@ import test from 'node:test';
 
 import { recentSeries } from '../../custom_components/water_levels/card/data/history.js';
 import { DEVICE, fakeHass } from './fake-home-assistant.mjs';
-
-/** Enough of a page for a card to draw itself in: each part keeps the markup put in it. */
-const parts = new Map();
-const partNamed = (name) => {
-  if (!parts.has(name)) parts.set(name, { innerHTML: '', addEventListener() {} });
-  return parts.get(name);
-};
-globalThis.ResizeObserver = class {
-  observe() {}
-  disconnect() {}
-};
-globalThis.document = { documentElement: { lang: 'en' } };
-globalThis.HTMLElement = class {
-  isConnected = true;
-  attachShadow() {
-    this.shadowRoot = { childElementCount: 0, querySelector: partNamed };
-  }
-  toggleAttribute() {}
-};
+import { clearPage, partNamed, wait } from './fake-page.mjs';
 
 const { ListCard } = await import('../../custom_components/water_levels/card/list-card.js');
 const { sparkline } = await import('../../custom_components/water_levels/card/scene/sparkline.js');
 
-const wait = () => new Promise((resolve) => { setTimeout(resolve); });
-
 async function linesOf(config, hass) {
-  parts.clear();
+  clearPage();
   const requests = [];
   hass.callWS = async (message) => {
     requests.push(message.entity_ids);
