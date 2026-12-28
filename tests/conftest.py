@@ -14,6 +14,7 @@ from custom_components.water_levels import providers  # noqa: F401  (registers t
 from custom_components.water_levels.country import COUNTRY_PROVIDERS
 
 from .fake_country import fake_country  # noqa: F401  (registers the fake country)
+from .fake_service import service  # noqa: F401  (the pretend service)
 
 # The countries the integration registers
 REGISTERED_COUNTRIES = dict(COUNTRY_PROVIDERS)
