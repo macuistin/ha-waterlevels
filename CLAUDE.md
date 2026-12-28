@@ -28,7 +28,7 @@ and don't claim a rule the code doesn't meet.
 | Path | Role |
 | --- | --- |
 | `api.py` | What every client shares: `Reading`, `parse_time`, and the errors `WaterlevelError` and `StationNotFound` |
-| `country.py` | `CountryProvider` (the shared client of one country and its station coordinators), `CountryRuntime` (one provider for each country of an entry), `COUNTRY_PROVIDERS`, `station_coordinators(entry)`, `station_source(entry, subentry)` and the country device. Every country's stations are `station` subentries of the one shared entry (`is_shared_entry`), each with its `source` |
+| `country.py` | `CountryProvider` (the shared client of one country and its station coordinators), `CountryRuntime` (one provider for each country of an entry), `COUNTRY_PROVIDERS`, `station_coordinators(entry)`, `station_source(entry, subentry)` and `async_remove_country_devices`, which takes away the device each country had before version 2. Every country's stations are `station` subentries of the one shared entry (`is_shared_entry`), each with its `source` |
 | `service_api.py` | `ServiceClient`: every request to the Water Levels service. It gets and renews this Home Assistant's pass (kept with `Store`), and reads stations, series, levels, days and batches of 20 |
 | `service_readings.py` | `SharedReadings`: one round of requests for every series due, whatever the country, with ETags, and slower when a home has so many that it would pass the day's allowance |
 | `service_sensors.py` | The service's name of each measurement by our sensor key, and what is worked out from a day of levels. A measurement the service gains goes in here, with its country's `sensors_version` raised |
@@ -193,9 +193,8 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   (`ga.json`, `cy.json`, `de.json`, `es.json`, `fr.json`, `it.json`, `nl.json`, `pl.json`, `cs.json`, `sv.json`) has the same keys and placeholders [`tests/test_metadata.py`]. A new string
   goes into every translation in the same PR; mark a machine-drafted one for review by a
   fluent speaker.
-- One device per station. Each country also has one device, removed with its last station, and its
-  stations' devices sit under it (`async_link_station_devices`, as `via_device` in a device info is
-  deprecated) and belong to their subentry. Diagnostics hold
+- One device per station, which belongs to its subentry and names its publisher as manufacturer. No country has a
+  device: the ones earlier versions made are removed at setup. Diagnostics hold
   only public station data; anything else added to them must be redacted.
 - Three repair issues exist. `migration.py` raises "migration failed" for a station it could not
   move into the shared entry [`tests/test_migration.py`]. `issues.py` raises "station not reporting" when a station's

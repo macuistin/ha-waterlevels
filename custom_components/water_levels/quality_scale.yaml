@@ -53,7 +53,7 @@ rules:
   test-coverage: done          # 97% with branches; CI fails below 95% (fail_under in pyproject.toml)
 
   # ── Gold ────────────────────────────────────────────────────────────────────
-  devices: done                # one device per station, under its country's device
+  devices: done                # one device per station
   diagnostics: done            # diagnostics.py; public station data, with any API key of an older version redacted
   discovery:
     status: exempt
@@ -83,7 +83,7 @@ rules:
   repair-issues: done  # issues.py: a station silent for 30 days, and one the service doesn't have; migration.py: a station that could not be moved into the shared entry
   stale-devices:
     status: exempt
-    comment: A station's device is removed with its config entry, or with its subentry; a country's device goes with its last station
+    comment: A station's device is removed with its config entry, or with its subentry
 
   # ── Platinum ────────────────────────────────────────────────────────────────
   async-dependency:

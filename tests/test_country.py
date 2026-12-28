@@ -71,33 +71,45 @@ async def test_stations_share_one_provider(hass: HomeAssistant) -> None:
     assert runtime.providers["fake"].fetches == 2
 
 
-async def test_setup_logs_no_deprecated_device_info(
-    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
-) -> None:
-    await _setup(hass, "A1", "B2")
-
-    assert "via_device" not in caplog.text
-
-
-async def test_each_station_is_a_device_under_the_country(hass: HomeAssistant) -> None:
+async def test_each_station_is_a_device_of_its_own(hass: HomeAssistant) -> None:
     entry = await _setup(hass, "A1", "B2")
 
-    country = _device(hass, entry, {(DOMAIN, country_device_key("fake"))})
-    assert country is not None
-    assert country.name == "Fakeland"
-    assert country.manufacturer == "Fakeland Water Agency"
-    assert country.entry_type is dr.DeviceEntryType.SERVICE
-
+    assert _device(hass, entry, {(DOMAIN, country_device_key("fake"))}) is None
     station = _device(hass, entry, {(DOMAIN, "fake_A1")})
     assert station is not None
     assert station.name == "Upper Weir"
-    assert station.via_device_id == country.id
+    assert station.manufacturer == "Fakeland Water Agency"
+    assert station.via_device_id is None
     # The device belongs to its station's subentry, so removing that removes the device
     upper = next(sid for sid, c in entry.runtime_data.coordinators.items() if c.station == "A1")
     if hasattr(station, "config_subentry_id"):  # a device has one subentry from 2026.10
         assert station.config_subentry_id == upper
     else:
         assert station.config_entries_subentries[entry.entry_id] == {upper}
+
+
+async def test_the_country_device_of_an_earlier_version_is_removed(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1")
+    registry = dr.async_get(hass)
+    country = registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, country_device_key("fake"))},
+        entry_type=dr.DeviceEntryType.SERVICE,
+        name="Fakeland",
+    )
+    station = _device(hass, entry, {(DOMAIN, "fake_A1")})
+    registry.async_update_device(
+        station.id, via_device_id=country.id, entry_type=dr.DeviceEntryType.SERVICE
+    )
+
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert _device(hass, entry, {(DOMAIN, country_device_key("fake"))}) is None
+    station = _device(hass, entry, {(DOMAIN, "fake_A1")})
+    assert station.via_device_id is None
+    assert station.entry_type is None
+    assert hass.states.get("sensor.upper_weir_water_level").state == "1.25"
 
 
 async def test_entity_unique_ids_use_the_source_prefix(hass: HomeAssistant) -> None:
@@ -200,19 +212,18 @@ async def test_removing_a_station_removes_its_device_and_entities(hass: HomeAssi
 
     assert hass.states.get("sensor.lower_bridge_water_level") is None
     assert _device(hass, entry, {(DOMAIN, "fake_B2")}) is None
-    # The other station and the country stay
+    # The other station stays
     assert hass.states.get("sensor.upper_weir_water_level").state == "1.25"
-    assert _device(hass, entry, {(DOMAIN, "country_fake")}) is not None
 
 
-async def test_removing_a_countrys_last_station_removes_the_country(hass: HomeAssistant) -> None:
+async def test_removing_the_last_station_leaves_no_device(hass: HomeAssistant) -> None:
     entry = await _setup(hass, "A1")
     (station,) = entry.subentries
     hass.config_entries.async_remove_subentry(entry, station)
     await hass.async_block_till_done()
 
     assert entry.state is ConfigEntryState.LOADED
-    assert _device(hass, entry, {(DOMAIN, "country_fake")}) is None
+    assert not dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
 
 
 async def test_the_options_apply_to_every_station(hass: HomeAssistant) -> None:

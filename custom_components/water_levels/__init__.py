@@ -26,10 +26,8 @@ from .country import (
     CountryConfigEntry,
     CountryProvider,
     CountryRuntime,
-    async_link_station_devices,
     async_refresh_sensors,
-    async_register_country_device,
-    async_remove_unused_countries,
+    async_remove_country_devices,
     holds_stations,
     is_country_entry,
     make_provider,
@@ -189,13 +187,8 @@ async def _async_setup_stations(hass: HomeAssistant, entry: CountryConfigEntry) 
     if runtime.coordinators and all(errors):
         raise next(err for err in errors if err is not None)
     entry.runtime_data = runtime
-    countries = {
-        source: async_register_country_device(hass, entry, provider)
-        for source, provider in runtime.providers.items()
-    }
+    async_remove_country_devices(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    async_link_station_devices(hass, entry, countries)
-    async_remove_unused_countries(hass, entry, countries)
     _async_listen_for_changes(entry, set_up_with)
     for coordinator in runtime.coordinators.values():
         _async_watch_station(hass, entry, coordinator)

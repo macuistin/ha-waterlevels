@@ -12,7 +12,7 @@ After installation and restart:
 4. Tick one or more stations. The list is closest first and each station shows its country
 5. The integration detects the sensors and creates a device for each station
 
-The stations of every country sit under one entry, **Water Levels**, and each station's device sits under its country's device. To add another station later, use **Add station** on that entry, or repeat from step 1. The entry has one set of options, for all its stations.
+The stations of every country sit under one entry, **Water Levels**, and each station is a device of its own, which names its publisher. To add another station later, use **Add station** on that entry, or repeat from step 1. The entry has one set of options, for all its stations.
 
 Most stations are read through the Water Levels service. [The Water Levels service](service.md) says what it sees, how many stations you can add, and which stations are read directly from their publisher.
 

@@ -2,6 +2,12 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Changed**
+- **No more country devices.** The integration's page listed a device for each country before any station, with nothing in it. They are gone, and each station's device names its publisher. Nothing changes for your stations, entities or history.
+- Irish stations are devices like every other station. Some were listed as services, with their number as model.
+
 ## v2.0.0b1
 
 The first beta of version 2. One setup now finds rivers in more than 30 countries, with no API key and no country to choose, and new dashboard cards draw them. Most stations are now read through the Water Levels service, a server run by this integration's author: read **Upgrading** before you install it.
