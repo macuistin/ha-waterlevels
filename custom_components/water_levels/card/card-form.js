@@ -1,23 +1,29 @@
-/** The river card's settings, as Home Assistant's own form shows them. */
+/** The cards' settings, as Home Assistant's own form shows them. */
 
 import { word } from './words.js';
 
 const INTEGRATION = 'water_levels';
 
-const SCHEMA = [
-  {
-    name: 'device',
-    required: true,
-    // A country is a device too, but it has no sensor, so only stations are offered
-    selector: { device: { entity: [{ integration: INTEGRATION, domain: 'sensor' }] } },
-  },
+/** A country is a device too, but it has no sensor, so only stations are offered. */
+const STATIONS = { entity: [{ integration: INTEGRATION, domain: 'sensor' }] };
+
+const RIVER = [
+  { name: 'device', required: true, selector: { device: STATIONS } },
   { name: 'name', selector: { text: {} } },
 ];
 
-const LABELS = { device: 'station', name: 'own_name' };
+const LIST = [
+  { name: 'title', selector: { text: {} } },
+  { name: 'devices', selector: { device: { ...STATIONS, multiple: true } } },
+];
+
+const LABELS = { device: 'station', name: 'own_name', title: 'title', devices: 'stations' };
 
 /** The form asks for its labels without `hass`, so they are in the page's language. */
-export function cardForm() {
+function form(schema) {
   const page = { locale: { language: document.documentElement.lang || 'en' } };
-  return { schema: SCHEMA, computeLabel: ({ name }) => word(page, LABELS[name]) };
+  return { schema, computeLabel: ({ name }) => word(page, LABELS[name]) };
 }
+
+export const riverForm = () => form(RIVER);
+export const listForm = () => form(LIST);

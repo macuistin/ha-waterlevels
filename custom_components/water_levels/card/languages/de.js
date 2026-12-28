@@ -32,4 +32,7 @@ export default {
   unofficial:
     'Inoffiziell: Weder diese Karte noch die Integration stammt vom Herausgeber oder wird von ihm unterstützt. Deine Pegelstufen sind keine Hochwasserwarnungen.',
   no_history: 'Für diesen Zeitraum ist noch nichts aufgezeichnet.',
+  title: 'Titel (optional)',
+  stations: 'Stationen (alle, wenn keine gewählt ist)',
+  no_stations: 'In Water Levels gibt es noch keine Station.',
 };

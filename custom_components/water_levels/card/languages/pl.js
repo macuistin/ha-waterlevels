@@ -32,4 +32,7 @@ export default {
   unofficial:
     'Nieoficjalne: ani ta karta, ani integracja nie są tworzone ani zatwierdzone przez wydawcę danych. Twoje poziomy nie są ostrzeżeniami powodziowymi.',
   no_history: 'Dla tego okresu nic jeszcze nie zapisano.',
+  title: 'Tytuł (opcjonalnie)',
+  stations: 'Stacje (wszystkie, jeśli żadnej nie wybrano)',
+  no_stations: 'W Water Levels nie ma jeszcze żadnej stacji.',
 };

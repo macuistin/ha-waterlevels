@@ -32,4 +32,7 @@ export default {
   unofficial:
     'Neoficiální: tuto kartu ani integraci nevytvořil ani neschválil vydavatel údajů. Vaše hladiny nejsou povodňové výstrahy.',
   no_history: 'Za toto období zatím není nic zaznamenáno.',
+  title: 'Název (nepovinný)',
+  stations: 'Stanice (všechny, pokud žádnou nevyberete)',
+  no_stations: 'Ve Water Levels zatím není žádná stanice.',
 };

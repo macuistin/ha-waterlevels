@@ -32,4 +32,7 @@ export default {
   unofficial:
     'Non officiel : ni cette carte ni l’intégration ne sont réalisées ou approuvées par l’organisme source. Vos niveaux ne sont pas des alertes de crue.',
   no_history: 'Rien n’est encore enregistré pour cette période.',
+  title: 'Titre (facultatif)',
+  stations: 'Stations (toutes si aucune n’est choisie)',
+  no_stations: 'Il n’y a pas encore de station dans Water Levels.',
 };

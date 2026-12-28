@@ -1,7 +1,7 @@
 /** The river card: one station as a picture, at whatever size the dashboard gives it. */
 
 import { CardElement } from './card-element.js';
-import { cardForm } from './card-form.js';
+import { riverForm } from './card-form.js';
 import { readHistory, recentSeries } from './data/history.js';
 import { numberText } from './data/number-text.js';
 import { deviceOfEntity, readStation, stationDevices, stationStates } from './data/station.js';
@@ -60,7 +60,7 @@ export class RiverCard extends CardElement {
   #gauge;
 
   static getConfigForm() {
-    return cardForm();
+    return riverForm();
   }
 
   static getStubConfig(hass) {
