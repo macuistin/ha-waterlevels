@@ -2,6 +2,14 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Fixes**
+- A dashboard left open, as in the companion app, now shows the new cards after an update. It kept the old ones until you closed the app or reloaded the page. It now loads its page again by itself once Home Assistant has restarted.
+
+**Upgrading**
+- The cards of 2.0.0b3 and earlier can't do this yet, so close the companion app fully and open it again once after this update.
+
 ## v2.0.0b3
 
 The third beta of version 2. Home Assistant asks for all your stations in one request, you can replace every station in one go, and the dashboard cards fit phones better.
