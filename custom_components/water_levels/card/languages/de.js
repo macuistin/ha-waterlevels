@@ -15,6 +15,7 @@ export default {
   now: 'Jetzt',
   close: 'Schließen',
   about: 'Über diese Messwerte',
+  all_stations: 'Alle Stationen',
   play: 'Die letzten 24 Stunden abspielen',
   stop: 'Anhalten',
   replay: 'Die letzten 24 Stunden erneut ansehen',

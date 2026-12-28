@@ -1,10 +1,12 @@
 /** The full gauge's looks: Home Assistant's own colours around the picture of the river. */
 
 import { WAVE_LENGTH } from './scene/gauge-scene.js';
+import { LINE_STYLES } from './station-lines.js';
 import { BASE_STYLES } from './styles.js';
 
 export const GAUGE_STYLES = `
   ${BASE_STYLES}
+  [hidden] { display: none !important; }
   :host { display: contents; --river: #0b6e86; }
   :host([dark]) { --river: #5fc3dc; }
   dialog {
@@ -22,6 +24,16 @@ export const GAUGE_STYLES = `
   .round { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; }
   .round:hover { background: var(--divider-color); }
   .round .icon { width: 22px; height: 22px; }
+  .stations { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 22px; font-size: 15px; font-weight: 600; }
+  .stations:hover, .stations[aria-pressed=true] { background: var(--divider-color); }
+  .stations[aria-pressed=true] span { display: none; }
+  .stations .icon { width: 22px; height: 22px; }
+  .lines { display: grid; align-content: start; gap: 10px; padding: 12px; }
+  ${LINE_STYLES}
+  .lines .line { min-height: 76px; padding: 8px 14px 8px 20px; border-radius: 12px; background: var(--card-background-color); }
+  .lines .line::before { inset-block: 14px; inset-inline-start: 8px; }
+  .lines .line:hover { background: color-mix(in srgb, var(--river) 8%, var(--card-background-color)); }
+  .lines [aria-current] { box-shadow: inset 0 0 0 2px var(--river); }
   .about { padding: 4px 20px 16px; background: var(--card-background-color); font-size: 15px; }
   .about p { margin: 0 0 6px; }
   a { color: var(--river); display: inline-block; padding: 8px 0; }
@@ -68,7 +80,13 @@ export const GAUGE_STYLES = `
   .levels { display: flex; flex-wrap: wrap; gap: 8px; }
   .levels button { display: flex; align-items: center; gap: 8px; }
   .levels i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  @container (max-width: 500px) {
+    .stations span { display: none; }
+    .stations { padding: 0 11px; }
+  }
   @container (min-width: 700px) {
+    .lines { grid-template-columns: 1fr 1fr; min-height: calc(min(94dvh, 800px) - 56px); }
+    .lines .line { grid-template-columns: minmax(0, 1fr) 140px auto; }
     .body { display: grid; grid-template-columns: 46fr 54fr; }
     .river {
       position: sticky; top: 56px; align-self: start; display: flex; flex-direction: column;

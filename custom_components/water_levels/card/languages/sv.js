@@ -15,6 +15,7 @@ export default {
   now: 'Nu',
   close: 'Stäng',
   about: 'Om de här mätvärdena',
+  all_stations: 'Alla stationer',
   play: 'Spela upp de senaste 24 timmarna',
   stop: 'Stoppa',
   replay: 'Gå igenom de senaste 24 timmarna',

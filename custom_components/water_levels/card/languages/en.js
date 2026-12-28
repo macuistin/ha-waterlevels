@@ -15,6 +15,7 @@ export default {
   now: 'Now',
   close: 'Close',
   about: 'About these readings',
+  all_stations: 'All stations',
   play: 'Play the last 24 hours',
   stop: 'Stop',
   replay: 'Replay the last 24 hours',

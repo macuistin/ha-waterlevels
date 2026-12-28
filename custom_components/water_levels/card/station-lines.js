@@ -2,7 +2,7 @@
 
 import { readHistory, recentSeries } from './data/history.js';
 import { readStation } from './data/station.js';
-import { fill, markup } from './markup.js';
+import { fill, markup, trusted } from './markup.js';
 import { STAGE_COLOURS } from './scene/stages.js';
 import { sparkline } from './scene/sparkline.js';
 import { movement, readingTime, spokenStation, stageChip, valueText } from './station-words.js';
@@ -51,10 +51,10 @@ function nowWords(hass, station) {
   return markup`<span class="movement">${movement(hass, station)}</span>${stageChip(hass, station.stage)}`;
 }
 
-function line(hass, station, { points, index }) {
+function line(hass, station, { points, index, isCurrent }) {
   const { water, leastSpan } = station;
   const series = recentSeries(points, water.value ?? 0, { hours: HOURS, count: READINGS });
-  return markup`<button class="line${water.stale ? ' old' : ''}" type="button" data-device="${station.id}"
+  return markup`<button class="line${water.stale ? ' old' : ''}" type="button" data-device="${station.id}"${isCurrent && trusted(' aria-current="true"')}
       style="--stage:${colourOf(station)}" aria-label="${spokenStation(hass, station)}">
     <span class="who"><span class="name">${station.name}</span><span class="now">${nowWords(hass, station)}</span></span>
     ${sparkline(series, { id: `spark-${index}`, leastSpan })}
@@ -65,6 +65,7 @@ function line(hass, station, { points, index }) {
 export class StationLines {
   #element;
   #hass;
+  #current;
   #stations = [];
   #points = {};
 
@@ -76,8 +77,10 @@ export class StationLines {
     return this.#stations.length;
   }
 
-  show(hass, devices) {
+  /** `current` is the station to mark as the one being looked at, if any. */
+  show(hass, devices, current) {
     this.#hass = hass;
+    this.#current = current;
     this.#stations = devices.map((device) => readStation(hass, device)).filter(Boolean);
     this.#draw();
     this.#loadHistory();
@@ -85,7 +88,11 @@ export class StationLines {
 
   #draw() {
     const lines = this.#stations.map((station, index) =>
-      line(this.#hass, station, { index, points: this.#points[station.water.entityId] }),
+      line(this.#hass, station, {
+        index,
+        points: this.#points[station.water.entityId],
+        isCurrent: station.id === this.#current,
+      }),
     );
     const empty = markup`<span class="message">${word(this.#hass, 'no_stations')}</span>`;
     fill(this.#element, lines.length ? lines : empty);

@@ -9,6 +9,7 @@ function icon(paths) {
 
 export const ICONS = {
   close: icon(markup`<path d="M6 6l12 12M18 6L6 18"/>`),
+  list: icon(markup`<path d="M9 6h11M9 12h11M9 18h11M4.500 6v.1M4.500 12v.1M4.500 18v.1"/>`),
   about: icon(markup`<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/>`),
   play: icon(markup`<path d="M8 5l11 7-11 7Z" fill="currentColor"/>`),
   stop: icon(markup`<path d="M8 5v14M16 5v14" stroke-width="3"/>`),
