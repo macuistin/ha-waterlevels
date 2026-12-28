@@ -11,6 +11,11 @@ What each release changed, newest first.
 - **One request for all your stations.** Home Assistant asks the Water Levels service for every station together, at addresses of its own, instead of 20 measurements at a time.
 - You can have up to 20 stations while you change them, so a new one can go in before an old one goes out. The service keeps 10 up to date, and reads the others at most twice a day.
 
+**Fixes**
+- The top bar of the full gauge no longer sits under the phone's status bar in the companion app, so its close, **All stations** and ⓘ buttons are in the clear.
+- On a narrow phone, or with large text, the level and its words in the full gauge no longer cover the names of your levels.
+- The picture on a river card fills the whole card. It sometimes left a flat strip at the bottom.
+
 **Upgrading**
 - Stations you already have are all kept and read as before, up to 40.
 

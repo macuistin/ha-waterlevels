@@ -26,7 +26,7 @@ const STYLES = `
   ${BASE_STYLES}
   :host { height: 100%; }
   ha-card {
-    height: 200px; overflow: hidden; border: 0; position: relative;
+    height: 200px; transition: none; overflow: hidden; border: 0; position: relative;
     background: #0f5c76; color: #fff;
   }
   :host([fills]) ha-card { height: 100%; }
@@ -117,6 +117,8 @@ export class RiverCard extends CardElement {
     this.shadowRoot.innerHTML = markup`<style>${trusted(STYLES)}</style>
       <ha-card><button class="river" type="button"></button></ha-card>`;
     this.#button.addEventListener('click', () => this.#open());
+    // It can change while the card itself does not, as when a dashboard says it fills its place
+    this.watchSizeOf(this.shadowRoot.querySelector('ha-card'));
   }
 
   #open() {
