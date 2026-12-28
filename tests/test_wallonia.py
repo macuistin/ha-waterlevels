@@ -34,7 +34,7 @@ from custom_components.water_levels.spw_coordinator import alarm_thresholds
 
 from .flows import search
 
-pytestmark = pytest.mark.usefixtures("real_countries")
+pytestmark = pytest.mark.usefixtures("every_country")
 
 NOW = datetime(2026, 10, 19, 18, 30, tzinfo=UTC)
 LIST_URL = f"{SPW_URL}?request=getTimeseriesList"

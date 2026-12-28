@@ -23,7 +23,6 @@ from custom_components.water_levels.country import (
     station_coordinators,
 )
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
-from custom_components.water_levels.providers import provider_for
 
 from .fake_country import (
     LEVELS,
@@ -222,7 +221,6 @@ async def test_the_options_apply_to_every_station(hass: HomeAssistant) -> None:
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert all(c.update_interval == timedelta(minutes=45) for _, c in station_coordinators(entry))
-    assert provider_for("fake") is FakeCoordinator
 
 
 async def test_each_station_has_its_own_repair_issue(

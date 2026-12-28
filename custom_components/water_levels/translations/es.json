@@ -347,7 +347,11 @@
     },
     "migration_failed": {
       "title": "No se pudo mover {station} a la entrada compartida",
-      "description": "Water Levels ahora guarda todas las estaciones bajo una sola entrada. La estación {station} no se pudo mover automáticamente, así que sigue funcionando como entrada propia. Para moverla, quítala en Ajustes, Dispositivos y servicios y vuelve a añadirla. Los registros de Home Assistant indican por qué no se pudo mover."
+      "description": "Water Levels ahora guarda todas las estaciones bajo una sola entrada. La estación {station} no se pudo mover automáticamente, así que ya no se lee. Para recuperarla, quítala en Ajustes, Dispositivos y servicios y vuelve a añadirla. Los registros de Home Assistant indican por qué no se pudo mover."
+    },
+    "station_not_in_service": {
+      "title": "{station} no está en el servicio de Water Levels",
+      "description": "El servicio de Water Levels no tiene la estación {station}, así que sus sensores no están disponibles. Puede que el organismo haya cerrado la estación o le haya dado otro número. Si ya no la necesitas, quítala de Water Levels en Ajustes, Dispositivos y servicios, o añade otra estación cercana. Water Levels la busca de nuevo cada vez que se inicia Home Assistant."
     }
   },
   "exceptions": {
@@ -356,6 +360,12 @@
     },
     "unknown_country": {
       "message": "Water Levels no tiene fuente para el país {country}. Reinstala o actualiza la integración."
+    },
+    "station_not_moved": {
+      "message": "La entrada no se pudo mover a la entrada compartida de Water Levels. Quítala y vuelve a añadir su estación."
+    },
+    "not_looked_up": {
+      "message": "No se pudo preguntar al servicio de Water Levels por ninguna de tus estaciones. Home Assistant lo intentará de nuevo."
     }
   },
   "config_subentries": {

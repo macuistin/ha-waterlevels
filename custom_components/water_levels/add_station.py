@@ -12,12 +12,11 @@ from homeassistant.core import HomeAssistant
 
 from .api import StationNotFound, WaterlevelError
 from .const import (
-    CONF_READ_BY,
     CONF_SENSORS_VERSION,
+    CONF_SERVICE_STATION,
     CONF_SOURCE,
     CONF_STATION_NAME,
     DOMAIN,
-    READ_BY_SERVICE,
     SHARED_ENTRY_UNIQUE_ID,
     SUBENTRY_STATION,
 )
@@ -55,7 +54,7 @@ def _read_by_service(entry: ConfigEntry[Any] | None) -> int:
     if entry is None:
         return 0
     stations = station_subentries(entry)
-    return sum(sub.data.get(CONF_READ_BY) == READ_BY_SERVICE for sub in stations)
+    return sum(CONF_SERVICE_STATION in sub.data for sub in stations)
 
 
 async def _async_check_room(hass: HomeAssistant, providers: list[CountryProvider]) -> None:

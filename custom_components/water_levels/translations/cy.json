@@ -347,7 +347,11 @@
     },
     "migration_failed": {
       "title": "Methu symud {station} i'r cofnod a rennir",
-      "description": "Mae Water Levels bellach yn cadw pob gorsaf o dan un cofnod. Methwyd symud gorsaf {station} yn awtomatig, felly mae'n dal i weithio fel cofnod ar wahân. I'w symud, tynnwch hi yn Gosodiadau, Dyfeisiau a gwasanaethau a'i hychwanegu eto. Mae logiau Home Assistant yn dweud pam na ellid ei symud."
+      "description": "Mae Water Levels bellach yn cadw pob gorsaf o dan un cofnod. Methwyd symud gorsaf {station} yn awtomatig, felly nid yw'n cael ei darllen mwyach. I'w chael yn ôl, tynnwch hi yn Gosodiadau, Dyfeisiau a gwasanaethau a'i hychwanegu eto. Mae logiau Home Assistant yn dweud pam na ellid ei symud."
+    },
+    "station_not_in_service": {
+      "title": "Nid yw {station} yng ngwasanaeth Water Levels",
+      "description": "Nid oes gan wasanaeth Water Levels orsaf {station}, felly nid yw ei synwyryddion ar gael. Efallai fod y cyhoeddwr wedi cau'r mesurydd neu wedi rhoi rhif newydd iddo. Os nad oes ei hangen arnoch mwyach, tynnwch hi o Water Levels yn Gosodiadau, Dyfeisiau a gwasanaethau, neu ychwanegwch orsaf arall gerllaw. Mae Water Levels yn chwilio amdani eto bob tro y bydd Home Assistant yn cychwyn."
     }
   },
   "exceptions": {
@@ -356,6 +360,12 @@
     },
     "unknown_country": {
       "message": "Nid oes gan Water Levels ffynhonnell ar gyfer y wlad {country}. Ailosodwch neu diweddarwch yr integreiddiad."
+    },
+    "station_not_moved": {
+      "message": "Methwyd symud y cofnod i gofnod a rennir Water Levels. Tynnwch ef ac ychwanegwch ei orsaf eto."
+    },
+    "not_looked_up": {
+      "message": "Methwyd holi gwasanaeth Water Levels am unrhyw un o'ch gorsafoedd. Bydd Home Assistant yn ceisio eto."
     }
   },
   "config_subentries": {

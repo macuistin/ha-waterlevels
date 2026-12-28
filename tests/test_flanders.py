@@ -41,7 +41,7 @@ from custom_components.water_levels.waterinfo_coordinator import alarm_threshold
 
 from .flows import search
 
-pytestmark = pytest.mark.usefixtures("real_countries")
+pytestmark = pytest.mark.usefixtures("every_country")
 
 NOW = datetime(2026, 10, 19, 18, 30, tzinfo=UTC)
 LIST_URL = f"{WATERINFO_URL}?request=getTimeseriesList"

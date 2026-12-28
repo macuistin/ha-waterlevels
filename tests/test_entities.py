@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
+from http import HTTPStatus
 
-import aiohttp
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, EntityCategory
 from homeassistant.core import HomeAssistant, State
@@ -14,94 +15,55 @@ from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     mock_restore_cache_with_extra_data,
 )
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.water_levels.const import DOMAIN, GEOJSON_URL, LATEST_GEOJSON_URL
+from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
 
 from .common import coordinator as station_coordinator
+from .fake_service import FakeService
+from .service_stations import graiguenamanagh, set_up, shared_entry
 
 STATION = "14029"
-DATA_URL = "https://waterlevel.ie/data/{period}/14029_{sensor}.csv"
-SUMMARY_URL = "https://waterlevel.ie/0000014029/0001/summary/download/data.csv"
-SUMMARY_CSV = "Datetime,Value,Min,Mean,Max\n2026-10-18,,1.1,1.2,1.3\n"
-GEOJSON = {
-    "features": [{"properties": {"ref": "14029"}, "geometry": {"coordinates": [-6.95, 52.54]}}]
+MEASUREMENTS = {
+    "0001": "level",
+    "0002": "waterTemperature",
+    "0003": "gaugeBattery",
+    "0014": "signalStrength",
 }
-SENSORS = ["0001", "0002", "0003", "0014", "0001_daily_mean"]
-HYDRO_URL = "https://waterlevel.ie/hydro-data/data/internet/stations/0/14029/{param}/{period}.json"
-
-
-def _mock_no_history(aioclient_mock: AiohttpClientMocker) -> None:
-    for param in ("S", "Q"):
-        for period in ("week", "year"):
-            aioclient_mock.get(HYDRO_URL.format(param=param, period=period), status=404)
-
-
-def _csv(value: str, time: str = "2026-10-19T18:00:00Z") -> str:
-    return f"datetime,value\n{time},{value}\n"
 
 
 def _mock_readings(
-    aioclient_mock: AiohttpClientMocker,
-    level: str = "1.42",
-    *,
-    level_fails: bool = False,
-    time: str = "2026-10-19T18:00:00Z",
+    service: FakeService, level: float = 1.42, time: str = "2026-10-19T18:00:00+00:00"
 ) -> None:
-    aioclient_mock.clear_requests()
-    _mock_no_history(aioclient_mock)
-    readings = {"0001": level, "0002": "11.5", "0003": "12.9", "0014": "-71"}
-    for sensor, value in readings.items():
-        for period in ("day", "week"):
-            url = DATA_URL.format(period=period, sensor=sensor)
-            if sensor == "0001" and level_fails:
-                aioclient_mock.get(url, exc=aiohttp.ClientError("boom"))
-            else:
-                aioclient_mock.get(url, text=_csv(value, time))
-    aioclient_mock.get(SUMMARY_URL, text=SUMMARY_CSV)
-    aioclient_mock.get(GEOJSON_URL, json=GEOJSON)
-    # Nothing in the shared feed, so every reading comes from the CSVs
-    aioclient_mock.get(LATEST_GEOJSON_URL, json={"features": []})
+    """The service has a reading of everything the station measures."""
+    service.statuses.clear()
+    readings = {
+        "level": level,
+        "waterTemperature": 11.5,
+        "gaugeBattery": 12.9,
+        "signalStrength": -71,
+    }
+    for measurement, value in readings.items():
+        service.series("opw", STATION, measurement, value, until=datetime.fromisoformat(time))
 
 
-def _mock_outage(aioclient_mock: AiohttpClientMocker) -> None:
-    aioclient_mock.clear_requests()
-    _mock_no_history(aioclient_mock)
-    for sensor in ("0001", "0002", "0003", "0014"):
-        for period in ("day", "week"):
-            aioclient_mock.get(
-                DATA_URL.format(period=period, sensor=sensor), exc=aiohttp.ClientError("down")
-            )
-    aioclient_mock.get(SUMMARY_URL, exc=aiohttp.ClientError("down"))
-    aioclient_mock.get(GEOJSON_URL, exc=aiohttp.ClientError("down"))
-    aioclient_mock.get(LATEST_GEOJSON_URL, exc=aiohttp.ClientError("down"))
+def _mock_outage(service: FakeService) -> None:
+    service.statuses.update(dict.fromkeys(service.documents, HTTPStatus.SERVICE_UNAVAILABLE))
 
 
 async def _setup(hass: HomeAssistant) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id=f"{DOMAIN}_{STATION}",
-        title="Graiguenamanagh",
-        data={
-            "station": STATION,
-            "station_name": "Graiguenamanagh",
-            "available_sensors": SENSORS,
-            "latitude": 52.54,
-            "longitude": -6.95,
-            "suggested_thresholds": {"watch": 1.5, "alert": 2.5, "serious": 3.5},
-        },
+    data = graiguenamanagh(
+        available_sensors=[*MEASUREMENTS, "0001_daily_mean"], measurements=MEASUREMENTS
     )
-    entry.add_to_hass(hass)
-    await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    entry = shared_entry(hass, data)
+    await set_up(hass, entry)
     return entry
 
 
 async def test_entities_and_names(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, entity_registry: er.EntityRegistry
+    hass: HomeAssistant, service: FakeService, entity_registry: er.EntityRegistry
 ) -> None:
-    _mock_readings(aioclient_mock)
+    _mock_readings(service)
     await _setup(hass)
 
     # Names come from strings.json and match the names used before translations,
@@ -148,13 +110,11 @@ async def test_entities_and_names(
     assert watch.unique_id == f"{DOMAIN}_14029_watch_threshold"
 
 
-async def test_threshold_change_needs_no_request(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    _mock_readings(aioclient_mock, level="2.60")
+async def test_threshold_change_needs_no_request(hass: HomeAssistant, service: FakeService) -> None:
+    _mock_readings(service, level=2.60)
     await _setup(hass)
     assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "alert"
-    calls = aioclient_mock.call_count
+    batches = len(service.batches)
 
     await hass.services.async_call(
         "number",
@@ -165,16 +125,16 @@ async def test_threshold_change_needs_no_request(
     assert hass.states.get("number.graiguenamanagh_serious_level").state == "2.5"
     assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "serious"
     assert hass.states.get("binary_sensor.graiguenamanagh_flood_alert").state == "on"
-    assert aioclient_mock.call_count == calls
+    assert len(service.batches) == batches
 
 
 async def test_low_water_has_no_level_until_one_is_set(
     hass: HomeAssistant,
-    aioclient_mock: AiohttpClientMocker,
+    service: FakeService,
     entity_registry: er.EntityRegistry,
 ) -> None:
     """Ireland publishes no low level, so Low Water is unknown and the flood stage unchanged."""
-    _mock_readings(aioclient_mock, level="1.42")
+    _mock_readings(service, level=1.42)
     await _setup(hass)
     assert hass.states.get("number.graiguenamanagh_low_water_level").state == STATE_UNKNOWN
     assert hass.states.get("binary_sensor.graiguenamanagh_low_water").state == STATE_UNKNOWN
@@ -188,11 +148,11 @@ async def test_low_water_has_no_level_until_one_is_set(
 
 
 async def test_low_water_follows_the_level_number(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant, service: FakeService
 ) -> None:
-    _mock_readings(aioclient_mock, level="1.42")
+    _mock_readings(service, level=1.42)
     await _setup(hass)
-    calls = aioclient_mock.call_count
+    batches = len(service.batches)
     for low, expected in ((1.0, "off"), (1.42, "on"), (2.0, "on")):
         await hass.services.async_call(
             "number",
@@ -204,11 +164,11 @@ async def test_low_water_follows_the_level_number(
     # Low water is not a flood stage: the stage and Flood Alert don't move
     assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "normal"
     assert hass.states.get("binary_sensor.graiguenamanagh_flood_alert").state == "off"
-    assert aioclient_mock.call_count == calls
+    assert len(service.batches) == batches
 
 
 async def test_low_water_level_restored_after_restart(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant, service: FakeService
 ) -> None:
     mock_restore_cache_with_extra_data(
         hass,
@@ -225,19 +185,17 @@ async def test_low_water_level_restored_after_restart(
             )
         ],
     )
-    _mock_readings(aioclient_mock, level="1.42")
+    _mock_readings(service, level=1.42)
     await _setup(hass)
     assert hass.states.get("number.graiguenamanagh_low_water_level").state == "1.5"
     assert hass.states.get("binary_sensor.graiguenamanagh_low_water").state == "on"
 
 
-async def test_short_outage_keeps_last_readings(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    _mock_readings(aioclient_mock)
+async def test_short_outage_keeps_last_readings(hass: HomeAssistant, service: FakeService) -> None:
+    _mock_readings(service)
     entry = await _setup(hass)
 
-    _mock_outage(aioclient_mock)
+    _mock_outage(service)
     await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
 
@@ -250,13 +208,13 @@ async def test_short_outage_keeps_last_readings(
 
 
 async def test_long_outage_keeps_last_values_and_flags_them_stale(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now
+    hass: HomeAssistant, service: FakeService, frozen_now: FrozenDateTimeFactory
 ) -> None:
-    _mock_readings(aioclient_mock)
+    _mock_readings(service)
     entry = await _setup(hass)
     assert hass.states.get("sensor.graiguenamanagh_water_level").attributes["stale"] is False
 
-    _mock_outage(aioclient_mock)
+    _mock_outage(service)
     frozen_now.tick(timedelta(hours=4))
     await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
@@ -282,7 +240,8 @@ async def test_long_outage_keeps_last_values_and_flags_them_stale(
         "2026-10-19T18:00:00+00:00"
     )
 
-    _mock_readings(aioclient_mock, time="2026-10-19T22:15:00Z")
+    _mock_readings(service, time="2026-10-19T22:15:00+00:00")
+    frozen_now.tick(timedelta(minutes=15))
     await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
     level = hass.states.get("sensor.graiguenamanagh_water_level")
@@ -293,9 +252,10 @@ async def test_long_outage_keeps_last_values_and_flags_them_stale(
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_missing_level_makes_flood_stage_unknown(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant, service: FakeService
 ) -> None:
-    _mock_readings(aioclient_mock, level_fails=True)
+    _mock_readings(service)
+    del service.documents[f"/v2/sources/opw/stations/{STATION}/series?sensor=level"]
     await _setup(hass)
 
     assert hass.states.get("sensor.graiguenamanagh_temperature").state == "11.5"
@@ -305,16 +265,14 @@ async def test_missing_level_makes_flood_stage_unknown(
 
 
 async def test_setup_retries_when_station_unreachable(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant, service: FakeService
 ) -> None:
-    _mock_outage(aioclient_mock)
+    _mock_outage(service)
     entry = await _setup(hass)
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
 
-async def test_thresholds_restored_after_restart(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
+async def test_thresholds_restored_after_restart(hass: HomeAssistant, service: FakeService) -> None:
     mock_restore_cache_with_extra_data(
         hass,
         [
@@ -330,14 +288,14 @@ async def test_thresholds_restored_after_restart(
             )
         ],
     )
-    _mock_readings(aioclient_mock, level="1.2")
+    _mock_readings(service, level=1.2)
     await _setup(hass)
     assert hass.states.get("number.graiguenamanagh_watch_level").state == "1.0"
     assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "watch"
 
 
-async def test_diagnostics(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
-    _mock_readings(aioclient_mock)
+async def test_diagnostics(hass: HomeAssistant, service: FakeService) -> None:
+    _mock_readings(service)
     entry = await _setup(hass)
 
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
@@ -350,29 +308,24 @@ async def test_diagnostics(hass: HomeAssistant, aioclient_mock: AiohttpClientMoc
     assert diag["flood_stage"] == "normal"
 
 
-async def test_unload(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
-    _mock_readings(aioclient_mock)
+async def test_unload(hass: HomeAssistant, service: FakeService) -> None:
+    _mock_readings(service)
     entry = await _setup(hass)
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
-async def test_station_without_water_level(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
+async def test_station_without_water_level(hass: HomeAssistant, service: FakeService) -> None:
     """A temperature-only station gets no flood entities, and no coordinates when unknown."""
-    aioclient_mock.get(DATA_URL.format(period="day", sensor="0002"), text=_csv("9.5"))
-    aioclient_mock.get(GEOJSON_URL, json={"features": []})
-    aioclient_mock.get(LATEST_GEOJSON_URL, json={"features": []})
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id=f"{DOMAIN}_{STATION}",
-        data={"station": STATION, "station_name": "Graiguenamanagh", "available_sensors": ["0002"]},
+    service.series("opw", STATION, "waterTemperature", 9.5)
+    data = graiguenamanagh(
+        available_sensors=["0002"],
+        measurements={"0002": "waterTemperature"},
+        latitude=None,
+        longitude=None,
     )
-    entry.add_to_hass(hass)
-    await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await set_up(hass, shared_entry(hass, data))
 
     temperature = hass.states.get("sensor.graiguenamanagh_temperature")
     assert temperature.state == "9.5"
@@ -386,25 +339,19 @@ async def test_station_without_water_level(
 
 
 async def test_backup_and_salinity_sensors(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, entity_registry: er.EntityRegistry
+    hass: HomeAssistant, service: FakeService, entity_registry: er.EntityRegistry
 ) -> None:
-    _mock_readings(aioclient_mock)
-    for sensor, value in (("0012", "9.4"), ("0013", "13.1"), ("0015", "28.1")):
-        for period in ("day", "week"):
-            aioclient_mock.get(DATA_URL.format(period=period, sensor=sensor), text=_csv(value))
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id=f"{DOMAIN}_{STATION}",
-        title="Graiguenamanagh",
-        data={
-            "station": STATION,
-            "station_name": "Graiguenamanagh",
-            "available_sensors": [*SENSORS[:1], "0012", "0013", "0015"],
-        },
-    )
-    entry.add_to_hass(hass)
-    await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    measured = {
+        "0001": "level",
+        "0012": "backupTemperature",
+        "0013": "backupBattery",
+        "0015": "salinity",
+    }
+    for measurement, value in zip(measured.values(), (1.42, 9.4, 13.1, 28.1), strict=True):
+        service.series("opw", STATION, measurement, value)
+    data = graiguenamanagh(available_sensors=[*measured], measurements=measured)
+    entry = shared_entry(hass, data)
+    await set_up(hass, entry)
 
     # Salinity is on by default; the back-up gauge's readings are not
     assert hass.states.get("sensor.graiguenamanagh_salinity").state == "28.1"

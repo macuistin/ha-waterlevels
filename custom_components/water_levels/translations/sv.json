@@ -347,7 +347,11 @@
     },
     "migration_failed": {
       "title": "{station} kunde inte flyttas till den gemensamma posten",
-      "description": "Water Levels håller nu alla stationer under en post. Stationen {station} kunde inte flyttas automatiskt, så den fungerar fortfarande som en egen post. För att flytta den, ta bort den under Inställningar, Enheter och tjänster och lägg till den igen. Home Assistants loggar visar varför den inte kunde flyttas."
+      "description": "Water Levels håller nu alla stationer under en post. Stationen {station} kunde inte flyttas automatiskt, så den läses inte längre. För att få tillbaka den, ta bort den under Inställningar, Enheter och tjänster och lägg till den igen. Home Assistants loggar visar varför den inte kunde flyttas."
+    },
+    "station_not_in_service": {
+      "title": "{station} finns inte i Water Levels tjänst",
+      "description": "Water Levels tjänst har ingen station {station}, så dess sensorer är inte tillgängliga. Utgivaren kan ha stängt mätstationen eller gett den ett nytt nummer. Om du inte längre behöver den, ta bort den från Water Levels under Inställningar, Enheter och tjänster, eller lägg till en annan station i närheten. Water Levels letar efter den igen varje gång Home Assistant startar."
     }
   },
   "exceptions": {
@@ -356,6 +360,12 @@
     },
     "unknown_country": {
       "message": "Water Levels har ingen källa för landet {country}. Installera om eller uppdatera integrationen."
+    },
+    "station_not_moved": {
+      "message": "Posten kunde inte flyttas till Water Levels gemensamma post. Ta bort den och lägg till dess station igen."
+    },
+    "not_looked_up": {
+      "message": "Water Levels tjänst kunde inte tillfrågas om någon av dina stationer. Home Assistant försöker igen."
     }
   },
   "config_subentries": {

@@ -16,7 +16,6 @@ from .api import Reading, WaterlevelError
 from .const import (
     CONF_FLOW_PERCENTILES,
     CONF_MEASUREMENTS,
-    CONF_RLOI_ID,
     CONF_SERVICE_STATION,
     CONF_SUGGESTED_THRESHOLDS,
     DOMAIN,
@@ -56,8 +55,10 @@ class ServiceStation(StationCoordinator):
     """Reads a station from the service.
 
     It is put in front of a country's own coordinator (see `through_service`), which still says how
-    the station appears, its limits and its default thresholds. Only the reading is replaced.
+    the station appears, its limits and its default thresholds.
     """
+
+    provider: ServiceCountryProvider
 
     def __init__(
         self,
@@ -66,13 +67,8 @@ class ServiceStation(StationCoordinator):
         subentry: ConfigSubentry,
         provider: ServiceCountryProvider,
     ) -> None:
-        # First, as the shared part works out the default thresholds, which ask for the source
-        self.provider = provider
-        self.source = provider.source
-        # Not the country's own: that one makes the publisher's client, which nothing here uses
-        StationCoordinator.__init__(self, hass, entry, subentry)
-        self.rloi_id: str | None = self.entry_data.get(CONF_RLOI_ID) or None
-        self._service_station: str = self.entry_data.get(CONF_SERVICE_STATION, self.station)
+        super().__init__(hass, entry, subentry, provider)
+        self._service_station: str = self.entry_data[CONF_SERVICE_STATION]
         self._measurements: dict[str, str] = self._read_measurements()
         self._week: list[Reading] = []
         self._week_read = dt_util.utc_from_timestamp(0)
@@ -108,7 +104,7 @@ class ServiceStation(StationCoordinator):
         return entity is not None and entity.disabled
 
     def default_thresholds(self) -> tuple[dict[str, float | None], str]:
-        """As the country's own reader gives them, then the service's levels, then the history."""
+        """The country's own, then the service's levels, then the station's history."""
         defaults, origin = super().default_thresholds()
         if origin != "fallback":
             return defaults, origin
@@ -156,7 +152,7 @@ class ServiceStation(StationCoordinator):
             # Try again next time the station is set up
             _LOGGER.debug("Could not fetch history for station %s: %s", self.station, err)
             return
-        self.suggested = suggest_thresholds(days, 0.0) or {}
+        self.suggested = suggest_thresholds(days) or {}
         self._async_store(**{CONF_SUGGESTED_THRESHOLDS: self.suggested})
         self._apply_default_thresholds()
         self.async_update_listeners()

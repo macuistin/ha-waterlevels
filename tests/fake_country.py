@@ -25,10 +25,10 @@ from custom_components.water_levels.const import (
     SUBENTRY_STATION,
     WATER_LEVEL,
 )
+from custom_components.water_levels.coordinator import StationCoordinator
 from custom_components.water_levels.country import (
     COUNTRY_PROVIDERS,
     CountryProvider,
-    CountryStationCoordinator,
     Found,
 )
 
@@ -53,8 +53,9 @@ def station_data(found: Found) -> dict[str, Any]:
     }
 
 
-class FakeCoordinator(CountryStationCoordinator):
+class FakeCoordinator(StationCoordinator):
     source = "fake"
+    manufacturer = "Fakeland Water Agency"
 
     async def _async_update_data(self) -> dict[str, Any]:
         self.sensor_attrs = {}

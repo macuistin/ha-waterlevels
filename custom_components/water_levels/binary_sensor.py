@@ -16,7 +16,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import SENSOR_TYPES, WATER_LEVEL
 from .coordinator import StationCoordinator
-from .country import AnyConfigEntry, station_coordinators
+from .country import CountryConfigEntry, station_coordinators
 from .entity import WaterlevelEntity
 
 # Entities only read the coordinator's data, so updates need no limit
@@ -25,7 +25,7 @@ PARALLEL_UPDATES = 0
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: AnyConfigEntry,
+    entry: CountryConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     for subentry_id, coordinator in station_coordinators(entry):

@@ -9,7 +9,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import LOW_WATER, THRESHOLD_ENTITIES, WATER_LEVEL
 from .coordinator import StationCoordinator
-from .country import AnyConfigEntry, station_coordinators
+from .country import CountryConfigEntry, station_coordinators
 from .entity import WaterlevelEntity
 
 # Setting a threshold makes no request, so there is nothing to limit
@@ -18,7 +18,7 @@ PARALLEL_UPDATES = 0
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: AnyConfigEntry,
+    entry: CountryConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     for subentry_id, coordinator in station_coordinators(entry):
@@ -27,10 +27,7 @@ async def async_setup_entry(
             continue
         async_add_entities(
             [
-                *(
-                    WaterlevelThresholdNumber(coordinator, key, cfg)
-                    for key, cfg in THRESHOLD_ENTITIES.items()
-                ),
+                *(WaterlevelThresholdNumber(coordinator, key) for key in THRESHOLD_ENTITIES),
                 LowWaterLevelNumber(coordinator),
             ],
             config_subentry_id=subentry_id,
@@ -53,7 +50,6 @@ class WaterlevelThresholdNumber(WaterlevelEntity, RestoreNumber):
         self,
         coordinator: StationCoordinator,
         threshold_key: str,
-        cfg: dict[str, float],
     ) -> None:
         super().__init__(coordinator, f"{threshold_key}_threshold")
         self._threshold_key = threshold_key
@@ -97,7 +93,7 @@ class LowWaterLevelNumber(WaterlevelThresholdNumber):
     """
 
     def __init__(self, coordinator: StationCoordinator) -> None:
-        super().__init__(coordinator, LOW_WATER, {})
+        super().__init__(coordinator, LOW_WATER)
 
     async def async_added_to_hass(self) -> None:
         """Restore the level the user set before a restart."""

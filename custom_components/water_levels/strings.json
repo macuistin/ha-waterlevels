@@ -347,7 +347,11 @@
     },
     "migration_failed": {
       "title": "{station} could not be moved into the shared entry",
-      "description": "Water Levels now keeps all stations under one entry. The station {station} could not be moved automatically, so it still works as an entry of its own. To move it, remove it in Settings, Devices & services and add it again. The Home Assistant logs say why it could not be moved."
+      "description": "Water Levels now keeps all stations under one entry. The station {station} could not be moved automatically, so it is no longer read. To get it back, remove it in Settings, Devices & services and add it again. The Home Assistant logs say why it could not be moved."
+    },
+    "station_not_in_service": {
+      "title": "{station} is not in the Water Levels service",
+      "description": "The Water Levels service has no station {station}, so its sensors are unavailable. The publisher may have closed the gauge or given it a new number. If you no longer need it, remove it from Water Levels in Settings, Devices & services, or add another station close to it. Water Levels looks for it again each time Home Assistant starts."
     }
   },
   "exceptions": {
@@ -356,6 +360,12 @@
     },
     "unknown_country": {
       "message": "Water Levels has no source for the country {country}. Reinstall or update the integration."
+    },
+    "station_not_moved": {
+      "message": "The entry could not be moved into the shared Water Levels entry. Remove it and add its station again."
+    },
+    "not_looked_up": {
+      "message": "The Water Levels service could not be asked about any of your stations. Home Assistant will try again."
     }
   },
   "config_subentries": {

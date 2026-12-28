@@ -48,10 +48,12 @@ from .const import (
     MAX_SCAN_INTERVAL,
     SHARED_ENTRY_TITLE,
     SHARED_ENTRY_UNIQUE_ID,
+    SOURCE_OPW,
     SUBENTRY_STATION,
 )
 from .coordinator import StationCoordinator
 from .country import (
+    COUNTRY_PROVIDERS,
     Found,
     holds_stations,
     is_shared_entry,
@@ -62,7 +64,6 @@ from .country import (
 from .country_flow import StationSubentryFlow, searchable_providers
 from .country_map import async_serve_country_map
 from .migration import async_migrate_entries
-from .providers import provider_for
 from .search import MapSearch, async_search_map, failure_reason, location_schema, station_options
 from .service_catalogue import async_get_catalogue
 from .service_country import ServiceCountryProvider
@@ -190,7 +191,8 @@ class WaterlevelOptionsFlow(config_entries.OptionsFlow):
         """The entry's source, which says its own update intervals and options."""
         if self._is_shared:
             return StationCoordinator
-        return provider_for(self.config_entry.data.get(CONF_SOURCE))
+        country = self.config_entry.data.get(CONF_SOURCE, SOURCE_OPW)
+        return COUNTRY_PROVIDERS[country].coordinator_class
 
     async def _async_redetect(self) -> str | None:
         """Look for sensors again on every station the service reads. Returns any error."""

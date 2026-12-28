@@ -48,6 +48,7 @@ OBSERVATION_VALIDITY = {
 class ImgwCoordinator(StationCoordinator):
     """Coordinator that fetches the Water Level and Discharge of one Polish station."""
 
+    source = SOURCE_IMGW
     manufacturer = "IMGW-PIB"
     attribution = IMGW_ATTRIBUTION
     # Levels are in metres above the gauge's zero
@@ -57,10 +58,11 @@ class ImgwCoordinator(StationCoordinator):
         self,
         hass: HomeAssistant,
         entry: ConfigEntry[Any],
-        subentry: ConfigSubentry | None = None,
+        subentry: ConfigSubentry,
+        provider: PolandProvider,
     ) -> None:
-        super().__init__(hass, entry, subentry)
-        self.api = ImgwApi(async_get_clientsession(hass))
+        super().__init__(hass, entry, subentry, provider)
+        self.api = provider.api
         # IMGW gives only the newest reading, so the trend is worked out from the ones
         # seen since Home Assistant started
         self._history: list[Reading] = []
@@ -68,10 +70,6 @@ class ImgwCoordinator(StationCoordinator):
     @property
     def device_key(self) -> str:
         return f"pl_{self.station}"
-
-    @property
-    def device_model(self) -> str:
-        return "River gauge station"
 
     @property
     def configuration_url(self) -> str | None:
@@ -82,7 +80,7 @@ class ImgwCoordinator(StationCoordinator):
         levels = (self.station_info or {}).get("levels", {})
         if (alarm := imgw_alarm_thresholds(levels)) is not None:
             return alarm, "alarm_levels"
-        return {"watch": None, "alert": None, "serious": None}, "fallback"
+        return super().default_thresholds()
 
     def _keep_extra(self, key: str, station: dict[str, Any] | None) -> float | None:
         """An extra measurement, kept through an outage like the level.

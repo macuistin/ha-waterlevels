@@ -2,44 +2,39 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
+from http import HTTPStatus
 
-import aiohttp
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 import pytest
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
-
-from custom_components.water_levels.const import LATEST_GEOJSON_URL
 
 from .common import coordinator as station_coordinator
-from .test_init import LATEST, _entry, _feature, _mock_station
+from .fake_service import FakeService
+from .service_stations import graiguenamanagh, set_up, shared_entry
+
+TEMPERATURE_ONLY = {"available_sensors": ["0002"], "measurements": {"0002": "waterTemperature"}}
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
-async def test_keeps_last_reading_and_flags_stale(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, freezer: FrozenDateTimeFactory
+async def test_keeps_last_reading_and_its_age(
+    hass: HomeAssistant, service: FakeService, freezer: FrozenDateTimeFactory
 ) -> None:
-    freezer.move_to("2026-10-19T18:30:00Z")
-    _mock_station(aioclient_mock)
-    aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
-    entry = _entry(hass, sensors=["0001", "0002"])
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    service.series("opw", "14029", "level", 1.42)
+    service.series("opw", "14029", "waterTemperature", 12.3)
+    measured = {"0001": "level", "0002": "waterTemperature"}
+    data = graiguenamanagh(available_sensors=[*measured], measurements=measured)
+    entry = shared_entry(hass, data)
+    await set_up(hass, entry)
 
-    assert (
-        hass.states.get("sensor.graiguenamanagh_last_reading").state == "2026-10-19T18:15:00+00:00"
-    )
+    last_reading = hass.states.get("sensor.graiguenamanagh_last_reading")
+    assert last_reading.state == "2026-10-19T18:15:00+00:00"
     assert hass.states.get("sensor.graiguenamanagh_data_age").state == "15"
     assert hass.states.get("binary_sensor.graiguenamanagh_data_stale").state == "off"
 
-    # waterlevel.ie goes down for two hours
-    aioclient_mock.clear_requests()
-    aioclient_mock.get(LATEST_GEOJSON_URL, exc=aiohttp.ClientError())
-    aioclient_mock.get("https://waterlevel.ie/data/week/14029_0001.csv", exc=aiohttp.ClientError())
-    aioclient_mock.get("https://waterlevel.ie/data/day/14029_0002.csv", status=503)
-    aioclient_mock.get("https://waterlevel.ie/data/week/14029_0002.csv", status=503)
+    # The service goes down for two hours
+    service.statuses.update(dict.fromkeys(service.documents, HTTPStatus.SERVICE_UNAVAILABLE))
     freezer.tick(timedelta(hours=2))
     await station_coordinator(entry).async_refresh()
     await hass.async_block_till_done()
@@ -47,7 +42,6 @@ async def test_keeps_last_reading_and_flags_stale(
     level = hass.states.get("sensor.graiguenamanagh_water_level")
     assert level.state == "1.42"
     assert level.attributes["last_reported"] == "2026-10-19T18:15:00+00:00"
-    assert level.attributes["week_min"] == 0.9
     assert hass.states.get("sensor.graiguenamanagh_temperature").state == "12.3"
     assert hass.states.get("sensor.graiguenamanagh_data_age").state == "135"
     assert hass.states.get("binary_sensor.graiguenamanagh_data_stale").state == "off"
@@ -55,17 +49,13 @@ async def test_keeps_last_reading_and_flags_stale(
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_station_with_only_old_data_sets_up_as_stale(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, frozen_now: FrozenDateTimeFactory
+    hass: HomeAssistant, service: FakeService, frozen_now: FrozenDateTimeFactory
 ) -> None:
     # A gauge that stopped reporting: its last reading is a day old
-    _mock_station(aioclient_mock)
-    aioclient_mock.get(
-        LATEST_GEOJSON_URL,
-        json={"features": [_feature("14029", "0002", "9.0", "2026-10-18T18:00:00Z")]},
-    )
-    entry = _entry(hass, sensors=["0002"])
-    await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    a_day_old = datetime.fromisoformat("2026-10-18T18:00:00+00:00")
+    service.series("opw", "14029", "waterTemperature", 9.0, until=a_day_old)
+    entry = shared_entry(hass, graiguenamanagh(**TEMPERATURE_ONLY))
+    await set_up(hass, entry)
 
     # It still sets up, so the freshness entities can say the gauge has gone quiet
     assert entry.state is ConfigEntryState.LOADED
@@ -79,12 +69,7 @@ async def test_station_with_only_old_data_sets_up_as_stale(
     # It keeps polling, and recovers when the gauge reports again
     coordinator = station_coordinator(entry)
     assert coordinator._unsub_refresh is not None
-    aioclient_mock.clear_requests()
-    _mock_station(aioclient_mock)
-    aioclient_mock.get(
-        LATEST_GEOJSON_URL,
-        json={"features": [_feature("14029", "0002", "9.5", "2026-10-19T18:30:00Z")]},
-    )
+    service.series("opw", "14029", "waterTemperature", 9.5)
     frozen_now.tick(timedelta(minutes=15))
     await coordinator.async_refresh()
     await hass.async_block_till_done()

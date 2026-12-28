@@ -250,7 +250,7 @@ async def _async_migrate_station_entries(hass: HomeAssistant) -> None:
         try:
             await _async_migrate(hass, old)
         except Exception:
-            # The station keeps working as its own entry, and the repair says how to move it
+            # The station can't be read as its own entry, and the repair says how to get it back
             _LOGGER.exception("Could not move the station %s under its country", old.title)
             ir.async_create_issue(
                 hass,

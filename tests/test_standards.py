@@ -17,7 +17,7 @@ import pytest
 import yaml
 
 from custom_components.water_levels.entity import WaterlevelEntity
-from custom_components.water_levels.providers import OWN_PROVIDERS, SERVICE_COUNTRIES
+from custom_components.water_levels.providers import WITHOUT_AN_OUTLINE
 
 from .conftest import REGISTERED_COUNTRIES
 
@@ -305,10 +305,10 @@ def test_validation_runs_on_every_pull_request(workflow: str) -> None:
     assert "pull_request" in on
 
 
-def test_every_country_read_directly_is_in_the_overview_picture() -> None:
+def test_every_country_without_an_outline_is_in_the_overview_picture() -> None:
     """The service gives no outline of these; `scripts/draw_country_map.py` makes them."""
     drawn = _load(ROOT / "custom_components/water_levels/static/backdrop.json")["read_directly"]
-    assert set(drawn) == set(OWN_PROVIDERS) - set(SERVICE_COUNTRIES)
+    assert set(drawn) == {provider.source for provider in WITHOUT_AN_OUTLINE}
     assert all(outline.startswith("M") for outline in drawn.values())
 
 

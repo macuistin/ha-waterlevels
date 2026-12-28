@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from .const import NRW_WEB_URL, SOURCE_NRW
-from .country import CountryProvider, CountryStationCoordinator
+from .coordinator import StationCoordinator
+from .country import CountryProvider
 
 NRW_ATTRIBUTION = (
     "Contains Natural Resources Wales information © Natural Resources Wales and Database Right. "
@@ -11,7 +12,7 @@ NRW_ATTRIBUTION = (
 )
 
 
-class WalesCoordinator(CountryStationCoordinator):
+class WalesCoordinator(StationCoordinator):
     """How one Welsh station appears."""
 
     source = SOURCE_NRW
@@ -35,5 +36,4 @@ class WalesProvider(CountryProvider):
     attribution = NRW_ATTRIBUTION
     licence = "Open Government Licence v3.0"
     bounds = (51.3, -5.4, 53.5, -2.6)
-    reads_itself = False
     coordinator_class = WalesCoordinator

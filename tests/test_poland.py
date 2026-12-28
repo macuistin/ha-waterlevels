@@ -6,9 +6,10 @@ from datetime import timedelta
 from typing import Any
 
 import aiohttp
-from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNKNOWN
+from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
+from homeassistant.const import CONF_LOCATION, CONF_RADIUS, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
@@ -32,8 +33,9 @@ from custom_components.water_levels.imgw_api import (
 from custom_components.water_levels.thresholds import imgw_alarm_thresholds
 
 from .common import coordinator as station_coordinator, device as station_device
+from .flows import listed, options, pick, search
 
-pytestmark = pytest.mark.usefixtures("real_countries")
+pytestmark = pytest.mark.usefixtures("every_country")
 
 REF = "151140030"
 STATION_URL = IMGW_STATION_URL.format(station=REF)
@@ -456,4 +458,69 @@ async def test_poland_updates_every_15_minutes(
     entry = _entry(hass)
     await _setup(hass, entry)
     assert station_coordinator(entry).update_interval == timedelta(minutes=15)
-    assert not station_coordinator(entry).supports_redetect
+
+
+# --- Adding ------------------------------------------------------------------------------
+
+PRZEWOZNIKI = {CONF_LOCATION: {"latitude": 51.53, "longitude": 14.82, CONF_RADIUS: 5000}}
+
+
+def _added(result: dict[str, Any]) -> ConfigSubentry:
+    """The one station a finished flow created with its entry."""
+    (subentry,) = result["result"].subentries.values()
+    return subentry
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_poland_creates_the_country_and_its_station(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    far = station_json(id_stacji="2", stacja="Far away", lat="53.0", lon="20.0")
+    aioclient_mock.get(IMGW_BASE_URL, json=[station_json(), far])
+    aioclient_mock.get(IMGW_STATION_URL.format(station=REF), json=[station_json()])
+    result = await search(hass, "imgw", PRZEWOZNIKI)
+    # The station outside the radius is not listed
+    assert listed(result) == [f"imgw:{REF}"]
+    assert "Skroda" in options(result)[0]["label"]
+
+    result = await pick(hass, result["flow_id"], f"imgw:{REF}")
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Water Levels"
+    station = _added(result)
+    assert station.unique_id == f"imgw_{REF}"
+    assert station.data["station_name"] == "Przewoźniki"
+    assert station.data["available_sensors"] == ["0001", "discharge"]
+    assert station.data["station_info"]["levels"] == {"warning": 3.0, "alarm": 3.4}
+    assert station.data["station_info"]["details"] == {
+        "river": "Skroda",
+        "voivodeship": "lubuskie",
+    }
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_poland_adds_the_extra_measurements_the_station_has(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    item = station_json(
+        przeplyw=None,
+        temperatura_wody="4.5",
+        temperatura_wody_data_pomiaru="2026-10-19 18:10:00",
+        zjawisko_lodowe="0",
+        zjawisko_lodowe_data_pomiaru="2026-10-19 08:00:00",
+    )
+    aioclient_mock.get(IMGW_BASE_URL, json=[item])
+    aioclient_mock.get(IMGW_STATION_URL.format(station=REF), json=[item])
+    result = await search(hass, "imgw", PRZEWOZNIKI)
+    result = await pick(hass, result["flow_id"], f"imgw:{REF}")
+    assert _added(result).data["available_sensors"] == ["0001", "water_temperature", "ice_cover"]
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_poland_station_that_has_stopped_reporting_is_refused(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    aioclient_mock.get(IMGW_BASE_URL, json=[station_json()])
+    aioclient_mock.get(IMGW_STATION_URL.format(station=REF), json=[station_json(stan_wody=None)])
+    result = await search(hass, "imgw", PRZEWOZNIKI)
+    result = await pick(hass, result["flow_id"], f"imgw:{REF}")
+    assert result["errors"] == {"base": "station_no_data"}
