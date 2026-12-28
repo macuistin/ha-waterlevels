@@ -33,10 +33,6 @@ class IrelandCoordinator(StationCoordinator):
         return self.station
 
     @property
-    def device_model(self) -> str:
-        return f"Gauge Station {self.station}"
-
-    @property
     def configuration_url(self) -> str | None:
         return STATION_PAGE_URL.format(station_padded=self.station.zfill(10))
 

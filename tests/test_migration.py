@@ -91,8 +91,7 @@ async def test_station_entries_move_into_the_shared_entry(  # noqa: PLR0915
 
     # Devices and entities kept their ids, and belong to the entry and their station
     entities = er.async_get(hass)
-    country_device = station_device(hass, "country_opw")
-    assert country_device is not None
+    assert station_device(hass, "country_opw") is None
     for station, subentry in (("14029", graig), ("14019", levitstown)):
         entity = entities.async_get(f"sensor.my_{station}_level")
         assert entity is not None
@@ -103,7 +102,7 @@ async def test_station_entries_move_into_the_shared_entry(  # noqa: PLR0915
         assert device is not None
         assert device.id == entity.device_id
         assert device_owner(device) == {shared.entry_id: {subentry.subentry_id}}
-        assert device.via_device_id == country_device.id
+        assert device.via_device_id is None
         # The station set up on its old entity, with a reading
         assert hass.states.get(f"sensor.my_{station}_level").state not in ("unknown", "unavailable")
     assert not ir.async_get(hass).issues

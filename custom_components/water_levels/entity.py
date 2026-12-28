@@ -22,7 +22,6 @@ class WaterlevelEntity(CoordinatorEntity[StationCoordinator]):
         # Unique ids are f"{DOMAIN}_{station}_{suffix}" and must never change once released
         self._attr_unique_id = f"{DOMAIN}_{station}_{unique_suffix}"
         self._attr_attribution = coordinator.attribution
-        # A country's stations sit under its device: async_link_station_devices sets that
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, station)},
             name=coordinator.station_name,

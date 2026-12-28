@@ -1,7 +1,7 @@
 """What a country is here: a `CountryProvider`, registered in `COUNTRY_PROVIDERS`.
 
 One config entry holds the stations of every country. Each station is a subentry that names its
-country's source, with a device of its own under the country's device. The provider holds the
+country's source, with a device of its own. The provider holds the
 client all the stations of its country share. `migration.py` moves the entries of earlier
 versions, one for each country or station, into that one entry.
 """
@@ -88,7 +88,7 @@ class CountryProvider:
     country_name: ClassVar[str]
     # The country's ISO 3166 code, which `hacs.json` lists
     country_code: ClassVar[str]
-    # Who publishes the data, for the country device's manufacturer
+    # Who publishes the data
     publisher: ClassVar[str]
     # The attribution sentence the publisher asks for, and its licence, shown when adding
     attribution: ClassVar[str]
@@ -270,52 +270,23 @@ def station_coordinators(entry: CountryConfigEntry) -> list[tuple[str, StationCo
     return list(entry.runtime_data.coordinators.items())
 
 
+COUNTRY_DEVICE_PREFIX = "country_"
+
+
 def country_device_key(source: str) -> str:
-    """The identifier of a country's device, which its stations' devices sit under."""
-    return f"country_{source}"
+    """The unique id of a country's entry in earlier versions, and of the device it had."""
+    return f"{COUNTRY_DEVICE_PREFIX}{source}"
 
 
-def async_register_country_device(
-    hass: HomeAssistant, entry: CountryConfigEntry, provider: CountryProvider
-) -> dr.DeviceEntry:
-    """Create the country's device, so its stations' devices can sit under it."""
-    return dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id,
-        identifiers={(DOMAIN, country_device_key(provider.source))},
-        entry_type=dr.DeviceEntryType.SERVICE,
-        name=provider.country_name,
-        manufacturer=provider.publisher,
-    )
+def async_remove_country_devices(hass: HomeAssistant, entry: CountryConfigEntry) -> None:
+    """Remove the device each country had in earlier versions, which held no entity.
 
-
-def async_remove_unused_countries(
-    hass: HomeAssistant, entry: CountryConfigEntry, countries: Mapping[str, dr.DeviceEntry]
-) -> None:
-    """Remove the device of a country whose last station is gone from the shared entry."""
-    registry = dr.async_get(hass)
-    used = {device.id for device in countries.values()}
-    unused = {(DOMAIN, country_device_key(source)) for source in COUNTRY_PROVIDERS}
-    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
-        if device.id not in used and device.identifiers & unused:
-            registry.async_remove_device(device.id)
-
-
-def async_link_station_devices(
-    hass: HomeAssistant, entry: CountryConfigEntry, countries: Mapping[str, dr.DeviceEntry]
-) -> None:
-    """Put each station's device under its country's, once the platforms have made them.
-
-    Set here and not in the entities' device info: `via_device` stops working in Home
-    Assistant 2027.8, and the oldest version supported doesn't know its replacement there.
+    A station's device was under its country's and stands by itself now. The first stations of
+    Ireland were also registered as services, which is put right here.
     """
-    runtime = entry.runtime_data
-    country_of = {
-        runtime.coordinators[subentry.subentry_id].device_key: station_source(entry, subentry)
-        for subentry in station_subentries(entry)
-        if subentry.subentry_id in runtime.coordinators
-    }
     registry = dr.async_get(hass)
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
-        for _, key in device.identifiers:
-            if key in country_of:
-                registry.async_update_device(device.id, via_device_id=countries[country_of[key]].id)
+        if any(key.startswith(COUNTRY_DEVICE_PREFIX) for _, key in device.identifiers):
+            registry.async_remove_device(device.id)
+        elif device.via_device_id or device.entry_type:
+            registry.async_update_device(device.id, via_device_id=None, entry_type=None)
