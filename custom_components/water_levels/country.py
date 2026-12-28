@@ -1,7 +1,7 @@
 """What a country is here: a `CountryProvider`, registered in `COUNTRY_PROVIDERS`.
 
-One config entry holds the stations of every country. Each station is a subentry that names its
-country's source, with a device of its own. The provider holds the
+One config entry holds the stations of every country. Each station names its country's source
+and has a device of its own (`stations.py`). The provider holds the
 client all the stations of its country share. `migration.py` moves the entries of earlier
 versions, one for each country or station, into that one entry.
 """
@@ -14,8 +14,8 @@ import logging
 from typing import Any, ClassVar
 
 import aiohttp
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry
-from homeassistant.core import HomeAssistant
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 
 from .api import StationNotFound, WaterlevelError
@@ -31,11 +31,12 @@ from .const import (
     CONF_SOURCE,
     CONF_STATION,
     CONF_STATION_INFO,
+    DOMAIN,
     ENTRY_KIND_COUNTRY,
     ENTRY_KIND_SHARED,
-    SUBENTRY_STATION,
 )
 from .coordinator import StationCoordinator
+from .stations import Station, async_forget_station, async_store_in_station, stations_of
 
 _LOGGER = logging.getLogger(__name__)
 TIMEOUT = aiohttp.ClientTimeout(total=30)
@@ -68,7 +69,7 @@ class Found:
     latitude: float | None
     longitude: float | None
     river: str = ""
-    # The station as the source's API gave it, for the provider to build its subentry from
+    # The station as the source's API gave it, for the provider to build what it stores from
     data: dict[str, Any] = field(default_factory=dict)
     distance: float = 0.0
 
@@ -116,8 +117,8 @@ class CountryProvider:
         """
         raise NotImplementedError
 
-    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
-        """What a station's subentry stores, from a search result.
+    async def async_station_data(self, found: Found) -> dict[str, Any]:
+        """What a station stores, from a search result.
 
         A country can look the station up here to learn which sensors it has. Raises
         StationNotFound when the station has nothing to read, and WaterlevelError if the
@@ -125,22 +126,22 @@ class CountryProvider:
         """
         raise NotImplementedError
 
-    async def async_redetect(self, subentry: ConfigSubentry) -> dict[str, Any] | None:
-        """What `async_subentry_data` gives now for a station already added.
+    async def async_redetect(self, station: Station) -> dict[str, Any] | None:
+        """What `async_station_data` gives now for a station already added.
 
         None when the station can't be found again. Raises WaterlevelError when the source
         can't be read.
         """
-        data = subentry.data
+        data = station.data
         latitude, longitude = data.get(CONF_LATITUDE), data.get(CONF_LONGITUDE)
         if latitude is None or longitude is None:
             return None
         for found in await self.async_search(latitude, longitude, self.redetect_radius):
             if found.ref == data[CONF_STATION]:
-                return await self.async_subentry_data(found)
+                return await self.async_station_data(found)
         return None
 
-    def can_read(self, subentry: ConfigSubentry) -> bool:
+    def can_read(self, station: Station) -> bool:
         """Whether what a station stores is enough to read it."""
         return True
 
@@ -148,9 +149,9 @@ class CountryProvider:
         self,
         hass: HomeAssistant,
         entry: ConfigEntry[CountryRuntime],
-        subentry: ConfigSubentry,
+        station: Station,
     ) -> StationCoordinator:
-        return self.coordinator_class(hass, entry, subentry, self)
+        return self.coordinator_class(hass, entry, station, self)
 
 
 # Published levels that merge_sensors adds to a station already stored
@@ -188,7 +189,7 @@ def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[s
 
 async def async_refresh_sensors(
     hass: HomeAssistant, entry: ConfigEntry[Any], provider: CountryProvider
-) -> list[ConfigSubentry]:
+) -> list[Station]:
     """Look again for the sensors of every station added before the provider's last change.
 
     A station stores its sensors when it is added, so without this a new sensor would reach
@@ -197,25 +198,25 @@ async def async_refresh_sensors(
     doesn't have.
     """
     missing = []
-    for subentry in station_subentries(entry):
-        if station_source(entry, subentry) != provider.source:
+    for station in stations_of(entry):
+        if station.data[CONF_SOURCE] != provider.source:
             continue
-        is_current = subentry.data.get(CONF_SENSORS_VERSION, 1) >= provider.sensors_version
-        if is_current and provider.can_read(subentry):
+        is_current = station.data.get(CONF_SENSORS_VERSION, 1) >= provider.sensors_version
+        if is_current and provider.can_read(station):
             continue
         try:
-            fresh = await provider.async_redetect(subentry)
+            fresh = await provider.async_redetect(station)
         except WaterlevelError as err:
             _LOGGER.debug("Could not look again at %s station: %s", provider.source, err)
             continue
         if fresh is None:
-            missing.append(subentry)
+            missing.append(station)
             continue
         data = {
-            **merge_sensors(subentry.data, fresh),
+            **merge_sensors(station.data, fresh),
             CONF_SENSORS_VERSION: provider.sensors_version,
         }
-        hass.config_entries.async_update_subentry(entry, subentry, data=data)
+        async_store_in_station(hass, entry, station.station_id, data)
     return missing
 
 
@@ -226,7 +227,7 @@ def make_provider(hass: HomeAssistant, source: str) -> CountryProvider:
 
 @dataclass
 class CountryRuntime:
-    """A loaded entry: a provider for each country and a coordinator for each station subentry."""
+    """A loaded entry: a provider for each country and a coordinator for each station."""
 
     providers: dict[str, CountryProvider]
     coordinators: dict[str, StationCoordinator] = field(default_factory=dict)
@@ -249,24 +250,31 @@ def is_shared_entry(entry: ConfigEntry[Any]) -> bool:
 
 
 def holds_stations(entry: ConfigEntry[Any]) -> bool:
-    """True for an entry with its stations as subentries, false for a station entry."""
+    """True for the shared entry or a country's of an earlier version, false for a station entry."""
     return is_shared_entry(entry) or is_country_entry(entry)
 
 
-def station_source(entry: ConfigEntry[Any], subentry: ConfigSubentry) -> str:
-    """The country a station is of: its own in the shared entry, else its entry's."""
-    source: str = (subentry if is_shared_entry(entry) else entry).data[CONF_SOURCE]
-    return source
-
-
-def station_subentries(entry: ConfigEntry[Any]) -> list[ConfigSubentry]:
-    """A country entry's station subentries."""
-    return [sub for sub in entry.subentries.values() if sub.subentry_type == SUBENTRY_STATION]
-
-
 def station_coordinators(entry: CountryConfigEntry) -> list[tuple[str, StationCoordinator]]:
-    """Each station of a loaded entry that can be read, with its subentry id."""
+    """Each station of a loaded entry that can be read, with its id."""
     return list(entry.runtime_data.coordinators.items())
+
+
+def device_key(station: Station) -> str | None:
+    """The key of a station's device, None for a country nobody knows here any more."""
+    provider = COUNTRY_PROVIDERS.get(station.data[CONF_SOURCE])
+    if provider is None:
+        return None
+    return provider.coordinator_class.device_key_of(station.data[CONF_STATION])
+
+
+@callback
+def async_remove_station(hass: HomeAssistant, entry: ConfigEntry[Any], station: Station) -> None:
+    """Remove a station with its device and entities."""
+    registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if (DOMAIN, device_key(station)) in device.identifiers:
+            registry.async_remove_device(device.id)
+    async_forget_station(hass, entry, station.station_id)
 
 
 COUNTRY_DEVICE_PREFIX = "country_"

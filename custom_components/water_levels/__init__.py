@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.typing import ConfigType
 
@@ -28,12 +28,11 @@ from .country import (
     CountryRuntime,
     async_refresh_sensors,
     async_remove_country_devices,
+    device_key,
     holds_stations,
     is_country_entry,
     make_provider,
     station_coordinators,
-    station_source,
-    station_subentries,
 )
 from .issues import (
     async_delete_station_issue,
@@ -46,6 +45,7 @@ from .service_api import async_get_service
 from .service_catalogue import async_get_catalogue
 from .service_country import ServiceCountryProvider
 from .service_readings import SharedReadings
+from .stations import async_forget_station, stations_of
 
 # What an entry was set up with that needs a reload when it changes
 type _ReloadKey = tuple[Any, ...]
@@ -120,7 +120,7 @@ async def _async_make_providers(
     hass: HomeAssistant, entry: CountryConfigEntry
 ) -> dict[str, CountryProvider]:
     """A provider for each country the entry has a station of, or for a country entry's own."""
-    sources = {station_source(entry, subentry) for subentry in station_subentries(entry)}
+    sources = {station.data[CONF_SOURCE] for station in stations_of(entry)}
     if is_country_entry(entry):
         sources.add(entry.data[CONF_SOURCE])
     await _async_know_countries(hass, entry, sources)
@@ -154,18 +154,18 @@ async def _async_make_coordinators(
 ) -> None:
     """A coordinator for each station that can be read. The others are reported or tried again."""
     unlisted = {
-        subentry.subentry_id
+        station.station_id
         for provider in runtime.providers.values()
-        for subentry in await async_refresh_sensors(hass, entry, provider)
+        for station in await async_refresh_sensors(hass, entry, provider)
     }
     waiting = False
-    for subentry in station_subentries(entry):
-        provider = runtime.providers[station_source(entry, subentry)]
-        if provider.can_read(subentry):
-            coordinator = provider.create_coordinator(hass, entry, subentry)
-            runtime.coordinators[subentry.subentry_id] = coordinator
-        elif subentry.subentry_id in unlisted:
-            async_report_unlisted_station(hass, entry, subentry)
+    for station in stations_of(entry):
+        provider = runtime.providers[station.data[CONF_SOURCE]]
+        if provider.can_read(station):
+            coordinator = provider.create_coordinator(hass, entry, station)
+            runtime.coordinators[station.station_id] = coordinator
+        elif station.station_id in unlisted:
+            async_report_unlisted_station(hass, entry, station)
         else:
             waiting = True
     if not waiting:
@@ -219,11 +219,11 @@ def _reload_key(entry: ConfigEntry[Any]) -> _ReloadKey:
     return (
         dict(entry.options),
         {
-            sub.subentry_id: (
-                tuple(sub.data.get(CONF_AVAILABLE_SENSORS, [])),
-                dict(sub.data.get(CONF_KEPT_OPTIONS, {})),
+            station.station_id: (
+                tuple(station.data.get(CONF_AVAILABLE_SENSORS, [])),
+                dict(station.data.get(CONF_KEPT_OPTIONS, {})),
             )
-            for sub in station_subentries(entry)
+            for station in stations_of(entry)
         },
     )
 
@@ -232,6 +232,17 @@ async def async_unload_entry(hass: HomeAssistant, entry: CountryConfigEntry) -> 
     for _, coordinator in station_coordinators(entry):
         async_delete_station_issue(hass, coordinator)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: CountryConfigEntry, device: dr.DeviceEntry
+) -> bool:
+    """Delete on a station's device page removes the station. The entry then loads without it."""
+    keys = {key for domain, key in device.identifiers if domain == DOMAIN}
+    for station in stations_of(entry):
+        if device_key(station) in keys:
+            async_forget_station(hass, entry, station.station_id)
+    return True
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: CountryConfigEntry) -> None:

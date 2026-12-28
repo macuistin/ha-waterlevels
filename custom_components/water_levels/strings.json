@@ -58,6 +58,48 @@
   "options": {
     "step": {
       "init": {
+        "title": "Water Levels",
+        "description": "Choose how to find a station to add, or change the settings of all your stations. To remove a station, remove its device.",
+        "menu_options": {
+          "nearby": "Nearest to my home",
+          "name": "Search by river or place name",
+          "map": "Choose on the map",
+          "settings": "Station options"
+        }
+      },
+      "name": {
+        "title": "Search by name",
+        "description": "Type the name of a river or a place. Every station whose name or river has those words is listed, closest to your home first.",
+        "data": {
+          "name": "River or place",
+          "country": "Countries"
+        },
+        "data_description": {
+          "name": "For example a river, a town or a bridge. Accents and capitals don't matter.",
+          "country": "Where to look. It starts with the countries of your home location, and you can add any other."
+        }
+      },
+      "map": {
+        "title": "Choose on the map",
+        "description": "Choose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.",
+        "data": {
+          "location": "Location"
+        },
+        "data_description": {
+          "location": "Drag the pin or change the circle to search a different area."
+        }
+      },
+      "stations": {
+        "title": "Choose stations",
+        "description": "The gauge stations found, closest first, each with its distance and country. Tick the ones you want. Stations you have already added are not listed.",
+        "data": {
+          "stations": "Stations"
+        },
+        "data_description": {
+          "stations": "The gauge stations to add."
+        }
+      },
+      "settings": {
         "title": "Station options",
         "description": "These settings are for all your stations. A station whose publisher updates more slowly is read only as often as it updates.",
         "data": {
@@ -76,7 +118,14 @@
     },
     "error": {
       "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
-      "service_full": "The Water Levels service can't take any more homes at the moment. Try again in a few days."
+      "no_nearby_stations": "No stations that you haven't already added were found in that area. Move the pin or try a larger radius.",
+      "nearest_station": "No stations that you haven't already added are in that area. The nearest is {nearest}, {distance} km from the pin. The map has moved there, so select Submit to search around it, or move the pin first.",
+      "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another.",
+      "too_many_stations": "You can have up to {limit} stations. Choose fewer, or remove one you no longer need.",
+      "service_full": "The Water Levels service can't take any more homes at the moment. Try again in a few days.",
+      "no_station_named": "No station with \"{name}\" in its name or its river's name was found in those countries. Check the spelling, add a country, or go back and choose on the map.",
+      "name_needed": "Type a name and choose at least one country.",
+      "no_stations_selected": "Choose at least one station."
     }
   },
   "entity": {
@@ -393,68 +442,6 @@
     },
     "not_looked_up": {
       "message": "The Water Levels service could not be asked about any of your stations. Home Assistant will try again."
-    }
-  },
-  "config_subentries": {
-    "station": {
-      "initiate_flow": {
-        "user": "Add station"
-      },
-      "entry_type": "Station",
-      "step": {
-        "user": {
-          "title": "Add a station",
-          "description": "How do you want to find a gauge?",
-          "menu_options": {
-            "nearby": "Nearest to my home",
-            "name": "Search by river or place name",
-            "map": "Choose on the map"
-          }
-        },
-        "name": {
-          "title": "Search by name",
-          "description": "Type the name of a river or a place. Every station whose name or river has those words is listed, closest to your home first.",
-          "data": {
-            "name": "River or place",
-            "country": "Countries"
-          },
-          "data_description": {
-            "name": "For example a river, a town or a bridge. Accents and capitals don't matter.",
-            "country": "Where to look. It starts with the countries of your home location, and you can add any other."
-          }
-        },
-        "map": {
-          "title": "Choose on the map",
-          "description": "Choose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.",
-          "data": {
-            "location": "Location"
-          },
-          "data_description": {
-            "location": "Drag the pin or change the circle to search a different area."
-          }
-        },
-        "stations": {
-          "title": "Choose stations",
-          "description": "The gauge stations found, closest first, each with its distance and country. Tick the ones you want. Stations you have already added are not listed.",
-          "data": {
-            "stations": "Stations"
-          },
-          "data_description": {
-            "stations": "The gauge stations to add."
-          }
-        }
-      },
-      "error": {
-        "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
-        "no_nearby_stations": "No stations that you haven't already added were found in that area. Move the pin or try a larger radius.",
-        "nearest_station": "No stations that you haven't already added are in that area. The nearest is {nearest}, {distance} km from the pin. The map has moved there, so select Submit to search around it, or move the pin first.",
-        "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another.",
-        "too_many_stations": "You can have up to {limit} stations. Choose fewer, or remove one you no longer need.",
-        "service_full": "The Water Levels service can't take any more homes at the moment. Try again in a few days.",
-        "no_station_named": "No station with \"{name}\" in its name or its river's name was found in those countries. Check the spelling, add a country, or go back and choose on the map.",
-        "name_needed": "Type a name and choose at least one country.",
-        "no_stations_selected": "Choose at least one station."
-      }
     }
   }
 }

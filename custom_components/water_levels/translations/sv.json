@@ -58,6 +58,48 @@
   "options": {
     "step": {
       "init": {
+        "title": "Water Levels",
+        "description": "Välj hur du hittar en station att lägga till, eller ändra inställningarna för alla dina stationer. Ta bort stationens enhet för att ta bort stationen.",
+        "menu_options": {
+          "nearby": "Närmast mitt hem",
+          "name": "Sök på namn på vattendrag eller plats",
+          "map": "Välj på kartan",
+          "settings": "Stationsalternativ"
+        }
+      },
+      "name": {
+        "title": "Sök på namn",
+        "description": "Skriv namnet på ett vattendrag eller en plats. Varje station vars namn eller vattendrag innehåller orden listas, närmast ditt hem först.",
+        "data": {
+          "name": "Vattendrag eller plats",
+          "country": "Länder"
+        },
+        "data_description": {
+          "name": "Till exempel en å, en stad eller en bro. Accenter och stora bokstäver spelar ingen roll.",
+          "country": "Var sökningen görs. Den börjar med länderna för din hemposition, och du kan lägga till vilket annat som helst."
+        }
+      },
+      "map": {
+        "title": "Välj på kartan",
+        "description": "Välj en plats och en sökradie. Alla länder som cirkeln når söks samtidigt, så en landsgräns är inget problem. Sökningen börjar vid din hemplats.",
+        "data": {
+          "location": "Plats"
+        },
+        "data_description": {
+          "location": "Dra nålen eller ändra cirkeln för att söka i ett annat område."
+        }
+      },
+      "stations": {
+        "title": "Välj stationer",
+        "description": "Stationerna som hittades, närmast först, var och en med avstånd och land. Kryssa i dem du vill ha. Stationer du redan har lagt till visas inte.",
+        "data": {
+          "stations": "Stationer"
+        },
+        "data_description": {
+          "stations": "Mätstationerna som läggs till."
+        }
+      },
+      "settings": {
         "title": "Stationsalternativ",
         "description": "Inställningarna gäller alla dina stationer. En station vars utgivare uppdaterar mer sällan läses bara så ofta som den uppdateras.",
         "data": {
@@ -76,7 +118,14 @@
     },
     "error": {
       "country_unreachable": "Det gick inte att nå landets datakälla. Kontrollera din internetanslutning och försök igen.",
-      "service_full": "Tjänsten Water Levels kan inte ta emot fler hem just nu. Försök igen om några dagar."
+      "no_nearby_stations": "Inga stationer som du inte redan har lagt till hittades i området. Flytta nålen eller prova en större radie.",
+      "nearest_station": "Det finns inga stationer i området som du inte redan har lagt till. Den närmaste är {nearest}, {distance} km från nålen. Kartan har flyttats dit, så välj Skicka för att söka runt den, eller flytta nålen först.",
+      "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan.",
+      "too_many_stations": "Du kan ha upp till {limit} stationer. Välj färre eller ta bort en som du inte längre behöver.",
+      "service_full": "Tjänsten Water Levels kan inte ta emot fler hem just nu. Försök igen om några dagar.",
+      "no_station_named": "Ingen station med \"{name}\" i sitt namn eller i vattendragets namn hittades i de länderna. Kontrollera stavningen, lägg till ett land, eller gå tillbaka och välj på kartan.",
+      "name_needed": "Skriv ett namn och välj minst ett land.",
+      "no_stations_selected": "Välj minst en station."
     }
   },
   "entity": {
@@ -393,68 +442,6 @@
     },
     "not_looked_up": {
       "message": "Water Levels tjänst kunde inte tillfrågas om någon av dina stationer. Home Assistant försöker igen."
-    }
-  },
-  "config_subentries": {
-    "station": {
-      "initiate_flow": {
-        "user": "Lägg till station"
-      },
-      "entry_type": "Station",
-      "step": {
-        "user": {
-          "title": "Lägg till en station",
-          "description": "Hur vill du hitta en mätstation?",
-          "menu_options": {
-            "nearby": "Närmast mitt hem",
-            "name": "Sök på namn på vattendrag eller plats",
-            "map": "Välj på kartan"
-          }
-        },
-        "name": {
-          "title": "Sök på namn",
-          "description": "Skriv namnet på ett vattendrag eller en plats. Varje station vars namn eller vattendrag innehåller orden listas, närmast ditt hem först.",
-          "data": {
-            "name": "Vattendrag eller plats",
-            "country": "Länder"
-          },
-          "data_description": {
-            "name": "Till exempel en å, en stad eller en bro. Accenter och stora bokstäver spelar ingen roll.",
-            "country": "Var sökningen görs. Den börjar med länderna för din hemposition, och du kan lägga till vilket annat som helst."
-          }
-        },
-        "map": {
-          "title": "Välj på kartan",
-          "description": "Välj en plats och en sökradie. Alla länder som cirkeln når söks samtidigt, så en landsgräns är inget problem. Sökningen börjar vid din hemplats.",
-          "data": {
-            "location": "Plats"
-          },
-          "data_description": {
-            "location": "Dra nålen eller ändra cirkeln för att söka i ett annat område."
-          }
-        },
-        "stations": {
-          "title": "Välj stationer",
-          "description": "Stationerna som hittades, närmast först, var och en med avstånd och land. Kryssa i dem du vill ha. Stationer du redan har lagt till visas inte.",
-          "data": {
-            "stations": "Stationer"
-          },
-          "data_description": {
-            "stations": "Mätstationerna som läggs till."
-          }
-        }
-      },
-      "error": {
-        "country_unreachable": "Det gick inte att nå landets datakälla. Kontrollera din internetanslutning och försök igen.",
-        "no_nearby_stations": "Inga stationer som du inte redan har lagt till hittades i området. Flytta nålen eller prova en större radie.",
-        "nearest_station": "Det finns inga stationer i området som du inte redan har lagt till. Den närmaste är {nearest}, {distance} km från nålen. Kartan har flyttats dit, så välj Skicka för att söka runt den, eller flytta nålen först.",
-        "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan.",
-        "too_many_stations": "Du kan ha upp till {limit} stationer. Välj färre eller ta bort en som du inte längre behöver.",
-        "service_full": "Tjänsten Water Levels kan inte ta emot fler hem just nu. Försök igen om några dagar.",
-        "no_station_named": "Ingen station med \"{name}\" i sitt namn eller i vattendragets namn hittades i de länderna. Kontrollera stavningen, lägg till ett land, eller gå tillbaka och välj på kartan.",
-        "name_needed": "Skriv ett namn och välj minst ett land.",
-        "no_stations_selected": "Välj minst en station."
-      }
     }
   }
 }

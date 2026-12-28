@@ -4,10 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 import logging
-from types import MappingProxyType
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry, ConfigSubentryData
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .api import StationNotFound, WaterlevelError
@@ -18,12 +17,12 @@ from .const import (
     CONF_STATION_NAME,
     DOMAIN,
     SHARED_ENTRY_UNIQUE_ID,
-    SUBENTRY_STATION,
 )
-from .country import CountryProvider, Found, station_subentries
+from .country import CountryProvider, Found
 from .search import failure_reason, station_unique_id
 from .service_api import async_get_service
 from .service_country import ServiceCountryProvider
+from .stations import Station, stations_of
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,8 +52,7 @@ def _read_by_service(entry: ConfigEntry[Any] | None) -> int:
     """How many of an entry's stations the service reads."""
     if entry is None:
         return 0
-    stations = station_subentries(entry)
-    return sum(CONF_SERVICE_STATION in sub.data for sub in stations)
+    return sum(CONF_SERVICE_STATION in station.data for station in stations_of(entry))
 
 
 async def _async_check_room(hass: HomeAssistant, providers: list[CountryProvider]) -> None:
@@ -73,8 +71,8 @@ async def _async_check_room(hass: HomeAssistant, providers: list[CountryProvider
 
 async def async_read_stations(
     hass: HomeAssistant, providers: Mapping[str, CountryProvider], found: list[Found]
-) -> list[ConfigSubentryData]:
-    """The subentries of the stations picked, once each has been read. Raises StationRefused.
+) -> list[Station]:
+    """The stations picked, once each has been read, ready to save. Raises StationRefused.
 
     `providers` has the provider of each country picked from, by its source.
     """
@@ -88,30 +86,14 @@ async def async_read_stations(
         raise StationRefused(failure_reason(err)) from err
 
 
-async def _async_read_station(provider: CountryProvider, found: Found) -> ConfigSubentryData:
-    data = await provider.async_subentry_data(found)
-    return ConfigSubentryData(
+async def _async_read_station(provider: CountryProvider, found: Found) -> Station:
+    data = await provider.async_station_data(found)
+    return Station(
+        title=station_title(found, data),
+        unique_id=station_unique_id(provider.source, found.ref),
         data={
             **data,
             CONF_SOURCE: provider.source,
             CONF_SENSORS_VERSION: provider.sensors_version,
         },
-        subentry_type=SUBENTRY_STATION,
-        title=station_title(found, data),
-        unique_id=station_unique_id(provider.source, found.ref),
-    )
-
-
-def async_add_to_entry(
-    hass: HomeAssistant, entry: ConfigEntry[Any], station: ConfigSubentryData
-) -> None:
-    """Add a station to an entry that exists."""
-    hass.config_entries.async_add_subentry(
-        entry,
-        ConfigSubentry(
-            data=MappingProxyType(dict(station["data"])),
-            subentry_type=station["subentry_type"],
-            title=station["title"],
-            unique_id=station.get("unique_id"),
-        ),
     )

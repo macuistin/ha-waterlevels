@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Any
 
 import aiohttp
-from homeassistant.config_entries import ConfigEntryState, ConfigSubentry
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -30,6 +30,7 @@ from custom_components.water_levels.imgw_api import (
     parse_stations,
     parse_vegetation,
 )
+from custom_components.water_levels.stations import Station, stations_of
 from custom_components.water_levels.thresholds import imgw_alarm_thresholds
 
 from .common import coordinator as station_coordinator, device as station_device
@@ -465,9 +466,9 @@ async def test_poland_updates_every_15_minutes(
 PRZEWOZNIKI = {CONF_LOCATION: {"latitude": 51.53, "longitude": 14.82, CONF_RADIUS: 5000}}
 
 
-def _added(result: dict[str, Any]) -> ConfigSubentry:
+def _added(result: dict[str, Any]) -> Station:
     """The one station a finished flow created with its entry."""
-    (subentry,) = result["result"].subentries.values()
+    (subentry,) = stations_of(result["result"])
     return subentry
 
 

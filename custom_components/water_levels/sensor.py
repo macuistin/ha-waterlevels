@@ -386,8 +386,8 @@ async def async_setup_entry(
     entry: CountryConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    for subentry_id, coordinator in station_coordinators(entry):
-        async_add_entities(_station_entities(coordinator), config_subentry_id=subentry_id)
+    for _, coordinator in station_coordinators(entry):
+        async_add_entities(_station_entities(coordinator))
 
 
 def _station_entities(coordinator: StationCoordinator) -> list[SensorEntity]:

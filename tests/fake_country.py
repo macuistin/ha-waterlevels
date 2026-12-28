@@ -6,7 +6,6 @@ from collections.abc import Generator
 from datetime import datetime
 from typing import Any, ClassVar
 
-from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -15,14 +14,14 @@ from custom_components.water_levels.api import Reading, StationNotFound, Waterle
 from custom_components.water_levels.const import (
     CONF_AVAILABLE_SENSORS,
     CONF_ENTRY_KIND,
+    CONF_HELD_STATIONS,
     CONF_LATITUDE,
     CONF_LONGITUDE,
     CONF_SOURCE,
     CONF_STATION,
     CONF_STATION_NAME,
     DOMAIN,
-    ENTRY_KIND_COUNTRY,
-    SUBENTRY_STATION,
+    ENTRY_KIND_SHARED,
     WATER_LEVEL,
 )
 from custom_components.water_levels.coordinator import StationCoordinator
@@ -31,6 +30,7 @@ from custom_components.water_levels.country import (
     CountryProvider,
     Found,
 )
+from custom_components.water_levels.stations import Station, held
 
 NOW = datetime.fromisoformat("2026-10-19T18:15:00+00:00")
 # A station's level and what it takes to read: the test sets these
@@ -43,7 +43,7 @@ STATIONS = {
 
 
 def station_data(found: Found) -> dict[str, Any]:
-    """What a fake station's subentry stores."""
+    """What a fake station stores."""
     return {
         CONF_STATION: found.ref,
         CONF_STATION_NAME: found.name,
@@ -90,7 +90,7 @@ class FakeProvider(CountryProvider):
             raise WaterlevelError("Fakeland is down")
         return list(STATIONS.values())
 
-    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
+    async def async_station_data(self, found: Found) -> dict[str, Any]:
         if found.ref in self.no_data:
             raise StationNotFound(found.ref)
         if self.down:
@@ -111,25 +111,22 @@ def fake_country() -> Generator[None]:
     COUNTRY_PROVIDERS.pop("fake", None)
 
 
-def subentry(ref: str) -> ConfigSubentryData:
-    """The subentry of a fake station."""
+def saved(ref: str) -> Station:
+    """A fake station as the entry keeps it."""
     found = STATIONS[ref]
-    return ConfigSubentryData(
-        data=station_data(found),
-        subentry_type=SUBENTRY_STATION,
-        title=found.name,
-        unique_id=f"fake_{ref}",
-    )
+    return Station(found.name, f"fake_{ref}", {**station_data(found), CONF_SOURCE: "fake"})
 
 
 def country_entry(hass: HomeAssistant, *stations: str) -> MockConfigEntry:
-    """A loaded-ready fake country entry holding the given stations."""
+    """The shared entry, ready to load, holding the given stations of the fake country."""
     entry = MockConfigEntry(
         domain=DOMAIN,
-        title="Fakeland",
-        unique_id="country_fake",
-        data={CONF_ENTRY_KIND: ENTRY_KIND_COUNTRY, CONF_SOURCE: "fake"},
-        subentries_data=[subentry(ref) for ref in stations],
+        title="Water Levels",
+        unique_id="shared_stations",
+        data={
+            CONF_ENTRY_KIND: ENTRY_KIND_SHARED,
+            CONF_HELD_STATIONS: held([saved(ref) for ref in stations]),
+        },
     )
     entry.add_to_hass(hass)
     return entry

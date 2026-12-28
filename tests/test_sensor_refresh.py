@@ -19,8 +19,8 @@ from custom_components.water_levels.const import (
 from custom_components.water_levels.country import (
     Found,
     merge_sensors,
-    station_subentries,
 )
+from custom_components.water_levels.stations import async_store_in_station, stations_of
 
 from .fake_country import STATIONS, FakeProvider, country_entry, station_data
 
@@ -32,17 +32,17 @@ def new_sensor(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """The fake source now offers a second sensor; the list records each station looked up."""
     looked_up: list[str] = []
 
-    async def subentry_data(self: FakeProvider, found: Found) -> dict[str, Any]:
+    async def with_new_sensor(self: FakeProvider, found: Found) -> dict[str, Any]:
         looked_up.append(found.ref)
         return {**station_data(found), CONF_AVAILABLE_SENSORS: [WATER_LEVEL, "discharge"]}
 
-    monkeypatch.setattr(FakeProvider, "async_subentry_data", subentry_data)
+    monkeypatch.setattr(FakeProvider, "async_station_data", with_new_sensor)
     monkeypatch.setattr(FakeProvider, "sensors_version", 2)
     return looked_up
 
 
 def _stored(entry: Any, ref: str) -> Any:
-    return next(sub for sub in station_subentries(entry) if sub.unique_id == f"fake_{ref}").data
+    return next(each for each in stations_of(entry) if each.unique_id == f"fake_{ref}").data
 
 
 async def test_a_station_added_before_the_change_gets_the_new_sensor(
@@ -76,10 +76,8 @@ async def test_a_station_already_up_to_date_is_not_looked_up(
     hass: HomeAssistant, new_sensor: list[str]
 ) -> None:
     entry = country_entry(hass, "A1")
-    (subentry,) = station_subentries(entry)
-    hass.config_entries.async_update_subentry(
-        entry, subentry, data={**subentry.data, CONF_SENSORS_VERSION: 2}
-    )
+    (saved,) = stations_of(entry)
+    async_store_in_station(hass, entry, saved.station_id, {**saved.data, CONF_SENSORS_VERSION: 2})
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -125,10 +123,8 @@ async def test_a_station_with_no_position_is_left_alone(
     hass: HomeAssistant, new_sensor: list[str]
 ) -> None:
     entry = country_entry(hass, "A1")
-    (subentry,) = station_subentries(entry)
-    hass.config_entries.async_update_subentry(
-        entry, subentry, data={**subentry.data, CONF_LATITUDE: None}
-    )
+    (saved,) = stations_of(entry)
+    async_store_in_station(hass, entry, saved.station_id, {**saved.data, CONF_LATITUDE: None})
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 

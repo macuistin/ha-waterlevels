@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.water_levels.const import DOMAIN
+from custom_components.water_levels.stations import Station, held
 
 # Later than any country's own, so a station that has it is not looked up again
 SENSORS_VERSION = 99
@@ -44,17 +44,16 @@ def shared_entry(hass: HomeAssistant, *stations: dict[str, Any], **options: Any)
         domain=DOMAIN,
         title="Water Levels",
         unique_id="shared_stations",
-        data={"entry_kind": "shared"},
+        data={
+            "entry_kind": "shared",
+            "held_stations": held(
+                [
+                    Station(data["station_name"], f"{data['source']}_{data['station']}", data)
+                    for data in stations
+                ]
+            ),
+        },
         options=options,
-        subentries_data=[
-            ConfigSubentryData(
-                data=data,
-                subentry_type="station",
-                title=data["station_name"],
-                unique_id=f"{data['source']}_{data['station']}",
-            )
-            for data in stations
-        ],
     )
     entry.add_to_hass(hass)
     return entry

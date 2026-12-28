@@ -174,4 +174,4 @@ async def test_a_countrys_own_sensors_are_added() -> None:
     entry.runtime_data.coordinators = {"station": coordinator}
     add = MagicMock()
     await sensor.async_setup_entry(MagicMock(), entry, add)
-    add.assert_called_once_with([extra], config_subentry_id="station")
+    add.assert_called_once_with([extra])

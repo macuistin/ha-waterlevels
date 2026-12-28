@@ -1,12 +1,15 @@
 """Move the stations of older versions into the one shared entry.
 
 At first every station was its own config entry, then every country was one with its stations as
-subentries. Now one entry holds the stations of every country. A move keeps every device, entity,
-unique id and entity id: only the entry and subentry they belong to change.
+subentries, then one entry held the subentries of every country. Now that entry keeps its stations
+in its own data (`stations.py`), so each is one device on the integration's page. Each step of
+the way still runs, one after the other, so an installation of any earlier version arrives. A
+move keeps every device, entity, unique id and entity id: only what they belong to changes.
 """
 
 from __future__ import annotations
 
+import inspect
 import logging
 from types import MappingProxyType
 from typing import Any
@@ -37,11 +40,21 @@ from .country import (
     country_device_key,
     holds_stations,
     is_country_entry,
-    station_subentries,
+    is_shared_entry,
 )
 from .search import station_unique_id
+from .stations import Station, async_add_stations, stations_of
 
 _LOGGER = logging.getLogger(__name__)
+# Newer Home Assistant releases move a device with one argument, and warn about the older two
+_MOVES_DEVICES = (
+    "new_config_subentry_id" in inspect.signature(dr.DeviceRegistry.async_update_device).parameters
+)
+
+
+def station_subentries(entry: ConfigEntry[Any]) -> list[ConfigSubentry]:
+    """The stations an entry of an earlier version holds as subentries."""
+    return [sub for sub in entry.subentries.values() if sub.subentry_type == SUBENTRY_STATION]
 
 
 def _move_registry_entries(
@@ -155,6 +168,7 @@ async def _join_shared(
     """Hand a country's stations to the shared entry, then remove the country's."""
     kept = _kept_options(shared, country)
     held = {subentry.unique_id for subentry in station_subentries(shared)}
+    held |= {station.unique_id for station in stations_of(shared)}
     for subentry in station_subentries(country):
         if subentry.unique_id in held:
             continue
@@ -235,10 +249,58 @@ async def _async_share(hass: HomeAssistant, country: ConfigEntry[Any]) -> None:
         await _join_shared(hass, shared, country)
 
 
+def _free_registry_entries(hass: HomeAssistant, entry: ConfigEntry[Any], subentry_id: str) -> None:
+    """Hand a subentry's device and entities to the entry itself, so they outlive the subentry."""
+    entity_registry = er.async_get(hass)
+    device_registry = dr.async_get(hass)
+    for entity in er.async_entries_for_config_entry(entity_registry, entry.entry_id):
+        if entity.config_subentry_id == subentry_id:
+            entity_registry.async_update_entity(entity.entity_id, config_subentry_id=None)
+    for device in dr.async_entries_for_config_entry(device_registry, entry.entry_id):
+        if _subentry_of(device, entry) != subentry_id:
+            continue
+        if _MOVES_DEVICES:
+            device_registry.async_update_device(device.id, new_config_subentry_id=None)
+            continue
+        device_registry.async_update_device(  # pragma: no cover - older Home Assistant
+            device.id, add_config_entry_id=entry.entry_id, add_config_subentry_id=None
+        )
+        device_registry.async_update_device(  # pragma: no cover - older Home Assistant
+            device.id, remove_config_entry_id=entry.entry_id, remove_config_subentry_id=subentry_id
+        )
+
+
+def _async_keep_in_data(hass: HomeAssistant, shared: ConfigEntry[Any]) -> None:
+    """Move the shared entry's station subentries into its data, each with the id it had."""
+    held = {station.unique_id for station in stations_of(shared)}
+    for subentry in station_subentries(shared):
+        if subentry.unique_id not in held:
+            station = Station(
+                subentry.title, subentry.unique_id, dict(subentry.data), subentry.subentry_id
+            )
+            async_add_stations(hass, shared, [station])
+            _free_registry_entries(hass, shared, subentry.subentry_id)
+        # Removing a subentry removes what still belongs to it, which is nothing by now
+        hass.config_entries.async_remove_subentry(shared, subentry.subentry_id)
+
+
+def _async_flatten(hass: HomeAssistant) -> None:
+    """Stop keeping stations as subentries, which the integration's page lists above each device."""
+    for shared in hass.config_entries.async_entries(DOMAIN):
+        if not is_shared_entry(shared):
+            continue
+        try:
+            _async_keep_in_data(hass, shared)
+        except Exception:
+            # The stations left as subentries are not read, and the next start tries again
+            _LOGGER.exception("Could not move the stations of %s out of subentries", shared.title)
+
+
 async def async_migrate_entries(hass: HomeAssistant) -> None:
-    """Move every station into the shared entry. Safe to run again."""
+    """Move every station into the shared entry's data. Safe to run again."""
     await _async_migrate_station_entries(hass)
     await _async_share_countries(hass)
+    _async_flatten(hass)
 
 
 async def _async_migrate_station_entries(hass: HomeAssistant) -> None:

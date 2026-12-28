@@ -58,6 +58,48 @@
   "options": {
     "step": {
       "init": {
+        "title": "Water Levels",
+        "description": "Wähle, wie du eine Station zum Hinzufügen findest, oder ändere die Einstellungen aller deiner Stationen. Um eine Station zu entfernen, lösche ihr Gerät.",
+        "menu_options": {
+          "nearby": "Am nächsten an meinem Zuhause",
+          "name": "Nach Fluss- oder Ortsnamen suchen",
+          "map": "Auf der Karte wählen",
+          "settings": "Stationsoptionen"
+        }
+      },
+      "name": {
+        "title": "Nach Namen suchen",
+        "description": "Gib den Namen eines Flusses oder Ortes ein. Jede Station, deren Name oder Fluss diese Wörter enthält, wird aufgelistet, die deinem Zuhause nächsten zuerst.",
+        "data": {
+          "name": "Fluss oder Ort",
+          "country": "Länder"
+        },
+        "data_description": {
+          "name": "Zum Beispiel ein Fluss, eine Stadt oder eine Brücke. Akzente und Großschreibung spielen keine Rolle.",
+          "country": "Wo gesucht wird. Vorgewählt sind die Länder deines Heimatstandorts, du kannst jedes andere hinzufügen."
+        }
+      },
+      "map": {
+        "title": "Auf der Karte wählen",
+        "description": "Wähle einen Ort und einen Suchradius. Alle Länder, die der Kreis berührt, werden gleichzeitig durchsucht, eine Grenze ist also kein Problem. Die Suche beginnt an deinem Heimatstandort.",
+        "data": {
+          "location": "Ort"
+        },
+        "data_description": {
+          "location": "Ziehe die Nadel oder ändere den Kreis, um ein anderes Gebiet zu durchsuchen."
+        }
+      },
+      "stations": {
+        "title": "Stationen wählen",
+        "description": "Die gefundenen Pegelstationen, die nächsten zuerst, jeweils mit Entfernung und Land. Markiere die gewünschten. Bereits hinzugefügte Stationen werden nicht angezeigt.",
+        "data": {
+          "stations": "Stationen"
+        },
+        "data_description": {
+          "stations": "Die Pegelstationen, die hinzugefügt werden."
+        }
+      },
+      "settings": {
         "title": "Stationsoptionen",
         "description": "Diese Einstellungen gelten für alle deine Stationen. Eine Station, deren Herausgeber seltener aktualisiert, wird nur so oft gelesen, wie sie sich ändert.",
         "data": {
@@ -76,7 +118,14 @@
     },
     "error": {
       "country_unreachable": "Die Datenquelle des Landes ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
-      "service_full": "Der Dienst von Water Levels kann derzeit keine weiteren Haushalte aufnehmen. Versuche es in ein paar Tagen erneut."
+      "no_nearby_stations": "In diesem Gebiet wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast. Verschiebe die Markierung oder versuche einen größeren Radius.",
+      "nearest_station": "In diesem Gebiet gibt es keine Stationen, die du nicht schon hinzugefügt hast. Die nächste ist {nearest}, {distance} km von der Markierung entfernt. Die Karte wurde dorthin verschoben. Wähle Absenden, um dort zu suchen, oder verschiebe zuerst die Markierung.",
+      "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere.",
+      "too_many_stations": "Du kannst bis zu {limit} Stationen haben. Wähle weniger oder entferne eine, die du nicht mehr brauchst.",
+      "service_full": "Der Dienst von Water Levels kann derzeit keine weiteren Haushalte aufnehmen. Versuche es in ein paar Tagen erneut.",
+      "no_station_named": "In diesen Ländern wurde keine Station gefunden, deren Name oder Fluss \"{name}\" enthält. Prüfe die Schreibweise, füge ein Land hinzu oder geh zurück und wähle auf der Karte.",
+      "name_needed": "Gib einen Namen ein und wähle mindestens ein Land.",
+      "no_stations_selected": "Wähle mindestens eine Station."
     }
   },
   "entity": {
@@ -393,68 +442,6 @@
     },
     "not_looked_up": {
       "message": "Der Water-Levels-Dienst konnte nach keiner deiner Stationen gefragt werden. Home Assistant versucht es erneut."
-    }
-  },
-  "config_subentries": {
-    "station": {
-      "initiate_flow": {
-        "user": "Station hinzufügen"
-      },
-      "entry_type": "Station",
-      "step": {
-        "user": {
-          "title": "Station hinzufügen",
-          "description": "Wie möchtest du einen Pegel finden?",
-          "menu_options": {
-            "nearby": "Am nächsten an meinem Zuhause",
-            "name": "Nach Fluss- oder Ortsnamen suchen",
-            "map": "Auf der Karte wählen"
-          }
-        },
-        "name": {
-          "title": "Nach Namen suchen",
-          "description": "Gib den Namen eines Flusses oder Ortes ein. Jede Station, deren Name oder Fluss diese Wörter enthält, wird aufgelistet, die deinem Zuhause nächsten zuerst.",
-          "data": {
-            "name": "Fluss oder Ort",
-            "country": "Länder"
-          },
-          "data_description": {
-            "name": "Zum Beispiel ein Fluss, eine Stadt oder eine Brücke. Akzente und Großschreibung spielen keine Rolle.",
-            "country": "Wo gesucht wird. Vorgewählt sind die Länder deines Heimatstandorts, du kannst jedes andere hinzufügen."
-          }
-        },
-        "map": {
-          "title": "Auf der Karte wählen",
-          "description": "Wähle einen Ort und einen Suchradius. Alle Länder, die der Kreis berührt, werden gleichzeitig durchsucht, eine Grenze ist also kein Problem. Die Suche beginnt an deinem Heimatstandort.",
-          "data": {
-            "location": "Ort"
-          },
-          "data_description": {
-            "location": "Ziehe die Nadel oder ändere den Kreis, um ein anderes Gebiet zu durchsuchen."
-          }
-        },
-        "stations": {
-          "title": "Stationen wählen",
-          "description": "Die gefundenen Pegelstationen, die nächsten zuerst, jeweils mit Entfernung und Land. Markiere die gewünschten. Bereits hinzugefügte Stationen werden nicht angezeigt.",
-          "data": {
-            "stations": "Stationen"
-          },
-          "data_description": {
-            "stations": "Die Pegelstationen, die hinzugefügt werden."
-          }
-        }
-      },
-      "error": {
-        "country_unreachable": "Die Datenquelle des Landes ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
-        "no_nearby_stations": "In diesem Gebiet wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast. Verschiebe die Markierung oder versuche einen größeren Radius.",
-        "nearest_station": "In diesem Gebiet gibt es keine Stationen, die du nicht schon hinzugefügt hast. Die nächste ist {nearest}, {distance} km von der Markierung entfernt. Die Karte wurde dorthin verschoben. Wähle Absenden, um dort zu suchen, oder verschiebe zuerst die Markierung.",
-        "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere.",
-        "too_many_stations": "Du kannst bis zu {limit} Stationen haben. Wähle weniger oder entferne eine, die du nicht mehr brauchst.",
-        "service_full": "Der Dienst von Water Levels kann derzeit keine weiteren Haushalte aufnehmen. Versuche es in ein paar Tagen erneut.",
-        "no_station_named": "In diesen Ländern wurde keine Station gefunden, deren Name oder Fluss \"{name}\" enthält. Prüfe die Schreibweise, füge ein Land hinzu oder geh zurück und wähle auf der Karte.",
-        "name_needed": "Gib einen Namen ein und wähle mindestens ein Land.",
-        "no_stations_selected": "Wähle mindestens eine Station."
-      }
     }
   }
 }

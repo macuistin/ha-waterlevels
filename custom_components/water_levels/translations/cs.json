@@ -58,6 +58,48 @@
   "options": {
     "step": {
       "init": {
+        "title": "Water Levels",
+        "description": "Zvolte, jak najít stanici k přidání, nebo změňte nastavení všech svých stanic. Chcete-li stanici odebrat, smažte její zařízení.",
+        "menu_options": {
+          "nearby": "Nejblíže mému domovu",
+          "name": "Hledat podle názvu řeky nebo místa",
+          "map": "Vybrat na mapě",
+          "settings": "Možnosti stanice"
+        }
+      },
+      "name": {
+        "title": "Hledat podle názvu",
+        "description": "Napište název řeky nebo místa. Zobrazí se každá stanice, jejíž název nebo řeka tato slova obsahuje, nejbližší vašemu domovu jako první.",
+        "data": {
+          "name": "Řeka nebo místo",
+          "country": "Země"
+        },
+        "data_description": {
+          "name": "Například řeka, město nebo most. Na diakritice a velkých písmenech nezáleží.",
+          "country": "Kde hledat. Začíná se zeměmi vaší domovské polohy a můžete přidat jakoukoli jinou."
+        }
+      },
+      "map": {
+        "title": "Vybrat na mapě",
+        "description": "Vyberte místo a okruh hledání. Prohledají se najednou všechny země, kterých se kruh dotýká, takže hranice nevadí. Hledání začíná u vaší domovské polohy.",
+        "data": {
+          "location": "Poloha"
+        },
+        "data_description": {
+          "location": "Přetáhněte špendlík nebo změňte kruh, abyste hledali v jiné oblasti."
+        }
+      },
+      "stations": {
+        "title": "Vyberte stanice",
+        "description": "Nalezené stanice, nejbližší jako první, každá se vzdáleností a zemí. Zaškrtněte ty, které chcete. Stanice, které jste už přidali, zde nejsou.",
+        "data": {
+          "stations": "Stanice"
+        },
+        "data_description": {
+          "stations": "Vodoměrné stanice, které se přidají."
+        }
+      },
+      "settings": {
         "title": "Možnosti stanice",
         "description": "Tato nastavení platí pro všechny vaše stanice. Stanice, jejíž vydavatel aktualizuje data méně často, se čte jen tak často, jak se aktualizuje.",
         "data": {
@@ -76,7 +118,14 @@
     },
     "error": {
       "country_unreachable": "Zdroj dat země není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
-      "service_full": "Služba Water Levels teď nemůže přijmout další domácnosti. Zkuste to znovu za několik dní."
+      "no_nearby_stations": "V dané oblasti nebyly nalezeny žádné stanice, které byste už nepřidali. Posuňte špendlík nebo zkuste větší okruh.",
+      "nearest_station": "V dané oblasti nejsou žádné stanice, které byste už nepřidali. Nejbližší je {nearest}, {distance} km od špendlíku. Mapa se tam přesunula, takže zvolte Odeslat a hledejte kolem ní, nebo nejprve posuňte špendlík.",
+      "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou.",
+      "too_many_stations": "Můžete mít nejvýše {limit} stanic. Vyberte jich méně, nebo odeberte tu, kterou už nepotřebujete.",
+      "service_full": "Služba Water Levels teď nemůže přijmout další domácnosti. Zkuste to znovu za několik dní.",
+      "no_station_named": "V těchto zemích nebyla nalezena žádná stanice s \"{name}\" v názvu nebo v názvu řeky. Zkontrolujte pravopis, přidejte zemi, nebo se vraťte a vyberte na mapě.",
+      "name_needed": "Napište název a vyberte alespoň jednu zemi.",
+      "no_stations_selected": "Vyberte alespoň jednu stanici."
     }
   },
   "entity": {
@@ -393,68 +442,6 @@
     },
     "not_looked_up": {
       "message": "Služby Water Levels se nepodařilo zeptat na žádnou z vašich stanic. Home Assistant to zkusí znovu."
-    }
-  },
-  "config_subentries": {
-    "station": {
-      "initiate_flow": {
-        "user": "Přidat stanici"
-      },
-      "entry_type": "Stanice",
-      "step": {
-        "user": {
-          "title": "Přidat stanici",
-          "description": "Jak chcete stanici najít?",
-          "menu_options": {
-            "nearby": "Nejblíže mému domovu",
-            "name": "Hledat podle názvu řeky nebo místa",
-            "map": "Vybrat na mapě"
-          }
-        },
-        "name": {
-          "title": "Hledat podle názvu",
-          "description": "Napište název řeky nebo místa. Zobrazí se každá stanice, jejíž název nebo řeka tato slova obsahuje, nejbližší vašemu domovu jako první.",
-          "data": {
-            "name": "Řeka nebo místo",
-            "country": "Země"
-          },
-          "data_description": {
-            "name": "Například řeka, město nebo most. Na diakritice a velkých písmenech nezáleží.",
-            "country": "Kde hledat. Začíná se zeměmi vaší domovské polohy a můžete přidat jakoukoli jinou."
-          }
-        },
-        "map": {
-          "title": "Vybrat na mapě",
-          "description": "Vyberte místo a okruh hledání. Prohledají se najednou všechny země, kterých se kruh dotýká, takže hranice nevadí. Hledání začíná u vaší domovské polohy.",
-          "data": {
-            "location": "Poloha"
-          },
-          "data_description": {
-            "location": "Přetáhněte špendlík nebo změňte kruh, abyste hledali v jiné oblasti."
-          }
-        },
-        "stations": {
-          "title": "Vyberte stanice",
-          "description": "Nalezené stanice, nejbližší jako první, každá se vzdáleností a zemí. Zaškrtněte ty, které chcete. Stanice, které jste už přidali, zde nejsou.",
-          "data": {
-            "stations": "Stanice"
-          },
-          "data_description": {
-            "stations": "Vodoměrné stanice, které se přidají."
-          }
-        }
-      },
-      "error": {
-        "country_unreachable": "Zdroj dat země není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
-        "no_nearby_stations": "V dané oblasti nebyly nalezeny žádné stanice, které byste už nepřidali. Posuňte špendlík nebo zkuste větší okruh.",
-        "nearest_station": "V dané oblasti nejsou žádné stanice, které byste už nepřidali. Nejbližší je {nearest}, {distance} km od špendlíku. Mapa se tam přesunula, takže zvolte Odeslat a hledejte kolem ní, nebo nejprve posuňte špendlík.",
-        "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou.",
-        "too_many_stations": "Můžete mít nejvýše {limit} stanic. Vyberte jich méně, nebo odeberte tu, kterou už nepotřebujete.",
-        "service_full": "Služba Water Levels teď nemůže přijmout další domácnosti. Zkuste to znovu za několik dní.",
-        "no_station_named": "V těchto zemích nebyla nalezena žádná stanice s \"{name}\" v názvu nebo v názvu řeky. Zkontrolujte pravopis, přidejte zemi, nebo se vraťte a vyberte na mapě.",
-        "name_needed": "Napište název a vyberte alespoň jednu zemi.",
-        "no_stations_selected": "Vyberte alespoň jednu stanici."
-      }
     }
   }
 }

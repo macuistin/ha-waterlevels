@@ -24,6 +24,7 @@ from custom_components.water_levels.usgs_coordinator import flood_stage_threshol
 
 from .common import coordinator as station_coordinator, station
 from .fake_service import FakeService
+from .flows import open_settings
 from .service_stations import graiguenamanagh, set_up, shared_entry
 
 TODAY = datetime(2026, 10, 19, tzinfo=UTC)
@@ -221,7 +222,7 @@ async def test_alert_stage_option(hass: HomeAssistant, service: FakeService) -> 
     assert hass.states.get("binary_sensor.graiguenamanagh_flood_alert").state == "on"
 
     # Only alert at "alert" or above
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_settings(hass, entry)
     await hass.config_entries.options.async_configure(
         result["flow_id"], {"scan_interval": 15, "stale_hours": 3, "alert_stage": "alert"}
     )

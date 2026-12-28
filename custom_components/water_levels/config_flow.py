@@ -11,33 +11,22 @@ from homeassistant.core import callback
 from .add_station import StationRefused
 from .const import (
     CONF_ENTRY_KIND,
+    CONF_HELD_STATIONS,
     DOMAIN,
     ENTRY_KIND_SHARED,
     SHARED_ENTRY_TITLE,
     SHARED_ENTRY_UNIQUE_ID,
-    SUBENTRY_STATION,
 )
-from .country import is_shared_entry
-from .country_flow import StationSubentryFlow
 from .country_map import async_serve_country_map
 from .find_station import WAYS_TO_FIND, Form, StationFinder
 from .options_flow import WaterlevelOptionsFlow
+from .stations import held
 
 
 class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Config flow: find the first stations and create the one entry with them."""
 
     VERSION = 1
-
-    @classmethod
-    @callback
-    def async_get_supported_subentry_types(
-        cls, config_entry: config_entries.ConfigEntry
-    ) -> dict[str, type[config_entries.ConfigSubentryFlow]]:
-        """The shared entry takes more stations; one left from an earlier version takes none."""
-        if is_shared_entry(config_entry):
-            return {SUBENTRY_STATION: StationSubentryFlow}
-        return {}
 
     @staticmethod
     @callback
@@ -92,5 +81,6 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_show_form(**self._stations.stations_form(refused).shown())
         await self.async_set_unique_id(SHARED_ENTRY_UNIQUE_ID)
         return self.async_create_entry(
-            title=SHARED_ENTRY_TITLE, data={CONF_ENTRY_KIND: ENTRY_KIND_SHARED}, subentries=stations
+            title=SHARED_ENTRY_TITLE,
+            data={CONF_ENTRY_KIND: ENTRY_KIND_SHARED, CONF_HELD_STATIONS: held(stations)},
         )

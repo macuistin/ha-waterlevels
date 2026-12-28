@@ -10,6 +10,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from .common import coordinator as station_coordinator
 from .fake_service import FakeService
+from .flows import open_settings
 from .service_stations import graiguenamanagh, set_up, shared_entry
 
 
@@ -25,7 +26,7 @@ async def test_defaults(hass: HomeAssistant, service: FakeService) -> None:
     assert station_coordinator(entry).update_interval == timedelta(minutes=15)
     assert station_coordinator(entry).stale_after == timedelta(hours=3)
 
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_settings(hass, entry)
     assert result["type"] is FlowResultType.FORM
     schema = result["data_schema"].schema
     defaults = {str(key): key.default() for key in schema}
@@ -39,7 +40,7 @@ async def test_defaults(hass: HomeAssistant, service: FakeService) -> None:
 
 async def test_change_interval_and_stale_limit(hass: HomeAssistant, service: FakeService) -> None:
     entry = await _setup(hass, service)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_settings(hass, entry)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"scan_interval": 30, "stale_hours": 6}
     )
@@ -52,7 +53,7 @@ async def test_change_interval_and_stale_limit(hass: HomeAssistant, service: Fak
     assert station_coordinator(entry).stale_after == timedelta(hours=6)
 
     # The form now shows the saved values
-    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await open_settings(hass, entry)
     defaults = {str(key): key.default() for key in result["data_schema"].schema}
     assert defaults["scan_interval"] == 30
     assert defaults["stale_hours"] == 6

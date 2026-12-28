@@ -10,7 +10,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.const import CONF_COUNTRY, CONF_LOCATION, CONF_NAME, CONF_RADIUS
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.selector import (
@@ -39,6 +38,7 @@ from .search import (
     station_options,
 )
 from .service_catalogue import async_get_catalogue
+from .stations import Station
 
 STEP_NEARBY = "nearby"
 STEP_NAME = "name"
@@ -130,7 +130,7 @@ class StationFinder:
             refused.placeholders if refused else {},
         )
 
-    async def async_read(self, user_input: dict[str, Any]) -> list[ConfigSubentryData]:
+    async def async_read(self, user_input: dict[str, Any]) -> list[Station]:
         """The stations ticked, each read once, ready to add. Raises StationRefused."""
         found = [self._found[key] for key in user_input.get(CONF_STATIONS, [])]
         if not found:

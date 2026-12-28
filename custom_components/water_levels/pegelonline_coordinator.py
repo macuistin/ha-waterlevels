@@ -19,9 +19,9 @@ class PegelonlineCoordinator(StationCoordinator):
     # Levels are in metres above the gauge's zero, and tidal gauges can read below it
     threshold_limits = (-10.0, 30.0)
 
-    @property
-    def device_key(self) -> str:
-        return f"de_{self.station}"
+    @classmethod
+    def device_key_of(cls, ref: str) -> str:
+        return f"de_{ref}"
 
     @property
     def configuration_url(self) -> str | None:

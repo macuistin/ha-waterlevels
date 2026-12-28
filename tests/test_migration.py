@@ -13,6 +13,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.migration import async_migrate_entries
 from custom_components.water_levels.search import async_configured_ids
+from custom_components.water_levels.stations import stations_of
 
 from .common import coordinator as station_coordinator, device as station_device, device_owner
 from .fake_service import FakeService
@@ -74,34 +75,32 @@ async def test_station_entries_move_into_the_shared_entry(  # noqa: PLR0915
     assert shared.state is ConfigEntryState.LOADED
     assert shared.title == "Water Levels"
     assert shared.unique_id == "shared_stations"
-    assert shared.data == {"entry_kind": "shared"}
+    assert set(shared.data) == {"entry_kind", "held_stations"}
     # The options are every station's now: the first station's, with the shortest interval
     assert shared.options == {"scan_interval": 20, "stale_hours": 6, "alert_stage": "alert"}
     assert station_coordinator(shared, 1).alert_stage == "alert"
 
-    graig, levitstown = shared.subentries.values()
-    assert (graig.title, graig.unique_id, graig.subentry_type) == (
-        "Graiguenamanagh",
-        "opw_14029",
-        "station",
-    )
+    # Each station is kept in the entry itself, so the page lists one device for it and no more
+    assert not shared.subentries
+    graig, levitstown = stations_of(shared)
+    assert (graig.title, graig.unique_id) == ("Graiguenamanagh", "opw_14029")
     assert graig.data["station"] == "14029"
     assert graig.data["source"] == "opw"
     assert levitstown.unique_id == "opw_14019"
 
-    # Devices and entities kept their ids, and belong to the entry and their station
+    # Devices and entities kept their ids, and belong to the entry
     entities = er.async_get(hass)
     assert station_device(hass, "country_opw") is None
-    for station, subentry in (("14029", graig), ("14019", levitstown)):
+    for station in ("14029", "14019"):
         entity = entities.async_get(f"sensor.my_{station}_level")
         assert entity is not None
         assert entity.unique_id == f"{DOMAIN}_{station}_0001"
         assert entity.config_entry_id == shared.entry_id
-        assert entity.config_subentry_id == subentry.subentry_id
+        assert entity.config_subentry_id is None
         device = station_device(hass, station)
         assert device is not None
         assert device.id == entity.device_id
-        assert device_owner(device) == {shared.entry_id: {subentry.subentry_id}}
+        assert device_owner(device) == {shared.entry_id: {None}}
         assert device.via_device_id is None
         # The station set up on its old entity, with a reading
         assert hass.states.get(f"sensor.my_{station}_level").state not in ("unknown", "unavailable")
@@ -168,23 +167,24 @@ async def test_countries_move_into_the_shared_entry(hass: HomeAssistant) -> None
     assert shared is irish
     assert shared.unique_id == "shared_stations"
     assert shared.title == "Water Levels"
-    assert shared.data == {"entry_kind": "shared"}
-    # The stations kept their subentries, and each knows its country
-    assert set(shared.subentries) == set(stations)
-    assert [sub.data["source"] for sub in shared.subentries.values()] == ["opw", "opw", "ea"]
+    assert set(shared.data) == {"entry_kind", "held_stations"}
+    # The stations kept their ids, so a repair issue still names its station, and each knows
+    # its country
+    assert not shared.subentries
+    assert {each.station_id for each in stations_of(shared)} == set(stations)
+    assert [each.data["source"] for each in stations_of(shared)] == ["opw", "opw", "ea"]
     entities = er.async_get(hass)
-    for subentry_id, station in stations.items():
+    for station in stations.values():
         entity = entities.async_get(f"sensor.my_{station.title}_level")
         assert entity is not None
         assert entity.config_entry_id == shared.entry_id
-        assert entity.config_subentry_id == subentry_id
+        assert entity.config_subentry_id is None
     # The devices are the same ones, so automations on a device still work
-    (kingston,) = english.subentries
-    for key, subentry_id in (("country_ea", None), ("ea_3400th", kingston)):
+    for key in ("country_ea", "ea_3400th"):
         device = station_device(hass, key)
         assert device is not None
         assert device.id == devices[key]
-        assert device_owner(device) == {shared.entry_id: {subentry_id}}
+        assert device_owner(device) == {shared.entry_id: {None}}
 
 
 async def test_a_country_keeps_the_options_that_differ(hass: HomeAssistant) -> None:
@@ -196,7 +196,7 @@ async def test_a_country_keeps_the_options_that_differ(hass: HomeAssistant) -> N
 
     (shared,) = hass.config_entries.async_entries(DOMAIN)
     assert shared.options == {"scan_interval": 30, "stale_hours": 6}
-    irish, english, scottish = shared.subentries.values()
+    irish, english, scottish = stations_of(shared)
     assert "kept_options" not in irish.data
     assert english.data["kept_options"] == {"scan_interval": 45}
     # Scotland was at its own defaults, except for the alert
@@ -212,8 +212,8 @@ async def test_a_country_that_held_a_key_moves_like_the_others(hass: HomeAssista
     (shared,) = hass.config_entries.async_entries(DOMAIN)
     assert shared.unique_id == "shared_stations"
     # The key is not kept, as nothing reads with it any more
-    assert shared.data == {"entry_kind": "shared"}
-    assert [sub.unique_id for sub in shared.subentries.values()] == ["no_6.10.0", "opw_14029"]
+    assert set(shared.data) == {"entry_kind", "held_stations"}
+    assert [each.unique_id for each in stations_of(shared)] == ["no_6.10.0", "opw_14029"]
     assert irish.entry_id != shared.entry_id
 
 
@@ -238,7 +238,7 @@ async def test_a_country_that_fails_to_move_joins_at_the_next_start(
 
     await async_migrate_entries(hass)
     assert hass.config_entries.async_entries(DOMAIN) == [irish]
-    assert [sub.unique_id for sub in irish.subentries.values()] == ["opw_14029", "ea_3400th"]
+    assert [each.unique_id for each in stations_of(irish)] == ["opw_14029", "ea_3400th"]
 
 
 async def test_moving_again_changes_nothing(hass: HomeAssistant) -> None:
@@ -247,7 +247,7 @@ async def test_moving_again_changes_nothing(hass: HomeAssistant) -> None:
     before = entry.as_dict()
     await async_migrate_entries(hass)
     assert entry.as_dict() == before
-    assert len(entry.subentries) == 1
+    assert len(stations_of(entry)) == 1
 
 
 async def test_entries_that_cannot_be_moved_raise_a_repair_issue(hass: HomeAssistant) -> None:
@@ -263,7 +263,7 @@ async def test_entries_that_cannot_be_moved_raise_a_repair_issue(hass: HomeAssis
 
     # The others are still moved
     assert good.unique_id == "shared_stations"
-    assert len(good.subentries) == 1
+    assert len(stations_of(good)) == 1
     # The broken ones stay as they were, each with an issue that says what to do
     issues = ir.async_get(hass)
     for entry in (broken, unknown):
@@ -298,3 +298,69 @@ async def test_a_station_that_cannot_be_moved_says_so_until_it_can(hass: HomeAss
     await async_migrate_entries(hass)
     assert entry.unique_id == "shared_stations"
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+
+
+def _first_beta_entry(hass: HomeAssistant) -> MockConfigEntry:
+    """The shared entry as 2.0.0b1 kept it: every station a subentry, with its device under it."""
+    entry = _country_entry(hass, "opw", "Ireland", "14029", "14019", scan_interval=30)
+    for subentry in list(entry.subentries.values()):
+        hass.config_entries.async_update_subentry(
+            entry, subentry, data={**subentry.data, "source": "opw", "thresholds": {"watch": 1.5}}
+        )
+    hass.config_entries.async_update_entry(
+        entry, unique_id="shared_stations", title="Water Levels", data={"entry_kind": "shared"}
+    )
+    return entry
+
+
+async def test_the_stations_of_the_first_beta_become_plain_devices(hass: HomeAssistant) -> None:
+    shared = _first_beta_entry(hass)
+    was = dict(shared.subentries)
+    devices = {key: station_device(hass, key).id for key in ("opw_14029", "opw_14019")}
+
+    await async_migrate_entries(hass)
+
+    # No subentry is left, so the page has one row for each station
+    assert not shared.subentries
+    assert shared.options == {"scan_interval": 30}
+    kept = {each.station_id: each for each in stations_of(shared)}
+    assert list(kept) == list(was)
+    for station_id, subentry in was.items():
+        assert kept[station_id].title == subentry.title
+        assert kept[station_id].unique_id == subentry.unique_id
+        # What a station stored, such as levels the user set, is all still there
+        assert kept[station_id].data == subentry.data
+    # The same devices and entities, now the entry's own
+    entities = er.async_get(hass)
+    for key, device_id in devices.items():
+        device = station_device(hass, key)
+        assert device is not None
+        assert device.id == device_id
+        assert device_owner(device) == {shared.entry_id: {None}}
+    for ref in ("14029", "14019"):
+        entity = entities.async_get(f"sensor.my_{ref}_level")
+        assert entity is not None
+        assert entity.unique_id == f"{DOMAIN}_opw_{ref}_0001"
+        assert entity.config_subentry_id is None
+    assert async_configured_ids(hass) == {"opw_14029", "opw_14019"}
+
+
+async def test_stations_that_fail_to_leave_their_subentries_are_moved_at_the_next_start(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    shared = _first_beta_entry(hass)
+    devices = {key: station_device(hass, key).id for key in ("opw_14029", "opw_14019")}
+    # It fails after the first station is safe in the entry and before its subentry is gone
+    with patch.object(hass.config_entries, "async_remove_subentry", side_effect=RuntimeError("no")):
+        await async_migrate_entries(hass)
+    assert "Could not move the stations of Water Levels out of subentries" in caplog.text
+    assert len(shared.subentries) == 2
+
+    await async_migrate_entries(hass)
+
+    assert not shared.subentries
+    assert [each.unique_id for each in stations_of(shared)] == ["opw_14029", "opw_14019"]
+    # Nothing was removed on the way
+    for key, device_id in devices.items():
+        assert station_device(hass, key).id == device_id
+    assert er.async_get(hass).async_get("sensor.my_14029_level") is not None

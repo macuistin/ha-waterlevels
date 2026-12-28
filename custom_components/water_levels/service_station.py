@@ -7,7 +7,7 @@ import logging
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
@@ -33,6 +33,7 @@ from .coordinator import StationCoordinator, trend_rate, trend_word
 from .flow import flow_percentile
 from .service_api import series_path
 from .service_sensors import day_so_far, in_our_unit
+from .stations import Station
 from .thresholds import suggest_thresholds
 
 if TYPE_CHECKING:
@@ -64,10 +65,10 @@ class ServiceStation(StationCoordinator):
         self,
         hass: HomeAssistant,
         entry: ConfigEntry[Any],
-        subentry: ConfigSubentry,
+        saved: Station,
         provider: ServiceCountryProvider,
     ) -> None:
-        super().__init__(hass, entry, subentry, provider)
+        super().__init__(hass, entry, saved, provider)
         self._service_station: str = self.entry_data[CONF_SERVICE_STATION]
         self._measurements: dict[str, str] = self._read_measurements()
         self._week: list[Reading] = []

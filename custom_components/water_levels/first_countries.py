@@ -27,10 +27,10 @@ class IrelandCoordinator(StationCoordinator):
     source = SOURCE_OPW
     manufacturer = "OPW Ireland"
 
-    @property
-    def device_key(self) -> str:
+    @classmethod
+    def device_key_of(cls, ref: str) -> str:
         """The station's 5-digit number alone, which has never changed."""
-        return self.station
+        return ref
 
     @property
     def configuration_url(self) -> str | None:
