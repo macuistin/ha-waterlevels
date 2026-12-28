@@ -50,6 +50,8 @@ const STYLES = `
   .small .when { inset-inline-start: 14px; }
   .strip .words { inset-block: 0; justify-content: center; gap: 0; }
   .strip .level { font-size: 32px; }
+  .strip .row > * { flex: none; }
+  .tight .movement { display: none; }
   .message { color: #fff; }
 `;
 
@@ -151,6 +153,16 @@ export class RiverCard extends CardElement {
     button.setAttribute('aria-label', spokenStation(hass, station));
     button.innerHTML = markup`<span class="picture">${this.#picture(station, { width, height })}</span>
       ${this.#words(station, { small, strip })}`;
+    if (strip) this.#keepRowInRoom(button);
+  }
+
+  /**
+   * A strip has one row for everything, and the stage matters more than the trend. It is
+   * measured, as a phone can make all text larger than the stylesheet says.
+   */
+  #keepRowInRoom(button) {
+    const row = button.querySelector('.row');
+    if (row.scrollWidth > row.clientWidth) button.classList.add('tight');
   }
 
   #named(station) {
