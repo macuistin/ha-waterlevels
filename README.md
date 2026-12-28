@@ -95,7 +95,7 @@ Use this if the integration doesn't appear in the HACS search.
 3. Tick the stations you want.
 4. The integration detects each station's sensors and creates a device for it.
 
-To add more stations later, use **Add station** on the Water Levels entry. The thresholds are set on each device's page. [Configuration](docs/configuration.md) has every setup field and option.
+To add more stations later, open **Configure** (the cog) on the Water Levels entry: it offers the same three ways. The thresholds are set on each device's page. [Configuration](docs/configuration.md) has every setup field and option.
 
 ## Entities
 
@@ -132,7 +132,7 @@ Values frozen, a missing sensor: see [Troubleshooting](docs/troubleshooting.md#t
 ## Removing the integration
 
 1. Go to **Settings → Devices & Services → Water Levels**.
-2. For each station, open the **⋮** menu and choose **Delete**. This removes the station's device and entities.
+2. Open the **⋮** menu of the **Water Levels** entry and choose **Delete**. This removes every station with its device and entities. To remove one station only, open its own **⋮** menu and choose **Remove device**.
 3. To remove the code as well, uninstall **Water Levels** in HACS (or delete `config/custom_components/water_levels/` for a manual install), then restart Home Assistant.
 
 ## Data & Attribution

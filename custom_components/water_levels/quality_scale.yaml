@@ -70,7 +70,7 @@ rules:
   docs-use-cases: done  # README: Use cases
   dynamic-devices:
     status: exempt
-    comment: Stations are added by the user, never discovered. Each station is one device, and the entry reloads when the user adds or removes a station subentry
+    comment: Stations are added by the user, never discovered. Each station is one device, and the entry reloads when the user adds or removes a station
   entity-category: done        # battery and signal are diagnostic, thresholds are config
   entity-device-class: done    # distance, temperature, voltage, signal strength, enum, safety
   entity-disabled-by-default: done  # temperature, battery voltage and signal strength
@@ -79,11 +79,9 @@ rules:
   icon-translations: done      # icons.json, with state icons for the flood stage and alert
   reconfiguration-flow:
     status: exempt
-    comment: The entry holds no address, key or account to change. Stations are subentries, and what can be changed is in the options
+    comment: The entry holds no address, key or account to change. Stations are added and removed one by one, and what can be changed is in the options
   repair-issues: done  # issues.py: a station silent for 30 days, and one the service doesn't have, which its repair removes (repairs.py); migration.py: a station that could not be moved into the shared entry
-  stale-devices:
-    status: exempt
-    comment: A station's device is removed with its config entry, or with its subentry
+  stale-devices: done  # __init__.py: async_remove_config_entry_device removes a station with its device, and so does the repair for one the service doesn't have
 
   # ── Platinum ────────────────────────────────────────────────────────────────
   async-dependency:

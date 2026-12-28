@@ -17,7 +17,7 @@ After installation and restart:
 
 The picture on the first step shows in dark where there are gauges.
 
-The stations of every country sit under one entry, **Water Levels**, and each station is a device of its own, which names its publisher. To add more stations later, use **Add station** on that entry: it offers the same three ways. The entry has one set of options, for all its stations.
+The stations of every country sit under one entry, **Water Levels**, and each station is one row there, a device of its own, which names its publisher. To add more stations later, open **Configure** (the cog) on that entry: it offers the same three ways, and **Station options**. To remove a station, open its **⋮** menu and choose **Remove device**. The entry has one set of options, for all its stations.
 
 Most stations are read through the Water Levels service. [The Water Levels service](service.md) says what it sees, how many stations you can add, and which stations are read directly from their publisher.
 
