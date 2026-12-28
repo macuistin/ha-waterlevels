@@ -54,6 +54,7 @@ Cada estación de aforo se convierte en un **dispositivo** en Home Assistant, co
 | [Entidades](docs/entities.md) | Cada sensor, alerta de inundación y número de umbral, y cómo se eligen los umbrales por defecto |
 | [Estaciones compatibles](docs/countries.md) | Las estaciones, la frecuencia de actualización, los umbrales y los límites de cada país |
 | [Configuración](docs/configuration.md) | Cada campo y opción de configuración |
+| [Tarjetas de panel](docs/dashboard-cards.md) | Añadir la tarjeta de un río o la lista de ríos y usar la vista completa (en inglés) |
 | [Paneles y automatizaciones](docs/automations.md) | Una tarjeta de panel, el blueprint de aviso de inundación y ejemplos de automatizaciones |
 | [Actualizaciones, limitaciones y solución de problemas](docs/troubleshooting.md) | Cómo se actualizan los datos, limitaciones conocidas y soluciones a problemas habituales |
 | [Datos y atribución](docs/attribution.md) | La licencia, el crédito y los límites de peticiones de cada proveedor |
@@ -102,6 +103,19 @@ Cada estación tiene Nivel del agua, Tendencia del nivel del agua, Nivel de inun
 Los países y regiones de abajo llevan a la página [Estaciones compatibles](docs/countries.md), que da las estaciones, la frecuencia de actualización, los umbrales, los límites y el servicio oficial de avisos de inundación de cada país.
 
 <img src="docs/flags/ie.svg" alt="" height="14"> [Irlanda](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [Inglaterra](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Escocia](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Gales](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Alemania](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Polonia](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Canadá](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [Francia](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [Estados Unidos](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Chequia](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Luxemburgo](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Lituania](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finlandia](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Países Bajos](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Suecia](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Suiza](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Dinamarca](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Noruega](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Flandes](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Valonia](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Eslovenia](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardía](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Colombia](docs/countries.md#colombia)
+
+## Tarjetas de panel
+
+![Cuatro tarjetas de río de distintos tamaños, con ríos inventados](docs/images/river-card.png)
+
+La integración trae dos tarjetas: **Water Levels: river** dibuja una estación y **Water Levels: list of rivers** muestra una línea por estación. Para añadir una:
+
+1. Abra un panel y seleccione el lápiz para editarlo.
+2. Seleccione **+** y elija por tarjeta, no por entidad.
+3. Busque «Water Levels» y elija una tarjeta.
+4. Elija su estación y guarde.
+
+Toque una tarjeta para abrir la vista completa, con la lista de todas sus estaciones. Todos los ajustes están en [Tarjetas de panel](docs/dashboard-cards.md) (en inglés).
 
 ## Paneles y automatizaciones
 

@@ -9,7 +9,7 @@ The [project README](../README.md) is the short guide: what the integration is, 
 | [Entities](entities.md) | Every sensor, flood alert and threshold |
 | [Supported stations](countries.md) | Which countries and sources are covered, and each one's limits |
 | [The Water Levels service](service.md) | See what reads your stations, what it sees and its limits |
-| [Dashboard cards](dashboard-cards.md) | Put a river on a dashboard |
+| [Dashboard cards](dashboard-cards.md) | Add a river to a dashboard, read its picture, and use the full gauge |
 | [Dashboards and automations](automations.md) | Copy a dashboard card, the blueprint or an automation |
 | [Updates, limitations and troubleshooting](troubleshooting.md) | Learn how data is updated and fix common problems |
 | [Data & Attribution](attribution.md) | Find each provider's licence, credit line and limits |

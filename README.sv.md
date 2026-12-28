@@ -54,6 +54,7 @@ Varje mätstation blir en **enhet** i Home Assistant, med alla sina sensorer, ö
 | [Entiteter](docs/entities.md) | Varje sensor, översvämningslarm och tröskelvärde, och hur standardtrösklarna väljs |
 | [Stöd för stationer](docs/countries.md) | Varje lands stationer, uppdateringstakt, trösklar och begränsningar |
 | [Konfiguration](docs/configuration.md) | Varje inställningsfält och alternativ |
+| [Instrumentpanelskort](docs/dashboard-cards.md) | Lägga till flodkortet eller listan över floder och använda den fullständiga vyn (på engelska) |
 | [Instrumentpaneler och automationer](docs/automations.md) | Ett instrumentpanelskort, översvämningsvarningens blueprint och automationsexempel |
 | [Uppdateringar, begränsningar och felsökning](docs/troubleshooting.md) | Hur data uppdateras, kända begränsningar och lösningar på vanliga problem |
 | [Data och källhänvisning](docs/attribution.md) | Varje leverantörs licens, källhänvisning och anropsgränser |
@@ -102,6 +103,19 @@ Varje station har Vattenstånd, Vattenståndstrend, Översvämningsnivå, Övers
 Länderna och regionerna nedan leder till sidan [Stöd för stationer](docs/countries.md), som anger varje lands stationer, uppdateringstakt, trösklar, begränsningar och officiella översvämningsvarningstjänst.
 
 <img src="docs/flags/ie.svg" alt="" height="14"> [Irland](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [England](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Skottland](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Wales](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Tyskland](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Polen](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Kanada](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [Frankrike](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [USA](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Tjeckien](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Luxemburg](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Litauen](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finland](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Nederländerna](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Sverige](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Schweiz](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Danmark](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Norge](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Flandern](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Vallonien](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Slovenien](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardiet](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Colombia](docs/countries.md#colombia)
+
+## Instrumentpanelskort
+
+![Fyra flodkort i olika storlekar, med påhittade floder](docs/images/river-card.png)
+
+Integrationen har två egna kort: **Water Levels: river** ritar en station och **Water Levels: list of rivers** visar en rad per station. Så lägger du till ett:
+
+1. Öppna en instrumentpanel och välj pennan för att redigera den.
+2. Välj **+** och sedan val efter kort, inte efter entitet.
+3. Sök efter "Water Levels" och välj ett kort.
+4. Välj din station och spara.
+
+Tryck på ett kort för att öppna den fullständiga vyn med listan över alla dina stationer. Alla inställningar finns på [Instrumentpanelskort](docs/dashboard-cards.md) (på engelska).
 
 ## Instrumentpaneler och automationer
 

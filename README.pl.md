@@ -54,6 +54,7 @@ Każda stacja pomiarowa staje się w Home Assistant **urządzeniem** z wszystkim
 | [Encje](docs/entities.md) | Każdy czujnik, alarm powodziowy i próg oraz sposób wyboru progów domyślnych |
 | [Obsługiwane stacje](docs/countries.md) | Stacje, częstotliwość aktualizacji, progi i ograniczenia każdego kraju |
 | [Konfiguracja](docs/configuration.md) | Każde pole konfiguracji i opcja |
+| [Karty pulpitu](docs/dashboard-cards.md) | Dodawanie karty rzeki lub listy rzek i korzystanie z pełnego widoku (po angielsku) |
 | [Pulpity i automatyzacje](docs/automations.md) | Karta pulpitu, blueprint ostrzeżeń powodziowych i przykłady automatyzacji |
 | [Aktualizacje, ograniczenia i rozwiązywanie problemów](docs/troubleshooting.md) | Jak aktualizowane są dane, znane ograniczenia i rozwiązania typowych problemów |
 | [Dane i źródła](docs/attribution.md) | Licencja, wymagane uznanie autorstwa i limity zapytań każdego dostawcy |
@@ -102,6 +103,19 @@ Każda stacja ma Poziom wody, Trend poziomu wody, Stan powodziowy, Alarm powodzi
 Poniższe kraje i regiony prowadzą do strony [Obsługiwane stacje](docs/countries.md), która podaje dla każdego kraju stacje, częstotliwość aktualizacji, progi, ograniczenia i oficjalną usługę ostrzeżeń powodziowych.
 
 <img src="docs/flags/ie.svg" alt="" height="14"> [Irlandia](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [Anglia](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Szkocja](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Walia](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Niemcy](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Polska](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Kanada](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [Francja](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [Stany Zjednoczone](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Czechy](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Luksemburg](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Litwa](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finlandia](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Holandia](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Szwecja](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Szwajcaria](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Dania](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Norwegia](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Flandria](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Walonia](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Słowenia](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardia](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Kolumbia](docs/countries.md#colombia)
+
+## Karty pulpitu
+
+![Cztery karty rzek w różnych rozmiarach, ze zmyślonymi rzekami](docs/images/river-card.png)
+
+Integracja zawiera dwie karty: **Water Levels: river** rysuje jedną stację, a **Water Levels: list of rivers** pokazuje po jednym wierszu na stację. Aby dodać kartę:
+
+1. Otwórz pulpit i wybierz ołówek, aby go edytować.
+2. Wybierz **+**, a następnie wybór według karty, a nie encji.
+3. Wyszukaj „Water Levels” i wybierz kartę.
+4. Wybierz swoją stację i zapisz.
+
+Dotknij karty, aby otworzyć pełny widok z listą wszystkich stacji. Wszystkie ustawienia opisuje strona [Karty pulpitu](docs/dashboard-cards.md) (po angielsku).
 
 ## Pulpity i automatyzacje
 

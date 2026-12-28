@@ -54,6 +54,7 @@ Jede Pegelstation wird in Home Assistant zu einem **Gerät**, dem alle Sensoren,
 | [Entitäten](docs/entities.md) | Jeder Sensor, Hochwasseralarm und Schwellenwert, und wie Standard-Schwellenwerte gewählt werden |
 | [Unterstützte Stationen](docs/countries.md) | Stationen, Aktualisierungsrate, Schwellenwerte und Grenzen jedes Landes |
 | [Konfiguration](docs/configuration.md) | Jedes Einrichtungsfeld und jede Option |
+| [Dashboard-Karten](docs/dashboard-cards.md) | Fluss-Karte und Flussliste hinzufügen und die vollständige Pegelansicht nutzen (auf Englisch) |
 | [Dashboards und Automatisierungen](docs/automations.md) | Eine Dashboard-Karte, der Hochwasserwarnungs-Blueprint und Automatisierungsbeispiele |
 | [Aktualisierungen, Einschränkungen und Fehlerbehebung](docs/troubleshooting.md) | Wie Daten aktualisiert werden, bekannte Einschränkungen und Lösungen für häufige Probleme |
 | [Daten & Quellenangaben](docs/attribution.md) | Lizenz, Quellenangabe und Anfragelimits jedes Anbieters |
@@ -102,6 +103,19 @@ Jede Station hat Wasserstand, Wasserstandstrend, Hochwasserstufe, Hochwasseralar
 Die Länder und Regionen unten führen zur Seite [Unterstützte Stationen](docs/countries.md) mit Stationen, Aktualisierungsrate, Schwellenwerten, Grenzen und dem offiziellen Hochwasserwarndienst jedes Landes.
 
 <img src="docs/flags/ie.svg" alt="" height="14"> [Irland](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [England](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Schottland](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Wales](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Deutschland](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Polen](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Kanada](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [Frankreich](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [USA](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Tschechien](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Luxemburg](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Litauen](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finnland](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Niederlande](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Schweden](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Schweiz](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Dänemark](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Norwegen](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Flandern](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Wallonien](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Slowenien](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardei](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Kolumbien](docs/countries.md#colombia)
+
+## Dashboard-Karten
+
+![Vier Fluss-Karten in verschiedenen Größen, mit erfundenen Flüssen](docs/images/river-card.png)
+
+Die Integration bringt zwei Karten mit: **Water Levels: river** zeichnet eine Station, **Water Levels: list of rivers** zeigt eine Zeile je Station. So fügen Sie eine hinzu:
+
+1. Öffnen Sie ein Dashboard und wählen Sie den Stift, um es zu bearbeiten.
+2. Wählen Sie **+** und dann die Auswahl nach Karte statt nach Entität.
+3. Suchen Sie nach „Water Levels“ und wählen Sie eine Karte.
+4. Wählen Sie Ihre Station und speichern Sie.
+
+Tippen Sie auf eine Karte, um die vollständige Pegelansicht mit allen Stationen zu öffnen. Alle Einstellungen stehen auf der Seite [Dashboard-Karten](docs/dashboard-cards.md) (auf Englisch).
 
 ## Dashboards und Automatisierungen
 

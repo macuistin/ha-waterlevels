@@ -4,13 +4,39 @@ The integration brings its own dashboard cards. There is nothing else to install
 
 > **Unofficial.** The cards are part of this community integration and are not made or endorsed by any of the bodies that publish the readings. Their stages come from levels you set, or ones suggested from past data. They are not flood warnings.
 
+| Card | Use it for |
+| --- | --- |
+| **Water Levels: river** | One station as a picture |
+| **Water Levels: list of rivers** | Several stations, a line each |
+
+## Add a card
+
+1. Open the dashboard and select the pencil at the top right to edit it.
+2. Select the **+** in a section, or **Add card** in other kinds of view.
+3. Select the **By card** tab. The search under **By entity** finds sensors, not these cards.
+4. Search for "Water Levels" and pick a card.
+5. Choose the station, or the stations for a list. The preview changes as you do.
+6. Select **Save**, then **Done**.
+
+![The By card tab with the two Water Levels cards, with made-up rivers](images/add-card.png)
+
+You can also start from the station: under **By entity**, pick its **Water Level** sensor, and the river card is further down the suggestions.
+
+To change a card later, edit the dashboard and select the card's own pencil or **Edit**.
+
 ## River card
 
 One station as a picture. The river's surface is its level over the last 24 hours, up to a staff gauge with your Watch, Alert, Serious and Low Water levels on it.
 
 ![Four river cards in different sizes, with made-up rivers](images/river-card.png)
 
-To add it, edit a dashboard, select **Add card** and search for "Water Levels". Then choose a station.
+What the picture tells you:
+
+- **The big number** is the newest level, with an arrow and a word for where it is heading.
+- **The coloured label** is the stage: Watch, Alert, Serious or Low water. There is none while the river is at a normal level.
+- **The marks on the staff** are your levels: yellow for Watch, orange for Alert, red for Serious and blue for Low Water. Change them in the full gauge or on the station's device page.
+- **The line of the water** is the last 24 hours, with the newest at the right.
+- **The clock** is the time of the reading, not the time the card was drawn.
 
 | Setting | YAML | What it does |
 | --- | --- | --- |
@@ -23,7 +49,7 @@ device: 0123456789abcdef0123456789abcdef
 name: River at the bridge
 ```
 
-- **Size.** In a sections view, drag the card to the size you want. A half-width card shows less beside the staff, and one of two rows is a strip.
+- **Size.** In a sections view, edit the card and set its width and height on the **Layout** tab. A half-width card shows less beside the staff, and one of two rows is a strip.
 - **Light.** The sky follows the sun at the gauge, so it is dark there when it is night there.
 - **Old readings.** When a gauge has stopped reporting, the card keeps the last level, loses its colours and says "Old reading", with the time of that reading.
 - **Flow.** A station that publishes only its flow shows the flow, with no staff gauge. Water temperature and flow are shown beside the level where the station has those sensors and they are enabled.
@@ -35,7 +61,7 @@ Several stations on one card, a line each: a bar in the colour of the stage, the
 
 ![A list card with five made-up rivers](images/list-card.png)
 
-To add it, edit a dashboard, select **Add card**, choose **By card** and search for "Water Levels".
+Tap a line to open that station's full gauge.
 
 | Setting | YAML | What it does |
 | --- | --- | --- |

@@ -54,6 +54,7 @@ Každá vodoměrná stanice se v Home Assistantu stane **zařízením** a všech
 | [Entity](docs/entities.md) | Každý senzor, povodňová výstraha a číselný práh a jak se volí výchozí prahy |
 | [Podporované stanice](docs/countries.md) | Stanice, četnost aktualizací, prahy a omezení každé země |
 | [Konfigurace](docs/configuration.md) | Každé pole nastavení a každá volba |
+| [Karty dashboardu](docs/dashboard-cards.md) | Jak přidat kartu řeky nebo seznam řek a používat úplné zobrazení (anglicky) |
 | [Dashboardy a automatizace](docs/automations.md) | Karta dashboardu, blueprint povodňové výstrahy a příklady automatizací |
 | [Aktualizace, omezení a řešení potíží](docs/troubleshooting.md) | Jak se data aktualizují, známá omezení a řešení běžných potíží |
 | [Data a uvedení zdroje](docs/attribution.md) | Licence, požadované uvedení zdroje a limity požadavků každého poskytovatele |
@@ -102,6 +103,19 @@ Každá stanice má Hladinu vody, Trend hladiny vody, Povodňový stupeň, Povod
 Níže uvedené země a regiony vedou na stránku [Podporované stanice](docs/countries.md), která u každé země uvádí stanice, četnost aktualizací, prahy, omezení a oficiální službu varování před povodněmi.
 
 <img src="docs/flags/ie.svg" alt="" height="14"> [Irsko](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [Anglie](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Skotsko](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Wales](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Německo](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Polsko](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Kanada](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [Francie](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [Spojené státy](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Česko](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Lucembursko](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Litva](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finsko](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Nizozemsko](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Švédsko](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Švýcarsko](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Dánsko](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Norsko](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Flandry](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Valonsko](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Slovinsko](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardsko](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Kolumbie](docs/countries.md#colombia)
+
+## Karty dashboardu
+
+![Čtyři karty řek v různých velikostech, s vymyšlenými řekami](docs/images/river-card.png)
+
+Integrace přináší dvě karty: **Water Levels: river** kreslí jednu stanici a **Water Levels: list of rivers** ukazuje řádek pro každou stanici. Kartu přidáte takto:
+
+1. Otevřete dashboard a vyberte tužku, abyste ho mohli upravit.
+2. Vyberte **+** a pak výběr podle karty, ne podle entity.
+3. Vyhledejte „Water Levels“ a vyberte kartu.
+4. Vyberte svou stanici a uložte.
+
+Klepnutím na kartu otevřete úplné zobrazení se seznamem všech stanic. Všechna nastavení popisuje stránka [Karty dashboardu](docs/dashboard-cards.md) (anglicky).
 
 ## Dashboardy a automatizace
 
