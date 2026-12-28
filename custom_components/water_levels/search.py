@@ -10,14 +10,18 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Iterable
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 import logging
 import math
 from typing import Any
 
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.selector import LocationSelector, LocationSelectorConfig
+from homeassistant.helpers.selector import (
+    LocationSelector,
+    LocationSelectorConfig,
+    SelectOptionDict,
+)
 from homeassistant.util.location import distance
 
 # Home Assistant 2026.10 replaced voluptuous with probatio, which has the same API.
@@ -27,8 +31,22 @@ except ImportError:  # pragma: no cover - Home Assistant before 2026.10
     import voluptuous as vol  # type: ignore[no-redef]
 
 from .api import WaterlevelError
-from .const import CONF_LATITUDE, CONF_LONGITUDE
-from .country import CountryProvider, Found
+from .const import (
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    CONF_SOURCE,
+    CONF_STATION,
+    DOMAIN,
+    SOURCE_OPW,
+)
+from .country import (
+    COUNTRY_PROVIDERS,
+    CountryProvider,
+    Found,
+    holds_stations,
+    station_subentries,
+)
+from .service_api import ServiceFull
 
 _LOGGER = logging.getLogger(__name__)
 DEFAULT_NEARBY_RADIUS = 15000  # metres
@@ -46,9 +64,12 @@ def station_unique_id(country: str, ref: str) -> str:
 
 def reaches(provider: type[CountryProvider], location: dict[str, Any]) -> bool:
     """Whether a search circle can touch a country, so a far-off country isn't asked."""
-    if provider.bounds is None:
-        return True
-    south, west, north, east = provider.bounds
+    return provider.bounds is None or touches(provider.bounds, location)
+
+
+def touches(box: tuple[float, float, float, float], location: dict[str, Any]) -> bool:
+    """Whether a search circle can touch a box of (south, west, north, east) degrees."""
+    south, west, north, east = box
     latitude: float = location[CONF_LATITUDE]
     longitude: float = location[CONF_LONGITUDE]
     reach: float = location[CONF_RADIUS] / METRES_PER_DEGREE
@@ -74,46 +95,6 @@ def found_nearby(
         if dist is not None and dist <= location[CONF_RADIUS]:
             nearby.append(replace(station, distance=dist))
     return sorted(nearby, key=lambda found: found.distance)
-
-
-async def search_country(
-    provider: CountryProvider, location: dict[str, Any], configured: set[str | None]
-) -> list[Found]:
-    """A country's stations near a location that aren't added yet, closest first.
-
-    Raises WaterlevelError if the country's source can't be read.
-    """
-    stations = await provider.async_search(
-        location[CONF_LATITUDE], location[CONF_LONGITUDE], location[CONF_RADIUS]
-    )
-    return found_nearby(location, configured, stations)[:MAX_RESULTS]
-
-
-async def search_countries(
-    providers: list[CountryProvider], location: dict[str, Any], configured: set[str | None]
-) -> list[Found]:
-    """The stations near a location in every country it can reach, closest first.
-
-    A country that is down is skipped and logged. Raises WaterlevelError if every one failed.
-    """
-    reached = [provider for provider in providers if reaches(type(provider), location)]
-    results = await asyncio.gather(
-        *(search_country(provider, location, configured) for provider in reached),
-        return_exceptions=True,
-    )
-    found: list[Found] = []
-    failures: list[WaterlevelError] = []
-    for provider, result in zip(reached, results, strict=True):
-        if isinstance(result, WaterlevelError):
-            _LOGGER.warning("Failed to search %s: %s", provider.country_name, result)
-            failures.append(result)
-        elif isinstance(result, BaseException):
-            raise result
-        else:
-            found.extend(result)
-    if failures and len(failures) == len(reached):
-        raise failures[0]
-    return sorted(found, key=lambda item: item.distance)
 
 
 async def search_country_or_nearest(
@@ -142,22 +123,92 @@ async def search_country_or_nearest(
     return [], nearest[0] if nearest else None
 
 
+def async_configured_ids(hass: HomeAssistant) -> set[str | None]:
+    """The unique ids of every station already added, as `station_unique_id` gives them."""
+    ids: set[str | None] = set()
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        ids.update(sub.unique_id for sub in station_subentries(entry))
+        if not holds_stations(entry):
+            # A station that could not be moved under its country is still its own entry
+            ids.add(
+                station_unique_id(entry.data.get(CONF_SOURCE, SOURCE_OPW), entry.data[CONF_STATION])
+            )
+    return ids
+
+
+def failure_reason(err: WaterlevelError) -> str:
+    """The message for a source or a service that could not be read."""
+    return "service_full" if isinstance(err, ServiceFull) else "country_unreachable"
+
+
+@dataclass(frozen=True)
+class MapSearch:
+    """What a search gave: stations, or why there are none and where to look instead."""
+
+    # By a key that tells the stations of every country apart
+    found: dict[str, Found] = field(default_factory=dict)
+    errors: dict[str, str] = field(default_factory=dict)
+    placeholders: dict[str, str] = field(default_factory=dict)
+    suggested: dict[str, Any] | None = None
+
+
+async def async_search_map(
+    hass: HomeAssistant, providers: list[CountryProvider], location: dict[str, Any]
+) -> MapSearch:
+    """The stations near a location in every country it can reach, closest first.
+
+    A country that is down is skipped and logged, unless every one is.
+    """
+    configured = async_configured_ids(hass)
+    reached = [provider for provider in providers if reaches(type(provider), location)]
+    results = await asyncio.gather(
+        *(search_country_or_nearest(provider, location, configured) for provider in reached),
+        return_exceptions=True,
+    )
+    found: list[Found] = []
+    nearest: list[Found] = []
+    failures: list[WaterlevelError] = []
+    for provider, result in zip(reached, results, strict=True):
+        if isinstance(result, WaterlevelError):
+            _LOGGER.warning("Failed to search %s: %s", provider.country_name, result)
+            failures.append(result)
+        elif isinstance(result, BaseException):
+            raise result
+        else:
+            found.extend(result[0])
+            nearest.extend(item for item in result[1:] if item)
+    if found:
+        found.sort(key=_distance)
+        return MapSearch({f"{item.country}:{item.ref}": item for item in found[:MAX_RESULTS]})
+    if failures and len(failures) == len(reached):
+        return MapSearch(errors={"base": failure_reason(failures[0])})
+    if not nearest:
+        return MapSearch(errors={"base": "no_nearby_stations"})
+    closest = min(nearest, key=_distance)
+    # Say how far off the search was, and move the map to the station
+    return MapSearch(
+        errors={"base": "nearest_station"},
+        placeholders=nearest_placeholders(closest),
+        suggested=around(closest),
+    )
+
+
+def _distance(found: Found) -> float:
+    return found.distance
+
+
 def start_location(hass: HomeAssistant, provider: type[CountryProvider] | None) -> dict[str, Any]:
     """Where a search opens: the home location, or inside the country when home is not."""
-    home = {
+    home: dict[str, Any] = {
         CONF_LATITUDE: hass.config.latitude,
         CONF_LONGITUDE: hass.config.longitude,
         CONF_RADIUS: DEFAULT_NEARBY_RADIUS,
     }
-    if provider is None:
+    if provider is None or provider.bounds is None:
         return home
-    areas = provider.home_areas or ((provider.bounds,) if provider.bounds else ())
-    if not areas or any(
-        south <= home[CONF_LATITUDE] <= north and west <= home[CONF_LONGITUDE] <= east
-        for south, west, north, east in areas
-    ):
+    south, west, north, east = provider.bounds
+    if south <= hass.config.latitude <= north and west <= hass.config.longitude <= east:
         return home
-    south, west, north, east = areas[0]
     latitude, longitude = provider.search_start or ((south + north) / 2, (west + east) / 2)
     return {
         CONF_LATITUDE: latitude,
@@ -183,16 +234,16 @@ def nearest_placeholders(found: Found) -> dict[str, str]:
 
 def location_schema(
     hass: HomeAssistant,
-    user_input: dict[str, Any] | None,
+    last: dict[str, Any],
     provider: type[CountryProvider] | None = None,
     suggested: dict[str, Any] | None = None,
 ) -> vol.Schema:
     """The location and radius form every search step shows.
 
-    It opens at `suggested`, else where the user last searched, else at the home location
+    It opens at `suggested`, else where the user searched `last`, else at the home location
     (or inside the country, when one is given and home is outside it).
     """
-    default = suggested or (user_input or {}).get(CONF_LOCATION) or start_location(hass, provider)
+    default = suggested or last or start_location(hass, provider)
     return vol.Schema(
         {
             vol.Required(CONF_LOCATION, default=default): LocationSelector(
@@ -202,8 +253,13 @@ def location_schema(
     )
 
 
-def station_label(found: Found, *, with_country: str | None = None) -> str:
-    """How a station reads in a list: name, river, number and distance."""
+def station_options(found: dict[str, Found]) -> list[SelectOptionDict]:
+    """The stations found, closest first, to pick from."""
+    return [SelectOptionDict(value=key, label=station_label(item)) for key, item in found.items()]
+
+
+def station_label(found: Found) -> str:
+    """How a station reads in a list: name, river, number, distance and country."""
     river = f", {found.river}" if found.river else ""
-    label = f"{found.name}{river} ({found.ref}), {found.distance / 1000:.1f} km"
-    return f"{label}, {with_country}" if with_country else label
+    country = COUNTRY_PROVIDERS[found.country].country_name
+    return f"{found.name}{river} ({found.ref}), {found.distance / 1000:.1f} km, {country}"

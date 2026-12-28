@@ -2,34 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Cuir stáisiún leis",
-        "description": "Aimsigh stáisiúin ar an léarscáil, is cuma cén tír ina bhfuil siad, nó roghnaigh tír ar dtús.\n\nLéitear formhór na stáisiún trí sheirbhís Water Levels, a fheiceann do sheoladh idirlín agus na stáisiúin a léann tú.",
-        "menu_options": {
-          "anywhere": "Aimsigh stáisiúin ar an léarscáil",
-          "country": "Roghnaigh tír"
-        }
-      },
-      "ireland": {
-        "title": "Cuir stáisiún in Éirinn leis",
-        "description": "Conas ba mhaith leat an stáisiún a aimsiú? Tagann stáisiúin na hÉireann ó waterlevel.ie (OPW).",
-        "menu_options": {
-          "country_location": "Aimsigh stáisiúin in aice le háit",
-          "station_number": "Iontráil uimhir stáisiúin"
-        }
-      },
-      "station_number": {
-        "title": "Iontráil uimhir stáisiúin",
-        "description": "Iontráil uimhir an stáisiúin (mar shampla {example}) nó greamaigh seoladh leathanach an stáisiúin. Is féidir leat stáisiúin a chuardach ag {stations_url}",
-        "data": {
-          "station": "Uimhir nó seoladh an stáisiúin"
-        },
-        "data_description": {
-          "station": "An uimhir atá ar leathanach waterlevel.ie an stáisiúin, nó seoladh an leathanaigh."
-        }
-      },
-      "anywhere": {
         "title": "Aimsigh stáisiúin ar an léarscáil",
-        "description": "![Léarscáil de na tíortha is féidir a chuardach, dorcha agus ainmnithe]({country_map})\n\nRoghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile.\n\n**Tíortha is féidir a chuardach:** {countries}. Ní aimsíonn ciorcal nach sroicheann aon cheann acu rud ar bith.",
+        "description": "![Léarscáil de na ceantair a bhfuil tomhsairí iontu, i ndath dorcha]({country_map})\n\nRoghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile.\n\nLéitear formhór na stáisiún trí sheirbhís Water Levels, a fheiceann do sheoladh idirlín agus na stáisiúin a léann tú.\n\nIs comhtháthú pobail neamhoifigiúil é Water Levels. Ní hiad foilsitheoirí na léamh a rinne é ná a fhormhuinigh é. Ná bí ag brath air le haghaidh rabhaidh tuile ná cinntí sábháilteachta.",
         "data": {
           "location": "Suíomh"
         },
@@ -37,48 +11,16 @@
           "location": "Tarraing an biorán nó athraigh an ciorcal chun limistéar eile a chuardach."
         }
       },
-      "anywhere_station": {
-        "title": "Roghnaigh stáisiún",
+      "stations": {
+        "title": "Roghnaigh stáisiúin",
         "description": "Stáisiúin tomhais sa limistéar sin, an ceann is gaire ar dtús, gach ceann lena thír. Ní liostaítear stáisiúin atá curtha leis cheana agat.",
         "data": {
-          "station": "Stáisiún"
+          "stations": "Stáisiúin",
+          "with_key": "Cuardaigh le m'eochair API féin"
         },
         "data_description": {
-          "station": "An stáisiún tomhais le cur leis."
-        }
-      },
-      "country": {
-        "title": "Roghnaigh tír",
-        "description": "![Léarscáil de na tíortha is féidir a roghnú, dorcha agus ainmnithe]({country_map})\n\nOsclaíonn an léarscáil laistigh den tír a roghnaíonn tú. Bíonn stáisiúin gach tíre le chéile faoi iontráil amháin.",
-        "data": {
-          "country": "Tír"
-        },
-        "data_description": {
-          "country": "An tír a bhfuil an stáisiún inti."
-        }
-      },
-      "country_intro": {
-        "title": "{country}: faoi na sonraí",
-        "description": "Tagann stáisiúin i {country} ó {publisher}. {attribution} Ceadúnas: {licence}.\n\nComhtháthú neamhoifigiúil pobail is ea Water Levels. Níl sé déanta ná formhuinithe ag {publisher}. Is chun eolais amháin atá na léamha: ná bí ag brath orthu le haghaidh rabhaidh tuilte ná cinntí sábháilteachta.\n\nAr ball roghnaíonn tú ceantar agus cuireann tú stáisiún amháin nó níos mó leis."
-      },
-      "country_location": {
-        "title": "Aimsigh stáisiúin i {country}",
-        "description": "Roghnaigh suíomh agus ga cuardaigh chun tomhaiseoirí aibhneacha i {country} a aimsiú. Tosaíonn sé ag do shuíomh baile, nó laistigh de {country} nuair atá do bhaile in áit eile.",
-        "data": {
-          "location": "Suíomh"
-        },
-        "data_description": {
-          "location": "Tarraing an biorán nó athraigh an ciorcal chun ceantar eile a chuardach."
-        }
-      },
-      "country_stations": {
-        "title": "Roghnaigh stáisiúin i {country}",
-        "description": "Tomhaiseoirí aibhneacha sa cheantar sin, an ceann is gaire ar dtús. Ní liostaítear stáisiúin a chuir tú leis cheana.",
-        "data": {
-          "stations": "Stáisiúin"
-        },
-        "data_description": {
-          "stations": "Na stáisiúin tomhais le cur leis."
+          "stations": "Na stáisiúin tomhais le cur leis.",
+          "with_key": "Teastaíonn d'eochair API féin, atá saor in aisce, do stáisiúin {locked}. Cuir tic anseo chun í a iontráil agus iad a chuardach."
         }
       },
       "country_credentials": {
@@ -113,11 +55,8 @@
       }
     },
     "error": {
-      "invalid_station": "Ní cosúil gur uimhir stáisiúin é sin. Iontráil digití amháin, nó greamaigh seoladh leathanach an stáisiúin.",
-      "station_not_found": "Níor aimsíodh aon sonraí braiteora don stáisiún sin. Seiceáil go bhfuil sé ar waterlevel.ie.",
       "no_nearby_stations": "Níor aimsíodh aon stáisiún sa limistéar sin nach bhfuil curtha leis cheana agat. Bog an biorán nó bain triail as ga níos mó.",
       "nearest_station": "Níl aon stáisiún nár chuir tú leis cheana sa limistéar sin. Is é {nearest} an ceann is gaire, {distance} km ón mbiorán. Bogadh an léarscáil ansin, mar sin roghnaigh Seol chun cuardach timpeall air, nó bog an biorán ar dtús.",
-      "anywhere_unreachable": "Níorbh fhéidir teacht ar sheirbhís aon tíre don limistéar sin. Seiceáil do cheangal idirlín agus bain triail eile as.",
       "country_unreachable": "Níorbh fhéidir foinse sonraí na tíre a shroicheadh. Seiceáil do cheangal idirlín agus bain triail eile as.",
       "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad.",
       "station_no_data": "Níor aimsíodh léamh le déanaí don stáisiún sin. B'fhéidir go bhfuil a thomhaiseoir as seirbhís, mar sin roghnaigh ceann eile.",
@@ -126,7 +65,6 @@
       "service_full": "Ní féidir le seirbhís Water Levels glacadh le tuilleadh tithe faoi láthair. Bain triail eile as i gceann cúpla lá."
     },
     "abort": {
-      "already_configured": "Tá an stáisiún seo cumraithe cheana.",
       "stations_added": "Cuireadh na stáisiúin le d'iontráil Water Levels.",
       "reauth_successful": "Oibríonn an eochair API nua. Nuashonrófar na stáisiúin arís gan mhoill.",
       "reconfigure_successful": "Oibríonn an eochair API nua. Nuashonrófar na stáisiúin arís gan mhoill.",
@@ -477,13 +415,13 @@
           }
         },
         "station": {
-          "title": "Roghnaigh stáisiún i {country}",
-          "description": "Tomhaiseoirí aibhneacha sa cheantar sin, an ceann is gaire ar dtús. Ní liostaítear stáisiúin a chuir tú leis cheana.",
+          "title": "Roghnaigh stáisiún",
+          "description": "Stáisiúin tomhais sa limistéar sin, an ceann is gaire ar dtús, gach ceann lena thír. Ní liostaítear stáisiúin atá curtha leis cheana agat.",
           "data": {
             "station": "Stáisiún"
           },
           "data_description": {
-            "station": "An stáisiún tomhais le cur leis. Éiríonn sé ina ghléas féin faoin iontráil {country}."
+            "station": "An stáisiún tomhais le cur leis."
           }
         },
         "map": {
@@ -494,16 +432,6 @@
           },
           "data_description": {
             "location": "Tarraing an biorán nó athraigh an ciorcal chun limistéar eile a chuardach."
-          }
-        },
-        "map_station": {
-          "title": "Roghnaigh stáisiún",
-          "description": "Stáisiúin tomhais sa limistéar sin, an ceann is gaire ar dtús, gach ceann lena thír. Ní liostaítear stáisiúin atá curtha leis cheana agat.",
-          "data": {
-            "station": "Stáisiún"
-          },
-          "data_description": {
-            "station": "An stáisiún tomhais le cur leis."
           }
         }
       },

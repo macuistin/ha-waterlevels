@@ -30,6 +30,8 @@ from custom_components.water_levels.const import (
 from custom_components.water_levels.country import station_coordinators
 from custom_components.water_levels.rws_api import RwsApi, parse_catalogue, parse_latest
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 CATALOGUE_URL = f"{RWS_URL}/METADATASERVICES/OphalenCatalogus"
@@ -284,15 +286,8 @@ async def test_a_station_that_cannot_be_read_retries_setup(
 
 
 async def _search(hass: HomeAssistant) -> Any:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "nl"})
-    assert result["description_placeholders"]["licence"] == "Public domain"
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 51.9, "longitude": 4.1, CONF_RADIUS: 30000}}
-    return await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    return await search(hass, "nl", area)
 
 
 async def test_a_station_is_added_from_a_search(
@@ -302,10 +297,10 @@ async def test_a_station_is_added_from_a_search(
     aioclient_mock.post(LATEST_URL, json=LATEST)
     result = await _search(hass)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert [o["value"] for o in options] == ["hoekvanholland"]
+    assert [o["value"] for o in options] == ["nl:hoekvanholland"]
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["hoekvanholland"]}
+        result["flow_id"], {"stations": ["nl:hoekvanholland"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -321,6 +316,6 @@ async def test_a_station_with_no_recent_reading_cannot_be_added(
     result = await _search(hass)
     aioclient_mock.post(LATEST_URL, json=OLD)
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["hoekvanholland"]}
+        result["flow_id"], {"stations": ["nl:hoekvanholland"]}
     )
     assert result["errors"] == {"base": "station_no_data"}

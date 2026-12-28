@@ -34,6 +34,8 @@ from custom_components.water_levels.const import (
 )
 from custom_components.water_levels.country import station_coordinators
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 META_URL = f"{CHMI_URL}/metadata/meta1.json"
@@ -318,22 +320,13 @@ async def test_a_station_is_added_from_a_search(
 ) -> None:
     aioclient_mock.get(META_URL, json=META)
     aioclient_mock.get(f"{CHMI_URL}/data/0-203-1-{SPINDLER}.json", json=DATA)
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "cz"})
-    placeholders = result["description_placeholders"]
-    assert placeholders["publisher"] == "ČHMÚ"
-    assert "may not be used to issue flood warnings" in placeholders["attribution"]
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], AREA)
+    result = await search(hass, "cz", AREA)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert [o["value"] for o in options] == [SPINDLER, PROSECNE]
+    assert [o["value"] for o in options] == [f"cz:{SPINDLER}", f"cz:{PROSECNE}"]
     assert options[0]["label"].startswith("Špindlerův Mlýn, Labe (001000), ")
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": [SPINDLER]}
+        result["flow_id"], {"stations": [f"cz:{SPINDLER}"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -346,13 +339,7 @@ async def test_a_search_failure_is_reported(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get(META_URL, status=500)
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "cz"})
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], AREA)
+    result = await search(hass, "cz", AREA)
     assert result["errors"] == {"base": "country_unreachable"}
     with pytest.raises(WaterlevelError):
         await ChmiApi(async_get_clientsession(hass)).stations()

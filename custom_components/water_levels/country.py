@@ -206,12 +206,8 @@ class CountryProvider:
     # (south, west, north, east) in degrees, a loose box around the country's stations. A
     # search of every country skips one the search circle can't reach. None is always searched.
     bounds: ClassVar[tuple[float, float, float, float] | None] = None
-    # Boxes like `bounds` around where the country's stations are, the mainland first. A
-    # country search opens at the home location when it is inside one, and otherwise at
-    # `search_start`. Empty means `bounds`. A country with far-off parts lists each.
-    home_areas: ClassVar[tuple[tuple[float, float, float, float], ...]] = ()
-    # (latitude, longitude) where the search opens for a home outside the country. None is
-    # the middle of the first area, which suits a country whose gauges are spread evenly.
+    # (latitude, longitude) where the search of a country with an entry of its own opens for a
+    # home outside it. None is the middle of `bounds`.
     search_start: ClassVar[tuple[float, float] | None] = None
     # How far, in metres, an empty search looks for the nearest station to suggest
     nearest_reach: ClassVar[int] = 300_000
@@ -220,6 +216,10 @@ class CountryProvider:
     # flow asks again if the source refuses it. `api_key_url` is where to get one.
     needs_api_key: ClassVar[bool] = False
     api_key_url: ClassVar[str] = ""
+    # Boxes like `bounds`, but closer: setup offers to ask for the key only for a search in one
+    key_areas: ClassVar[tuple[tuple[float, float, float, float], ...]] = ()
+    # Whether the integration can read the country's publisher. If not, only the service can.
+    reads_itself: ClassVar[bool] = True
     # Raise this by one in any change that lets the country's stations have a sensor they
     # didn't. Each station is looked up again once at the next setup, so existing stations
     # get the sensor without being removed and added again (see `async_refresh_sensors`).

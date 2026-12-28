@@ -34,6 +34,8 @@ from custom_components.water_levels.lhmt_api import (
     parse_stations,
 )
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 STATIONS = [
@@ -219,15 +221,8 @@ async def test_a_station_that_cannot_be_read_retries_setup(
 
 
 async def _search(hass: HomeAssistant) -> Any:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "lt"})
-    assert result["description_placeholders"]["licence"] == "CC BY-SA 4.0"
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 55.5, "longitude": 24.8, CONF_RADIUS: 60000}}
-    return await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    return await search(hass, "lt", area)
 
 
 async def test_a_station_is_added_from_a_search(
@@ -237,10 +232,10 @@ async def test_a_station_is_added_from_a_search(
     aioclient_mock.get(STATION_URL, json=OBSERVATIONS)
     result = await _search(hass)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert next(o["value"] for o in options) == "anyksciu-vms"
+    assert next(o["value"] for o in options) == "lt:anyksciu-vms"
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["anyksciu-vms"]}
+        result["flow_id"], {"stations": ["lt:anyksciu-vms"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -256,6 +251,6 @@ async def test_a_station_with_no_recent_level_cannot_be_added(
     result = await _search(hass)
     aioclient_mock.get(STATION_URL, json={"observations": []})
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["anyksciu-vms"]}
+        result["flow_id"], {"stations": ["lt:anyksciu-vms"]}
     )
     assert result["errors"] == {"base": "station_no_data"}

@@ -12,9 +12,9 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.water_levels.const import DOMAIN, LATEST_GEOJSON_URL
-from custom_components.water_levels.country_flow import async_configured_ids
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
 from custom_components.water_levels.migration import async_migrate_entries
+from custom_components.water_levels.search import async_configured_ids
 
 from .common import coordinator as station_coordinator, device as station_device, device_owner
 from .test_init import LATEST, _mock_station

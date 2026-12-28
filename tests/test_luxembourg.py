@@ -37,6 +37,8 @@ from custom_components.water_levels.const import (
 )
 from custom_components.water_levels.country import station_coordinators
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 # Luxembourg's summer time (UTC+2) is in force on the tests' date, 19 October 2026
@@ -256,20 +258,13 @@ async def test_a_station_is_added_from_a_search(
 ) -> None:
     aioclient_mock.get(AGE_LEVELS_URL, text=LEVELS_CSV)
     aioclient_mock.get(AGE_STATIONS_URL, json=LOCATIONS)
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "lu"})
-    assert result["description_placeholders"]["licence"] == "CC0"
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 49.8, "longitude": 6.1, CONF_RADIUS: 30000}}
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    result = await search(hass, "lu", area)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert [o["value"] for o in options] == ["bissen", "ettelbruck_wark"]
+    assert [o["value"] for o in options] == ["lu:bissen", "lu:ettelbruck_wark"]
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["ettelbruck_wark"]}
+        result["flow_id"], {"stations": ["lu:ettelbruck_wark"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -283,18 +278,12 @@ async def test_a_station_with_no_recent_reading_cannot_be_added(
 ) -> None:
     aioclient_mock.get(AGE_LEVELS_URL, text=LEVELS_CSV)
     aioclient_mock.get(AGE_STATIONS_URL, json=LOCATIONS)
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "lu"})
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 49.8, "longitude": 6.1, CONF_RADIUS: 30000}}
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    result = await search(hass, "lu", area)
     # The file has moved on by the time the station is added: it is a month later
     aioclient_mock.clear_requests()
     aioclient_mock.get(AGE_LEVELS_URL, text=HEADER + "\n")
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["bissen"]}
+        result["flow_id"], {"stations": ["lu:bissen"]}
     )
     assert result["errors"] == {"base": "station_no_data"}

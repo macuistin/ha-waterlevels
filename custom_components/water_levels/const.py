@@ -8,7 +8,6 @@ SUMMARY_URL = "https://waterlevel.ie/{station_padded}/{sensor}/summary/download/
 GEOJSON_URL = "https://waterlevel.ie/geojson/"
 # Latest reading of every sensor on every station, in one file
 LATEST_GEOJSON_URL = "https://waterlevel.ie/geojson/latest/"
-GROUP_LIST_URL = "https://waterlevel.ie/group/list/"
 HYDRO_DATA_URL = "https://waterlevel.ie/hydro-data/"
 # OPW Hydro-Data time series for a station. param: S (level) or Q (flow);
 # period: week (15-minute values) or year (daily values over the full record)
@@ -84,6 +83,7 @@ CONF_SCAN_INTERVAL = "scan_interval"  # minutes
 CONF_STALE_HOURS = "stale_hours"
 CONF_REDETECT = "redetect_sensors"
 DEFAULT_SCAN_INTERVAL = 15
+MAX_SCAN_INTERVAL = 180
 MIN_SCAN_INTERVAL = 15  # OPW asks for no more than one fetch per 15 minutes
 DEFAULT_STALE_HOURS = 3
 # Lowest flood stage that turns the Flood Alert binary sensor on

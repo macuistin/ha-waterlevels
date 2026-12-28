@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Une intégration personnalisée de Home Assistant qui lit en temps réel les données des stations hydrométriques des services publics de 23 pays et régions, de l'Irlande et du Royaume-Uni à la Colombie. [Stations prises en charge](docs/countries.md) indique qui publie les données de chaque pays.
+Une intégration personnalisée de Home Assistant qui lit en temps réel les données des stations hydrométriques des services publics de plus de 30 pays, de l'Irlande et du Royaume-Uni au Japon et à la Nouvelle-Zélande. [Stations prises en charge](docs/countries.md) indique qui publie les données de chaque pays.
 
 > **Non officiel.** Cette intégration est développée par la communauté. Elle n'est ni réalisée, ni approuvée, ni prise en charge par waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; elle lit uniquement les données ouvertes qu'ils publient. Signalez les problèmes de l'intégration sur le [suivi des tickets](https://github.com/macuistin/ha-waterlevels/issues) de ce dépôt, et non auprès d'eux.
 
@@ -39,7 +39,7 @@ Chaque station hydrométrique devient un **appareil** dans Home Assistant, avec 
 
 ## Fonctionnalités
 
-- Ajoutez des stations hydrométriques de 23 pays et régions : Irlande, Angleterre, Écosse, Pays de Galles, Allemagne, Pologne, Canada, France, États-Unis, Tchéquie, Luxembourg, Lituanie, Finlande, Pays-Bas, Suède, Suisse, Danemark, Norvège, Flandre, Wallonie, Slovénie, Lombardie, Colombie. La Norvège nécessite votre propre clé d'API gratuite
+- Ajoutez des stations hydrométriques de plus de 30 pays, de l'Irlande et du Royaume-Uni au Japon, au Brésil et à la Nouvelle-Zélande. Les nouveaux pays apparaissent sur la carte sans mise à jour. La Norvège nécessite votre propre clé d'API gratuite
 - Trouvez des stations sur la carte, près de chez vous ou de n'importe quel lieu, ou saisissez directement un numéro de station irlandaise
 - Détecte automatiquement les capteurs disponibles pour chaque station
 - Les capteurs sont interrogés toutes les 15 minutes lorsque la source le permet, en lisant un seul fichier ou une seule requête partagés pour toutes vos stations lorsque la source le propose, afin de limiter les requêtes
@@ -87,8 +87,8 @@ Utilisez cette méthode si l'intégration n'apparaît pas dans la recherche HACS
 ## Configuration
 
 1. Allez dans **Paramètres → Appareils et services → Ajouter une intégration** et cherchez **Water Levels**.
-2. Choisissez **Trouver des stations sur la carte** (déplacez le repère ou changez le rayon ; tous les pays atteints par le cercle sont explorés) ou **Choisir un pays**.
-3. Cochez les stations souhaitées. La Norvège demande d'abord votre propre clé d'API gratuite.
+2. Déplacez le repère ou changez le rayon. Tous les pays atteints par le cercle sont explorés.
+3. Cochez les stations souhaitées. Celles de Norvège demandent votre propre clé d'API gratuite, à saisir pendant la configuration.
 4. L'intégration détecte les capteurs de chaque station et crée un appareil pour elle.
 
 Pour ajouter d'autres stations plus tard, utilisez **Ajouter une station** sur l'entrée Water Levels. Les seuils se règlent sur la page de chaque appareil. [Configuration](docs/configuration.md) détaille chaque champ et option.

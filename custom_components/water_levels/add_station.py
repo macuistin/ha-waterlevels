@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import logging
 from types import MappingProxyType
 from typing import Any
@@ -21,8 +22,8 @@ from .const import (
     SUBENTRY_STATION,
 )
 from .country import CountryProvider, Found, country_device_key, station_subentries
-from .search import station_unique_id
-from .service_api import ServiceFull, async_get_service
+from .search import failure_reason, station_unique_id
+from .service_api import async_get_service
 from .service_country import ServiceCountryProvider
 
 _LOGGER = logging.getLogger(__name__)
@@ -44,11 +45,6 @@ def station_title(found: Found, data: dict[str, Any]) -> str:
     return f"{name}, {found.river}" if found.river else name
 
 
-def failure_reason(err: WaterlevelError) -> str:
-    """The message for a source or a service that could not be read."""
-    return "service_full" if isinstance(err, ServiceFull) else "country_unreachable"
-
-
 def async_entry_for(hass: HomeAssistant, provider: CountryProvider) -> ConfigEntry[Any] | None:
     """The entry a country's stations go in, or None before the first one.
 
@@ -68,30 +64,34 @@ def _read_by_service(entry: ConfigEntry[Any] | None) -> int:
     return sum(sub.data.get(CONF_READ_BY) == READ_BY_SERVICE for sub in stations)
 
 
-async def _async_check_room(hass: HomeAssistant, provider: CountryProvider, adding: int) -> None:
-    """Refuse more stations than the service reads for one home.
+async def _async_check_room(hass: HomeAssistant, providers: list[CountryProvider]) -> None:
+    """Refuse more stations than the service reads for one home, given the provider of each.
 
     Those a home already has are never taken away, and stations read from their publisher
     don't count.
     """
-    if not isinstance(provider, ServiceCountryProvider):
+    by_service = [each for each in providers if isinstance(each, ServiceCountryProvider)]
+    if not by_service:
         return
     most = await async_get_service(hass).max_stations()
-    if _read_by_service(async_entry_for(hass, provider)) + adding > most:
+    if _read_by_service(async_entry_for(hass, by_service[0])) + len(by_service) > most:
         raise StationRefused("too_many_stations", limit=str(most))
 
 
 async def async_read_stations(
-    hass: HomeAssistant, provider: CountryProvider, found: list[Found]
+    hass: HomeAssistant, providers: Mapping[str, CountryProvider], found: list[Found]
 ) -> list[ConfigSubentryData]:
-    """The subentries of the stations picked, once each has been read. Raises StationRefused."""
+    """The subentries of the stations picked, once each has been read. Raises StationRefused.
+
+    `providers` has the provider of each country picked from, by its source.
+    """
     try:
-        await _async_check_room(hass, provider, len(found))
-        return [await _async_read_station(provider, item) for item in found]
+        await _async_check_room(hass, [providers[item.country] for item in found])
+        return [await _async_read_station(providers[item.country], item) for item in found]
     except StationNotFound as err:
         raise StationRefused("station_no_data") from err
     except WaterlevelError as err:
-        _LOGGER.warning("Failed to add a station in %s: %s", provider.country_name, err)
+        _LOGGER.warning("Failed to add a station: %s", err)
         raise StationRefused(failure_reason(err)) from err
 
 
@@ -110,16 +110,15 @@ async def _async_read_station(provider: CountryProvider, found: Found) -> Config
 
 
 def async_add_to_entry(
-    hass: HomeAssistant, entry: ConfigEntry[Any], stations: list[ConfigSubentryData]
+    hass: HomeAssistant, entry: ConfigEntry[Any], station: ConfigSubentryData
 ) -> None:
-    """Add stations to an entry that exists."""
-    for station in stations:
-        hass.config_entries.async_add_subentry(
-            entry,
-            ConfigSubentry(
-                data=MappingProxyType(dict(station["data"])),
-                subentry_type=station["subentry_type"],
-                title=station["title"],
-                unique_id=station.get("unique_id"),
-            ),
-        )
+    """Add a station to an entry that exists."""
+    hass.config_entries.async_add_subentry(
+        entry,
+        ConfigSubentry(
+            data=MappingProxyType(dict(station["data"])),
+            subentry_type=station["subentry_type"],
+            title=station["title"],
+            unique_id=station.get("unique_id"),
+        ),
+    )

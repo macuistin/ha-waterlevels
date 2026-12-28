@@ -17,6 +17,7 @@ import pytest
 import yaml
 
 from custom_components.water_levels.entity import WaterlevelEntity
+from custom_components.water_levels.providers import OWN_PROVIDERS, SERVICE_COUNTRIES
 
 from .conftest import REGISTERED_COUNTRIES
 
@@ -258,11 +259,8 @@ def test_hacs_manifest_keys() -> None:
     hacs = _load(ROOT / "hacs.json")
     assert hacs["name"] == manifest["name"]
     assert hacs["homeassistant"]
-    # HACS asks region-limited repositories to say so: Ireland (OPW), England (EA).
-    # Ireland, Great Britain and each country with a country entry
-    codes = [provider.country_code for provider in REGISTERED_COUNTRIES.values()]
-    # England and Scotland share GB
-    assert hacs["country"] == list(dict.fromkeys(codes))
+    # The service gains countries with no new version, so a list here would be out of date
+    assert "country" not in hacs
 
 
 def test_hacs_json_uses_only_keys_hacs_knows() -> None:
@@ -307,12 +305,11 @@ def test_validation_runs_on_every_pull_request(workflow: str) -> None:
     assert "pull_request" in on
 
 
-def test_every_country_is_in_the_overview_picture() -> None:
-    """The picture in the add flow names each country; `scripts/draw_country_map.py` draws it."""
-    picture = (ROOT / "custom_components/water_levels/static/countries.svg").read_text("utf-8")
-    for provider in REGISTERED_COUNTRIES.values():
-        assert f"<title>{provider.country_name}</title>" in picture, provider.source
-        assert f">{provider.country_name}</text>" in picture, provider.source
+def test_every_country_read_directly_is_in_the_overview_picture() -> None:
+    """The service gives no outline of these; `scripts/draw_country_map.py` makes them."""
+    drawn = _load(ROOT / "custom_components/water_levels/static/backdrop.json")["read_directly"]
+    assert set(drawn) == set(OWN_PROVIDERS) - set(SERVICE_COUNTRIES)
+    assert all(outline.startswith("M") for outline in drawn.values())
 
 
 def test_every_country_is_in_the_readme() -> None:

@@ -34,6 +34,8 @@ from custom_components.water_levels.existenz_api import (
     parse_stations,
 )
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 LOCATIONS_URL = f"{EXISTENZ_URL}/locations"
@@ -206,15 +208,8 @@ async def test_a_station_missing_from_the_feed_retries_setup(
 
 
 async def _search(hass: HomeAssistant) -> Any:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "ch"})
-    assert result["description_placeholders"]["licence"] == "FOEN terms of use"
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 47.5, "longitude": 7.6, CONF_RADIUS: 30000}}
-    return await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    return await search(hass, "ch", area)
 
 
 async def test_a_station_is_added_from_a_search(
@@ -224,10 +219,10 @@ async def test_a_station_is_added_from_a_search(
     aioclient_mock.get(LATEST_URL, json=LATEST)
     result = await _search(hass)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert [o["value"] for o in options] == ["2135"]
+    assert [o["value"] for o in options] == ["ch:2135"]
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["2135"]}
+        result["flow_id"], {"stations": ["ch:2135"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -246,6 +241,6 @@ async def test_a_station_with_no_recent_value_cannot_be_added(
     result = await _search(hass)
     aioclient_mock.get(LATEST_URL, json={"payload": []})
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["2135"]}
+        result["flow_id"], {"stations": ["ch:2135"]}
     )
     assert result["errors"] == {"base": "station_no_data"}

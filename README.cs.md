@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Vlastní integrace Home Assistantu, která čte data z říčních vodoměrných stanic v reálném čase z veřejných služeb 23 zemí a regionů, od Irska a Spojeného království po Kolumbii. [Podporované stanice](docs/countries.md) uvádějí, kdo data jednotlivých zemí zveřejňuje.
+Vlastní integrace Home Assistantu, která čte data z říčních vodoměrných stanic v reálném čase z veřejných služeb více než 30 zemí, od Irska a Spojeného království po Japonsko a Nový Zéland. [Podporované stanice](docs/countries.md) uvádějí, kdo data jednotlivých zemí zveřejňuje.
 
 > **Neoficiální.** Toto je integrace vytvořená komunitou. Není vytvořena, schválena ani podporována organizacemi waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; čte pouze otevřená data, která zveřejňují. Problémy s integrací hlaste v [systému hlášení problémů](https://github.com/macuistin/ha-waterlevels/issues) tohoto repozitáře, ne jim.
 
@@ -39,7 +39,7 @@ Každá vodoměrná stanice se v Home Assistantu stane **zařízením** a všech
 
 ## Funkce
 
-- Přidávejte říční stanice z 23 zemí a regionů: Irsko, Anglie, Skotsko, Wales, Německo, Polsko, Kanada, Francie, Spojené státy, Česko, Lucembursko, Litva, Finsko, Nizozemsko, Švédsko, Švýcarsko, Dánsko, Norsko, Flandry, Valonsko, Slovinsko, Lombardsko, Kolumbie. Norsko vyžaduje váš vlastní bezplatný klíč API
+- Přidávejte říční stanice z více než 30 zemí, od Irska a Spojeného království po Japonsko, Brazílii a Nový Zéland. Nové země se na mapě objeví bez aktualizace. Norsko vyžaduje váš vlastní bezplatný klíč API
 - Najděte stanice na mapě, poblíž svého domova nebo kdekoli jinde, nebo zadejte přímo číslo irské stanice
 - Automaticky zjistí, které senzory jsou pro každou stanici dostupné
 - Senzory se dotazují každých 15 minut, kde to zdroj umožňuje; pokud zdroj nabízí jeden sdílený soubor nebo požadavek pro všechny vaše stanice, čte se ten, aby počet požadavků zůstal nízký
@@ -87,8 +87,8 @@ Použijte, pokud se integrace ve vyhledávání HACS nezobrazuje.
 ## Konfigurace
 
 1. Přejděte do **Nastavení → Zařízení a služby → Přidat integraci** a vyhledejte **Water Levels**.
-2. Zvolte **Najít stanice na mapě** (přetáhněte špendlík nebo změňte poloměr; prohledají se všechny země, kterých se kruh dotýká) nebo **Vybrat zemi**.
-3. Zaškrtněte stanice, které chcete. Norsko se nejprve zeptá na váš vlastní bezplatný klíč API.
+2. Přetáhněte špendlík nebo změňte poloměr. Prohledají se všechny země, kterých se kruh dotýká.
+3. Zaškrtněte stanice, které chcete. Stanice v Norsku vyžadují váš vlastní bezplatný klíč API, o který si nastavení řekne.
 4. Integrace zjistí senzory každé stanice a vytvoří pro ni zařízení.
 
 Chcete-li později přidat další stanice, použijte **Přidat stanici** u položky Water Levels. Prahy se nastavují na stránce každého zařízení. [Konfigurace](docs/configuration.md) uvádí každé pole a volbu.

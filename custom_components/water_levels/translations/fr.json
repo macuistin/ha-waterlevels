@@ -2,34 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Ajouter une station",
-        "description": "Trouvez des stations sur la carte, quel que soit leur pays, ou choisissez d'abord un pays.\n\nLa plupart des stations sont lues par le service Water Levels, qui voit votre adresse internet et les stations que vous lisez.",
-        "menu_options": {
-          "anywhere": "Trouver des stations sur la carte",
-          "country": "Choisir un pays"
-        }
-      },
-      "ireland": {
-        "title": "Ajouter une station en Irlande",
-        "description": "Comment voulez-vous trouver la station ? Les stations irlandaises viennent de waterlevel.ie (OPW).",
-        "menu_options": {
-          "country_location": "Trouver des stations près d'un lieu",
-          "station_number": "Saisir un numéro de station"
-        }
-      },
-      "station_number": {
-        "title": "Saisir un numéro de station",
-        "description": "Saisissez le numéro de la station (par exemple {example}) ou collez l'adresse de sa page. Vous pouvez rechercher des stations sur {stations_url}",
-        "data": {
-          "station": "Numéro ou adresse de la station"
-        },
-        "data_description": {
-          "station": "Le numéro affiché sur la page waterlevel.ie de la station, ou l'adresse de cette page."
-        }
-      },
-      "anywhere": {
         "title": "Trouver des stations sur la carte",
-        "description": "![Carte des pays où vous pouvez chercher, foncés et nommés]({country_map})\n\nChoisissez un lieu et un rayon de recherche. Tous les pays que touche le cercle sont interrogés en même temps, une frontière n'est donc pas un problème. La recherche part de votre domicile.\n\n**Pays où vous pouvez chercher :** {countries}. Un cercle qui n'en touche aucun ne trouve rien.",
+        "description": "![Carte des zones équipées de stations, en foncé]({country_map})\n\nChoisissez un lieu et un rayon de recherche. Tous les pays que touche le cercle sont interrogés en même temps, une frontière n'est donc pas un problème. La recherche part de votre domicile.\n\nLa plupart des stations sont lues par le service Water Levels, qui voit votre adresse internet et les stations que vous lisez.\n\nWater Levels est une intégration communautaire non officielle. Elle n'est ni créée ni approuvée par les organismes qui publient les mesures. Ne vous y fiez pas pour les alertes de crue ou les décisions de sécurité.",
         "data": {
           "location": "Lieu"
         },
@@ -37,48 +11,16 @@
           "location": "Déplacez l'épingle ou modifiez le cercle pour chercher dans une autre zone."
         }
       },
-      "anywhere_station": {
-        "title": "Choisir une station",
+      "stations": {
+        "title": "Choisir des stations",
         "description": "Stations de jaugeage de cette zone, les plus proches d'abord, chacune avec son pays. Les stations déjà ajoutées ne sont pas listées.",
         "data": {
-          "station": "Station"
+          "stations": "Stations",
+          "with_key": "Chercher avec ma propre clé API"
         },
         "data_description": {
-          "station": "La station de jaugeage à ajouter."
-        }
-      },
-      "country": {
-        "title": "Choisir un pays",
-        "description": "![Carte des pays que vous pouvez choisir, foncés et nommés]({country_map})\n\nLa carte s'ouvre dans le pays choisi. Les stations de tous les pays sont réunies sous une seule entrée.",
-        "data": {
-          "country": "Pays"
-        },
-        "data_description": {
-          "country": "Le pays où se trouve la station."
-        }
-      },
-      "country_intro": {
-        "title": "{country} : à propos des données",
-        "description": "Les stations de {country} viennent de {publisher}. {attribution} Licence : {licence}.\n\nWater Levels est une intégration communautaire non officielle. Elle n'est ni produite ni approuvée par {publisher}. Les mesures sont données à titre d'information seulement : ne vous y fiez pas pour des alertes de crue ni pour des décisions de sécurité.\n\nVous choisissez ensuite une zone et ajoutez une ou plusieurs stations."
-      },
-      "country_location": {
-        "title": "Trouver des stations en {country}",
-        "description": "Choisissez un lieu et un rayon de recherche pour chercher des jauges de cours d'eau en {country}. La recherche part de votre domicile, ou de l'intérieur du pays ({country}) lorsque votre domicile est ailleurs.",
-        "data": {
-          "location": "Lieu"
-        },
-        "data_description": {
-          "location": "Déplacez l'épingle ou modifiez le cercle pour chercher dans une autre zone."
-        }
-      },
-      "country_stations": {
-        "title": "Choisir des stations en {country}",
-        "description": "Jauges de cours d'eau de cette zone, les plus proches d'abord. Les stations déjà ajoutées ne sont pas listées.",
-        "data": {
-          "stations": "Stations"
-        },
-        "data_description": {
-          "stations": "Les stations de jaugeage à ajouter."
+          "stations": "Les stations de jaugeage à ajouter.",
+          "with_key": "Les stations de {locked} demandent votre propre clé API, qui est gratuite. Cochez cette case pour la saisir et les chercher."
         }
       },
       "country_credentials": {
@@ -113,11 +55,8 @@
       }
     },
     "error": {
-      "invalid_station": "Cela ne ressemble pas à un numéro de station. Saisissez uniquement des chiffres ou collez l'adresse de la page de la station.",
-      "station_not_found": "Aucune donnée de capteur trouvée pour cette station. Vérifiez qu'elle existe sur waterlevel.ie.",
       "no_nearby_stations": "Aucune station non encore ajoutée n'a été trouvée dans cette zone. Déplacez le repère ou essayez un rayon plus grand.",
       "nearest_station": "Aucune station non encore ajoutée ne se trouve dans cette zone. La plus proche est {nearest}, à {distance} km du repère. La carte s'y est déplacée : sélectionnez Valider pour chercher autour, ou déplacez d'abord le repère.",
-      "anywhere_unreachable": "Impossible de joindre le service d'un pays pour cette zone. Vérifiez votre connexion internet et réessayez.",
       "country_unreachable": "Impossible de joindre la source de données du pays. Vérifiez votre connexion internet et réessayez.",
       "no_stations_selected": "Choisissez au moins une station.",
       "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre.",
@@ -126,7 +65,6 @@
       "service_full": "Le service Water Levels ne peut pas accueillir d'autres foyers pour le moment. Réessayez dans quelques jours."
     },
     "abort": {
-      "already_configured": "Cette station est déjà configurée.",
       "stations_added": "Les stations ont été ajoutées à votre entrée Water Levels.",
       "reauth_successful": "La nouvelle clé d'API fonctionne. Les stations seront bientôt à nouveau mises à jour.",
       "reconfigure_successful": "La nouvelle clé d'API fonctionne. Les stations seront bientôt à nouveau mises à jour.",
@@ -477,13 +415,13 @@
           }
         },
         "station": {
-          "title": "Choisir une station en {country}",
-          "description": "Jauges de cours d'eau de cette zone, les plus proches d'abord. Les stations déjà ajoutées ne sont pas listées.",
+          "title": "Choisir une station",
+          "description": "Stations de jaugeage de cette zone, les plus proches d'abord, chacune avec son pays. Les stations déjà ajoutées ne sont pas listées.",
           "data": {
             "station": "Station"
           },
           "data_description": {
-            "station": "La station de jaugeage à ajouter. Elle devient son propre appareil sous l'entrée {country}."
+            "station": "La station de jaugeage à ajouter."
           }
         },
         "map": {
@@ -494,16 +432,6 @@
           },
           "data_description": {
             "location": "Déplacez l'épingle ou modifiez le cercle pour chercher dans une autre zone."
-          }
-        },
-        "map_station": {
-          "title": "Choisir une station",
-          "description": "Stations de jaugeage de cette zone, les plus proches d'abord, chacune avec son pays. Les stations déjà ajoutées ne sont pas listées.",
-          "data": {
-            "station": "Station"
-          },
-          "data_description": {
-            "station": "La station de jaugeage à ajouter."
           }
         }
       },

@@ -77,6 +77,8 @@ class WalesProvider(CountryProvider):
     licence = "Open Government Licence v3.0"
     bounds = (51.3, -5.4, 53.5, -2.6)
     needs_api_key = True
+    # Nobody is asked for a key of their own now that the service has one
+    reads_itself = False
     api_key_url = NRW_KEY_URL
     coordinator_class = WalesCoordinator
 

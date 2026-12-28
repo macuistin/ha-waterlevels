@@ -117,6 +117,14 @@ class ServiceClient:
         self._stations[country] = (now, stations)
         return stations
 
+    async def described(self) -> dict[str, Any]:
+        """What the service says of every country it reads."""
+        return await self._get("/v2/sources")
+
+    async def coverage(self) -> dict[str, Any]:
+        """The outline of what each country's stations cover."""
+        return await self._get("/v2/coverage")
+
     async def series(self, path: str) -> list[Reading]:
         """The readings at one address of a station."""
         return parse_readings(await self._get(path))

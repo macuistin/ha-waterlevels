@@ -4,6 +4,8 @@ All readings come from public services run by others. This integration is unoffi
 
 Most stations are read through the [Water Levels service](service.md), which reads each publisher once for every home and gives the readings in one form: metres, m³/s and °C, with times in UTC. It changes nothing else about them. Poland, Flanders, Wallonia, Sweden and Norway are read by Home Assistant itself, as are stations the service doesn't list. The limits below are the ones each publisher sets, and both the service and the integration keep to them.
 
+**Other countries.** The service reads [more countries](countries.md#more-countries) and gains new ones without an update. It gives the credit each publisher asks for with the country, and the integration shows it on every entity of the station (the `attribution` attribute). The publisher is the manufacturer on the station's device, which links to the publisher's site. No publisher makes, endorses or supports this integration.
+
 | Country and provider | Licence | Attribution | Limits |
 | --- | --- | --- | --- |
 | **Ireland**: [waterlevel.ie](https://waterlevel.ie), Office of Public Works | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | *Contains Irish Public Sector Information licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence (source http://waterlevel.ie — provided by the Office of Public Works.)* | Poll at most every 15 minutes. [API terms](https://waterlevel.ie/page/api/) |

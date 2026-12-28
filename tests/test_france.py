@@ -35,6 +35,8 @@ from custom_components.water_levels.hubeau_api import (
 )
 from custom_components.water_levels.hubeau_coordinator import FranceProvider
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 STATIONS_URL = f"{HUBEAU_URL}/referentiel/stations"
@@ -334,21 +336,13 @@ async def test_france_is_added_from_a_search(
 ) -> None:
     aioclient_mock.get(STATIONS_URL, json=STATIONS)
     aioclient_mock.get(OBSERVATIONS_URL, json=OBSERVATIONS)
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "fr"})
-    assert result["step_id"] == "country_intro"
-    assert "Licence Ouverte 2.0" in result["description_placeholders"]["licence"]
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], PARIS_AREA)
-    assert result["step_id"] == "country_stations"
+    result = await search(hass, "fr", PARIS_AREA)
+    assert result["step_id"] == "stations"
     options = result["data_schema"].schema["stations"].config["options"]
-    assert [option["value"] for option in options] == [PARIS, YVETTE]
+    assert [option["value"] for option in options] == [f"fr:{PARIS}", f"fr:{YVETTE}"]
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": [PARIS]}
+        result["flow_id"], {"stations": [f"fr:{PARIS}"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     entry = result["result"]
@@ -366,17 +360,11 @@ async def test_a_station_with_no_recent_reading_cannot_be_added(
 ) -> None:
     aioclient_mock.get(STATIONS_URL, json=STATIONS)
     aioclient_mock.get(OBSERVATIONS_URL, json={"data": []})
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await search(hass, "fr", PARIS_AREA)
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
+        result["flow_id"], {"stations": [f"fr:{PARIS}"]}
     )
-    await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "fr"})
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], PARIS_AREA)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": [PARIS]}
-    )
-    assert result["step_id"] == "country_stations"
+    assert result["step_id"] == "stations"
     assert result["errors"] == {"base": "station_no_data"}
 
 

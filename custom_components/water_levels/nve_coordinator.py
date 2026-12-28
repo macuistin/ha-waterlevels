@@ -87,8 +87,12 @@ class NorwayProvider(CountryProvider):
     attribution = NVE_ATTRIBUTION
     licence = "NLOD"
     bounds = (57.9, 4.4, 71.3, 31.2)
-    # Mainland gauges; Svalbard's are far north of these
-    home_areas = ((57.9, 4.4, 71.3, 31.2),)
+    # The box above is half Sweden's, whose people need no Norwegian key
+    key_areas = (
+        (57.9, 4.4, 62.5, 12.5),
+        (62.5, 5.0, 66.0, 14.6),
+        (66.0, 11.5, 71.3, 31.2),
+    )
     search_start = (61.0, 9.5)
     needs_api_key = True
     api_key_url = NVE_KEY_URL

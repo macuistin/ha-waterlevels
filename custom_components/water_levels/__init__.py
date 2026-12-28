@@ -38,8 +38,9 @@ from .country import (
 )
 from .issues import async_delete_station_issue, async_update_station_issue
 from .migration import async_migrate_entries
-from .providers import provider_for
+from .providers import OWN_PROVIDERS, provider_for
 from .service_api import async_get_service
+from .service_catalogue import async_get_catalogue
 from .service_country import ServiceCountryProvider
 from .service_readings import SharedReadings
 
@@ -108,11 +109,29 @@ async def _async_setup_station(hass: HomeAssistant, entry: WaterlevelConfigEntry
     return True
 
 
-def _make_providers(hass: HomeAssistant, entry: CountryConfigEntry) -> dict[str, CountryProvider]:
+async def _async_know_countries(
+    hass: HomeAssistant, entry: CountryConfigEntry, sources: set[str]
+) -> None:
+    """Learn from the service about the countries that only it can describe."""
+    if not sources - OWN_PROVIDERS.keys():
+        return
+    catalogue = async_get_catalogue(hass)
+    await catalogue.async_load()
+    if sources - COUNTRY_PROVIDERS.keys():
+        await catalogue.async_refresh()
+        return
+    # What is stored is enough to start with. A changed credit or licence is used from next time
+    entry.async_create_background_task(hass, catalogue.async_refresh(), f"{DOMAIN} countries")
+
+
+async def _async_make_providers(
+    hass: HomeAssistant, entry: CountryConfigEntry
+) -> dict[str, CountryProvider]:
     """A provider for each country the entry has a station of, or for a country entry's own."""
     sources = {station_source(entry, subentry) for subentry in station_subentries(entry)}
     if is_country_entry(entry):
         sources.add(entry.data[CONF_SOURCE])
+    await _async_know_countries(hass, entry, sources)
     if unknown := sources - COUNTRY_PROVIDERS.keys():
         raise ConfigEntryNotReady(
             translation_domain=DOMAIN,
@@ -130,7 +149,7 @@ def _make_providers(hass: HomeAssistant, entry: CountryConfigEntry) -> dict[str,
 
 async def _async_setup_stations(hass: HomeAssistant, entry: CountryConfigEntry) -> bool:
     """Set up an entry that holds stations: a provider per country, a coordinator per station."""
-    runtime = CountryRuntime(_make_providers(hass, entry))
+    runtime = CountryRuntime(await _async_make_providers(hass, entry))
     for provider in runtime.providers.values():
         await async_refresh_sensors(hass, entry, provider)
     set_up_with = _reload_key(entry)

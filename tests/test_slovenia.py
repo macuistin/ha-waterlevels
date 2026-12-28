@@ -31,6 +31,8 @@ from custom_components.water_levels.const import (
 )
 from custom_components.water_levels.country import station_coordinators
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 # 19:00 CET is 18:00 UTC, so the tests' time of 18:30 UTC is half an hour later
@@ -218,18 +220,8 @@ async def test_a_station_missing_from_the_file_retries_setup(
 
 
 async def _search(hass: HomeAssistant) -> Any:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "arso"})
-    assert (
-        result["description_placeholders"]["licence"]
-        == "Slovenian public sector information re-use rules"
-    )
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 46.3, "longitude": 15.5, CONF_RADIUS: 100000}}
-    return await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    return await search(hass, "arso", area)
 
 
 async def test_a_station_is_added_from_a_search(
@@ -239,10 +231,10 @@ async def test_a_station_is_added_from_a_search(
     aioclient_mock.get(ARSO_URL, text=FEED)
     result = await _search(hass)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert {o["value"] for o in options} == {"1060", "8080", "9000"}
+    assert {o["value"] for o in options} == {"arso:1060", "arso:8080", "arso:9000"}
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["8080"]}
+        result["flow_id"], {"stations": ["arso:8080"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -260,6 +252,6 @@ async def test_a_station_with_no_recent_value_cannot_be_added(
     # By December the file's October readings are more than a week old
     frozen_now.move_to("2026-12-01T00:00:00Z")
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["1060"]}
+        result["flow_id"], {"stations": ["arso:1060"]}
     )
     assert result["errors"] == {"base": "station_no_data"}

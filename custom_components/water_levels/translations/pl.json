@@ -2,34 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Dodaj stację",
-        "description": "Znajdź stacje na mapie, w dowolnym kraju, albo najpierw wybierz kraj.\n\nWiększość stacji jest odczytywana przez usługę Water Levels, która widzi twój adres internetowy i odczytywane stacje.",
-        "menu_options": {
-          "anywhere": "Znajdź stacje na mapie",
-          "country": "Wybierz kraj"
-        }
-      },
-      "ireland": {
-        "title": "Dodaj stację w Irlandii",
-        "description": "Jak chcesz znaleźć stację? Stacje irlandzkie pochodzą z waterlevel.ie (OPW).",
-        "menu_options": {
-          "country_location": "Znajdź stacje w pobliżu miejsca",
-          "station_number": "Wpisz numer stacji"
-        }
-      },
-      "station_number": {
-        "title": "Wpisz numer stacji",
-        "description": "Wpisz numer stacji (na przykład {example}) lub wklej adres strony stacji. Stacje możesz wyszukać pod adresem {stations_url}",
-        "data": {
-          "station": "Numer lub adres stacji"
-        },
-        "data_description": {
-          "station": "Numer widoczny na stronie stacji w waterlevel.ie lub adres tej strony."
-        }
-      },
-      "anywhere": {
         "title": "Znajdź stacje na mapie",
-        "description": "![Mapa krajów, w których możesz szukać, ciemnych i podpisanych]({country_map})\n\nWybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.\n\n**Kraje, w których możesz szukać:** {countries}. Okrąg, który nie sięga żadnego z nich, niczego nie znajdzie.",
+        "description": "![Mapa obszarów ze stacjami, zaznaczonych ciemnym kolorem]({country_map})\n\nWybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.\n\nWiększość stacji jest odczytywana przez usługę Water Levels, która widzi twój adres internetowy i odczytywane stacje.\n\nWater Levels to nieoficjalna integracja społecznościowa. Nie jest tworzona ani wspierana przez wydawców odczytów. Nie polegaj na niej w sprawie ostrzeżeń powodziowych ani decyzji dotyczących bezpieczeństwa.",
         "data": {
           "location": "Lokalizacja"
         },
@@ -37,48 +11,16 @@
           "location": "Przeciągnij pinezkę lub zmień okrąg, aby przeszukać inny obszar."
         }
       },
-      "anywhere_station": {
-        "title": "Wybierz stację",
+      "stations": {
+        "title": "Wybierz stacje",
         "description": "Stacje wodowskazowe na tym obszarze, od najbliższych, każda z krajem. Stacje, które już dodałeś, nie są wyświetlane.",
         "data": {
-          "station": "Stacja"
+          "stations": "Stacje",
+          "with_key": "Szukaj z własnym kluczem API"
         },
         "data_description": {
-          "station": "Stacja wodowskazowa do dodania."
-        }
-      },
-      "country": {
-        "title": "Wybierz kraj",
-        "description": "![Mapa krajów, które możesz wybrać, ciemnych i podpisanych]({country_map})\n\nMapa otwiera się w wybranym kraju. Stacje ze wszystkich krajów są razem w jednej pozycji.",
-        "data": {
-          "country": "Kraj"
-        },
-        "data_description": {
-          "country": "Kraj, w którym znajduje się stacja."
-        }
-      },
-      "country_intro": {
-        "title": "{country}: informacje o danych",
-        "description": "Stacje w kraju {country} pochodzą od {publisher}. {attribution} Licencja: {licence}.\n\nWater Levels to nieoficjalna integracja społecznościowa. Nie jest tworzona ani zatwierdzona przez {publisher}. Odczyty służą wyłącznie informacji: nie polegaj na nich przy ostrzeżeniach powodziowych ani decyzjach dotyczących bezpieczeństwa.\n\nW następnym kroku wybierzesz obszar i dodasz jedną lub więcej stacji."
-      },
-      "country_location": {
-        "title": "Znajdź stacje w kraju {country}",
-        "description": "Wybierz miejsce i promień wyszukiwania, aby znaleźć wodowskazy w kraju {country}. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej albo wewnątrz kraju {country}, gdy Twój dom jest gdzie indziej.",
-        "data": {
-          "location": "Lokalizacja"
-        },
-        "data_description": {
-          "location": "Przeciągnij pinezkę lub zmień okrąg, aby przeszukać inny obszar."
-        }
-      },
-      "country_stations": {
-        "title": "Wybierz stacje w kraju {country}",
-        "description": "Wodowskazy na tym obszarze, od najbliższych. Stacje, które już dodałeś, nie są wyświetlane.",
-        "data": {
-          "stations": "Stacje"
-        },
-        "data_description": {
-          "stations": "Stacje wodowskazowe do dodania."
+          "stations": "Stacje wodowskazowe do dodania.",
+          "with_key": "Stacje kraju {locked} wymagają własnego, bezpłatnego klucza API. Zaznacz to, aby go wpisać i je przeszukać."
         }
       },
       "country_credentials": {
@@ -113,11 +55,8 @@
       }
     },
     "error": {
-      "invalid_station": "To nie wygląda na numer stacji. Wpisz same cyfry lub wklej adres strony stacji.",
-      "station_not_found": "Nie znaleziono danych czujników dla tej stacji. Sprawdź, czy istnieje w waterlevel.ie.",
       "no_nearby_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tym obszarze. Przesuń pinezkę lub spróbuj większego promienia.",
       "nearest_station": "Na tym obszarze nie ma stacji, których jeszcze nie dodałeś. Najbliższa to {nearest}, {distance} km od pinezki. Mapa została tam przesunięta, więc wybierz Zatwierdź, aby szukać wokół niej, albo najpierw przesuń pinezkę.",
-      "anywhere_unreachable": "Nie można połączyć się z usługą żadnego kraju dla tego obszaru. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "country_unreachable": "Nie można połączyć się ze źródłem danych kraju. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "no_stations_selected": "Wybierz co najmniej jedną stację.",
       "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną.",
@@ -126,7 +65,6 @@
       "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni."
     },
     "abort": {
-      "already_configured": "Ta stacja jest już skonfigurowana.",
       "stations_added": "Stacje zostały dodane do twojej pozycji Water Levels.",
       "reauth_successful": "Nowy klucz API działa. Stacje wkrótce znów będą się aktualizować.",
       "reconfigure_successful": "Nowy klucz API działa. Stacje wkrótce znów się zaktualizują.",
@@ -477,13 +415,13 @@
           }
         },
         "station": {
-          "title": "Wybierz stację w kraju {country}",
-          "description": "Wodowskazy na tym obszarze, od najbliższych. Stacje, które już dodałeś, nie są wyświetlane.",
+          "title": "Wybierz stację",
+          "description": "Stacje wodowskazowe na tym obszarze, od najbliższych, każda z krajem. Stacje, które już dodałeś, nie są wyświetlane.",
           "data": {
             "station": "Stacja"
           },
           "data_description": {
-            "station": "Stacja wodowskazowa do dodania. Stanie się osobnym urządzeniem w pozycji dla kraju {country}."
+            "station": "Stacja wodowskazowa do dodania."
           }
         },
         "map": {
@@ -494,16 +432,6 @@
           },
           "data_description": {
             "location": "Przeciągnij pinezkę lub zmień okrąg, aby przeszukać inny obszar."
-          }
-        },
-        "map_station": {
-          "title": "Wybierz stację",
-          "description": "Stacje wodowskazowe na tym obszarze, od najbliższych, każda z krajem. Stacje, które już dodałeś, nie są wyświetlane.",
-          "data": {
-            "station": "Stacja"
-          },
-          "data_description": {
-            "station": "Stacja wodowskazowa do dodania."
           }
         }
       },

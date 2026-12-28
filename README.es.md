@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Una integración personalizada de Home Assistant que lee datos de estaciones de aforo de ríos en tiempo real de los servicios públicos de 23 países y regiones, desde Irlanda y el Reino Unido hasta Colombia. [Estaciones compatibles](docs/countries.md) indica quién publica los datos de cada país.
+Una integración personalizada de Home Assistant que lee datos de estaciones de aforo de ríos en tiempo real de los servicios públicos de más de 30 países, desde Irlanda y el Reino Unido hasta Japón y Nueva Zelanda. [Estaciones compatibles](docs/countries.md) indica quién publica los datos de cada país.
 
 > **No oficial.** Esta es una integración creada por la comunidad. No está hecha, respaldada ni mantenida por waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; solo lee los datos abiertos que publican. Informe de los problemas de la integración en el [gestor de incidencias](https://github.com/macuistin/ha-waterlevels/issues) de este repositorio, no a ellos.
 
@@ -39,7 +39,7 @@ Cada estación de aforo se convierte en un **dispositivo** en Home Assistant, co
 
 ## Características
 
-- Añada estaciones de aforo de 23 países y regiones: Irlanda, Inglaterra, Escocia, Gales, Alemania, Polonia, Canadá, Francia, Estados Unidos, Chequia, Luxemburgo, Lituania, Finlandia, Países Bajos, Suecia, Suiza, Dinamarca, Noruega, Flandes, Valonia, Eslovenia, Lombardía, Colombia. Noruega requiere su propia clave de API gratuita
+- Añada estaciones de aforo de más de 30 países, desde Irlanda y el Reino Unido hasta Japón, Brasil y Nueva Zelanda. Los países nuevos aparecen en el mapa sin actualizar. Noruega requiere su propia clave de API gratuita
 - Encuentre estaciones en el mapa, cerca de su casa o de cualquier lugar, o introduzca directamente un número de estación irlandesa
 - Detecta automáticamente qué sensores hay disponibles en cada estación
 - Los sensores se consultan cada 15 minutos cuando la fuente lo permite, leyendo un único archivo o solicitud compartido para todas sus estaciones cuando la fuente lo ofrece, para reducir el número de peticiones
@@ -87,8 +87,8 @@ Use este método si la integración no aparece en la búsqueda de HACS.
 ## Configuración
 
 1. Vaya a **Ajustes → Dispositivos y servicios → Añadir integración** y busque **Water Levels**.
-2. Elija **Encontrar estaciones en el mapa** (arrastre el marcador o cambie el radio; se buscan todos los países que alcance el círculo) o **Elegir un país**.
-3. Marque las estaciones que quiera. Noruega pide primero su propia clave de API gratuita.
+2. Arrastre el marcador o cambie el radio. Se buscan todos los países que alcance el círculo.
+3. Marque las estaciones que quiera. Las de Noruega necesitan su propia clave de API gratuita, que se pide durante la configuración.
 4. La integración detecta los sensores de cada estación y crea un dispositivo para ella.
 
 Para añadir más estaciones después, use **Añadir estación** en la entrada Water Levels. Los umbrales se ajustan en la página de cada dispositivo. [Configuración](docs/configuration.md) recoge cada campo y opción.

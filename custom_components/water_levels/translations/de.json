@@ -2,34 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Station hinzufügen",
-        "description": "Finde Stationen auf der Karte, in welchem Land auch immer, oder wähle zuerst ein Land.\n\nDie meisten Stationen werden über den Dienst von Water Levels gelesen. Er sieht deine Internetadresse und die Stationen, die du liest.",
-        "menu_options": {
-          "anywhere": "Stationen auf der Karte finden",
-          "country": "Land wählen"
-        }
-      },
-      "ireland": {
-        "title": "Station in Irland hinzufügen",
-        "description": "Wie möchtest du die Station finden? Irische Stationen stammen von waterlevel.ie (OPW).",
-        "menu_options": {
-          "country_location": "Stationen in der Nähe eines Orts finden",
-          "station_number": "Stationsnummer eingeben"
-        }
-      },
-      "station_number": {
-        "title": "Stationsnummer eingeben",
-        "description": "Gib die Stationsnummer ein (zum Beispiel {example}) oder füge die Adresse der Stationsseite ein. Stationen kannst du unter {stations_url} nachschlagen.",
-        "data": {
-          "station": "Stationsnummer oder Adresse"
-        },
-        "data_description": {
-          "station": "Die Nummer, die auf der waterlevel.ie-Seite der Station steht, oder die Adresse der Seite."
-        }
-      },
-      "anywhere": {
         "title": "Stationen auf der Karte finden",
-        "description": "![Karte der Länder, die du durchsuchen kannst, dunkel und beschriftet]({country_map})\n\nWähle einen Ort und einen Suchradius. Alle Länder, die der Kreis berührt, werden gleichzeitig durchsucht, eine Grenze ist also kein Problem. Die Suche beginnt an deinem Heimatstandort.\n\n**Länder, die du durchsuchen kannst:** {countries}. Ein Kreis, der keines davon berührt, findet nichts.",
+        "description": "![Karte der Gebiete mit Pegeln, dunkel eingefärbt]({country_map})\n\nWähle einen Ort und einen Suchradius. Alle Länder, die der Kreis berührt, werden gleichzeitig durchsucht, eine Grenze ist also kein Problem. Die Suche beginnt an deinem Heimatstandort.\n\nDie meisten Stationen werden über den Dienst von Water Levels gelesen. Er sieht deine Internetadresse und die Stationen, die du liest.\n\nWater Levels ist eine inoffizielle Community-Integration. Sie wird von den Herausgebern der Messwerte weder erstellt noch unterstützt. Verlass dich bei Hochwasserwarnungen und Sicherheitsentscheidungen nicht darauf.",
         "data": {
           "location": "Ort"
         },
@@ -37,48 +11,16 @@
           "location": "Ziehe die Nadel oder ändere den Kreis, um ein anderes Gebiet zu durchsuchen."
         }
       },
-      "anywhere_station": {
-        "title": "Station wählen",
+      "stations": {
+        "title": "Stationen wählen",
         "description": "Pegelstationen in diesem Gebiet, die nächsten zuerst, jeweils mit ihrem Land. Bereits hinzugefügte Stationen werden nicht angezeigt.",
         "data": {
-          "station": "Station"
+          "stations": "Stationen",
+          "with_key": "Mit eigenem API-Schlüssel suchen"
         },
         "data_description": {
-          "station": "Die Pegelstation, die hinzugefügt wird."
-        }
-      },
-      "country": {
-        "title": "Land wählen",
-        "description": "![Karte der Länder, die du wählen kannst, dunkel und beschriftet]({country_map})\n\nDie Karte öffnet sich in dem Land, das du wählst. Die Stationen aller Länder liegen zusammen unter einem Eintrag.",
-        "data": {
-          "country": "Land"
-        },
-        "data_description": {
-          "country": "Das Land, in dem die Station liegt."
-        }
-      },
-      "country_intro": {
-        "title": "{country}: zu den Daten",
-        "description": "Stationen in {country} stammen von {publisher}. {attribution} Lizenz: {licence}.\n\nWater Levels ist eine inoffizielle Community-Integration. Sie wird nicht von {publisher} hergestellt oder unterstützt. Die Messwerte dienen nur zur Information: Verlasse dich nicht auf sie für Hochwasserwarnungen oder Sicherheitsentscheidungen.\n\nAls Nächstes wählst du ein Gebiet und fügst eine oder mehrere Stationen hinzu."
-      },
-      "country_location": {
-        "title": "Stationen in {country} finden",
-        "description": "Wähle einen Ort und einen Suchradius, um Pegel in {country} zu suchen. Die Suche beginnt an deinem Heimatstandort oder innerhalb von {country}, wenn dein Zuhause woanders liegt.",
-        "data": {
-          "location": "Ort"
-        },
-        "data_description": {
-          "location": "Ziehe die Nadel oder ändere den Kreis, um ein anderes Gebiet zu durchsuchen."
-        }
-      },
-      "country_stations": {
-        "title": "Stationen in {country} wählen",
-        "description": "Pegel in diesem Gebiet, die nächsten zuerst. Bereits hinzugefügte Stationen werden nicht angezeigt.",
-        "data": {
-          "stations": "Stationen"
-        },
-        "data_description": {
-          "stations": "Die Pegelstationen, die hinzugefügt werden."
+          "stations": "Die Pegelstationen, die hinzugefügt werden.",
+          "with_key": "Die Stationen von {locked} brauchen einen eigenen, kostenlosen API-Schlüssel. Aktiviere dies, um ihn einzugeben und sie zu durchsuchen."
         }
       },
       "country_credentials": {
@@ -113,11 +55,8 @@
       }
     },
     "error": {
-      "invalid_station": "Das sieht nicht wie eine Stationsnummer aus. Gib nur Ziffern ein oder füge die Adresse der Stationsseite ein.",
-      "station_not_found": "Für diese Station wurden keine Sensordaten gefunden. Prüfe, ob sie auf waterlevel.ie existiert.",
       "no_nearby_stations": "In diesem Gebiet wurden keine Stationen gefunden, die du nicht schon hinzugefügt hast. Verschiebe die Markierung oder versuche einen größeren Radius.",
       "nearest_station": "In diesem Gebiet gibt es keine Stationen, die du nicht schon hinzugefügt hast. Die nächste ist {nearest}, {distance} km von der Markierung entfernt. Die Karte wurde dorthin verschoben. Wähle Absenden, um dort zu suchen, oder verschiebe zuerst die Markierung.",
-      "anywhere_unreachable": "Der Dienst keines Landes ist für dieses Gebiet erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
       "country_unreachable": "Die Datenquelle des Landes ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
       "no_stations_selected": "Wähle mindestens eine Station.",
       "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere.",
@@ -126,7 +65,6 @@
       "service_full": "Der Dienst von Water Levels kann derzeit keine weiteren Haushalte aufnehmen. Versuche es in ein paar Tagen erneut."
     },
     "abort": {
-      "already_configured": "Diese Station ist bereits konfiguriert.",
       "stations_added": "Die Stationen wurden deinem Eintrag Water Levels hinzugefügt.",
       "reauth_successful": "Der neue API-Schlüssel funktioniert. Die Stationen werden in Kürze wieder aktualisiert.",
       "reconfigure_successful": "Der neue API-Schlüssel funktioniert. Die Stationen werden in Kürze wieder aktualisiert.",
@@ -477,13 +415,13 @@
           }
         },
         "station": {
-          "title": "Station in {country} wählen",
-          "description": "Pegel in diesem Gebiet, die nächsten zuerst. Bereits hinzugefügte Stationen werden nicht angezeigt.",
+          "title": "Station wählen",
+          "description": "Pegelstationen in diesem Gebiet, die nächsten zuerst, jeweils mit ihrem Land. Bereits hinzugefügte Stationen werden nicht angezeigt.",
           "data": {
             "station": "Station"
           },
           "data_description": {
-            "station": "Die Pegelstation, die hinzugefügt wird. Sie wird ein eigenes Gerät unter dem Eintrag für {country}."
+            "station": "Die Pegelstation, die hinzugefügt wird."
           }
         },
         "map": {
@@ -494,16 +432,6 @@
           },
           "data_description": {
             "location": "Ziehe die Nadel oder ändere den Kreis, um ein anderes Gebiet zu durchsuchen."
-          }
-        },
-        "map_station": {
-          "title": "Station wählen",
-          "description": "Pegelstationen in diesem Gebiet, die nächsten zuerst, jeweils mit ihrem Land. Bereits hinzugefügte Stationen werden nicht angezeigt.",
-          "data": {
-            "station": "Station"
-          },
-          "data_description": {
-            "station": "Die Pegelstation, die hinzugefügt wird."
           }
         }
       },

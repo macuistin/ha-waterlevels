@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Un'integrazione personalizzata per Home Assistant che legge in tempo reale i dati degli idrometri dei fiumi dai servizi pubblici di 23 paesi e regioni, dall'Irlanda e dal Regno Unito alla Colombia. [Stazioni supportate](docs/countries.md) indica chi pubblica i dati di ogni paese.
+Un'integrazione personalizzata per Home Assistant che legge in tempo reale i dati degli idrometri dei fiumi dai servizi pubblici di più di 30 paesi, dall'Irlanda e dal Regno Unito al Giappone e alla Nuova Zelanda. [Stazioni supportate](docs/countries.md) indica chi pubblica i dati di ogni paese.
 
 > **Non ufficiale.** Questa è un'integrazione realizzata dalla community. Non è prodotta, approvata o supportata da waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; legge soltanto i dati aperti che pubblicano. Segnali i problemi dell'integrazione nel [tracker delle segnalazioni](https://github.com/macuistin/ha-waterlevels/issues) di questo repository, non a loro.
 
@@ -39,7 +39,7 @@ Ogni stazione idrometrica diventa un **dispositivo** in Home Assistant, con tutt
 
 ## Funzionalità
 
-- Aggiungi idrometri di 23 paesi e regioni: Irlanda, Inghilterra, Scozia, Galles, Germania, Polonia, Canada, Francia, Stati Uniti, Cechia, Lussemburgo, Lituania, Finlandia, Paesi Bassi, Svezia, Svizzera, Danimarca, Norvegia, Fiandre, Vallonia, Slovenia, Lombardia, Colombia. La Norvegia richiede una tua chiave API gratuita
+- Aggiungi idrometri di più di 30 paesi, dall'Irlanda e dal Regno Unito al Giappone, al Brasile e alla Nuova Zelanda. I nuovi paesi compaiono sulla mappa senza aggiornamenti. La Norvegia richiede una tua chiave API gratuita
 - Trova le stazioni sulla mappa, vicino a casa o a qualsiasi luogo, oppure inserisci direttamente il numero di una stazione irlandese
 - Rileva automaticamente quali sensori sono disponibili per ogni stazione
 - I sensori vengono interrogati ogni 15 minuti dove la fonte lo consente, leggendo un unico file o una sola richiesta condivisa per tutte le tue stazioni quando la fonte lo offre, per ridurre le richieste
@@ -87,8 +87,8 @@ Usa questo metodo se l'integrazione non compare nella ricerca di HACS.
 ## Configurazione
 
 1. Vai su **Impostazioni → Dispositivi e servizi → Aggiungi integrazione** e cerca **Water Levels**.
-2. Scegli **Trova stazioni sulla mappa** (trascina il segnaposto o cambia il raggio; vengono cercati tutti i paesi raggiunti dal cerchio) oppure **Scegli un paese**.
-3. Seleziona le stazioni che vuoi. La Norvegia chiede prima la tua chiave API gratuita.
+2. Trascina il segnaposto o cambia il raggio. Vengono cercati tutti i paesi raggiunti dal cerchio.
+3. Seleziona le stazioni che vuoi. Quelle della Norvegia richiedono una tua chiave API gratuita, che viene chiesta durante la configurazione.
 4. L'integrazione rileva i sensori di ogni stazione e crea un dispositivo per essa.
 
 Per aggiungere altre stazioni in seguito, usa **Aggiungi stazione** nella voce Water Levels. Le soglie si impostano nella pagina di ciascun dispositivo. [Configurazione](docs/configuration.md) elenca ogni campo e opzione.
