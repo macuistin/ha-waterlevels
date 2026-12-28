@@ -11,10 +11,11 @@ import { ICONS } from './icons.js';
 import { fill, markup, trusted } from './markup.js';
 import { Replay } from './replay.js';
 import { lightAt } from './scene/daylight.js';
-import { gaugeScene } from './scene/gauge-scene.js';
+import { gaugeScene, roomForWords } from './scene/gauge-scene.js';
 import { levelChart } from './scene/level-chart.js';
 import { StationLines } from './station-lines.js';
 import { valueText } from './station-words.js';
+import { WordsRoom } from './words-room.js';
 import { word } from './words.js';
 
 export const GAUGE = 'water-levels-gauge';
@@ -41,6 +42,7 @@ export class Gauge extends CardElement {
   #points = new Map();
   #replay = new Replay(() => this.#drawMoment());
   #backButton = new BackButton((open) => (open ? this.#showStation() : this.#dialog.close()));
+  #wordsRoom = new WordsRoom();
   #openedAt = performance.now();
   #opensNext;
 
@@ -191,6 +193,7 @@ export class Gauge extends CardElement {
       this.#device = device;
       this.#points = new Map();
       this.#period = PERIODS[0];
+      this.#wordsRoom = new WordsRoom();
       this.#replay = new Replay(() => this.#drawMoment());
       // Until the recorder answers, the chart would be the other river's
       fill(this.#part('.history'), '');
@@ -300,18 +303,22 @@ export class Gauge extends CardElement {
     const unread = station.water.stale || station.water.value === undefined;
     // The picture is new at every step of a replay, and its waves go on where they were
     this.style.setProperty('--waves-began', `${this.#openedAt - performance.now()}ms`);
-    const picture = gaugeScene({
+    const inPicture = {
       size: { width, height },
       station,
+      values: moment.series.map((reading) => reading.value),
+      nameOf: (name) => word(hass, name),
+    };
+    const picture = gaugeScene({
+      ...inPicture,
       value: moment.value,
       stage: moment.stage,
-      values: moment.series.map((reading) => reading.value),
       light: lightAt(station, moment.time, { faded: unread }),
       numberText: (value, decimals) => numberText(hass, value, decimals),
-      nameOf: (name) => word(hass, name),
     });
     const words = this.#replay.isNow ? wordsNow(hass, station) : wordsThen(hass, station, moment);
     fill(hero, markup`${picture}${words}`);
+    this.#wordsRoom.fit(hero, roomForWords(inPicture));
   }
 
   #drawReplay({ value, time }) {

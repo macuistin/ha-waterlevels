@@ -16,6 +16,10 @@ const WAVE_HEIGHT = 5;
 const STAFF = { width: 50, margin: 20 };
 const TICK_SPACING = 22;
 const TAG = { fontSize: 14, gap: 27, reach: 10 };
+/** The words stand at the top left. A tag lower than `reach` is under them. */
+const WORDS = { margin: 20, gap: 10, reach: 170 };
+/** Below this width the words reach as far as the sun and the moon. */
+const ROOM_BESIDE_WORDS = 420;
 const HERON_SHARE = 0.27;
 const SHADE = 0.55;
 
@@ -35,9 +39,13 @@ function levelTag(board, level, y, text) {
     ${nameTag({ x: end - tagWidth(text, TAG.fontSize), y, text, name: level.name, fontSize: TAG.fontSize })}`;
 }
 
+function tagPlaces(scale, levels, height) {
+  const heights = levels.map((level) => scale.y(level.value));
+  return spreadOut(heights, TAG.gap, { top: TAG.gap / 2, bottom: height - TAG.gap / 2 });
+}
+
 function levelTags(board, levels, { height, nameOf }) {
-  const heights = levels.map((level) => board.scale.y(level.value));
-  const places = spreadOut(heights, TAG.gap, { top: TAG.gap / 2, bottom: height - TAG.gap / 2 });
+  const places = tagPlaces(board.scale, levels, height);
   return levels.map((level, i) => levelTag(board, level, places[i], nameOf(level.name)));
 }
 
@@ -47,6 +55,27 @@ function standingHeron({ width, height }, { surface, stage, light }) {
   return heron({ x: width * 0.44, feet: surface + 6, size, opacity: light.stars ? 0.6 : 1 });
 }
 
+const staffStart = (width) => width - STAFF.width - STAFF.margin;
+
+function staffScale({ height }, { levels, leastSpan }, values) {
+  return levelScale([...values, ...levels.map((level) => level.value)], {
+    top: height * 0.14,
+    bottom: height,
+    least: leastSpan,
+  });
+}
+
+/** How wide the words over the picture can be, without covering the name of a level. */
+export function roomForWords({ size, station, values, nameOf }) {
+  const { width, height } = size;
+  const { levels } = station;
+  if (!station.isLevel) return width - 2 * WORDS.margin;
+  const places = tagPlaces(staffScale(size, station, values), levels, height);
+  const beside = levels.filter((_, i) => places[i] - TAG.gap / 2 < WORDS.reach);
+  const tags = beside.map((level) => TAG.reach + tagWidth(nameOf(level.name), TAG.fontSize));
+  return Math.floor(staffStart(width) - Math.max(0, ...tags) - WORDS.gap - WORDS.margin);
+}
+
 /**
  * The river standing at `value`. `values` are all the readings of the replay, so that the
  * staff stands still while the water moves.
@@ -54,13 +83,9 @@ function standingHeron({ width, height }, { surface, stage, light }) {
 export function gaugeScene({ size, station, value, stage, values, light, numberText, nameOf }) {
   const { width, height } = size;
   const id = newSceneId();
-  const staffX = width - STAFF.width - STAFF.margin;
+  const staffX = staffStart(width);
   const { levels } = station;
-  const scale = levelScale([...values, ...levels.map((level) => level.value)], {
-    top: height * 0.14,
-    bottom: height,
-    least: station.leastSpan,
-  });
+  const scale = staffScale(size, station, values);
   const board = { x: staffX, width: STAFF.width, scale, levels, numberText };
   const surface = scale.y(value);
   const surfaceAt = (depth) => wave(width, surface + depth * 1.4);
@@ -70,7 +95,7 @@ export function gaugeScene({ size, station, value, stage, values, light, numberT
     ${landscape(size, light, {
       skyId: `${id}-sky`,
       horizon: height * 0.52,
-      disc: { x: staffX - width * 0.27, radius: 20 },
+      disc: width < ROOM_BESIDE_WORDS ? undefined : { x: staffX - width * 0.27, radius: 20 },
     })}
     ${standingHeron(size, { surface, stage, light })}
     <g class="waves">${waterBehind(outline, light.colours)}</g>

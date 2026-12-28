@@ -21,9 +21,10 @@ import {
   yourLevels,
 } from '../../custom_components/water_levels/card/gauge-words.js';
 import { lightAt } from '../../custom_components/water_levels/card/scene/daylight.js';
-import { gaugeScene } from '../../custom_components/water_levels/card/scene/gauge-scene.js';
+import { gaugeScene, roomForWords } from '../../custom_components/water_levels/card/scene/gauge-scene.js';
 import { levelChart } from '../../custom_components/water_levels/card/scene/level-chart.js';
 import { spreadOut } from '../../custom_components/water_levels/card/scene/scale.js';
+import { WordsRoom } from '../../custom_components/water_levels/card/words-room.js';
 import { DEVICE, entity, fakeHass, state } from './fake-home-assistant.mjs';
 
 const HOUR = 3_600_000;
@@ -170,4 +171,43 @@ test('the source is named, and only a secure address is linked', () => {
 test('a period is written in the language of the user', () => {
   assert.equal(spanText(fakeHass(), 7, 'day'), '7 days');
   assert.equal(spanText({ locale: { language: 'de' } }, 24, 'hour'), '24 Stunden');
+});
+
+test('the words end before the names beside them, whatever the width of the phone', () => {
+  const station = readStation(fakeHass(), DEVICE);
+  const room = (width, more = {}) =>
+    roomForWords({ size: { width, height: 390 }, station: { ...station, ...more }, values: [0.4, 0.9], nameOf });
+  const scene = (width) =>
+    String(
+      gaugeScene({
+        size: { width, height: 390 }, station, value: 0.86, stage: 'normal', values: [0.4, 0.9], light: lightAt(station, NOON), numberText, nameOf,
+      }),
+    );
+  for (const width of [320, 350, 412]) {
+    const tags = [...scene(width).matchAll(/<rect x="([\d.]+)" y="([\d.]+)"[^>]*rx="5"/g)];
+    const nearest = Math.min(...tags.filter((tag) => Number(tag[2]) < 150).map((tag) => Number(tag[1])));
+    assert.ok(20 + room(width) < nearest, `${width}`);
+  }
+  assert.equal(room(350, { isLevel: false, levels: [] }), 310);
+  assert.ok(room(350, { levels: [] }) > room(350));
+  // The sun would be behind the words on a phone
+  assert.doesNotMatch(scene(350), /r="20"/);
+  assert.match(scene(460), /r="20"/);
+});
+
+test('a level too wide for its room is made smaller, and stays so until the room changes', () => {
+  const styles = {};
+  const natural = { width: 200 };
+  const level = { get scrollWidth() { return natural.width * Number(styles['--level-scale']); } };
+  const hero = { querySelector: () => level, style: { setProperty: (name, value) => { styles[name] = value; } } };
+  const words = new WordsRoom();
+  words.fit(hero, 250);
+  assert.equal(styles['--level-scale'], '1.000');
+  words.fit(hero, 150);
+  assert.equal(styles['--level-scale'], '0.750');
+  natural.width = 180;
+  words.fit(hero, 150);
+  assert.equal(styles['--level-scale'], '0.750');
+  words.fit(hero, 190);
+  assert.equal(styles['--level-scale'], '1.000');
 });
