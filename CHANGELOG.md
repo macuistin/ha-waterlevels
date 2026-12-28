@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.0.0b3
+
+The third beta of version 2. Home Assistant asks for all your stations in one request, you can replace every station in one go, and the dashboard cards fit phones better.
 
 **Added**
 - A notice in **Settings → System → Repairs** when you have more stations than the Water Levels service keeps up to date. It names the ones read only twice a day. Its text is machine-drafted in every language except English and needs review by a fluent speaker.
