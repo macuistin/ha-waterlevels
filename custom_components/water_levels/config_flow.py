@@ -54,6 +54,7 @@ from .const import (
     ENTRY_KIND_SHARED,
     FLOOD_STAGES,
     GROUP_LIST_URL,
+    MAX_SCAN_INTERVAL,
     SHARED_ENTRY_TITLE,
     SHARED_ENTRY_UNIQUE_ID,
     SOURCE_OPW,
@@ -612,7 +613,7 @@ class WaterlevelOptionsFlow(config_entries.OptionsFlow):
                     ): NumberSelector(
                         NumberSelectorConfig(
                             min=self._reader.min_scan_interval,
-                            max=180,
+                            max=MAX_SCAN_INTERVAL,
                             step=5,
                             unit_of_measurement="min",
                             mode=NumberSelectorMode.BOX,

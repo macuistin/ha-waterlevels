@@ -84,6 +84,7 @@ CONF_SCAN_INTERVAL = "scan_interval"  # minutes
 CONF_STALE_HOURS = "stale_hours"
 CONF_REDETECT = "redetect_sensors"
 DEFAULT_SCAN_INTERVAL = 15
+MAX_SCAN_INTERVAL = 180
 MIN_SCAN_INTERVAL = 15  # OPW asks for no more than one fetch per 15 minutes
 DEFAULT_STALE_HOURS = 3
 # Lowest flood stage that turns the Flood Alert binary sensor on

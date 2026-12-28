@@ -118,6 +118,10 @@ SERVICE_COUNTRIES = {
     SOURCE_CO: ServiceCountry("colombia"),
 }
 
+# The service's codes of the countries with a provider here. Any other is made from what the
+# service says of it (`service_catalogue.py`), so a new country needs no line in this file.
+CODES_KNOWN = OWN_PROVIDERS.keys() | {country.code for country in SERVICE_COUNTRIES.values()}
+
 COUNTRY_PROVIDERS.update(OWN_PROVIDERS)
 COUNTRY_PROVIDERS.update(
     {

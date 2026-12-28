@@ -130,9 +130,7 @@ class ServiceCountryProvider(CountryProvider):
         ref = subentry.data[CONF_STATION]
         station = await self._station(ref)
         if station is None:
-            if self.own_provider.needs_api_key:
-                return None
-            return {CONF_READ_BY: READ_BY_INTEGRATION}
+            return {CONF_READ_BY: READ_BY_INTEGRATION} if self.own_provider.reads_itself else None
         try:
             measurements = await self._measured(station)
         except StationNotFound:
@@ -211,7 +209,7 @@ class ServiceCountryProvider(CountryProvider):
     ) -> StationCoordinator:
         """The station's reader. One not looked up yet is read as it was before the service."""
         by_service = subentry.data.get(CONF_READ_BY) == READ_BY_SERVICE
-        if by_service or self.own_provider.needs_api_key:
+        if by_service or not self.own_provider.reads_itself:
             return self.service_coordinator(hass, entry, subentry, self)
         return self.own.create_coordinator(hass, entry, subentry)
 
@@ -220,7 +218,10 @@ def through_service(own: type[CountryProvider], country: ServiceCountry) -> type
     """The country's provider, with its stations found and read through the service."""
     name = own.__name__
     coordinator = type(
-        f"Service{own.coordinator_class.__name__}", (ServiceStation, own.coordinator_class), {}
+        f"Service{own.coordinator_class.__name__}",
+        (ServiceStation, own.coordinator_class),
+        # Every publisher is named on its stations, as setup asks for no country and names none
+        {"attribution": own.attribution},
     )
     return type(
         f"Service{name}",

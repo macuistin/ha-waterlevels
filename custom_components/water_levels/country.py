@@ -220,6 +220,8 @@ class CountryProvider:
     # flow asks again if the source refuses it. `api_key_url` is where to get one.
     needs_api_key: ClassVar[bool] = False
     api_key_url: ClassVar[str] = ""
+    # Whether the integration can read the country's publisher. If not, only the service can.
+    reads_itself: ClassVar[bool] = True
     # Raise this by one in any change that lets the country's stations have a sensor they
     # didn't. Each station is looked up again once at the next setup, so existing stations
     # get the sensor without being removed and added again (see `async_refresh_sensors`).

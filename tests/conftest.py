@@ -87,7 +87,7 @@ def entity_registry_enabled_by_default() -> Generator[None]:
 
 
 @pytest.fixture(autouse=True)
-def optional_hydro_files_are_missing() -> Generator[None]:
+def optional_hydro_files_are_missing(aioclient_mock: AiohttpClientMocker) -> Generator[None]:
     """Answer 404 for a station's metadata and alarm-level files unless a test mocks them.
 
     The service answers 503, so no test reaches it by accident or needs a mock of it.
