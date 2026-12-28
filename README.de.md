@@ -39,11 +39,11 @@ Jede Pegelstation wird in Home Assistant zu einem **Gerät**, dem alle Sensoren,
 
 ## Funktionen
 
-- Flusspegel aus 23 Ländern und Regionen hinzufügen: Irland, England, Schottland, Wales, Deutschland, Polen, Kanada, Frankreich, USA, Tschechien, Luxemburg, Litauen, Finnland, Niederlande, Schweden, Schweiz, Dänemark, Norwegen, Flandern, Wallonien, Slowenien, Lombardei, Kolumbien. Norwegen und Wales benötigen Ihren eigenen kostenlosen API-Schlüssel
-- Stationen in der Nähe Ihres Zuhauses (oder eines beliebigen Ortes) finden, nach Fluss suchen (Barrow, Shannon, Boyne usw.) und dann eine Station wählen oder eine Stationsnummer direkt eingeben
+- Flusspegel aus 23 Ländern und Regionen hinzufügen: Irland, England, Schottland, Wales, Deutschland, Polen, Kanada, Frankreich, USA, Tschechien, Luxemburg, Litauen, Finnland, Niederlande, Schweden, Schweiz, Dänemark, Norwegen, Flandern, Wallonien, Slowenien, Lombardei, Kolumbien. Norwegen benötigt Ihren eigenen kostenlosen API-Schlüssel
+- Stationen auf der Karte finden, in der Nähe Ihres Zuhauses oder eines beliebigen Ortes, oder eine irische Stationsnummer direkt eingeben
 - Erkennt automatisch, welche Sensoren für jede Station verfügbar sind
 - Die Sensoren werden alle 15 Minuten abgefragt, wo die Quelle es erlaubt; wo möglich wird eine gemeinsame Datei oder Anfrage für alle Ihre Stationen gelesen, damit die Zahl der Anfragen niedrig bleibt
-- Beliebig viele Stationen hinzufügen, jede wird zu einem eigenen Gerät
+- Bis zu 10 Stationen hinzufügen, jede wird zu einem eigenen Gerät. Stationen, die Sie schon hatten, bleiben alle erhalten
 - Keine YAML-Konfiguration nötig
 - Einrichtung und Entitätsnamen auf Englisch, Irisch, Walisisch, Deutsch, Polnisch, Französisch, Spanisch, Italienisch, Niederländisch, Tschechisch und Schwedisch (alle außer Englisch sind maschinell vorübersetzt und müssen von Muttersprachlern geprüft werden)
 
@@ -88,10 +88,10 @@ Verwenden Sie dies, wenn die Integration nicht in der HACS-Suche erscheint.
 
 1. Gehen Sie zu **Einstellungen → Geräte & Dienste → Integration hinzufügen** und suchen Sie nach **Water Levels**.
 2. Wählen Sie **Stationen auf der Karte finden** (Pin ziehen oder Radius ändern; es werden alle Länder durchsucht, die der Kreis berührt) oder **Land wählen**.
-3. Haken Sie die gewünschten Stationen an. Norwegen und Wales fragen zuerst nach Ihrem eigenen kostenlosen API-Schlüssel.
+3. Haken Sie die gewünschten Stationen an. Norwegen fragt zuerst nach Ihrem eigenen kostenlosen API-Schlüssel.
 4. Die Integration erkennt die Sensoren jeder Station und legt dafür ein Gerät an.
 
-Um später weitere Stationen hinzuzufügen, nutzen Sie **Station hinzufügen** im Eintrag des Landes. Die Schwellenwerte stellen Sie auf der Seite jedes Geräts ein. [Konfiguration](docs/configuration.md) listet jedes Einrichtungsfeld und jede Option auf und erklärt, wie Irlands Schritte „Nach Fluss durchsuchen“ und „Stationsnummer eingeben“ funktionieren.
+Um später weitere Stationen hinzuzufügen, nutzen Sie **Station hinzufügen** im Eintrag Water Levels. Die Schwellenwerte stellen Sie auf der Seite jedes Geräts ein. [Konfiguration](docs/configuration.md) listet jedes Einrichtungsfeld und jede Option auf.
 
 ## Entitäten
 
@@ -111,7 +111,7 @@ Eine Verlaufsdiagramm-Karte, ein fertiger Blueprint, der Sie benachrichtigt, wen
 
 ## Wie die Daten aktualisiert werden
 
-Jedes Land wird so oft gelesen, wie der Anbieter es erlaubt, höchstens alle 15 Minuten. Meldet ein Pegel nichts mehr, behalten die Sensoren ihre letzte Messung und werden als veraltet markiert. Siehe [Wie die Daten aktualisiert werden](docs/troubleshooting.md#how-the-data-is-updated).
+Jedes Land wird so oft gelesen, wie der Anbieter es erlaubt, höchstens alle 15 Minuten. Meldet ein Pegel nichts mehr, behalten die Sensoren ihre letzte Messung und werden als veraltet markiert. Siehe [Wie die Daten aktualisiert werden](docs/troubleshooting.md#how-the-data-is-updated). Die meisten Stationen werden über den [Water-Levels-Dienst](docs/service.md) gelesen, der Ihre Internetadresse und die gelesenen Stationen sieht. Ein Konto ist nicht nötig.
 
 ## Bekannte Einschränkungen
 

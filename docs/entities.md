@@ -12,9 +12,9 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Temperature | °C | Sensor housing temperature. May read high in warm weather; not true water temperature. Disabled by default |
 | Battery Voltage | V | Gauge battery level — useful for alerting on low charge. Diagnostic, disabled by default |
 | Signal Strength | dBm | Gauge's mobile signal. Diagnostic, disabled by default |
-| Daily Mean Water Level | m | Rolling daily mean from the OPW summary CSV |
-| Daily Min Water Level | m | Rolling daily minimum |
-| Daily Max Water Level | m | Rolling daily maximum |
+| Daily Mean Water Level | m | Mean level since midnight at the gauge |
+| Daily Min Water Level | m | Lowest level since midnight at the gauge |
+| Daily Max Water Level | m | Highest level since midnight at the gauge |
 | Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `stage_scale`, `gauge_marks`, `flood_stages`, `flood_degrees`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes |
 | Flood Stage | — | Current flood stage: `normal`, `watch`, `alert`, or `serious` |
 | Water Level Trend | m/h | How fast the level is rising (positive) or falling (negative), fitted over the last 3 hours of readings |
@@ -62,7 +62,7 @@ Each station has three adjustable threshold entities that control when the flood
 | Alert Level | Exceeded on 1% of days | 2.50 m | Significant rise — prepare |
 | Serious Level | Exceeded on 0.1% of days | 3.50 m | Major flooding in progress |
 
-Every gauge measures from its own datum, so one set of defaults can't fit every station. When you add a station, the integration reads its full daily record from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/) once, lines it up with the live readings, and suggests thresholds in the same units as Water Level. Each threshold entity shows its `suggested_value` attribute, and Flood Stage shows the station's `typical_level_m` (median daily mean) and `record_daily_mean_m`. Stations with less than a year of Hydro-Data history, or whose history can't be lined up with the live readings, have no thresholds, so Flood Stage is unknown until you set your own.
+Every gauge measures from its own datum, so one set of defaults can't fit every station. When you add a station, the integration reads its daily record of up to ten years once, and suggests thresholds in the same units as Water Level. Each threshold entity shows its `suggested_value` attribute, and Flood Stage shows the station's `typical_level_m` (median daily mean) and `record_daily_mean_m`. Stations with less than a year of history have no thresholds, so Flood Stage is unknown until you set your own.
 
 Why 5%, 1% and 0.1%: on a typical record that means Watch is reached on about 18 days a year, which is often enough to notice a wet spell without crying wolf; Alert on about 4 days a year, the river's highest flows of most years; and Serious roughly once every three years, which most records show only in genuine floods. These are statistics, not OPW flood warnings, and they come from daily means, so short peaks run higher than the record suggests. Check them against what you know of the river.
 

@@ -8,11 +8,11 @@ rules:
   action-setup:
     status: exempt
     comment: The integration registers no actions
-  appropriate-polling: done    # 15 minutes, the gauges' own reporting interval, the OPW's requested limit the Environment Agency's shared feed, SEPA's daily allowance (30 minutes for its stations), and one small request per station for PEGELONLINE and IMGW-PIB, which state no limit and ECCC's unpublished limit (15 minutes)
+  appropriate-polling: done    # one round of requests every 15 minutes to the Water Levels service for all stations, at most 4,500 series a day. For what is read directly: 15 minutes, the gauges' own reporting interval, the OPW's requested limit the Environment Agency's shared feed, SEPA's daily allowance (30 minutes for its stations), and one small request per station for PEGELONLINE and IMGW-PIB, which state no limit and ECCC's unpublished limit (15 minutes)
   brands: done                 # icon and logo (light and dark) in brand/
   common-modules: done         # coordinator.py, entity.py, const.py
   config-flow-test-coverage: done  # every step, error and abort in tests/test_config_flow.py
-  config-flow: done            # menu, river, select_station and station_number steps, each field with data_description
+  config-flow: done            # map, country and station_number steps, each field with data_description
   dependency-transparency: done  # requirements: []
   docs-actions:
     status: exempt
@@ -47,7 +47,7 @@ rules:
   integration-owner: done      # @macuistin
   log-when-unavailable: done   # the coordinator logs the outage once and the recovery once; per-sensor failures log at debug
   parallel-updates: done       # PARALLEL_UPDATES = 0 on every platform
-  reauthentication-flow: done  # config_flow.py async_step_reauth; Norway's key. waterlevel.ie and the other countries need no account
+  reauthentication-flow: done  # config_flow.py async_step_reauth; Norway's key. The service and the other publishers need no account
   test-coverage: done          # 97% with branches; CI fails below 95% (fail_under in pyproject.toml)
 
   # ── Gold ────────────────────────────────────────────────────────────────────
@@ -68,18 +68,18 @@ rules:
   docs-use-cases: done  # README: Use cases
   dynamic-devices:
     status: exempt
-    comment: Stations are added by the user, never discovered. Each station is one device, and a country entry reloads when the user adds or removes a station subentry
+    comment: Stations are added by the user, never discovered. Each station is one device, and the entry reloads when the user adds or removes a station subentry
   entity-category: done        # battery and signal are diagnostic, thresholds are config
   entity-device-class: done    # distance, temperature, voltage, signal strength, enum, safety
   entity-disabled-by-default: done  # temperature, battery voltage and signal strength
   entity-translations: done    # every entity has a translation_key and a name in strings.json
   exception-translations: done # the update failure uses translation_key update_failed
   icon-translations: done      # icons.json, with state icons for the flood stage and alert
-  reconfiguration-flow: done   # config_flow.py async_step_reconfigure changes a country's API key (Norway, Wales); a country with no key aborts with nothing_to_reconfigure
-  repair-issues: done  # issues.py: a station silent for 30 days; migration.py: a station that could not be moved under its country
+  reconfiguration-flow: done   # config_flow.py async_step_reconfigure changes a country's API key (Norway); a country with no key aborts with nothing_to_reconfigure
+  repair-issues: done  # issues.py: a station silent for 30 days; migration.py: a station that could not be moved into the shared entry
   stale-devices:
     status: exempt
-    comment: A station's device is removed with its config entry, or with its subentry in a country entry
+    comment: A station's device is removed with its config entry, or with its subentry; a country's device goes with its last station
 
   # ── Platinum ────────────────────────────────────────────────────────────────
   async-dependency:

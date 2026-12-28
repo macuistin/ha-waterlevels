@@ -39,11 +39,11 @@ Elk peilstation wordt een **apparaat** in Home Assistant, met al zijn sensoren, 
 
 ## Functies
 
-- Voeg peilstations toe uit 23 landen en regio's: Ierland, Engeland, Schotland, Wales, Duitsland, Polen, Canada, Frankrijk, Verenigde Staten, Tsjechië, Luxemburg, Litouwen, Finland, Nederland, Zweden, Zwitserland, Denemarken, Noorwegen, Vlaanderen, Wallonië, Slovenië, Lombardije, Colombia. Noorwegen en Wales hebben uw eigen gratis API-sleutel nodig
-- Vind stations bij u in de buurt (of op een willekeurige plek), zoek op rivier (Barrow, Shannon, Boyne enz.) en kies een station, of voer direct een stationsnummer in
+- Voeg peilstations toe uit 23 landen en regio's: Ierland, Engeland, Schotland, Wales, Duitsland, Polen, Canada, Frankrijk, Verenigde Staten, Tsjechië, Luxemburg, Litouwen, Finland, Nederland, Zweden, Zwitserland, Denemarken, Noorwegen, Vlaanderen, Wallonië, Slovenië, Lombardije, Colombia. Noorwegen heeft uw eigen gratis API-sleutel nodig
+- Vind stations op de kaart, bij u in de buurt of op een willekeurige plek, of voer direct een Iers stationsnummer in
 - Detecteert automatisch welke sensoren beschikbaar zijn voor elk station
 - Sensoren worden elke 15 minuten opgevraagd waar de bron dat toelaat, waarbij één gedeeld bestand of één gedeeld verzoek voor al uw stations wordt gelezen als de bron dat biedt, om het aantal verzoeken laag te houden
-- Voeg zoveel stations toe als u wilt, elk wordt een eigen apparaat
+- Voeg tot 10 stations toe, elk wordt een eigen apparaat. Stations die u al had blijven allemaal behouden
 - Geen YAML-configuratie nodig
 - Installatie en entiteitsnamen in het Engels, Iers, Welsh, Duits, Pools, Frans, Spaans, Italiaans, Nederlands, Tsjechisch en Zweeds (alles behalve Engels is machinaal opgesteld en moet door een moedertaalspreker worden nagekeken)
 
@@ -88,10 +88,10 @@ Gebruik dit als de integratie niet in de HACS-zoekresultaten verschijnt.
 
 1. Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen** en zoek naar **Water Levels**.
 2. Kies **Stations zoeken op de kaart** (sleep de pin of wijzig de straal; alle landen die de cirkel raakt worden doorzocht) of **Een land kiezen**.
-3. Vink de gewenste stations aan. Noorwegen en Wales vragen eerst om uw eigen gratis API-sleutel.
+3. Vink de gewenste stations aan. Noorwegen vraagt eerst om uw eigen gratis API-sleutel.
 4. De integratie detecteert de sensoren van elk station en maakt er een apparaat voor aan.
 
-Om later meer stations toe te voegen, gebruikt u **Station toevoegen** bij het item van het land. De drempels stelt u in op de pagina van elk apparaat. [Configuratie](docs/configuration.md) bevat elk installatieveld en elke optie, en legt uit hoe de Ierse stappen voor bladeren op rivier en het invoeren van een stationsnummer werken.
+Om later meer stations toe te voegen, gebruikt u **Station toevoegen** bij het item Water Levels. De drempels stelt u in op de pagina van elk apparaat. [Configuratie](docs/configuration.md) bevat elk installatieveld en elke optie.
 
 ## Entiteiten
 
@@ -111,7 +111,7 @@ Een geschiedenisgrafiekkaart, een kant-en-klare blueprint die u waarschuwt als e
 
 ## Hoe de gegevens worden bijgewerkt
 
-Elk land wordt zo vaak gelezen als de uitgever toestaat, ten hoogste elke 15 minuten. Als een station niets meer meldt, houden de sensoren hun laatste meting en worden ze als verouderd gemarkeerd. Zie [Hoe de gegevens worden bijgewerkt](docs/troubleshooting.md#how-the-data-is-updated).
+Elk land wordt zo vaak gelezen als de uitgever toestaat, ten hoogste elke 15 minuten. Als een station niets meer meldt, houden de sensoren hun laatste meting en worden ze als verouderd gemarkeerd. Zie [Hoe de gegevens worden bijgewerkt](docs/troubleshooting.md#how-the-data-is-updated). De meeste stations worden gelezen via de [Water Levels-dienst](docs/service.md), die uw internetadres en de gelezen stations ziet. Een account is niet nodig.
 
 ## Bekende beperkingen
 

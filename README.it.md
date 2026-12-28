@@ -39,11 +39,11 @@ Ogni stazione idrometrica diventa un **dispositivo** in Home Assistant, con tutt
 
 ## Funzionalità
 
-- Aggiungi idrometri di 23 paesi e regioni: Irlanda, Inghilterra, Scozia, Galles, Germania, Polonia, Canada, Francia, Stati Uniti, Cechia, Lussemburgo, Lituania, Finlandia, Paesi Bassi, Svezia, Svizzera, Danimarca, Norvegia, Fiandre, Vallonia, Slovenia, Lombardia, Colombia. Norvegia e Galles richiedono una tua chiave API gratuita
-- Trova le stazioni vicino a casa (o a qualsiasi luogo), cerca per fiume (Barrow, Shannon, Boyne, ecc.) e scegli una stazione, oppure inserisci direttamente il numero di una stazione
+- Aggiungi idrometri di 23 paesi e regioni: Irlanda, Inghilterra, Scozia, Galles, Germania, Polonia, Canada, Francia, Stati Uniti, Cechia, Lussemburgo, Lituania, Finlandia, Paesi Bassi, Svezia, Svizzera, Danimarca, Norvegia, Fiandre, Vallonia, Slovenia, Lombardia, Colombia. La Norvegia richiede una tua chiave API gratuita
+- Trova le stazioni sulla mappa, vicino a casa o a qualsiasi luogo, oppure inserisci direttamente il numero di una stazione irlandese
 - Rileva automaticamente quali sensori sono disponibili per ogni stazione
 - I sensori vengono interrogati ogni 15 minuti dove la fonte lo consente, leggendo un unico file o una sola richiesta condivisa per tutte le tue stazioni quando la fonte lo offre, per ridurre le richieste
-- Aggiungi tutte le stazioni che vuoi, ciascuna diventa un dispositivo a sé
+- Aggiungi fino a 10 stazioni, ciascuna diventa un dispositivo a sé. Quelle che avevi già restano tutte
 - Nessuna configurazione YAML necessaria
 - Configurazione e nomi delle entità in inglese, irlandese, gallese, tedesco, polacco, francese, spagnolo, italiano, olandese, ceco e svedese (tutte tranne l'inglese sono bozze automatiche e vanno riviste da un madrelingua)
 
@@ -88,10 +88,10 @@ Usa questo metodo se l'integrazione non compare nella ricerca di HACS.
 
 1. Vai su **Impostazioni → Dispositivi e servizi → Aggiungi integrazione** e cerca **Water Levels**.
 2. Scegli **Trova stazioni sulla mappa** (trascina il segnaposto o cambia il raggio; vengono cercati tutti i paesi raggiunti dal cerchio) oppure **Scegli un paese**.
-3. Seleziona le stazioni che vuoi. Norvegia e Galles chiedono prima la tua chiave API gratuita.
+3. Seleziona le stazioni che vuoi. La Norvegia chiede prima la tua chiave API gratuita.
 4. L'integrazione rileva i sensori di ogni stazione e crea un dispositivo per essa.
 
-Per aggiungere altre stazioni in seguito, usa **Aggiungi stazione** nella voce del paese. Le soglie si impostano nella pagina di ciascun dispositivo. [Configurazione](docs/configuration.md) elenca ogni campo e opzione e spiega i passaggi irlandesi di ricerca per fiume e di inserimento del numero di stazione.
+Per aggiungere altre stazioni in seguito, usa **Aggiungi stazione** nella voce Water Levels. Le soglie si impostano nella pagina di ciascun dispositivo. [Configurazione](docs/configuration.md) elenca ogni campo e opzione.
 
 ## Entità
 
@@ -111,7 +111,7 @@ Una scheda con il grafico della cronologia, un blueprint pronto che ti avvisa qu
 
 ## Come vengono aggiornati i dati
 
-Ogni paese viene letto con la frequenza consentita dal suo editore, al massimo ogni 15 minuti. Se un idrometro smette di trasmettere, i sensori mantengono l'ultima lettura e vengono segnalati come obsoleti. Vedi [Come vengono aggiornati i dati](docs/troubleshooting.md#how-the-data-is-updated).
+Ogni paese viene letto con la frequenza consentita dal suo editore, al massimo ogni 15 minuti. Se un idrometro smette di trasmettere, i sensori mantengono l'ultima lettura e vengono segnalati come obsoleti. Vedi [Come vengono aggiornati i dati](docs/troubleshooting.md#how-the-data-is-updated). La maggior parte delle stazioni viene letta tramite il [servizio Water Levels](docs/service.md), che vede il tuo indirizzo internet e le stazioni lette. Non serve alcun account.
 
 ## Limitazioni note
 

@@ -3,6 +3,10 @@
 Status: revision 2 (after an architecture and UX review), partly built. See "What is built".
 Ireland, England and Scotland keep working throughout.
 
+**Since version 2 one entry holds the stations of every country** (`shared_stations`), and most
+countries are read through the [Water Levels service](../service.md), so only Norway needs a key.
+What this page says about one entry per country is how it was, and how Norway still is.
+
 This page is for maintainers. Water Levels is unofficial and is not made or endorsed by the OPW
 (waterlevel.ie), the Environment Agency, SEPA or any other publisher named below.
 

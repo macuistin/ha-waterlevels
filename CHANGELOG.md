@@ -8,14 +8,26 @@ What each release changed, newest first.
 - A **river card** for dashboards. It draws a station as a picture: the last 24 hours as the river's surface, up to a staff gauge with your Watch, Alert, Serious and Low Water levels, under the daylight at the gauge. It comes with the integration, so there is nothing else to install. Find it under **Add card**, or see [Dashboard cards](docs/dashboard-cards.md). Its words are machine-drafted in every language except English and need review by a fluent speaker.
 - A **list card** with several rivers, a line each: the stage, the trend, the last 24 hours and the level. It lists every station unless you choose some.
 - A **full gauge** that opens when you tap a river, on either card: the staff with the names of your levels, a replay of the last 24 hours under the sky of the time, a chart of 24 hours, 7 days or 30 days, how far the river is from your next level and from typical, and the station's other sensors. Tap a level there to change it.
+- **Check the station for new sensors** in the options now works for every country the service reads, not only Ireland.
 
 **Changed**
+- Most stations are now read through the **Water Levels service**, a server run by this integration's author, instead of from each publisher. It needs no account and no API key. It sees your home's internet address and the stations you read, and saves neither. [The Water Levels service](docs/service.md) says what it does, what it sees and its limits. Poland, Flanders, Wallonia, Sweden and Norway are still read by Home Assistant itself, and so is any station you already have that the service doesn't list.
+- **One entry for every country.** All your stations sit under one **Water Levels** entry with one set of options, and **Add station** on it finds stations of any country.
+- **Wales needs no API key** any more. Norway still needs your own, and keeps an entry of its own.
+- You can add up to 10 stations. Those you already have are all kept, also when you have more.
+- Ireland's Daily Mean, Min and Max Water Level now describe today so far. They described yesterday.
+- A sensor you have disabled is no longer read.
 - A new logo and icon: a white water drop over wave lines on a teal tile, with gauge marks down the left edge, and the name set in Barlow Condensed. It replaces the gauge staff and rising arrow. It shows wherever Home Assistant and HACS show the integration, and at the top of the README and its translations. The picture is original artwork and is not made by or endorsed by any data provider.
+
+**Removed**
+- Ireland's **Browse by river** step. Find a station on the map, or enter its number.
 
 **Fixes**
 - Recent Home Assistant versions no longer log that Water Levels uses a deprecated `via_device` parameter, which stops working in Home Assistant 2027.8. Stations still sit under their country's device.
 
 **Upgrading**
+- Your stations move into the one entry by themselves when Home Assistant starts. Devices, entities, entity ids, history and thresholds are kept, and automations go on working. A country whose options differed keeps them for its stations until you save the options again. Take a backup first, as going back to an earlier version needs it.
+- Your home starts to read through the Water Levels service. If you don't want that, stay on the version you have.
 - Restart Home Assistant and reload the page once to see the card. If you keep your dashboard resources in YAML, add the card's file yourself, as [Dashboard cards](docs/dashboard-cards.md#if-your-resources-are-in-yaml) shows.
 
 ## v1.1.0b6

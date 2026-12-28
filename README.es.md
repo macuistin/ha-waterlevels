@@ -39,11 +39,11 @@ Cada estación de aforo se convierte en un **dispositivo** en Home Assistant, co
 
 ## Características
 
-- Añada estaciones de aforo de 23 países y regiones: Irlanda, Inglaterra, Escocia, Gales, Alemania, Polonia, Canadá, Francia, Estados Unidos, Chequia, Luxemburgo, Lituania, Finlandia, Países Bajos, Suecia, Suiza, Dinamarca, Noruega, Flandes, Valonia, Eslovenia, Lombardía, Colombia. Noruega y Gales requieren su propia clave de API gratuita
-- Encuentre estaciones cerca de su casa (o de cualquier lugar), busque por río (Barrow, Shannon, Boyne, etc.) y elija una estación, o introduzca directamente un número de estación
+- Añada estaciones de aforo de 23 países y regiones: Irlanda, Inglaterra, Escocia, Gales, Alemania, Polonia, Canadá, Francia, Estados Unidos, Chequia, Luxemburgo, Lituania, Finlandia, Países Bajos, Suecia, Suiza, Dinamarca, Noruega, Flandes, Valonia, Eslovenia, Lombardía, Colombia. Noruega requiere su propia clave de API gratuita
+- Encuentre estaciones en el mapa, cerca de su casa o de cualquier lugar, o introduzca directamente un número de estación irlandesa
 - Detecta automáticamente qué sensores hay disponibles en cada estación
 - Los sensores se consultan cada 15 minutos cuando la fuente lo permite, leyendo un único archivo o solicitud compartido para todas sus estaciones cuando la fuente lo ofrece, para reducir el número de peticiones
-- Añada tantas estaciones como quiera; cada una se convierte en su propio dispositivo
+- Añada hasta 10 estaciones; cada una se convierte en su propio dispositivo. Las que ya tenía se conservan todas
 - No requiere configuración YAML
 - Configuración y nombres de entidades en inglés, irlandés, galés, alemán, polaco, francés, español, italiano, neerlandés, checo y sueco (todos menos el inglés son borradores automáticos y necesitan la revisión de un hablante nativo)
 
@@ -88,10 +88,10 @@ Use este método si la integración no aparece en la búsqueda de HACS.
 
 1. Vaya a **Ajustes → Dispositivos y servicios → Añadir integración** y busque **Water Levels**.
 2. Elija **Encontrar estaciones en el mapa** (arrastre el marcador o cambie el radio; se buscan todos los países que alcance el círculo) o **Elegir un país**.
-3. Marque las estaciones que quiera. Noruega y Gales piden primero su propia clave de API gratuita.
+3. Marque las estaciones que quiera. Noruega pide primero su propia clave de API gratuita.
 4. La integración detecta los sensores de cada estación y crea un dispositivo para ella.
 
-Para añadir más estaciones después, use **Añadir estación** en la entrada del país. Los umbrales se ajustan en la página de cada dispositivo. [Configuración](docs/configuration.md) recoge cada campo y opción, y cómo funcionan los pasos de Irlanda para explorar por río e introducir un número de estación.
+Para añadir más estaciones después, use **Añadir estación** en la entrada Water Levels. Los umbrales se ajustan en la página de cada dispositivo. [Configuración](docs/configuration.md) recoge cada campo y opción.
 
 ## Entidades
 
@@ -111,7 +111,7 @@ En [Paneles y automatizaciones](docs/automations.md) hay una tarjeta de gráfico
 
 ## Cómo se actualizan los datos
 
-Cada país se lee con la frecuencia que permite su editor, como máximo cada 15 minutos. Si una estación deja de informar, los sensores conservan su última lectura y se marcan como obsoletos. Consulte [Cómo se actualizan los datos](docs/troubleshooting.md#how-the-data-is-updated).
+Cada país se lee con la frecuencia que permite su editor, como máximo cada 15 minutos. Si una estación deja de informar, los sensores conservan su última lectura y se marcan como obsoletos. Consulte [Cómo se actualizan los datos](docs/troubleshooting.md#how-the-data-is-updated). La mayoría de las estaciones se leen a través del [servicio Water Levels](docs/service.md), que ve su dirección de internet y las estaciones que lee. No hace falta ninguna cuenta.
 
 ## Limitaciones conocidas
 
