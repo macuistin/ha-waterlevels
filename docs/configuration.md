@@ -8,11 +8,16 @@ After installation and restart:
 
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Water Levels**
-3. Drag the pin or change the radius, and select **Submit**. The map starts at your home location. Every country the circle reaches is searched together, so there is no country to choose and a search near a border finds stations on both sides. The picture above the map shows in dark where there are gauges. If the search finds nothing, the message names the nearest station and its distance, and the map moves there so you can search around it
-4. Tick one or more stations. The list is closest first and each station shows its country
+3. Choose how to find a gauge:
+   - **Nearest to my home** lists the ten gauges closest to your home location, with nothing to fill in. It looks up to 300 km away
+   - **Search by river or place name** finds every station with those words in its name or its river's name, closest to your home first. It looks in the countries of your home location, and you can add any other
+   - **Choose on the map** searches a circle you place. Every country the circle reaches is searched together, so a search near a border finds stations on both sides. If the search finds nothing, the message names the nearest station and its distance, and the map moves there so you can search around it
+4. Tick one or more stations. The list is closest first, and each station shows its river, its distance and its country
 5. The integration detects the sensors and creates a device for each station
 
-The stations of every country sit under one entry, **Water Levels**, and each station is a device of its own, which names its publisher. To add another station later, use **Add station** on that entry, or repeat from step 1. The entry has one set of options, for all its stations.
+The picture on the first step shows in dark where there are gauges.
+
+The stations of every country sit under one entry, **Water Levels**, and each station is a device of its own, which names its publisher. To add more stations later, use **Add station** on that entry: it offers the same three ways. The entry has one set of options, for all its stations.
 
 Most stations are read through the Water Levels service. [The Water Levels service](service.md) says what it sees, how many stations you can add, and which stations are read directly from their publisher.
 
@@ -24,9 +29,10 @@ In earlier versions each country had an entry of its own, and before that each s
 
 | Setup field | What to enter |
 |---|---|
-| Location | The area to search for stations. Starts at your home location with a 15 km radius. |
-| Station | A gauge found on the map, in **Add station**. Stations you've already added are left out |
-| Stations | One or more gauges in that area, each with its country. Stations you've already added are left out |
+| River or place | In **Search by river or place name**: one or more words of a station's name or its river's, such as a river, a town or a bridge. Accents and capitals don't matter |
+| Countries | Where a name is looked for. Starts with the countries of your home location |
+| Location | In **Choose on the map**: the area to search for stations. Starts at your home location with a 15 km radius |
+| Stations | One or more of the gauges found, each with its river, distance and country. Stations you've already added are left out |
 
 ## Options
 

@@ -2,8 +2,29 @@
   "config": {
     "step": {
       "user": {
-        "title": "Trouver des stations sur la carte",
-        "description": "![Carte des zones équipées de stations, en foncé]({country_map})\n\nChoisissez un lieu et un rayon de recherche. Tous les pays que touche le cercle sont interrogés en même temps, une frontière n'est donc pas un problème. La recherche part de votre domicile.\n\nLa plupart des stations sont lues par le service Water Levels, qui voit votre adresse internet et les stations que vous lisez.\n\nWater Levels est une intégration communautaire non officielle. Elle n'est ni créée ni approuvée par les organismes qui publient les mesures. Ne vous y fiez pas pour les alertes de crue ou les décisions de sécurité.",
+        "title": "Ajouter des stations de mesure",
+        "description": "![Carte des zones équipées de stations, en foncé]({country_map})\n\nLa plupart des stations sont lues par le service Water Levels, qui voit votre adresse internet et les stations que vous lisez.\n\nWater Levels est une intégration communautaire non officielle. Elle n'est ni créée ni approuvée par les organismes qui publient les mesures. Ne vous y fiez pas pour les alertes de crue ou les décisions de sécurité.\n\nComment voulez-vous trouver une station ?",
+        "menu_options": {
+          "nearby": "Les plus proches de mon domicile",
+          "name": "Chercher par nom de rivière ou de lieu",
+          "map": "Choisir sur la carte"
+        }
+      },
+      "name": {
+        "title": "Chercher par nom",
+        "description": "Saisissez le nom d'une rivière ou d'un lieu. Chaque station dont le nom ou la rivière contient ces mots est listée, les plus proches de votre domicile d'abord.",
+        "data": {
+          "name": "Rivière ou lieu",
+          "country": "Pays"
+        },
+        "data_description": {
+          "name": "Par exemple une rivière, une ville ou un pont. Les accents et les majuscules ne comptent pas.",
+          "country": "Où chercher. Les pays de votre domicile sont présélectionnés, et vous pouvez en ajouter d'autres."
+        }
+      },
+      "map": {
+        "title": "Choisir sur la carte",
+        "description": "Choisissez un lieu et un rayon de recherche. Tous les pays que touche le cercle sont interrogés en même temps, une frontière n'est donc pas un problème. La recherche part de votre domicile.",
         "data": {
           "location": "Lieu"
         },
@@ -13,7 +34,7 @@
       },
       "stations": {
         "title": "Choisir des stations",
-        "description": "Stations de jaugeage de cette zone, les plus proches d'abord, chacune avec son pays. Les stations déjà ajoutées ne sont pas listées.",
+        "description": "Les stations trouvées, les plus proches d'abord, chacune avec sa distance et son pays. Cochez celles que vous voulez. Les stations déjà ajoutées ne sont pas listées.",
         "data": {
           "stations": "Stations"
         },
@@ -29,10 +50,9 @@
       "no_stations_selected": "Choisissez au moins une station.",
       "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre.",
       "too_many_stations": "Vous pouvez avoir jusqu'à {limit} stations. Choisissez-en moins ou supprimez-en une dont vous n'avez plus besoin.",
-      "service_full": "Le service Water Levels ne peut pas accueillir d'autres foyers pour le moment. Réessayez dans quelques jours."
-    },
-    "abort": {
-      "stations_added": "Les stations ont été ajoutées à votre entrée Water Levels."
+      "service_full": "Le service Water Levels ne peut pas accueillir d'autres foyers pour le moment. Réessayez dans quelques jours.",
+      "no_station_named": "Aucune station dont le nom ou la rivière contient \"{name}\" n'a été trouvée dans ces pays. Vérifiez l'orthographe, ajoutez un pays, ou revenez en arrière et choisissez sur la carte.",
+      "name_needed": "Saisissez un nom et choisissez au moins un pays."
     }
   },
   "options": {
@@ -376,33 +396,44 @@
       "entry_type": "Station",
       "step": {
         "user": {
-          "title": "Trouver des stations en {country}",
-          "description": "Choisissez un lieu et un rayon de recherche pour chercher des jauges de cours d'eau en {country}. La recherche part de votre domicile, ou de l'intérieur du pays ({country}) lorsque votre domicile est ailleurs.",
-          "data": {
-            "location": "Lieu"
-          },
-          "data_description": {
-            "location": "Déplacez l'épingle ou modifiez le cercle pour chercher dans une autre zone."
+          "title": "Ajouter une station",
+          "description": "Comment voulez-vous trouver une station ?",
+          "menu_options": {
+            "nearby": "Les plus proches de mon domicile",
+            "name": "Chercher par nom de rivière ou de lieu",
+            "map": "Choisir sur la carte"
           }
         },
-        "station": {
-          "title": "Choisir une station",
-          "description": "Stations de jaugeage de cette zone, les plus proches d'abord, chacune avec son pays. Les stations déjà ajoutées ne sont pas listées.",
+        "name": {
+          "title": "Chercher par nom",
+          "description": "Saisissez le nom d'une rivière ou d'un lieu. Chaque station dont le nom ou la rivière contient ces mots est listée, les plus proches de votre domicile d'abord.",
           "data": {
-            "station": "Station"
+            "name": "Rivière ou lieu",
+            "country": "Pays"
           },
           "data_description": {
-            "station": "La station de jaugeage à ajouter."
+            "name": "Par exemple une rivière, une ville ou un pont. Les accents et les majuscules ne comptent pas.",
+            "country": "Où chercher. Les pays de votre domicile sont présélectionnés, et vous pouvez en ajouter d'autres."
           }
         },
         "map": {
-          "title": "Trouver des stations sur la carte",
+          "title": "Choisir sur la carte",
           "description": "Choisissez un lieu et un rayon de recherche. Tous les pays que touche le cercle sont interrogés en même temps, une frontière n'est donc pas un problème. La recherche part de votre domicile.",
           "data": {
             "location": "Lieu"
           },
           "data_description": {
             "location": "Déplacez l'épingle ou modifiez le cercle pour chercher dans une autre zone."
+          }
+        },
+        "stations": {
+          "title": "Choisir des stations",
+          "description": "Les stations trouvées, les plus proches d'abord, chacune avec sa distance et son pays. Cochez celles que vous voulez. Les stations déjà ajoutées ne sont pas listées.",
+          "data": {
+            "stations": "Stations"
+          },
+          "data_description": {
+            "stations": "Les stations de jaugeage à ajouter."
           }
         }
       },
@@ -412,7 +443,10 @@
         "nearest_station": "Aucune station non encore ajoutée ne se trouve dans cette zone. La plus proche est {nearest}, à {distance} km du repère. La carte s'y est déplacée : sélectionnez Valider pour chercher autour, ou déplacez d'abord le repère.",
         "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre.",
         "too_many_stations": "Vous pouvez avoir jusqu'à {limit} stations. Choisissez-en moins ou supprimez-en une dont vous n'avez plus besoin.",
-        "service_full": "Le service Water Levels ne peut pas accueillir d'autres foyers pour le moment. Réessayez dans quelques jours."
+        "service_full": "Le service Water Levels ne peut pas accueillir d'autres foyers pour le moment. Réessayez dans quelques jours.",
+        "no_station_named": "Aucune station dont le nom ou la rivière contient \"{name}\" n'a été trouvée dans ces pays. Vérifiez l'orthographe, ajoutez un pays, ou revenez en arrière et choisissez sur la carte.",
+        "name_needed": "Saisissez un nom et choisissez au moins un pays.",
+        "no_stations_selected": "Choisissez au moins une station."
       }
     }
   }

@@ -4,7 +4,16 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Added**
+- **Nearest to my home.** Setup and **Add station** can list the ten gauges closest to your home location, with nothing to fill in.
+- **Search by river or place name.** Type a few words of a station's name or its river's. It looks in the countries of your home location, and you can add any other.
+- **Add station** adds several stations at once, as first setup does.
+
 **Changed**
+- **One Add station button.** The integration's page had **Add service** and **Add station**, which did the same. There is one entry, so only **Add station** is left.
+- Setup opens with the three ways to find a gauge: nearest to home, by name, or on the map.
+- The stations found are a list to tick. Each shows its river, its distance, its country and its number. More than ten are a dropdown you can search.
+- The new texts are machine-drafted in every language except English and need review by a fluent speaker.
 - **No more country devices.** The integration's page listed a device for each country before any station, with nothing in it. They are gone, and each station's device names its publisher. Nothing changes for your stations, entities or history.
 - Irish stations are devices like every other station. Some were listed as services, with their number as model.
 

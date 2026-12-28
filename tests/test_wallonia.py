@@ -32,7 +32,7 @@ from custom_components.water_levels.country import station_coordinators, station
 from custom_components.water_levels.spw_api import parse_stations, parse_thresholds
 from custom_components.water_levels.spw_coordinator import alarm_thresholds
 
-from .flows import search
+from .flows import configure, search
 
 pytestmark = pytest.mark.usefixtures("every_country")
 
@@ -212,9 +212,7 @@ async def test_a_station_is_added_from_a_search_with_its_thresholds(
     options = result["data_schema"].schema["stations"].config["options"]
     assert [o["value"] for o in options] == ["spw:L7840"]
 
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["spw:L7840"]}
-    )
+    result = await configure(hass, result["flow_id"], {"stations": ["spw:L7840"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
     assert subentry.unique_id == "spw_L7840"
@@ -233,9 +231,7 @@ async def test_a_station_is_added_when_its_thresholds_cannot_be_read(
     aioclient_mock.get(f"{LIST_URL}&station_no=L7840", status=500)
     aioclient_mock.get(VALUES_URL, json=LEVELS)
     result = await _search(hass)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["spw:L7840"]}
-    )
+    result = await configure(hass, result["flow_id"], {"stations": ["spw:L7840"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
     assert "levels" not in subentry.data[CONF_STATION_INFO]
@@ -248,9 +244,7 @@ async def test_a_station_with_no_thresholds_is_still_added(
     aioclient_mock.get(f"{LIST_URL}&station_no=L7840", json=[["ts_id", "ts_name"]])
     aioclient_mock.get(VALUES_URL, json=LEVELS)
     result = await _search(hass)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["spw:L7840"]}
-    )
+    result = await configure(hass, result["flow_id"], {"stations": ["spw:L7840"]})
     (subentry,) = result["result"].subentries.values()
     assert "levels" not in subentry.data[CONF_STATION_INFO]
 

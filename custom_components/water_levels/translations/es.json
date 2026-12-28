@@ -2,8 +2,29 @@
   "config": {
     "step": {
       "user": {
-        "title": "Encontrar estaciones en el mapa",
-        "description": "![Mapa de las zonas con estaciones, en color oscuro]({country_map})\n\nElige una ubicación y un radio de búsqueda. Se buscan a la vez todos los países que toca el círculo, así que una frontera no es un problema. Empieza en tu ubicación de casa.\n\nLa mayoría de las estaciones se leen a través del servicio de Water Levels, que ve tu dirección de internet y las estaciones que lees.\n\nWater Levels es una integración comunitaria no oficial. Los editores de las lecturas no la crean ni la respaldan. No dependas de ella para avisos de inundación ni decisiones de seguridad.",
+        "title": "Añadir estaciones de aforo",
+        "description": "![Mapa de las zonas con estaciones, en color oscuro]({country_map})\n\nLa mayoría de las estaciones se leen a través del servicio de Water Levels, que ve tu dirección de internet y las estaciones que lees.\n\nWater Levels es una integración comunitaria no oficial. Los editores de las lecturas no la crean ni la respaldan. No dependas de ella para avisos de inundación ni decisiones de seguridad.\n\n¿Cómo quieres encontrar una estación?",
+        "menu_options": {
+          "nearby": "Las más cercanas a mi casa",
+          "name": "Buscar por nombre de río o lugar",
+          "map": "Elegir en el mapa"
+        }
+      },
+      "name": {
+        "title": "Buscar por nombre",
+        "description": "Escribe el nombre de un río o de un lugar. Se listan todas las estaciones cuyo nombre o río contiene esas palabras, las más cercanas a tu casa primero.",
+        "data": {
+          "name": "Río o lugar",
+          "country": "Países"
+        },
+        "data_description": {
+          "name": "Por ejemplo un río, una ciudad o un puente. Los acentos y las mayúsculas no importan.",
+          "country": "Dónde buscar. Empieza con los países de tu ubicación, y puedes añadir cualquier otro."
+        }
+      },
+      "map": {
+        "title": "Elegir en el mapa",
+        "description": "Elige una ubicación y un radio de búsqueda. Se buscan a la vez todos los países que toca el círculo, así que una frontera no es un problema. Empieza en tu ubicación de casa.",
         "data": {
           "location": "Ubicación"
         },
@@ -13,7 +34,7 @@
       },
       "stations": {
         "title": "Elige estaciones",
-        "description": "Estaciones de aforo de esa zona, las más cercanas primero, cada una con su país. Las estaciones que ya has añadido no aparecen.",
+        "description": "Las estaciones encontradas, las más cercanas primero, cada una con su distancia y su país. Marca las que quieras. Las estaciones que ya has añadido no aparecen.",
         "data": {
           "stations": "Estaciones"
         },
@@ -29,10 +50,9 @@
       "no_stations_selected": "Elige al menos una estación.",
       "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra.",
       "too_many_stations": "Puedes tener hasta {limit} estaciones. Elige menos o quita una que ya no necesites.",
-      "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días."
-    },
-    "abort": {
-      "stations_added": "Las estaciones se añadieron a tu entrada de Water Levels."
+      "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días.",
+      "no_station_named": "No se encontró ninguna estación con \"{name}\" en su nombre o en el de su río en esos países. Revisa cómo está escrito, añade un país, o vuelve atrás y elige en el mapa.",
+      "name_needed": "Escribe un nombre y elige al menos un país."
     }
   },
   "options": {
@@ -376,33 +396,44 @@
       "entry_type": "Estación",
       "step": {
         "user": {
-          "title": "Encontrar estaciones en {country}",
-          "description": "Elige una ubicación y un radio de búsqueda para buscar medidores de río en {country}. Empieza en tu ubicación de casa, o dentro de {country} cuando tu casa está en otro lugar.",
-          "data": {
-            "location": "Ubicación"
-          },
-          "data_description": {
-            "location": "Arrastra el marcador o cambia el círculo para buscar en otra zona."
+          "title": "Añadir una estación",
+          "description": "¿Cómo quieres encontrar una estación?",
+          "menu_options": {
+            "nearby": "Las más cercanas a mi casa",
+            "name": "Buscar por nombre de río o lugar",
+            "map": "Elegir en el mapa"
           }
         },
-        "station": {
-          "title": "Elegir una estación",
-          "description": "Estaciones de aforo de esa zona, las más cercanas primero, cada una con su país. Las estaciones que ya has añadido no aparecen.",
+        "name": {
+          "title": "Buscar por nombre",
+          "description": "Escribe el nombre de un río o de un lugar. Se listan todas las estaciones cuyo nombre o río contiene esas palabras, las más cercanas a tu casa primero.",
           "data": {
-            "station": "Estación"
+            "name": "Río o lugar",
+            "country": "Países"
           },
           "data_description": {
-            "station": "La estación de aforo que se añadirá."
+            "name": "Por ejemplo un río, una ciudad o un puente. Los acentos y las mayúsculas no importan.",
+            "country": "Dónde buscar. Empieza con los países de tu ubicación, y puedes añadir cualquier otro."
           }
         },
         "map": {
-          "title": "Encontrar estaciones en el mapa",
+          "title": "Elegir en el mapa",
           "description": "Elige una ubicación y un radio de búsqueda. Se buscan a la vez todos los países que toca el círculo, así que una frontera no es un problema. Empieza en tu ubicación de casa.",
           "data": {
             "location": "Ubicación"
           },
           "data_description": {
             "location": "Arrastra el marcador o cambia el círculo para buscar en otra zona."
+          }
+        },
+        "stations": {
+          "title": "Elige estaciones",
+          "description": "Las estaciones encontradas, las más cercanas primero, cada una con su distancia y su país. Marca las que quieras. Las estaciones que ya has añadido no aparecen.",
+          "data": {
+            "stations": "Estaciones"
+          },
+          "data_description": {
+            "stations": "Las estaciones de aforo que se añadirán."
           }
         }
       },
@@ -412,7 +443,10 @@
         "nearest_station": "No hay en esa zona estaciones que no hayas añadido ya. La más cercana es {nearest}, a {distance} km del marcador. El mapa se ha movido allí, así que selecciona Enviar para buscar a su alrededor, o mueve antes el marcador.",
         "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra.",
         "too_many_stations": "Puedes tener hasta {limit} estaciones. Elige menos o quita una que ya no necesites.",
-        "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días."
+        "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días.",
+        "no_station_named": "No se encontró ninguna estación con \"{name}\" en su nombre o en el de su río en esos países. Revisa cómo está escrito, añade un país, o vuelve atrás y elige en el mapa.",
+        "name_needed": "Escribe un nombre y elige al menos un país.",
+        "no_stations_selected": "Elige al menos una estación."
       }
     }
   }

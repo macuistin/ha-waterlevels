@@ -20,5 +20,6 @@
   "issue_tracker": "https://github.com/macuistin/ha-waterlevels/issues",
   "quality_scale": "platinum",
   "requirements": [],
+  "single_config_entry": true,
   "version": "2.0.0b1"
 }

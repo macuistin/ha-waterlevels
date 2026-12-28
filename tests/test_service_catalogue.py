@@ -20,7 +20,7 @@ from custom_components.water_levels.service_catalogue import (
 
 from .common import coordinator
 from .fake_service import FakeService
-from .flows import listed, options, pick
+from .flows import configure, listed, options, pick, start_map
 from .service_stations import set_up, shared_entry, stored_station
 
 SQUARE = [[[[10.0, 60.0], [12.0, 60.0], [12.0, 62.0], [10.0, 62.0], [10.0, 60.0]]]]
@@ -167,10 +167,9 @@ async def test_a_station_of_a_described_country_is_added_and_read(
     service.series("atlantis", "W1", "level", 712.4)
     service.series("atlantis", "W1", "flow", 8.0)
     service.know("/v2/sources/atlantis/stations/W1/levels", {"watch": 713.0})
-    result = await hass.config_entries.flow.async_init("water_levels", context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], NEAR_THE_WEIR)
+    result = await configure(hass, await start_map(hass), NEAR_THE_WEIR)
     assert listed(result) == ["atlantis:W1"]
-    assert options(result)[0]["label"] == "Weir (W1), 0.0 km, Atlantis"
+    assert options(result)[0]["label"] == "Weir · 0.0 km · Atlantis · W1"
 
     result = await pick(hass, result["flow_id"], "atlantis:W1")
     assert result["type"] is FlowResultType.CREATE_ENTRY

@@ -39,7 +39,7 @@ from custom_components.water_levels.waterinfo_api import (
 )
 from custom_components.water_levels.waterinfo_coordinator import alarm_thresholds
 
-from .flows import search
+from .flows import configure, search
 
 pytestmark = pytest.mark.usefixtures("every_country")
 
@@ -328,9 +328,7 @@ async def test_a_station_is_added_from_a_search_with_its_thresholds(
     options = result["data_schema"].schema["stations"].config["options"]
     assert {o["value"] for o in options} == {"vmm:L07_286"}
 
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["vmm:L07_286"]}
-    )
+    result = await configure(hass, result["flow_id"], {"stations": ["vmm:L07_286"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
     assert subentry.unique_id == "vmm_L07_286"
@@ -351,9 +349,7 @@ async def test_a_station_is_added_when_its_thresholds_cannot_be_read(
     aioclient_mock.get(f"{LIST_URL}&station_no=L07_286", status=500)
     aioclient_mock.get(VALUES_URL, json=LEVELS)
     result = await _search(hass)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["vmm:L07_286"]}
-    )
+    result = await configure(hass, result["flow_id"], {"stations": ["vmm:L07_286"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
     assert "levels" not in subentry.data[CONF_STATION_INFO]
@@ -366,9 +362,7 @@ async def test_a_station_with_no_thresholds_is_still_added(
     aioclient_mock.get(f"{LIST_URL}&station_no=L07_286", json=[["ts_id", "ts_name"]])
     aioclient_mock.get(VALUES_URL, json=LEVELS)
     result = await _search(hass)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["vmm:L07_286"]}
-    )
+    result = await configure(hass, result["flow_id"], {"stations": ["vmm:L07_286"]})
     (subentry,) = result["result"].subentries.values()
     assert "levels" not in subentry.data[CONF_STATION_INFO]
 
@@ -379,7 +373,5 @@ async def test_a_station_with_no_recent_reading_cannot_be_added(
     aioclient_mock.get(f"{LIST_URL}&ts_name=P.15", json=STATIONS)
     result = await _search(hass)
     aioclient_mock.get(VALUES_URL, json=[])
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["vmm:L07_286"]}
-    )
+    result = await configure(hass, result["flow_id"], {"stations": ["vmm:L07_286"]})
     assert result["errors"] == {"base": "station_no_data"}

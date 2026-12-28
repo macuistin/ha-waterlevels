@@ -2,8 +2,29 @@
   "config": {
     "step": {
       "user": {
-        "title": "Stations zoeken op de kaart",
-        "description": "![Kaart van de gebieden met meetstations, in het donker]({country_map})\n\nKies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie.\n\nDe meeste stations worden gelezen via de dienst van Water Levels, die je internetadres ziet en de stations die je leest.\n\nWater Levels is een onofficiële community-integratie. Ze is niet gemaakt of goedgekeurd door de uitgevers van de metingen. Vertrouw er niet op voor hoogwaterwaarschuwingen of beslissingen over veiligheid.",
+        "title": "Meetstations toevoegen",
+        "description": "![Kaart van de gebieden met meetstations, in het donker]({country_map})\n\nDe meeste stations worden gelezen via de dienst van Water Levels, die je internetadres ziet en de stations die je leest.\n\nWater Levels is een onofficiële community-integratie. Ze is niet gemaakt of goedgekeurd door de uitgevers van de metingen. Vertrouw er niet op voor hoogwaterwaarschuwingen of beslissingen over veiligheid.\n\nHoe wil je een meetstation vinden?",
+        "menu_options": {
+          "nearby": "Het dichtst bij mijn huis",
+          "name": "Zoeken op naam van rivier of plaats",
+          "map": "Kiezen op de kaart"
+        }
+      },
+      "name": {
+        "title": "Zoeken op naam",
+        "description": "Typ de naam van een rivier of een plaats. Elk station waarvan de naam of de rivier die woorden bevat, wordt getoond, het dichtst bij je huis eerst.",
+        "data": {
+          "name": "Rivier of plaats",
+          "country": "Landen"
+        },
+        "data_description": {
+          "name": "Bijvoorbeeld een rivier, een stad of een brug. Accenten en hoofdletters maken niet uit.",
+          "country": "Waar er gezocht wordt. Het begint met de landen van je thuislocatie, en je kunt elk ander land toevoegen."
+        }
+      },
+      "map": {
+        "title": "Kiezen op de kaart",
+        "description": "Kies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie.",
         "data": {
           "location": "Locatie"
         },
@@ -13,7 +34,7 @@
       },
       "stations": {
         "title": "Kies stations",
-        "description": "Meetstations in dat gebied, de dichtstbijzijnde eerst, elk met zijn land. Stations die je al hebt toegevoegd worden niet getoond.",
+        "description": "De gevonden meetstations, het dichtstbijzijnde eerst, elk met afstand en land. Vink aan welke je wilt. Stations die je al hebt toegevoegd staan er niet bij.",
         "data": {
           "stations": "Stations"
         },
@@ -29,10 +50,9 @@
       "no_stations_selected": "Kies minstens één station.",
       "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander.",
       "too_many_stations": "Je kunt maximaal {limit} stations hebben. Kies er minder of verwijder er een die je niet meer nodig hebt.",
-      "service_full": "De dienst van Water Levels kan op dit moment geen huizen meer toelaten. Probeer het over een paar dagen opnieuw."
-    },
-    "abort": {
-      "stations_added": "De stations zijn toegevoegd aan je invoer Water Levels."
+      "service_full": "De dienst van Water Levels kan op dit moment geen huizen meer toelaten. Probeer het over een paar dagen opnieuw.",
+      "no_station_named": "In die landen is geen station gevonden met \"{name}\" in de naam of in de naam van de rivier. Controleer de spelling, voeg een land toe, of ga terug en kies op de kaart.",
+      "name_needed": "Typ een naam en kies minstens één land."
     }
   },
   "options": {
@@ -376,33 +396,44 @@
       "entry_type": "Station",
       "step": {
         "user": {
-          "title": "Stations zoeken in {country}",
-          "description": "Kies een locatie en een zoekstraal om peilschalen in {country} te zoeken. De zoekopdracht begint bij je thuislocatie, of binnen {country} als je thuis ergens anders ligt.",
-          "data": {
-            "location": "Locatie"
-          },
-          "data_description": {
-            "location": "Sleep de speld of verander de cirkel om een ander gebied te doorzoeken."
+          "title": "Station toevoegen",
+          "description": "Hoe wil je een meetstation vinden?",
+          "menu_options": {
+            "nearby": "Het dichtst bij mijn huis",
+            "name": "Zoeken op naam van rivier of plaats",
+            "map": "Kiezen op de kaart"
           }
         },
-        "station": {
-          "title": "Een station kiezen",
-          "description": "Meetstations in dat gebied, de dichtstbijzijnde eerst, elk met zijn land. Stations die je al hebt toegevoegd worden niet getoond.",
+        "name": {
+          "title": "Zoeken op naam",
+          "description": "Typ de naam van een rivier of een plaats. Elk station waarvan de naam of de rivier die woorden bevat, wordt getoond, het dichtst bij je huis eerst.",
           "data": {
-            "station": "Station"
+            "name": "Rivier of plaats",
+            "country": "Landen"
           },
           "data_description": {
-            "station": "Het meetstation dat wordt toegevoegd."
+            "name": "Bijvoorbeeld een rivier, een stad of een brug. Accenten en hoofdletters maken niet uit.",
+            "country": "Waar er gezocht wordt. Het begint met de landen van je thuislocatie, en je kunt elk ander land toevoegen."
           }
         },
         "map": {
-          "title": "Stations zoeken op de kaart",
+          "title": "Kiezen op de kaart",
           "description": "Kies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie.",
           "data": {
             "location": "Locatie"
           },
           "data_description": {
             "location": "Sleep de speld of verander de cirkel om een ander gebied te doorzoeken."
+          }
+        },
+        "stations": {
+          "title": "Kies stations",
+          "description": "De gevonden meetstations, het dichtstbijzijnde eerst, elk met afstand en land. Vink aan welke je wilt. Stations die je al hebt toegevoegd staan er niet bij.",
+          "data": {
+            "stations": "Stations"
+          },
+          "data_description": {
+            "stations": "De meetstations die worden toegevoegd."
           }
         }
       },
@@ -412,7 +443,10 @@
         "nearest_station": "Er zijn in dat gebied geen stations die je nog niet hebt toegevoegd. Het dichtstbijzijnde is {nearest}, {distance} km van de speld. De kaart is daarheen verplaatst, dus kies Verzenden om daar te zoeken, of verplaats eerst de speld.",
         "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander.",
         "too_many_stations": "Je kunt maximaal {limit} stations hebben. Kies er minder of verwijder er een die je niet meer nodig hebt.",
-        "service_full": "De dienst van Water Levels kan op dit moment geen huizen meer toelaten. Probeer het over een paar dagen opnieuw."
+        "service_full": "De dienst van Water Levels kan op dit moment geen huizen meer toelaten. Probeer het over een paar dagen opnieuw.",
+        "no_station_named": "In die landen is geen station gevonden met \"{name}\" in de naam of in de naam van de rivier. Controleer de spelling, voeg een land toe, of ga terug en kies op de kaart.",
+        "name_needed": "Typ een naam en kies minstens één land.",
+        "no_stations_selected": "Kies minstens één station."
       }
     }
   }
