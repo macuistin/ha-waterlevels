@@ -2,34 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Station toevoegen",
-        "description": "Zoek stations op de kaart, in welk land ze ook liggen, of kies eerst een land.\n\nDe meeste stations worden gelezen via de dienst van Water Levels, die je internetadres ziet en de stations die je leest.",
-        "menu_options": {
-          "anywhere": "Stations zoeken op de kaart",
-          "country": "Een land kiezen"
-        }
-      },
-      "ireland": {
-        "title": "Station in Ierland toevoegen",
-        "description": "Hoe wil je het station vinden? Ierse stations komen van waterlevel.ie (OPW).",
-        "menu_options": {
-          "country_location": "Stations bij een locatie zoeken",
-          "station_number": "Een stationsnummer invoeren"
-        }
-      },
-      "station_number": {
-        "title": "Een stationsnummer invoeren",
-        "description": "Voer het stationsnummer in (bijvoorbeeld {example}) of plak het adres van de stationspagina. Je kunt stations opzoeken op {stations_url}",
-        "data": {
-          "station": "Stationsnummer of adres"
-        },
-        "data_description": {
-          "station": "Het nummer op de waterlevel.ie-pagina van het station, of het adres van die pagina."
-        }
-      },
-      "anywhere": {
         "title": "Stations zoeken op de kaart",
-        "description": "![Kaart van de landen waarin je kunt zoeken, donker en met naam]({country_map})\n\nKies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie.\n\n**Landen waarin je kunt zoeken:** {countries}. Een cirkel die geen ervan raakt, vindt niets.",
+        "description": "![Kaart van de gebieden met meetstations, in het donker]({country_map})\n\nKies een locatie en een zoekstraal. Alle landen die de cirkel raakt worden tegelijk doorzocht, dus een grens is geen probleem. De zoekopdracht begint bij je thuislocatie.\n\nDe meeste stations worden gelezen via de dienst van Water Levels, die je internetadres ziet en de stations die je leest.\n\nWater Levels is een onofficiële community-integratie. Ze is niet gemaakt of goedgekeurd door de uitgevers van de metingen. Vertrouw er niet op voor hoogwaterwaarschuwingen of beslissingen over veiligheid.",
         "data": {
           "location": "Locatie"
         },
@@ -37,48 +11,16 @@
           "location": "Sleep de speld of verander de cirkel om een ander gebied te doorzoeken."
         }
       },
-      "anywhere_station": {
-        "title": "Een station kiezen",
+      "stations": {
+        "title": "Kies stations",
         "description": "Meetstations in dat gebied, de dichtstbijzijnde eerst, elk met zijn land. Stations die je al hebt toegevoegd worden niet getoond.",
         "data": {
-          "station": "Station"
+          "stations": "Stations",
+          "with_key": "Zoeken met mijn eigen API-sleutel"
         },
         "data_description": {
-          "station": "Het meetstation dat wordt toegevoegd."
-        }
-      },
-      "country": {
-        "title": "Een land kiezen",
-        "description": "![Kaart van de landen die je kunt kiezen, donker en met naam]({country_map})\n\nDe kaart opent in het land dat je kiest. Stations van alle landen staan samen onder één invoer.",
-        "data": {
-          "country": "Land"
-        },
-        "data_description": {
-          "country": "Het land waar het station ligt."
-        }
-      },
-      "country_intro": {
-        "title": "{country}: over de gegevens",
-        "description": "Stations in {country} komen van {publisher}. {attribution} Licentie: {licence}.\n\nWater Levels is een onofficiële communityintegratie. Het is niet gemaakt of goedgekeurd door {publisher}. De metingen zijn alleen ter informatie: vertrouw er niet op voor overstromingswaarschuwingen of veiligheidsbeslissingen.\n\nDaarna kies je een gebied en voeg je een of meer stations toe."
-      },
-      "country_location": {
-        "title": "Stations zoeken in {country}",
-        "description": "Kies een locatie en een zoekstraal om peilschalen in {country} te zoeken. De zoekopdracht begint bij je thuislocatie, of binnen {country} als je thuis ergens anders ligt.",
-        "data": {
-          "location": "Locatie"
-        },
-        "data_description": {
-          "location": "Sleep de speld of verander de cirkel om een ander gebied te doorzoeken."
-        }
-      },
-      "country_stations": {
-        "title": "Stations kiezen in {country}",
-        "description": "Rivierpeilschalen in dat gebied, de dichtstbijzijnde eerst. Stations die je al hebt toegevoegd worden niet getoond.",
-        "data": {
-          "stations": "Stations"
-        },
-        "data_description": {
-          "stations": "De meetstations die worden toegevoegd."
+          "stations": "De meetstations die worden toegevoegd.",
+          "with_key": "De stations van {locked} hebben een eigen, gratis API-sleutel nodig. Vink dit aan om die in te voeren en ze te doorzoeken."
         }
       },
       "country_credentials": {
@@ -113,11 +55,8 @@
       }
     },
     "error": {
-      "invalid_station": "Dat lijkt niet op een stationsnummer. Voer alleen cijfers in of plak het adres van de stationspagina.",
-      "station_not_found": "Geen sensorgegevens gevonden voor dat station. Controleer of het bestaat op waterlevel.ie.",
       "no_nearby_stations": "Er zijn in dat gebied geen stations gevonden die je nog niet hebt toegevoegd. Verplaats de speld of probeer een grotere straal.",
       "nearest_station": "Er zijn in dat gebied geen stations die je nog niet hebt toegevoegd. Het dichtstbijzijnde is {nearest}, {distance} km van de speld. De kaart is daarheen verplaatst, dus kies Verzenden om daar te zoeken, of verplaats eerst de speld.",
-      "anywhere_unreachable": "Kan de dienst van geen enkel land voor dat gebied bereiken. Controleer je internetverbinding en probeer het opnieuw.",
       "country_unreachable": "Kan de gegevensbron van het land niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
       "no_stations_selected": "Kies minstens één station.",
       "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander.",
@@ -126,7 +65,6 @@
       "service_full": "De dienst van Water Levels kan op dit moment geen huizen meer toelaten. Probeer het over een paar dagen opnieuw."
     },
     "abort": {
-      "already_configured": "Dit station is al geconfigureerd.",
       "stations_added": "De stations zijn toegevoegd aan je invoer Water Levels.",
       "reauth_successful": "De nieuwe API-sleutel werkt. De stations worden binnenkort weer bijgewerkt.",
       "reconfigure_successful": "De nieuwe API-sleutel werkt. De stations worden binnenkort weer bijgewerkt.",
@@ -477,13 +415,13 @@
           }
         },
         "station": {
-          "title": "Een station kiezen in {country}",
-          "description": "Rivierpeilschalen in dat gebied, de dichtstbijzijnde eerst. Stations die je al hebt toegevoegd worden niet getoond.",
+          "title": "Een station kiezen",
+          "description": "Meetstations in dat gebied, de dichtstbijzijnde eerst, elk met zijn land. Stations die je al hebt toegevoegd worden niet getoond.",
           "data": {
             "station": "Station"
           },
           "data_description": {
-            "station": "Het meetstation dat wordt toegevoegd. Het wordt een eigen apparaat onder de invoer voor {country}."
+            "station": "Het meetstation dat wordt toegevoegd."
           }
         },
         "map": {
@@ -494,16 +432,6 @@
           },
           "data_description": {
             "location": "Sleep de speld of verander de cirkel om een ander gebied te doorzoeken."
-          }
-        },
-        "map_station": {
-          "title": "Een station kiezen",
-          "description": "Meetstations in dat gebied, de dichtstbijzijnde eerst, elk met zijn land. Stations die je al hebt toegevoegd worden niet getoond.",
-          "data": {
-            "station": "Station"
-          },
-          "data_description": {
-            "station": "Het meetstation dat wordt toegevoegd."
           }
         }
       },

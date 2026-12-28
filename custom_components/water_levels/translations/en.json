@@ -2,34 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Add a station",
-        "description": "Find stations on the map, whatever country they are in, or choose a country first.\n\nMost stations are read through the Water Levels service, which sees your internet address and the stations you read.",
-        "menu_options": {
-          "anywhere": "Find stations on the map",
-          "country": "Choose a country"
-        }
-      },
-      "ireland": {
-        "title": "Add a station in Ireland",
-        "description": "How would you like to find the station? Irish stations come from waterlevel.ie (OPW).",
-        "menu_options": {
-          "country_location": "Find stations near a location",
-          "station_number": "Enter a station number"
-        }
-      },
-      "station_number": {
-        "title": "Enter a station number",
-        "description": "Enter the station number (for example {example}) or paste the station's page address. You can look stations up at {stations_url}",
-        "data": {
-          "station": "Station number or address"
-        },
-        "data_description": {
-          "station": "The number shown on the station's waterlevel.ie page, or the page's address."
-        }
-      },
-      "anywhere": {
         "title": "Find stations on the map",
-        "description": "![Map of the countries you can search, dark and named]({country_map})\n\nChoose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.\n\n**Countries you can search:** {countries}. A circle that reaches none of them finds nothing.",
+        "description": "![Map of the areas with gauges, in dark]({country_map})\n\nChoose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.\n\nMost stations are read through the Water Levels service, which sees your internet address and the stations you read.\n\nWater Levels is an unofficial community integration. It is not made or endorsed by the publishers of the readings. Do not rely on it for flood warnings or safety decisions.",
         "data": {
           "location": "Location"
         },
@@ -37,48 +11,16 @@
           "location": "Drag the pin or change the circle to search a different area."
         }
       },
-      "anywhere_station": {
-        "title": "Choose a station",
+      "stations": {
+        "title": "Choose stations",
         "description": "Gauge stations in that area, closest first, each with its country. Stations you have already added are not listed.",
         "data": {
-          "station": "Station"
+          "stations": "Stations",
+          "with_key": "Search with an API key of my own"
         },
         "data_description": {
-          "station": "The gauge station to add."
-        }
-      },
-      "country": {
-        "title": "Choose a country",
-        "description": "![Map of the countries you can choose, dark and named]({country_map})\n\nThe map opens inside the country you choose. Stations of every country sit together under one entry.",
-        "data": {
-          "country": "Country"
-        },
-        "data_description": {
-          "country": "The country the station is in."
-        }
-      },
-      "country_intro": {
-        "title": "{country}: about the data",
-        "description": "Stations in {country} come from {publisher}. {attribution} Licence: {licence}.\n\nWater Levels is an unofficial community integration. It is not made or endorsed by {publisher}. The readings are for information only: do not rely on them for flood warnings or safety decisions.\n\nNext you choose an area and add one or more stations."
-      },
-      "country_location": {
-        "title": "Find stations in {country}",
-        "description": "Choose a location and search radius to look for river gauges in {country}. It starts at your home location, or inside {country} when your home is somewhere else.",
-        "data": {
-          "location": "Location"
-        },
-        "data_description": {
-          "location": "Drag the pin or change the circle to search a different area."
-        }
-      },
-      "country_stations": {
-        "title": "Choose stations in {country}",
-        "description": "River gauges in that area, closest first. Stations you have already added are not listed.",
-        "data": {
-          "stations": "Stations"
-        },
-        "data_description": {
-          "stations": "The gauge stations to add."
+          "stations": "The gauge stations to add.",
+          "with_key": "The stations of {locked} need an API key of your own, which is free. Tick this to enter it and search them."
         }
       },
       "country_credentials": {
@@ -113,11 +55,8 @@
       }
     },
     "error": {
-      "invalid_station": "That doesn't look like a station number. Enter digits only, or paste the station's page address.",
-      "station_not_found": "No sensor data found for that station. Check it exists on waterlevel.ie.",
       "no_nearby_stations": "No stations that you haven't already added were found in that area. Move the pin or try a larger radius.",
       "nearest_station": "No stations that you haven't already added are in that area. The nearest is {nearest}, {distance} km from the pin. The map has moved there, so select Submit to search around it, or move the pin first.",
-      "anywhere_unreachable": "Could not reach any country's service for that area. Check your internet connection and try again.",
       "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
       "no_stations_selected": "Choose at least one station.",
       "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another.",
@@ -126,7 +65,6 @@
       "service_full": "The Water Levels service can't take any more homes at the moment. Try again in a few days."
     },
     "abort": {
-      "already_configured": "This station is already configured.",
       "stations_added": "The stations were added to your Water Levels entry.",
       "reauth_successful": "The new API key works. The stations will update again shortly.",
       "reconfigure_successful": "The new API key works. The stations will update again shortly.",
@@ -477,13 +415,13 @@
           }
         },
         "station": {
-          "title": "Choose a station in {country}",
-          "description": "River gauges in that area, closest first. Stations you have already added are not listed.",
+          "title": "Choose a station",
+          "description": "Gauge stations in that area, closest first, each with its country. Stations you have already added are not listed.",
           "data": {
             "station": "Station"
           },
           "data_description": {
-            "station": "The gauge station to add. It becomes its own device under the {country} entry."
+            "station": "The gauge station to add."
           }
         },
         "map": {
@@ -494,16 +432,6 @@
           },
           "data_description": {
             "location": "Drag the pin or change the circle to search a different area."
-          }
-        },
-        "map_station": {
-          "title": "Choose a station",
-          "description": "Gauge stations in that area, closest first, each with its country. Stations you have already added are not listed.",
-          "data": {
-            "station": "Station"
-          },
-          "data_description": {
-            "station": "The gauge station to add."
           }
         }
       },

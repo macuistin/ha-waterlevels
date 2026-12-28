@@ -36,6 +36,8 @@ from custom_components.water_levels.syke_api import (
     parse_stations,
 )
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 PLACES = [
@@ -262,15 +264,8 @@ async def test_a_source_that_updates_once_a_day_keeps_its_own_pace(
 
 
 async def _search(hass: HomeAssistant) -> Any:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "fi"})
-    assert result["description_placeholders"]["licence"] == "CC BY 4.0"
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 62.3, "longitude": 27.9, CONF_RADIUS: 50000}}
-    return await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    return await search(hass, "fi", area)
 
 
 async def test_a_station_is_added_from_a_search(
@@ -281,10 +276,10 @@ async def test_a_station_is_added_from_a_search(
     aioclient_mock.get(FLOW_URL, json=FLOWS)
     result = await _search(hass)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert next(o["value"] for o in options) == "1862"
+    assert next(o["value"] for o in options) == "fi:1862"
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["1862"]}
+        result["flow_id"], {"stations": ["fi:1862"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -299,15 +294,9 @@ async def test_a_discharge_station_is_added_with_a_discharge_sensor(
     aioclient_mock.get(PLACE_URL, json={"value": PLACES})
     aioclient_mock.get(FLOW_URL, json=FLOWS)
     area = {CONF_LOCATION: {"latitude": 62.7, "longitude": 26.9, CONF_RADIUS: 30000}}
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await search(hass, "fi", area)
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "fi"})
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], area)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["1005"]}
+        result["flow_id"], {"stations": ["fi:1005"]}
     )
     (subentry,) = result["result"].subentries.values()
     assert subentry.data[CONF_AVAILABLE_SENSORS] == ["discharge"]
@@ -320,6 +309,6 @@ async def test_a_station_with_no_recent_value_cannot_be_added(
     result = await _search(hass)
     aioclient_mock.get(LEVEL_URL, json={"value": []})
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["1862"]}
+        result["flow_id"], {"stations": ["fi:1862"]}
     )
     assert result["errors"] == {"base": "station_no_data"}

@@ -2,34 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Aggiungi una stazione",
-        "description": "Trova le stazioni sulla mappa, in qualsiasi paese si trovino, oppure scegli prima un paese.\n\nLa maggior parte delle stazioni viene letta tramite il servizio Water Levels, che vede il tuo indirizzo internet e le stazioni che leggi.",
-        "menu_options": {
-          "anywhere": "Trova stazioni sulla mappa",
-          "country": "Scegli un paese"
-        }
-      },
-      "ireland": {
-        "title": "Aggiungi una stazione in Irlanda",
-        "description": "Come vuoi trovare la stazione? Le stazioni irlandesi provengono da waterlevel.ie (OPW).",
-        "menu_options": {
-          "country_location": "Trova stazioni vicino a una posizione",
-          "station_number": "Inserisci un numero di stazione"
-        }
-      },
-      "station_number": {
-        "title": "Inserisci un numero di stazione",
-        "description": "Inserisci il numero della stazione (ad esempio {example}) o incolla l'indirizzo della sua pagina. Puoi cercare le stazioni su {stations_url}",
-        "data": {
-          "station": "Numero o indirizzo della stazione"
-        },
-        "data_description": {
-          "station": "Il numero mostrato nella pagina della stazione su waterlevel.ie, oppure l'indirizzo della pagina."
-        }
-      },
-      "anywhere": {
         "title": "Trova stazioni sulla mappa",
-        "description": "![Mappa dei paesi in cui puoi cercare, scuri e con il nome]({country_map})\n\nScegli una posizione e un raggio di ricerca. Vengono cercati contemporaneamente tutti i paesi raggiunti dal cerchio, quindi un confine non è un problema. Parte dalla tua posizione di casa.\n\n**Paesi in cui puoi cercare:** {countries}. Un cerchio che non ne raggiunge nessuno non trova nulla.",
+        "description": "![Mappa delle zone con stazioni, in colore scuro]({country_map})\n\nScegli una posizione e un raggio di ricerca. Vengono cercati contemporaneamente tutti i paesi raggiunti dal cerchio, quindi un confine non è un problema. Parte dalla tua posizione di casa.\n\nLa maggior parte delle stazioni viene letta tramite il servizio Water Levels, che vede il tuo indirizzo internet e le stazioni che leggi.\n\nWater Levels è un'integrazione non ufficiale della comunità. Non è realizzata né approvata da chi pubblica le letture. Non farvi affidamento per gli avvisi di piena o le decisioni di sicurezza.",
         "data": {
           "location": "Posizione"
         },
@@ -37,48 +11,16 @@
           "location": "Trascina il segnaposto o cambia il cerchio per cercare in un'altra zona."
         }
       },
-      "anywhere_station": {
-        "title": "Scegli una stazione",
+      "stations": {
+        "title": "Scegli le stazioni",
         "description": "Stazioni idrometriche in quella zona, dalle più vicine, ciascuna con il suo paese. Le stazioni già aggiunte non sono elencate.",
         "data": {
-          "station": "Stazione"
+          "stations": "Stazioni",
+          "with_key": "Cerca con una mia chiave API"
         },
         "data_description": {
-          "station": "La stazione idrometrica da aggiungere."
-        }
-      },
-      "country": {
-        "title": "Scegli un paese",
-        "description": "![Mappa dei paesi che puoi scegliere, scuri e con il nome]({country_map})\n\nLa mappa si apre nel paese che scegli. Le stazioni di tutti i paesi stanno insieme sotto un'unica voce.",
-        "data": {
-          "country": "Paese"
-        },
-        "data_description": {
-          "country": "Il paese in cui si trova la stazione."
-        }
-      },
-      "country_intro": {
-        "title": "{country}: informazioni sui dati",
-        "description": "Le stazioni in {country} provengono da {publisher}. {attribution} Licenza: {licence}.\n\nWater Levels è un'integrazione comunitaria non ufficiale. Non è creata né approvata da {publisher}. Le letture sono solo a scopo informativo: non farvi affidamento per allerte alluvione o decisioni di sicurezza.\n\nPoi scegli una zona e aggiungi una o più stazioni."
-      },
-      "country_location": {
-        "title": "Trova stazioni in {country}",
-        "description": "Scegli una posizione e un raggio di ricerca per cercare idrometri in {country}. Parte dalla tua posizione di casa, oppure dall'interno di {country} quando la tua casa è altrove.",
-        "data": {
-          "location": "Posizione"
-        },
-        "data_description": {
-          "location": "Trascina il segnaposto o cambia il cerchio per cercare in un'altra zona."
-        }
-      },
-      "country_stations": {
-        "title": "Scegli stazioni in {country}",
-        "description": "Idrometri fluviali in quella zona, dai più vicini. Le stazioni già aggiunte non sono elencate.",
-        "data": {
-          "stations": "Stazioni"
-        },
-        "data_description": {
-          "stations": "Le stazioni idrometriche da aggiungere."
+          "stations": "Le stazioni idrometriche da aggiungere.",
+          "with_key": "Le stazioni di {locked} richiedono una tua chiave API, che è gratuita. Seleziona questa opzione per inserirla e cercarle."
         }
       },
       "country_credentials": {
@@ -113,11 +55,8 @@
       }
     },
     "error": {
-      "invalid_station": "Non sembra un numero di stazione. Inserisci solo cifre o incolla l'indirizzo della pagina della stazione.",
-      "station_not_found": "Nessun dato dei sensori trovato per quella stazione. Verifica che esista su waterlevel.ie.",
       "no_nearby_stations": "In quella zona non sono state trovate stazioni che non hai già aggiunto. Sposta il segnaposto o prova con un raggio maggiore.",
       "nearest_station": "In quella zona non ci sono stazioni che non hai già aggiunto. La più vicina è {nearest}, a {distance} km dal segnaposto. La mappa si è spostata lì: seleziona Invia per cercare lì intorno, oppure sposta prima il segnaposto.",
-      "anywhere_unreachable": "Impossibile raggiungere il servizio di alcun paese per quella zona. Controlla la connessione internet e riprova.",
       "country_unreachable": "Impossibile raggiungere la fonte dei dati del paese. Controlla la connessione internet e riprova.",
       "no_stations_selected": "Scegli almeno una stazione.",
       "station_no_data": "Nessuna lettura recente trovata per quella stazione. Il suo idrometro potrebbe essere fuori servizio, quindi scegline un'altra.",
@@ -126,7 +65,6 @@
       "service_full": "Il servizio Water Levels al momento non può accogliere altre case. Riprova tra qualche giorno."
     },
     "abort": {
-      "already_configured": "Questa stazione è già configurata.",
       "stations_added": "Le stazioni sono state aggiunte alla tua voce Water Levels.",
       "reauth_successful": "La nuova chiave API funziona. Le stazioni si aggiorneranno di nuovo a breve.",
       "reconfigure_successful": "La nuova chiave API funziona. Le stazioni si aggiorneranno di nuovo a breve.",
@@ -477,13 +415,13 @@
           }
         },
         "station": {
-          "title": "Scegli una stazione in {country}",
-          "description": "Idrometri fluviali in quella zona, dai più vicini. Le stazioni già aggiunte non sono elencate.",
+          "title": "Scegli una stazione",
+          "description": "Stazioni idrometriche in quella zona, dalle più vicine, ciascuna con il suo paese. Le stazioni già aggiunte non sono elencate.",
           "data": {
             "station": "Stazione"
           },
           "data_description": {
-            "station": "La stazione idrometrica da aggiungere. Diventa un dispositivo a sé sotto la voce {country}."
+            "station": "La stazione idrometrica da aggiungere."
           }
         },
         "map": {
@@ -494,16 +432,6 @@
           },
           "data_description": {
             "location": "Trascina il segnaposto o cambia il cerchio per cercare in un'altra zona."
-          }
-        },
-        "map_station": {
-          "title": "Scegli una stazione",
-          "description": "Stazioni idrometriche in quella zona, dalle più vicine, ciascuna con il suo paese. Le stazioni già aggiunte non sono elencate.",
-          "data": {
-            "station": "Stazione"
-          },
-          "data_description": {
-            "station": "La stazione idrometrica da aggiungere."
           }
         }
       },

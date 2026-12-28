@@ -2,34 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Añadir una estación",
-        "description": "Encuentra estaciones en el mapa, de cualquier país, o elige primero un país.\n\nLa mayoría de las estaciones se leen a través del servicio de Water Levels, que ve tu dirección de internet y las estaciones que lees.",
-        "menu_options": {
-          "anywhere": "Encontrar estaciones en el mapa",
-          "country": "Elegir un país"
-        }
-      },
-      "ireland": {
-        "title": "Añadir una estación en Irlanda",
-        "description": "¿Cómo quieres encontrar la estación? Las estaciones irlandesas proceden de waterlevel.ie (OPW).",
-        "menu_options": {
-          "country_location": "Encontrar estaciones cerca de un lugar",
-          "station_number": "Introducir un número de estación"
-        }
-      },
-      "station_number": {
-        "title": "Introducir un número de estación",
-        "description": "Introduce el número de la estación (por ejemplo {example}) o pega la dirección de su página. Puedes buscar estaciones en {stations_url}",
-        "data": {
-          "station": "Número o dirección de la estación"
-        },
-        "data_description": {
-          "station": "El número que aparece en la página de la estación en waterlevel.ie, o la dirección de esa página."
-        }
-      },
-      "anywhere": {
         "title": "Encontrar estaciones en el mapa",
-        "description": "![Mapa de los países en los que puedes buscar, oscuros y con nombre]({country_map})\n\nElige una ubicación y un radio de búsqueda. Se buscan a la vez todos los países que toca el círculo, así que una frontera no es un problema. Empieza en tu ubicación de casa.\n\n**Países en los que puedes buscar:** {countries}. Un círculo que no toca ninguno no encuentra nada.",
+        "description": "![Mapa de las zonas con estaciones, en color oscuro]({country_map})\n\nElige una ubicación y un radio de búsqueda. Se buscan a la vez todos los países que toca el círculo, así que una frontera no es un problema. Empieza en tu ubicación de casa.\n\nLa mayoría de las estaciones se leen a través del servicio de Water Levels, que ve tu dirección de internet y las estaciones que lees.\n\nWater Levels es una integración comunitaria no oficial. Los editores de las lecturas no la crean ni la respaldan. No dependas de ella para avisos de inundación ni decisiones de seguridad.",
         "data": {
           "location": "Ubicación"
         },
@@ -37,48 +11,16 @@
           "location": "Arrastra el marcador o cambia el círculo para buscar en otra zona."
         }
       },
-      "anywhere_station": {
-        "title": "Elegir una estación",
+      "stations": {
+        "title": "Elige estaciones",
         "description": "Estaciones de aforo de esa zona, las más cercanas primero, cada una con su país. Las estaciones que ya has añadido no aparecen.",
         "data": {
-          "station": "Estación"
+          "stations": "Estaciones",
+          "with_key": "Buscar con mi propia clave de API"
         },
         "data_description": {
-          "station": "La estación de aforo que se añadirá."
-        }
-      },
-      "country": {
-        "title": "Elegir un país",
-        "description": "![Mapa de los países que puedes elegir, oscuros y con nombre]({country_map})\n\nEl mapa se abre dentro del país que elijas. Las estaciones de todos los países quedan juntas bajo una sola entrada.",
-        "data": {
-          "country": "País"
-        },
-        "data_description": {
-          "country": "El país donde está la estación."
-        }
-      },
-      "country_intro": {
-        "title": "{country}: sobre los datos",
-        "description": "Las estaciones de {country} proceden de {publisher}. {attribution} Licencia: {licence}.\n\nWater Levels es una integración comunitaria no oficial. No está creada ni respaldada por {publisher}. Las lecturas son solo informativas: no confíes en ellas para alertas de inundación ni decisiones de seguridad.\n\nA continuación eliges una zona y añades una o más estaciones."
-      },
-      "country_location": {
-        "title": "Encontrar estaciones en {country}",
-        "description": "Elige una ubicación y un radio de búsqueda para buscar medidores de río en {country}. Empieza en tu ubicación de casa, o dentro de {country} cuando tu casa está en otro lugar.",
-        "data": {
-          "location": "Ubicación"
-        },
-        "data_description": {
-          "location": "Arrastra el marcador o cambia el círculo para buscar en otra zona."
-        }
-      },
-      "country_stations": {
-        "title": "Elegir estaciones en {country}",
-        "description": "Medidores de río de esa zona, los más cercanos primero. Las estaciones que ya has añadido no aparecen.",
-        "data": {
-          "stations": "Estaciones"
-        },
-        "data_description": {
-          "stations": "Las estaciones de aforo que se añadirán."
+          "stations": "Las estaciones de aforo que se añadirán.",
+          "with_key": "Las estaciones de {locked} necesitan una clave de API propia, que es gratuita. Marca esta opción para introducirla y buscarlas."
         }
       },
       "country_credentials": {
@@ -113,11 +55,8 @@
       }
     },
     "error": {
-      "invalid_station": "Eso no parece un número de estación. Introduce solo dígitos o pega la dirección de la página de la estación.",
-      "station_not_found": "No se encontraron datos de sensores para esa estación. Comprueba que existe en waterlevel.ie.",
       "no_nearby_stations": "No se encontraron en esa zona estaciones que no hayas añadido ya. Mueve el marcador o prueba con un radio mayor.",
       "nearest_station": "No hay en esa zona estaciones que no hayas añadido ya. La más cercana es {nearest}, a {distance} km del marcador. El mapa se ha movido allí, así que selecciona Enviar para buscar a su alrededor, o mueve antes el marcador.",
-      "anywhere_unreachable": "No se pudo conectar con el servicio de ningún país para esa zona. Comprueba tu conexión a internet e inténtalo de nuevo.",
       "country_unreachable": "No se pudo conectar con la fuente de datos del país. Comprueba tu conexión a internet e inténtalo de nuevo.",
       "no_stations_selected": "Elige al menos una estación.",
       "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra.",
@@ -126,7 +65,6 @@
       "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días."
     },
     "abort": {
-      "already_configured": "Esta estación ya está configurada.",
       "stations_added": "Las estaciones se añadieron a tu entrada de Water Levels.",
       "reauth_successful": "La nueva clave de API funciona. Las estaciones se actualizarán de nuevo en breve.",
       "reconfigure_successful": "La nueva clave de API funciona. Las estaciones se actualizarán de nuevo en breve.",
@@ -477,13 +415,13 @@
           }
         },
         "station": {
-          "title": "Elegir una estación en {country}",
-          "description": "Medidores de río de esa zona, los más cercanos primero. Las estaciones que ya has añadido no aparecen.",
+          "title": "Elegir una estación",
+          "description": "Estaciones de aforo de esa zona, las más cercanas primero, cada una con su país. Las estaciones que ya has añadido no aparecen.",
           "data": {
             "station": "Estación"
           },
           "data_description": {
-            "station": "La estación de aforo que se añadirá. Se convierte en su propio dispositivo bajo la entrada de {country}."
+            "station": "La estación de aforo que se añadirá."
           }
         },
         "map": {
@@ -494,16 +432,6 @@
           },
           "data_description": {
             "location": "Arrastra el marcador o cambia el círculo para buscar en otra zona."
-          }
-        },
-        "map_station": {
-          "title": "Elegir una estación",
-          "description": "Estaciones de aforo de esa zona, las más cercanas primero, cada una con su país. Las estaciones que ya has añadido no aparecen.",
-          "data": {
-            "station": "Estación"
-          },
-          "data_description": {
-            "station": "La estación de aforo que se añadirá."
           }
         }
       },

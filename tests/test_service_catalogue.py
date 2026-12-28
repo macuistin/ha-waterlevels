@@ -7,6 +7,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
 import pytest
 
 from custom_components.water_levels.country import COUNTRY_PROVIDERS
@@ -17,7 +18,9 @@ from custom_components.water_levels.service_catalogue import (
     parse_catalogue,
 )
 
+from .common import coordinator
 from .fake_service import FakeService
+from .flows import listed, options, pick
 from .test_service_station import _read, _setup, _shared
 
 SQUARE = [[[[10.0, 60.0], [12.0, 60.0], [12.0, 62.0], [10.0, 62.0], [10.0, 60.0]]]]
@@ -32,6 +35,8 @@ ATLANTIS = {
     "cadenceSeconds": 3600,
     "offers": ["levels", "days"],
 }
+WEIR = {"id": "W1", "name": "Weir", "lat": 61.0, "lon": 11.0, "sensors": ["level", "flow"]}
+NEAR_THE_WEIR = {"location": {"latitude": 61.0, "longitude": 11.0, "radius": 5000}}
 
 
 def _coverage(area: Any = SQUARE) -> dict[str, Any]:
@@ -152,6 +157,33 @@ async def test_a_country_is_read_at_the_pace_of_its_gauges(
 
 
 # --- Its stations ---------------------------------------------------------------------------
+
+
+async def test_a_station_of_a_described_country_is_added_and_read(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    _describe(service, ATLANTIS)
+    service.stations("atlantis", WEIR)
+    service.series("atlantis", "W1", "level", 712.4)
+    service.series("atlantis", "W1", "flow", 8.0)
+    service.know("/v2/sources/atlantis/stations/W1/levels", {"watch": 713.0})
+    result = await hass.config_entries.flow.async_init("water_levels", context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], NEAR_THE_WEIR)
+    assert listed(result) == ["atlantis:W1"]
+    assert options(result)[0]["label"] == "Weir (W1), 0.0 km, Atlantis"
+
+    result = await pick(hass, result["flow_id"], "atlantis:W1")
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done(wait_background_tasks=True)
+    entry = result["result"]
+    state = hass.states.get("sensor.weir_water_level")
+    # Above sea level, so far higher than a river is deep
+    assert float(state.state) == 712.4
+    assert state.attributes["attribution"].startswith("Data: Atlantis Water Board.")
+    station = coordinator(entry)
+    assert station.configuration_url == "https://water.example"
+    assert station.device_key == "atlantis_W1"
+    assert station.manufacturer == "Atlantis Water Board"
 
 
 async def test_home_assistant_starts_without_a_connection(

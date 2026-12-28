@@ -1,14 +1,13 @@
-"""Config flow: find stations on a map or by country, and add them under their country."""
+"""Config flow: find stations on the map, whatever country they are in, and add them."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 import logging
-import re
 from typing import Any
 
 from homeassistant import config_entries
-from homeassistant.config_entries import ConfigFlowResult
+from homeassistant.config_entries import ConfigFlowResult, ConfigSubentryData
 from homeassistant.const import CONF_API_KEY, CONF_LOCATION
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
@@ -16,7 +15,6 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
-    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -36,7 +34,6 @@ from .add_station import (
     async_add_to_entry,
     async_entry_for,
     async_read_stations,
-    failure_reason,
 )
 from .api import WaterlevelAuthError, WaterlevelError
 from .const import (
@@ -47,17 +44,14 @@ from .const import (
     CONF_SCAN_INTERVAL,
     CONF_SOURCE,
     CONF_STALE_HOURS,
-    CONF_STATION,
     DEFAULT_ALERT_STAGE,
     DOMAIN,
     ENTRY_KIND_COUNTRY,
     ENTRY_KIND_SHARED,
     FLOOD_STAGES,
-    GROUP_LIST_URL,
     MAX_SCAN_INTERVAL,
     SHARED_ENTRY_TITLE,
     SHARED_ENTRY_UNIQUE_ID,
-    SOURCE_OPW,
     SUBENTRY_STATION,
 )
 from .coordinator import StationCoordinator
@@ -72,52 +66,21 @@ from .country import (
     merge_sensors,
     station_subentries,
 )
-from .country_flow import (
-    StationSubentryFlow,
-    async_configured_ids,
-    searchable_providers,
-    station_schema,
-)
+from .country_flow import StationSubentryFlow, locked_country, searchable_providers
 from .country_map import async_serve_country_map
 from .migration import async_migrate_entries
 from .providers import provider_for
-from .search import (
-    around,
-    location_schema,
-    nearest_placeholders,
-    search_countries,
-    search_country_or_nearest,
-    station_label,
-    station_unique_id,
-)
-from .service_api import ServiceFull
+from .search import MapSearch, async_search_map, failure_reason, location_schema, station_options
+from .service_catalogue import async_get_catalogue
 from .service_country import ServiceCountryProvider
 
 _LOGGER = logging.getLogger(__name__)
-CONF_COUNTRY = "country"
 CONF_STATIONS = "stations"
-
-
-def normalize_station(raw: str) -> str | None:
-    """Turn user input into a 5-digit station number, or None if it isn't one.
-
-    Accepts a plain number ("14029", "0000014029") or a pasted station URL
-    ("https://waterlevel.ie/0000014029/").
-    """
-    raw = raw.strip()
-    if m := re.search(r"\d{10}", raw):
-        digits = m.group(0)
-    elif raw.isdigit():
-        digits = raw
-    else:
-        return None
-    if int(digits) == 0:
-        return None
-    return str(int(digits)).zfill(5)
+CONF_WITH_KEY = "with_key"
 
 
 class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Config flow: find stations on the map or pick a country, then add them."""
+    """Config flow: find stations on the map and add them."""
 
     VERSION = 1
 
@@ -140,118 +103,111 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         self._found: dict[str, Found] = {}
-        # The country being searched, by source, and the API key typed for it if it needs one
-        self._country: str = ""
+        # Where the user last searched, to search there again once a key is given
+        self._location: dict[str, Any] = {}
+        # The country in the circle that needs the user's own key, and the key typed for it
+        self._locked: str = ""
         self._api_key: str = ""
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Start at the map, which needs no country, or pick a country first."""
+        """Search the map. The circle says which countries to ask, so nobody chooses one."""
         # Setting up the integration moves older entries into the shared one. A flow can start
         # before that, and must add to the same entry.
         await async_migrate_entries(self.hass)
-        return self.async_show_menu(step_id="user", menu_options=["anywhere", "country"])
+        await async_get_catalogue(self.hass).async_refresh()
+        if user_input is None:
+            return await self._async_map()
+        self._location = user_input[CONF_LOCATION]
+        self._locked = locked_country(self.hass, self._location)
+        return await self._async_search(searchable_providers(self.hass))
 
-    def _location_form(
-        self,
-        step_id: str,
-        user_input: dict[str, Any] | None,
-        errors: dict[str, str],
-        placeholders: dict[str, str] | None = None,
-    ) -> ConfigFlowResult:
-        """The location and radius form every search step shows (the home location by default)."""
+    async def _async_map(self, search: MapSearch | None = None) -> ConfigFlowResult:
+        """The map, where the last search was, with why it gave nothing."""
         return self.async_show_form(
-            step_id=step_id,
-            data_schema=location_schema(self.hass, user_input),
+            step_id="user",
+            data_schema=location_schema(
+                self.hass, self._location, suggested=search.suggested if search else None
+            ),
+            errors=search.errors if search else {},
+            description_placeholders={
+                "country_map": await async_serve_country_map(self.hass),
+                **(search.placeholders if search else {}),
+            },
+        )
+
+    async def _async_search(self, providers: list[CountryProvider]) -> ConfigFlowResult:
+        """Search where the user pointed, and go on to what was found there."""
+        search = await async_search_map(self.hass, providers, self._location)
+        if search.found:
+            self._found = search.found
+            return await self.async_step_stations()
+        if self._locked and not self._api_key:
+            return await self.async_step_country_credentials()
+        return await self._async_map(search)
+
+    async def async_step_stations(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick one or more of the stations found, closest first, each with its country."""
+        errors: dict[str, str] = {}
+        locked = COUNTRY_PROVIDERS[self._locked] if self._locked and not self._api_key else None
+        placeholders = {"locked": locked.country_name if locked else ""}
+        if user_input is not None:
+            if user_input.get(CONF_WITH_KEY):
+                return await self.async_step_country_credentials()
+            try:
+                return await self._async_add_stations(user_input.get(CONF_STATIONS, []))
+            except StationRefused as refused:
+                errors["base"] = refused.reason
+                placeholders |= refused.placeholders
+        fields: dict[vol.Marker, Any] = {
+            vol.Optional(CONF_STATIONS, default=[]): SelectSelector(
+                SelectSelectorConfig(
+                    options=station_options(self._found),
+                    multiple=True,
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            )
+        }
+        if locked:
+            fields[vol.Optional(CONF_WITH_KEY, default=False)] = BooleanSelector()
+        return self.async_show_form(
+            step_id="stations",
+            data_schema=vol.Schema(fields),
             errors=errors,
             description_placeholders=placeholders,
         )
 
-    async def async_step_country(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Pick a country, to open the map inside it."""
-        if user_input is not None:
-            self._country = user_input[CONF_COUNTRY]
-            return await self.async_step_country_intro()
-        return self.async_show_form(
-            step_id="country",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_COUNTRY): SelectSelector(
-                        SelectSelectorConfig(
-                            options=[
-                                SelectOptionDict(value=source, label=provider.country_name)
-                                for source, provider in sorted(
-                                    COUNTRY_PROVIDERS.items(), key=lambda item: item[1].country_name
-                                )
-                            ],
-                            mode=SelectSelectorMode.DROPDOWN,
-                        )
-                    ),
-                }
-            ),
-            description_placeholders={"country_map": await async_serve_country_map(self.hass)},
-        )
-
-    def _existing_country_entry(self, source: str) -> config_entries.ConfigEntry | None:
-        return self.hass.config_entries.async_entry_for_domain_unique_id(
-            DOMAIN, country_device_key(source)
-        )
-
     def _provider(self, source: str) -> CountryProvider:
         """A country's provider, with the key its entry holds or the one just typed."""
-        existing = self._existing_country_entry(source)
+        existing = self.hass.config_entries.async_entry_for_domain_unique_id(
+            DOMAIN, country_device_key(source)
+        )
         data = existing.data if existing else {CONF_API_KEY: self._api_key}
         return make_provider(self.hass, source, data)
-
-    def _country_placeholders(self) -> dict[str, str]:
-        provider = COUNTRY_PROVIDERS[self._country]
-        return {
-            "country": provider.country_name,
-            "publisher": provider.publisher,
-            "attribution": provider.attribution,
-            "licence": provider.licence,
-        }
-
-    async def async_step_country_intro(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Say who publishes the country's data, under what licence, and that it is unofficial.
-
-        Every country shows this, with no fields to fill in.
-        """
-        if user_input is not None:
-            if self._country == SOURCE_OPW:
-                return await self.async_step_ireland()
-            provider = COUNTRY_PROVIDERS[self._country]
-            # A country that is already set up keeps its key, so it isn't asked for again
-            if provider.needs_api_key and self._existing_country_entry(self._country) is None:
-                return await self.async_step_country_credentials()
-            return await self.async_step_country_location()
-        return self.async_show_form(
-            step_id="country_intro",
-            data_schema=vol.Schema({}),
-            description_placeholders=self._country_placeholders(),
-        )
 
     async def async_step_country_credentials(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for the country's API key and test it before going on."""
+        """Ask for the API key of the country in the circle, test it, and search that country."""
         errors: dict[str, str] = {}
-        provider = COUNTRY_PROVIDERS[self._country]
+        provider = make_provider(self.hass, self._locked)
         if user_input is not None:
-            self._api_key = user_input[CONF_API_KEY].strip()
-            error = await self._async_key_error(self._provider(self._country))
+            provider.api_key = user_input[CONF_API_KEY].strip()
+            error = await self._async_key_error(provider)
             if error is None:
-                return await self.async_step_country_location()
+                self._api_key = provider.api_key
+                return await self._async_search([provider])
             errors["base"] = error
         return self.async_show_form(
             step_id="country_credentials",
             data_schema=self._key_schema(),
             errors=errors,
-            description_placeholders=self._country_placeholders()
-            | {"key_url": provider.api_key_url},
+            description_placeholders={
+                "country": provider.country_name,
+                "publisher": provider.publisher,
+                "key_url": provider.api_key_url,
+            },
         )
 
     @staticmethod
@@ -333,101 +289,32 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             },
         )
 
-    async def async_step_ireland(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Ask how to find an Irish station: on the map or by its number.
-
-        waterlevel.ie shows the number on each station's page, so many people know theirs.
-        """
-        return self.async_show_menu(
-            step_id="ireland", menu_options=["country_location", "station_number"]
-        )
-
-    async def async_step_country_location(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Pick a location and radius to search the country's stations."""
-        errors: dict[str, str] = {}
-        placeholders = self._country_placeholders()
-        suggested: dict[str, Any] | None = None
-        provider = self._provider(self._country)
-        if user_input is not None:
-            try:
-                found, nearest = await search_country_or_nearest(
-                    provider, user_input[CONF_LOCATION], self._async_configured_ids()
-                )
-            except WaterlevelError as err:
-                _LOGGER.warning("Failed to search %s: %s", provider.country_name, err)
-                errors["base"] = failure_reason(err)
-            else:
-                if found:
-                    self._found = {item.ref: item for item in found}
-                    return await self.async_step_country_stations()
-                errors["base"] = "no_nearby_stations"
-                if nearest:
-                    # Say how far off the search was, and move the map to the station
-                    errors["base"] = "nearest_station"
-                    placeholders |= nearest_placeholders(nearest)
-                    suggested = around(nearest)
-        # A country's search opens inside the country when the home location is outside it
-        return self.async_show_form(
-            step_id="country_location",
-            data_schema=location_schema(self.hass, user_input, type(provider), suggested),
-            errors=errors,
-            description_placeholders=placeholders,
-        )
-
-    async def async_step_country_stations(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Pick one or more of the stations found, closest first."""
-        errors: dict[str, str] = {}
-        placeholders = self._country_placeholders()
-        if user_input is not None:
-            picked = [self._found[ref] for ref in user_input[CONF_STATIONS]]
-            try:
-                if not picked:
-                    raise StationRefused("no_stations_selected")
-                return await self._async_add_stations(self._country, picked)
-            except StationRefused as refused:
-                errors["base"] = refused.reason
-                placeholders |= refused.placeholders
-        return self.async_show_form(
-            step_id="country_stations",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_STATIONS): SelectSelector(
-                        SelectSelectorConfig(
-                            options=[
-                                SelectOptionDict(value=key, label=station_label(found))
-                                for key, found in self._found.items()
-                            ],
-                            multiple=True,
-                            mode=SelectSelectorMode.DROPDOWN,
-                        )
-                    ),
-                }
-            ),
-            errors=errors,
-            description_placeholders=placeholders,
-        )
-
-    def _async_configured_ids(self) -> set[str | None]:
-        """The unique ids of every station already added, as entries or as subentries."""
-        return async_configured_ids(self.hass)
-
-    async def _async_add_stations(self, source: str, found: list[Found]) -> ConfigFlowResult:
-        """Add stations to the entry they belong in, creating it with the first ones.
+    async def _async_add_stations(self, picked: list[str]) -> ConfigFlowResult:
+        """Add stations to the entries they belong in, creating one with its first stations.
 
         Raises StationRefused when one can't be added, and then none is.
         """
-        provider = self._provider(source)
-        stations = await async_read_stations(self.hass, provider, found)
-        existing = async_entry_for(self.hass, provider)
-        if existing is not None:
-            async_add_to_entry(self.hass, existing, stations)
+        found = [self._found[key] for key in picked]
+        if not found:
+            raise StationRefused("no_stations_selected")
+        providers = {item.country: self._provider(item.country) for item in found}
+        stations = await async_read_stations(self.hass, providers, found)
+        new: list[ConfigSubentryData] = []
+        for station in stations:
+            entry = async_entry_for(self.hass, providers[station["data"][CONF_SOURCE]])
+            if entry is None:
+                new.append(station)
+            else:
+                async_add_to_entry(self.hass, entry, station)
+        if not new:
             return self.async_abort(reason="stations_added")
+        # They all go in one entry: a country with the user's key is searched by itself until it
+        # has one
+        return await self._async_create_entry(providers[new[0]["data"][CONF_SOURCE]], new)
+
+    async def _async_create_entry(
+        self, provider: CountryProvider, stations: list[ConfigSubentryData]
+    ) -> ConfigFlowResult:
         if not provider.needs_api_key:
             await self.async_set_unique_id(SHARED_ENTRY_UNIQUE_ID)
             return self.async_create_entry(
@@ -435,100 +322,15 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 data={CONF_ENTRY_KIND: ENTRY_KIND_SHARED},
                 subentries=stations,
             )
-        await self.async_set_unique_id(country_device_key(source))
+        await self.async_set_unique_id(country_device_key(provider.source))
         return self.async_create_entry(
             title=provider.country_name,
             data={
                 CONF_ENTRY_KIND: ENTRY_KIND_COUNTRY,
-                CONF_SOURCE: source,
+                CONF_SOURCE: provider.source,
                 CONF_API_KEY: provider.api_key,
             },
             subentries=stations,
-        )
-
-    async def async_step_anywhere(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Search every country the circle reaches, so a border isn't a problem."""
-        errors: dict[str, str] = {}
-        providers = searchable_providers(self.hass)
-        if user_input is not None:
-            try:
-                found = await search_countries(
-                    providers, user_input[CONF_LOCATION], self._async_configured_ids()
-                )
-            except WaterlevelError as err:
-                full = isinstance(err, ServiceFull)
-                errors["base"] = failure_reason(err) if full else "anywhere_unreachable"
-            else:
-                if found:
-                    self._found = {f"{item.country}:{item.ref}": item for item in found}
-                    return await self.async_step_anywhere_station()
-                errors["base"] = "no_nearby_stations"
-        # The map can't shade countries, so the step names the ones it can search
-        placeholders = {
-            "countries": ", ".join(sorted(provider.country_name for provider in providers)),
-            "country_map": await async_serve_country_map(self.hass),
-        }
-        return self._location_form("anywhere", user_input, errors, placeholders)
-
-    async def async_step_anywhere_station(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Pick a station from any country, closest first."""
-        errors: dict[str, str] = {}
-        placeholders: dict[str, str] = {}
-        if user_input is not None:
-            found = self._found[user_input[CONF_STATION]]
-            try:
-                return await self._async_add_stations(found.country, [found])
-            except StationRefused as refused:
-                errors["base"] = refused.reason
-                placeholders = refused.placeholders
-        return self.async_show_form(
-            step_id="anywhere_station",
-            data_schema=station_schema(self._found, with_country=True),
-            errors=errors,
-            description_placeholders=placeholders,
-        )
-
-    async def async_step_station_number(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Enter a station number (or paste a station URL) directly."""
-        errors: dict[str, str] = {}
-        placeholders = {"stations_url": GROUP_LIST_URL, "example": "14029"}
-        if user_input is not None:
-            station = normalize_station(user_input[CONF_STATION])
-            if station_unique_id(SOURCE_OPW, station or "") in self._async_configured_ids():
-                return self.async_abort(reason="already_configured")
-            try:
-                if station is None:
-                    raise StationRefused("invalid_station")
-                return await self._async_add_stations(
-                    SOURCE_OPW, [Found(SOURCE_OPW, station, "", None, None)]
-                )
-            except StationRefused as refused:
-                # A number the service doesn't list, or whose gauge is silent
-                missing = refused.reason == "station_no_data"
-                errors["base"] = "station_not_found" if missing else refused.reason
-                placeholders |= refused.placeholders
-        return self.async_show_form(
-            step_id="station_number",
-            data_schema=self.add_suggested_values_to_schema(
-                vol.Schema(
-                    {
-                        vol.Required(CONF_STATION): TextSelector(
-                            TextSelectorConfig(
-                                type=TextSelectorType.TEXT,
-                            )
-                        ),
-                    }
-                ),
-                user_input,
-            ),
-            errors=errors,
-            description_placeholders=placeholders,
         )
 
 

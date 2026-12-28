@@ -26,7 +26,7 @@ from custom_components.water_levels.service_sensors import day_so_far, sensor_ke
 
 from .common import coordinator, device, station
 from .fake_service import NOW, FakeService
-from .test_config_flow import _start
+from .flows import pick, search, start
 from .test_init import LATEST, _mock_station
 
 pytestmark = pytest.mark.usefixtures("service_countries")
@@ -103,11 +103,10 @@ async def test_a_station_is_found_and_added_through_the_service(
     service.stations("ea", KINGSTON)
     service.series("ea", "3400TH", "level", 1.5)
     service.know("/v2/sources/ea/stations/3400TH/levels", {"watch": 4.0, "alert": 5.0})
-    result = await _start(hass, "ea")
-    flow_id = result["flow_id"]
+    flow_id = await start(hass, "ea")
     result = await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
-    assert result["step_id"] == "country_stations"
-    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    assert result["step_id"] == "stations"
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["ea:3400TH"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (added,) = result["result"].subentries.values()
     assert added.title == "Kingston, River Thames"
@@ -155,9 +154,9 @@ async def test_a_station_that_gives_nothing_is_refused(
     service.series("ea", "3400TH", "level", *series)
     if status:
         service.statuses["/v2/sources/ea/stations/3400TH/series?sensor=level"] = status
-    flow_id = (await _start(hass, "ea"))["flow_id"]
+    flow_id = await start(hass, "ea")
     await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
-    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["ea:3400TH"]})
     assert result["errors"] == {"base": error}
 
 
@@ -170,14 +169,14 @@ async def test_a_home_can_have_only_so_many_stations(
     # A station read from its own publisher doesn't count
     direct = _read("imgw", "1", "Warszawa") | {"read_by": "integration"}
     entry = _shared(hass, _read("opw", "14029", "Graigue"), _read("opw", "14019", "Levi"), direct)
-    flow_id = (await _start(hass, "ea"))["flow_id"]
+    flow_id = await start(hass, "ea")
     await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
-    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["ea:3400TH"]})
     assert result["errors"] == {"base": "too_many_stations"}
     assert result["description_placeholders"]["limit"] == "2"
 
     service.max_stations = 3
-    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["ea:3400TH"]})
     assert result["reason"] == "stations_added"
     assert len(entry.subentries) == 4
 
@@ -186,25 +185,24 @@ async def test_a_service_with_no_room_says_so(hass: HomeAssistant, service: Fake
     service.pass_refusal = AiohttpClientMockResponse(
         "post", PASS_URL, status=403, json={"error": "installations_full"}
     )
-    flow_id = (await _start(hass, "ea"))["flow_id"]
+    flow_id = await start(hass, "ea")
     result = await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
     assert result["errors"] == {"base": "service_full"}
 
 
-async def test_an_irish_station_is_added_by_its_number(
+async def test_an_irish_station_keeps_the_codes_of_its_sensors(
     hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
 ) -> None:
     service.stations("opw", GRAIGUE)
     service.series("opw", "14029", "level", 1.5)
-    result = await _start(hass, "opw")
-    flow_id = result["flow_id"]
-    await hass.config_entries.flow.async_configure(flow_id, {"next_step_id": "station_number"})
-    result = await hass.config_entries.flow.async_configure(flow_id, {"station": "14030"})
-    assert result["errors"] == {"base": "station_not_found"}
-    result = await hass.config_entries.flow.async_configure(flow_id, {"station": "14029"})
+    area = {
+        CONF_LOCATION: {"latitude": GRAIGUE["lat"], "longitude": GRAIGUE["lon"], "radius": 5000}
+    }
+    result = await search(hass, "opw", area)
+    result = await pick(hass, result["flow_id"], "opw:14029")
     (added,) = result["result"].subentries.values()
     assert added.title == "Graiguenamanagh"
-    # The Irish sensors keep the codes they always had, and levels that fail are left out
+    # Levels that fail are left out
     assert added.data["measurements"] == {"0001": "level", "0002": "waterTemperature"}
     assert added.data["station_info"] == {"details": {}}
 
@@ -225,13 +223,22 @@ async def test_a_finnish_station_goes_by_the_place_that_measures(
         },
     )
     service.series("finland", "FI1", "level", 1.5)
-    flow_id = (await _start(hass, "fi"))["flow_id"]
+    flow_id = await start(hass, "fi")
     area = {CONF_LOCATION: {"latitude": 65.0, "longitude": 25.5, CONF_RADIUS: 5000}}
     result = await hass.config_entries.flow.async_configure(flow_id, area)
-    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["1234"]})
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["fi:1234"]})
     (added,) = result["result"].subentries.values()
     assert added.data["station"] == "1234"
     assert added.data["service_station"] == "FI1"
+
+
+COLOGNE = {"lat": 50.94, "lon": 6.96}
+PERTH = {"lat": 56.4, "lon": -3.43}
+
+
+def _near(place: dict[str, float]) -> dict[str, Any]:
+    location = {"latitude": place["lat"], "longitude": place["lon"], CONF_RADIUS: 5000}
+    return {CONF_LOCATION: location}
 
 
 async def test_what_is_not_of_the_river_is_read_too(
@@ -239,13 +246,15 @@ async def test_what_is_not_of_the_river_is_read_too(
 ) -> None:
     levels = {"watch": 6.2, "alert": 7.25, "serious": 8.3, "meanLowWater": 1.39}
     service.stations(
-        "pegelonline", {**KINGSTON, "sensors": ["level"], "alsoMeasured": ["windSpeed"]}
+        "pegelonline", {**KINGSTON, **COLOGNE, "sensors": ["level"], "alsoMeasured": ["windSpeed"]}
     )
     service.series("pegelonline", "3400TH", "level", 1.5)
     service.know("/v2/sources/pegelonline/stations/3400TH/levels", levels)
-    flow_id = (await _start(hass, "pegelonline"))["flow_id"]
-    await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
-    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    flow_id = await start(hass, "pegelonline")
+    await hass.config_entries.flow.async_configure(flow_id, _near(COLOGNE))
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"stations": ["pegelonline:3400TH"]}
+    )
     (added,) = result["result"].subentries.values()
     assert added.data["measurements"] == {"0001": "level", "wind_speed": "windSpeed"}
     await hass.async_block_till_done(wait_background_tasks=True)
@@ -255,11 +264,13 @@ async def test_what_is_not_of_the_river_is_read_too(
 async def test_a_gauge_that_only_measures_rain_now_is_not_added(
     hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
 ) -> None:
-    service.stations("sepa", {**KINGSTON, "sensors": ["level"], "alsoMeasured": ["rainfall"]})
+    service.stations(
+        "sepa", {**KINGSTON, **PERTH, "sensors": ["level"], "alsoMeasured": ["rainfall"]}
+    )
     service.series("sepa", "3400TH", "rainfall", 0.2)
-    flow_id = (await _start(hass, "sepa"))["flow_id"]
-    await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
-    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    flow_id = await start(hass, "sepa")
+    await hass.config_entries.flow.async_configure(flow_id, _near(PERTH))
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["sepa:3400TH"]})
     assert result["type"] is FlowResultType.FORM
     assert result["errors"]
 
@@ -314,7 +325,7 @@ async def test_the_shared_entry_adds_a_station_of_any_country(
     hass.data[DATA_CLIENT]._stations.clear()
     service.stations("ea", KINGSTON)
     result = await hass.config_entries.subentries.async_configure(flow_id, NEAR_KINGSTON)
-    assert result["step_id"] == "map_station"
+    assert result["step_id"] == "station"
     options = result["data_schema"].schema["station"].config["options"]
     assert options[0]["label"].endswith("England")
     result = await hass.config_entries.subentries.async_configure(flow_id, {"station": "ea:3400TH"})

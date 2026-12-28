@@ -32,6 +32,8 @@ from custom_components.water_levels.const import (
 )
 from custom_components.water_levels.country import station_coordinators
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 
@@ -222,15 +224,8 @@ async def test_a_station_with_no_readings_retries_setup(
 
 
 async def _search(hass: HomeAssistant) -> Any:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "arpal"})
-    assert result["description_placeholders"]["licence"] == "Creative Commons CC0 1.0"
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 45.6, "longitude": 9.5, CONF_RADIUS: 100000}}
-    return await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    return await search(hass, "arpal", area)
 
 
 async def test_a_station_is_added_from_a_search(
@@ -239,7 +234,7 @@ async def test_a_station_is_added_from_a_search(
     aioclient_mock.get(ARPAL_SENSORS_URL, json=SENSORS)
     result = await _search(hass)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert {o["value"] for o in options} == {"10", "11"}
+    assert {o["value"] for o in options} == {"arpal:10", "arpal:11"}
 
     aioclient_mock.get(
         ARPAL_VALUES_URL,
@@ -248,7 +243,9 @@ async def test_a_station_is_added_from_a_search(
             {"idsensore": "22078", "last": "2026-10-19T19:20:00.000"},
         ],
     )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"stations": ["10"]})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"stations": ["arpal:10"]}
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
     assert subentry.unique_id == "arpal_10"
@@ -266,5 +263,7 @@ async def test_a_station_with_no_recent_value_cannot_be_added(
     aioclient_mock.get(ARPAL_SENSORS_URL, json=SENSORS)
     result = await _search(hass)
     aioclient_mock.get(ARPAL_VALUES_URL, json=[])
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"stations": ["10"]})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"stations": ["arpal:10"]}
+    )
     assert result["errors"] == {"base": "station_no_data"}

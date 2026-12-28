@@ -29,6 +29,9 @@ from custom_components.water_levels.const import (
 )
 from custom_components.water_levels.country import station_coordinators
 from custom_components.water_levels.nrw_api import NrwApi, parse_stations
+from custom_components.water_levels.nrw_coordinator import WalesProvider
+
+from .flows import search
 
 pytestmark = pytest.mark.usefixtures("real_countries")
 
@@ -210,26 +213,21 @@ async def test_a_refused_key_asks_for_a_new_one(
 
 
 async def test_a_welsh_station_is_added_after_the_key(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "nrw"})
-    assert result["description_placeholders"]["licence"] == "Open Government Licence v3.0"
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    # The service has the key, so setup asks for one only where a country says to
+    monkeypatch.setattr(WalesProvider, "key_areas", (WalesProvider.bounds,))
+    area = {CONF_LOCATION: {"latitude": 51.5, "longitude": -3.2, CONF_RADIUS: 30000}}
+    result = await search(hass, "nrw", area)
     assert result["step_id"] == "country_credentials"
 
     aioclient_mock.get(URL, json=STATIONS)
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": KEY})
-    area = {CONF_LOCATION: {"latitude": 51.5, "longitude": -3.2, CONF_RADIUS: 30000}}
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], area)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert {o["value"] for o in options} == {"72939", "1"}
+    assert {o["value"] for o in options} == {"nrw:72939", "nrw:1"}
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["72939"]}
+        result["flow_id"], {"stations": ["nrw:72939"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["api_key"] == KEY

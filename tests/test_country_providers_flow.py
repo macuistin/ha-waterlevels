@@ -1,8 +1,6 @@
-"""Adding stations in Germany, Poland and Canada through the shared country steps."""
+"""Adding stations in Germany, Poland and Canada from a search of the map."""
 
 from __future__ import annotations
-
-from typing import Any
 
 import aiohttp
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS
@@ -19,13 +17,14 @@ from custom_components.water_levels.const import (
     PEGELONLINE_STATIONS_URL,
 )
 
+from .flows import listed, options, pick, search
 from .test_canada import (
     EMPTY as CANADA_EMPTY,
     LOCATION as CANADA_LOCATION,
     RECENT as CANADA_RECENT,
     STATIONS as CANADA_STATIONS,
 )
-from .test_config_flow import _added, _start
+from .test_config_flow import _added
 from .test_germany import (
     NUMBER as DE_NUMBER,
     STATION_URL as DE_STATION_URL,
@@ -39,18 +38,6 @@ COLOGNE = {CONF_LOCATION: {"latitude": 50.94, "longitude": 6.96, CONF_RADIUS: 50
 PRZEWOZNIKI = {CONF_LOCATION: {"latitude": 51.53, "longitude": 14.82, CONF_RADIUS: 5000}}
 
 
-async def _search(hass: HomeAssistant, country: str, location: dict[str, Any]) -> dict[str, Any]:
-    """Pick a country and search an area: the list of stations, or the form with its error."""
-    result = await _start(hass, country)
-    assert result["step_id"] == "country_location"
-    return await hass.config_entries.flow.async_configure(result["flow_id"], location)
-
-
-async def _add(hass: HomeAssistant, result: dict[str, Any], ref: str) -> dict[str, Any]:
-    assert result["step_id"] == "country_stations"
-    return await hass.config_entries.flow.async_configure(result["flow_id"], {"stations": [ref]})
-
-
 # --- Germany (PEGELONLINE) ---------------------------------------------------------------
 
 
@@ -59,12 +46,11 @@ async def test_germany_creates_the_country_and_its_station(
 ) -> None:
     aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[de_station_json()])
     aioclient_mock.get(DE_STATION_URL, json=de_station_json())
-    result = await _search(hass, "pegelonline", COLOGNE)
-    options = result["data_schema"].schema["stations"].config["options"]
-    assert [o["value"] for o in options] == [DE_NUMBER]
-    assert "Rhein" in options[0]["label"]
+    result = await search(hass, "pegelonline", COLOGNE)
+    assert listed(result) == [f"pegelonline:{DE_NUMBER}"]
+    assert "Rhein" in options(result)[0]["label"]
 
-    result = await _add(hass, result, DE_NUMBER)
+    result = await pick(hass, result["flow_id"], f"pegelonline:{DE_NUMBER}")
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Water Levels"
     assert result["data"] == {"entry_kind": "shared"}
@@ -88,7 +74,8 @@ async def test_germany_without_flow_or_river_km(
     item["timeseries"] = [item["timeseries"][1]]
     aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[item])
     aioclient_mock.get(DE_STATION_URL, json=item)
-    result = await _add(hass, await _search(hass, "pegelonline", COLOGNE), DE_NUMBER)
+    result = await search(hass, "pegelonline", COLOGNE)
+    result = await pick(hass, result["flow_id"], f"pegelonline:{DE_NUMBER}")
     station = _added(result)
     assert station.data["available_sensors"] == ["0001"]
     assert "river_km" not in station.data["station_info"]["details"]
@@ -98,8 +85,8 @@ async def test_germany_cannot_connect(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get(PEGELONLINE_STATIONS_URL, exc=aiohttp.ClientError("down"))
-    result = await _search(hass, "pegelonline", COLOGNE)
-    assert result["step_id"] == "country_location"
+    result = await search(hass, "pegelonline", COLOGNE)
+    assert result["step_id"] == "user"
     assert result["errors"] == {"base": "country_unreachable"}
 
 
@@ -110,8 +97,9 @@ async def test_germany_station_that_has_stopped_reporting_is_refused(
     silent["timeseries"][1].pop("currentMeasurement")
     aioclient_mock.get(PEGELONLINE_STATIONS_URL, json=[de_station_json()])
     aioclient_mock.get(DE_STATION_URL, json=silent)
-    result = await _add(hass, await _search(hass, "pegelonline", COLOGNE), DE_NUMBER)
-    assert result["step_id"] == "country_stations"
+    result = await search(hass, "pegelonline", COLOGNE)
+    result = await pick(hass, result["flow_id"], f"pegelonline:{DE_NUMBER}")
+    assert result["step_id"] == "stations"
     assert result["errors"] == {"base": "station_no_data"}
 
 
@@ -124,13 +112,12 @@ async def test_poland_creates_the_country_and_its_station(
     far = pl_station_json(id_stacji="2", stacja="Far away", lat="53.0", lon="20.0")
     aioclient_mock.get(IMGW_BASE_URL, json=[pl_station_json(), far])
     aioclient_mock.get(IMGW_STATION_URL.format(station=PL_REF), json=[pl_station_json()])
-    result = await _search(hass, "imgw", PRZEWOZNIKI)
+    result = await search(hass, "imgw", PRZEWOZNIKI)
     # The station outside the radius is not listed
-    options = result["data_schema"].schema["stations"].config["options"]
-    assert [o["value"] for o in options] == [PL_REF]
-    assert "Skroda" in options[0]["label"]
+    assert listed(result) == [f"imgw:{PL_REF}"]
+    assert "Skroda" in options(result)[0]["label"]
 
-    result = await _add(hass, result, PL_REF)
+    result = await pick(hass, result["flow_id"], f"imgw:{PL_REF}")
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Water Levels"
     station = _added(result)
@@ -156,7 +143,8 @@ async def test_poland_adds_the_extra_measurements_the_station_has(
     )
     aioclient_mock.get(IMGW_BASE_URL, json=[item])
     aioclient_mock.get(IMGW_STATION_URL.format(station=PL_REF), json=[item])
-    result = await _add(hass, await _search(hass, "imgw", PRZEWOZNIKI), PL_REF)
+    result = await search(hass, "imgw", PRZEWOZNIKI)
+    result = await pick(hass, result["flow_id"], f"imgw:{PL_REF}")
     assert _added(result).data["available_sensors"] == ["0001", "water_temperature", "ice_cover"]
 
 
@@ -167,7 +155,8 @@ async def test_poland_station_that_has_stopped_reporting_is_refused(
     aioclient_mock.get(
         IMGW_STATION_URL.format(station=PL_REF), json=[pl_station_json(stan_wody=None)]
     )
-    result = await _add(hass, await _search(hass, "imgw", PRZEWOZNIKI), PL_REF)
+    result = await search(hass, "imgw", PRZEWOZNIKI)
+    result = await pick(hass, result["flow_id"], f"imgw:{PL_REF}")
     assert result["errors"] == {"base": "station_no_data"}
 
 
@@ -178,16 +167,15 @@ async def test_canada_creates_the_country_and_its_station(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get(ECCC_STATIONS_URL, json=CANADA_STATIONS)
-    result = await _search(hass, "eccc", CANADA_LOCATION)
-    options = result["data_schema"].schema["stations"].config["options"]
-    assert [o["value"] for o in options] == ["05BH004"]
+    result = await search(hass, "eccc", CANADA_LOCATION)
+    assert listed(result) == ["eccc:05BH004"]
     # The search asks only for stations inside the box around the location
     bbox = aioclient_mock.mock_calls[0][1].query["bbox"].split(",")
     assert float(bbox[0]) < -114.07 < float(bbox[2])
     assert float(bbox[1]) < 51.05 < float(bbox[3])
 
     aioclient_mock.get(ECCC_REALTIME_URL, json=CANADA_RECENT)
-    result = await _add(hass, result, "05BH004")
+    result = await pick(hass, result["flow_id"], "eccc:05BH004")
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Water Levels"
     station = _added(result)
@@ -200,7 +188,7 @@ async def test_canada_station_with_no_recent_level_is_refused(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get(ECCC_STATIONS_URL, json=CANADA_STATIONS)
-    result = await _search(hass, "eccc", CANADA_LOCATION)
+    result = await search(hass, "eccc", CANADA_LOCATION)
     aioclient_mock.get(ECCC_REALTIME_URL, json=CANADA_EMPTY)
-    result = await _add(hass, result, "05BH004")
+    result = await pick(hass, result["flow_id"], "eccc:05BH004")
     assert result["errors"] == {"base": "station_no_data"}

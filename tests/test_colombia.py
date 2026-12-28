@@ -35,6 +35,8 @@ from custom_components.water_levels.ideam_api import (
     station_name,
 )
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 STATIONS = [
@@ -199,18 +201,8 @@ async def test_a_station_with_no_readings_retries_setup(
 
 
 async def _search(hass: HomeAssistant) -> Any:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "ideam"})
-    assert (
-        result["description_placeholders"]["licence"]
-        == "Creative Commons Attribution-ShareAlike 4.0"
-    )
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 4.9, "longitude": -75.9, CONF_RADIUS: 100000}}
-    return await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    return await search(hass, "ideam", area)
 
 
 async def test_a_station_is_added_from_a_search(
@@ -219,12 +211,12 @@ async def test_a_station_is_added_from_a_search(
     aioclient_mock.get(IDEAM_URL, json=STATIONS)
     result = await _search(hass)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert "0026177030" in {o["value"] for o in options}
+    assert "ideam:0026177030" in {o["value"] for o in options}
 
     aioclient_mock.clear_requests()
     aioclient_mock.get(IDEAM_URL, json=LEVELS)
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["0026177030"]}
+        result["flow_id"], {"stations": ["ideam:0026177030"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -244,6 +236,6 @@ async def test_a_station_with_no_recent_value_cannot_be_added(
     aioclient_mock.clear_requests()
     aioclient_mock.get(IDEAM_URL, json=[])
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["0026177030"]}
+        result["flow_id"], {"stations": ["ideam:0026177030"]}
     )
     assert result["errors"] == {"base": "station_no_data"}

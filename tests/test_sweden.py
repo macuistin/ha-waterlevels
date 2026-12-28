@@ -30,6 +30,8 @@ from custom_components.water_levels.const import (
 from custom_components.water_levels.country import station_coordinators
 from custom_components.water_levels.smhi_api import SmhiApi, parse_readings, parse_stations
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 LIST_URL = f"{SMHI_URL}/parameter/2.json"
@@ -175,15 +177,8 @@ async def test_a_station_that_cannot_be_read_retries_setup(
 
 
 async def _search(hass: HomeAssistant) -> Any:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "se"})
-    assert result["description_placeholders"]["licence"] == "CC BY 4.0"
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 68.2, "longitude": 20.0, CONF_RADIUS: 30000}}
-    return await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    return await search(hass, "se", area)
 
 
 async def test_a_station_is_added_from_a_search(
@@ -193,10 +188,10 @@ async def test_a_station_is_added_from_a_search(
     aioclient_mock.get(DATA_URL, json=READINGS)
     result = await _search(hass)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert [o["value"] for o in options] == ["2357"]
+    assert [o["value"] for o in options] == ["se:2357"]
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["2357"]}
+        result["flow_id"], {"stations": ["se:2357"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -212,6 +207,6 @@ async def test_a_station_with_no_recent_reading_cannot_be_added(
     result = await _search(hass)
     aioclient_mock.get(DATA_URL, json={"value": []})
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["2357"]}
+        result["flow_id"], {"stations": ["se:2357"]}
     )
     assert result["errors"] == {"base": "station_no_data"}

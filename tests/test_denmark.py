@@ -38,6 +38,8 @@ from custom_components.water_levels.vandah_api import (
     utm32_to_wgs84,
 )
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 NOW = datetime(2026, 10, 19, 18, 30, tzinfo=UTC)
@@ -309,15 +311,8 @@ async def test_a_station_with_no_readings_retries_setup(
 
 
 async def _search(hass: HomeAssistant) -> Any:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "dk"})
-    assert result["description_placeholders"]["licence"] == "Danish public data terms of use"
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
     area = {CONF_LOCATION: {"latitude": 55.9, "longitude": 9.6, CONF_RADIUS: 30000}}
-    return await hass.config_entries.flow.async_configure(result["flow_id"], area)
+    return await search(hass, "dk", area)
 
 
 async def test_a_station_is_added_from_a_search(
@@ -328,10 +323,10 @@ async def test_a_station_is_added_from_a_search(
     aioclient_mock.get(FLOWS_URL, json=FLOWS)
     result = await _search(hass)
     options = result["data_schema"].schema["stations"].config["options"]
-    assert [o["value"] for o in options] == ["21006846"]
+    assert [o["value"] for o in options] == ["dk:21006846"]
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["21006846"]}
+        result["flow_id"], {"stations": ["dk:21006846"]}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -349,6 +344,6 @@ async def test_a_station_with_no_recent_reading_cannot_be_added(
     aioclient_mock.get(LEVELS_URL, json=[])
     aioclient_mock.get(FLOWS_URL, json=[])
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"stations": ["21006846"]}
+        result["flow_id"], {"stations": ["dk:21006846"]}
     )
     assert result["errors"] == {"base": "station_no_data"}

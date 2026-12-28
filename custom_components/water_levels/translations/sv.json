@@ -2,34 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Lägg till en station",
-        "description": "Hitta stationer på kartan, i vilket land de än ligger, eller välj först ett land.\n\nDe flesta stationer läses genom tjänsten Water Levels, som ser din internetadress och de stationer du läser.",
-        "menu_options": {
-          "anywhere": "Hitta stationer på kartan",
-          "country": "Välj ett land"
-        }
-      },
-      "ireland": {
-        "title": "Lägg till en station i Irland",
-        "description": "Hur vill du hitta stationen? Irländska stationer kommer från waterlevel.ie (OPW).",
-        "menu_options": {
-          "country_location": "Hitta stationer nära en plats",
-          "station_number": "Ange ett stationsnummer"
-        }
-      },
-      "station_number": {
-        "title": "Ange ett stationsnummer",
-        "description": "Ange stationsnumret (till exempel {example}) eller klistra in adressen till stationens sida. Du kan slå upp stationer på {stations_url}",
-        "data": {
-          "station": "Stationsnummer eller adress"
-        },
-        "data_description": {
-          "station": "Numret som visas på stationens sida på waterlevel.ie, eller sidans adress."
-        }
-      },
-      "anywhere": {
         "title": "Hitta stationer på kartan",
-        "description": "![Karta över länderna du kan söka i, mörka och namngivna]({country_map})\n\nVälj en plats och en sökradie. Alla länder som cirkeln når söks samtidigt, så en landsgräns är inget problem. Sökningen börjar vid din hemplats.\n\n**Länder du kan söka i:** {countries}. En cirkel som inte når något av dem hittar ingenting.",
+        "description": "![Karta över områden med mätstationer, i mörk färg]({country_map})\n\nVälj en plats och en sökradie. Alla länder som cirkeln når söks samtidigt, så en landsgräns är inget problem. Sökningen börjar vid din hemplats.\n\nDe flesta stationer läses genom tjänsten Water Levels, som ser din internetadress och de stationer du läser.\n\nWater Levels är en inofficiell communityintegration. Den är inte gjord eller godkänd av dem som publicerar mätvärdena. Förlita dig inte på den för översvämningsvarningar eller säkerhetsbeslut.",
         "data": {
           "location": "Plats"
         },
@@ -37,48 +11,16 @@
           "location": "Dra nålen eller ändra cirkeln för att söka i ett annat område."
         }
       },
-      "anywhere_station": {
-        "title": "Välj en station",
+      "stations": {
+        "title": "Välj stationer",
         "description": "Mätstationer i området, närmast först, var och en med sitt land. Stationer som du redan har lagt till visas inte.",
         "data": {
-          "station": "Station"
+          "stations": "Stationer",
+          "with_key": "Sök med min egen API-nyckel"
         },
         "data_description": {
-          "station": "Mätstationen som läggs till."
-        }
-      },
-      "country": {
-        "title": "Välj ett land",
-        "description": "![Karta över länderna du kan välja, mörka och namngivna]({country_map})\n\nKartan öppnas i det land du väljer. Stationer från alla länder ligger tillsammans under en post.",
-        "data": {
-          "country": "Land"
-        },
-        "data_description": {
-          "country": "Landet som stationen ligger i."
-        }
-      },
-      "country_intro": {
-        "title": "{country}: om datan",
-        "description": "Stationer i {country} kommer från {publisher}. {attribution} Licens: {licence}.\n\nWater Levels är en inofficiell communityintegration. Den är inte gjord eller godkänd av {publisher}. Värdena är endast till information: lita inte på dem för översvämningsvarningar eller säkerhetsbeslut.\n\nSedan väljer du ett område och lägger till en eller flera stationer."
-      },
-      "country_location": {
-        "title": "Hitta stationer i {country}",
-        "description": "Välj en plats och en sökradie för att leta efter pegelstationer i {country}. Sökningen börjar vid din hemplats, eller inne i {country} när ditt hem ligger någon annanstans.",
-        "data": {
-          "location": "Plats"
-        },
-        "data_description": {
-          "location": "Dra nålen eller ändra cirkeln för att söka i ett annat område."
-        }
-      },
-      "country_stations": {
-        "title": "Välj stationer i {country}",
-        "description": "Pegelstationer i området, närmast först. Stationer som du redan har lagt till visas inte.",
-        "data": {
-          "stations": "Stationer"
-        },
-        "data_description": {
-          "stations": "Mätstationerna som läggs till."
+          "stations": "Mätstationerna som läggs till.",
+          "with_key": "Stationerna i {locked} kräver en egen API-nyckel, som är gratis. Markera detta för att ange den och söka bland dem."
         }
       },
       "country_credentials": {
@@ -113,11 +55,8 @@
       }
     },
     "error": {
-      "invalid_station": "Det ser inte ut som ett stationsnummer. Ange bara siffror eller klistra in adressen till stationens sida.",
-      "station_not_found": "Inga sensordata hittades för stationen. Kontrollera att den finns på waterlevel.ie.",
       "no_nearby_stations": "Inga stationer som du inte redan har lagt till hittades i området. Flytta nålen eller prova en större radie.",
       "nearest_station": "Det finns inga stationer i området som du inte redan har lagt till. Den närmaste är {nearest}, {distance} km från nålen. Kartan har flyttats dit, så välj Skicka för att söka runt den, eller flytta nålen först.",
-      "anywhere_unreachable": "Det gick inte att nå något lands tjänst för området. Kontrollera din internetanslutning och försök igen.",
       "country_unreachable": "Det gick inte att nå landets datakälla. Kontrollera din internetanslutning och försök igen.",
       "no_stations_selected": "Välj minst en station.",
       "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan.",
@@ -126,7 +65,6 @@
       "service_full": "Tjänsten Water Levels kan inte ta emot fler hem just nu. Försök igen om några dagar."
     },
     "abort": {
-      "already_configured": "Den här stationen är redan konfigurerad.",
       "stations_added": "Stationerna lades till i din post Water Levels.",
       "reauth_successful": "Den nya API-nyckeln fungerar. Stationerna uppdateras snart igen.",
       "reconfigure_successful": "Den nya API-nyckeln fungerar. Stationerna uppdateras snart igen.",
@@ -477,13 +415,13 @@
           }
         },
         "station": {
-          "title": "Välj en station i {country}",
-          "description": "Pegelstationer i området, närmast först. Stationer som du redan har lagt till visas inte.",
+          "title": "Välj en station",
+          "description": "Mätstationer i området, närmast först, var och en med sitt land. Stationer som du redan har lagt till visas inte.",
           "data": {
             "station": "Station"
           },
           "data_description": {
-            "station": "Mätstationen som läggs till. Den blir en egen enhet under posten för {country}."
+            "station": "Mätstationen som läggs till."
           }
         },
         "map": {
@@ -494,16 +432,6 @@
           },
           "data_description": {
             "location": "Dra nålen eller ändra cirkeln för att söka i ett annat område."
-          }
-        },
-        "map_station": {
-          "title": "Välj en station",
-          "description": "Mätstationer i området, närmast först, var och en med sitt land. Stationer som du redan har lagt till visas inte.",
-          "data": {
-            "station": "Station"
-          },
-          "data_description": {
-            "station": "Mätstationen som läggs till."
           }
         }
       },

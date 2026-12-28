@@ -43,6 +43,8 @@ from custom_components.water_levels.usgs_api import (
 )
 from custom_components.water_levels.usgs_coordinator import flood_stage_thresholds
 
+from .flows import search
+
 pytestmark = pytest.mark.usefixtures("real_countries")
 
 LATEST_URL = f"{USGS_URL}/collections/latest-continuous/items"
@@ -383,15 +385,8 @@ AREA = {CONF_LOCATION: {"latitude": 38.95, "longitude": -77.13, CONF_RADIUS: 200
 
 
 async def _search(hass: HomeAssistant) -> str:
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "country"}
-    )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"country": "us"})
-    assert "public domain" in result["description_placeholders"]["licence"].lower()
-    await hass.config_entries.flow.async_configure(result["flow_id"], {})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], AREA)
-    assert result["step_id"] == "country_stations"
+    result = await search(hass, "us", AREA)
+    assert result["step_id"] == "stations"
     return result["flow_id"]
 
 
@@ -402,7 +397,9 @@ async def test_a_station_is_added_with_its_noaa_flood_stages(
     aioclient_mock.get(LOCATIONS_URL, json=NAMES)
     _mock_stages(aioclient_mock)
     flow_id = await _search(hass)
-    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": [LITTLE_FALLS]})
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"stations": [f"us:{LITTLE_FALLS}"]}
+    )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
@@ -421,7 +418,9 @@ async def test_a_station_is_added_when_noaa_is_down(
     aioclient_mock.get(LOCATIONS_URL, json=NAMES)
     aioclient_mock.get(GAUGES_URL, status=503)
     flow_id = await _search(hass)
-    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": [CAMERON]})
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"stations": [f"us:{CAMERON}"]}
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     (subentry,) = result["result"].subentries.values()
     assert subentry.data[CONF_STATION_INFO]["levels"] == {}
@@ -434,7 +433,9 @@ async def test_a_site_without_a_noaa_gauge_is_added_without_thresholds(
     aioclient_mock.get(LOCATIONS_URL, json=NAMES)
     aioclient_mock.get(GAUGES_URL, json={"gauges": []})
     flow_id = await _search(hass)
-    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": [CAMERON]})
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"stations": [f"us:{CAMERON}"]}
+    )
     (subentry,) = result["result"].subentries.values()
     assert subentry.data[CONF_STATION_INFO] == {"details": {"state": "Virginia"}, "levels": {}}
 
