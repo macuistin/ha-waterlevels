@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from http import HTTPStatus
 from typing import Any
 
 import aiohttp
@@ -17,21 +16,21 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 
 from custom_components.water_levels.api import Reading, StationNotFound, WaterlevelError
 from custom_components.water_levels.service_api import (
-    BATCH_URL,
     LIMITS_URL,
     PASS_URL,
+    READINGS_URL,
     STORAGE_KEY,
+    Series,
     ServiceClient,
     ServiceFull,
+    StationLimits,
     async_get_service,
-    in_batches,
     parse_readings,
-    series_path,
 )
 
 from .fake_service import NOW, FakeService
 
-LEVEL = series_path("ea", "3400TH", "level")
+LEVEL = "/sources/ea/stations/3400TH/series?sensor=level"
 STATION = {"id": "3400TH", "name": "Kingston", "lat": 51.4, "lon": -0.3, "sensors": ["level"]}
 
 
@@ -68,13 +67,13 @@ async def test_a_pass_that_ends_soon_is_renewed(
     hass: HomeAssistant, service: FakeService, frozen_now: FrozenDateTimeFactory
 ) -> None:
     client = ServiceClient(hass)
-    await client.batch({})
+    await client.newest([])
     frozen_now.tick(timedelta(days=19))
-    await client.batch({})
+    await client.newest([])
     assert service.pass_headers == [None]
     frozen_now.tick(timedelta(days=2))
     service.expires += timedelta(days=30)
-    await client.batch({})
+    await client.newest([])
     # It is renewed with the old one, so the service knows it is the same home
     assert service.pass_headers == [None, "Bearer pass-1"]
 
@@ -83,29 +82,29 @@ async def test_a_pass_that_cannot_be_renewed_is_used_until_it_ends(
     hass: HomeAssistant, service: FakeService, frozen_now: FrozenDateTimeFactory
 ) -> None:
     client = ServiceClient(hass)
-    await client.batch({})
+    await client.newest([])
     service.pass_refusal = AiohttpClientMockResponse("post", PASS_URL, status=503)
     frozen_now.tick(timedelta(days=25))
-    await client.batch({})
-    assert len(service.batches) == 2
+    await client.newest([])
+    assert len(service.rounds) == 2
     frozen_now.tick(timedelta(days=6))
     with pytest.raises(WaterlevelError):
-        await client.batch({})
+        await client.newest([])
 
 
 async def test_a_pass_the_service_forgot_is_replaced(
     hass: HomeAssistant, service: FakeService, frozen_now: FrozenDateTimeFactory
 ) -> None:
     client = ServiceClient(hass)
-    await client.batch({})
+    await client.newest([])
     service.known_passes.clear()
-    await client.batch({})
+    await client.newest([])
     assert service.pass_headers == [None, None]
 
     # The same when it is due to be renewed
     service.known_passes.clear()
     frozen_now.tick(timedelta(days=25))
-    await client.batch({})
+    await client.newest([])
     assert service.pass_headers[2:] == ["Bearer pass-2", None]
 
 
@@ -160,29 +159,37 @@ async def test_the_pass_is_forgotten(
 ) -> None:
     client = async_get_service(hass)
     assert async_get_service(hass) is client
-    await client.batch({})
+    await client.newest([])
     await client.async_forget_pass()
     assert STORAGE_KEY not in hass_storage
-    await client.batch({})
+    await client.newest([])
     assert service.pass_headers == [None, None]
 
 
-async def test_a_batch_gives_the_answers_that_came(
+async def test_a_home_gets_the_readings_that_came(
     hass: HomeAssistant, service: FakeService
 ) -> None:
-    paths = [series_path("ea", "3400TH", sensor) for sensor in ("level", "flow", "bad", "slow")]
+    wanted = [Series("ea", "3400TH", sensor) for sensor in ("level", "bad", "slow", "none")]
+    path = "/v2/sources/ea/stations/3400TH/series?sensor="
     service.series("ea", "3400TH", "level", 1.0, 1.5)
-    service.know(paths[2], {"readings": "none"})
-    service.statuses[paths[3]] = HTTPStatus.SERVICE_UNAVAILABLE
-    client = ServiceClient(hass)
-    answers = await client.batch(dict.fromkeys(paths))
-    assert list(answers) == [LEVEL]
-    assert answers[LEVEL].readings is not None
-    assert [reading.value for reading in answers[LEVEL].readings] == [1.0, 1.5]
+    service.know(f"{path}bad", {"readings": "none"})
+    service.puts_off = {f"{path}slow"}
+    newest = await ServiceClient(hass).newest(wanted)
+    assert list(newest.readings) == [wanted[0]]
+    assert [reading.value for reading in newest.readings[wanted[0]]] == [1.0, 1.5]
+    # Asked again at once with whatever else is missing, as the service doesn't say which it was
+    assert newest.put_off == [wanted[2], wanted[3]]
 
-    # Asked again with its ETag, the copy held is still the newest
-    again = await client.batch({LEVEL: answers[LEVEL].etag})
-    assert again[LEVEL].readings is None
+
+async def test_an_answer_for_other_stations_is_an_error(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    client = ServiceClient(hass)
+    await client.newest([])
+    service._mocker.clear_requests()
+    service._mocker.post(READINGS_URL, json={"stations": []})
+    with pytest.raises(WaterlevelError, match="another form"):
+        await client.newest([Series("ea", "3400TH", "level")])
 
 
 async def test_levels_days_and_the_limit(hass: HomeAssistant, service: FakeService) -> None:
@@ -192,7 +199,7 @@ async def test_levels_days_and_the_limit(hass: HomeAssistant, service: FakeServi
     client = ServiceClient(hass)
     assert await client.levels("ea", "3400TH") == {"watch": 1.0, "serious": 3.5}
     assert await client.days("ea", "3400TH") == [Reading(datetime.fromtimestamp(0, UTC), 2.5)]
-    assert await client.max_stations() == 10
+    assert await client.station_limits() == StationLimits(10, 20, 40)
 
 
 async def test_answers_that_cannot_be_used(
@@ -201,19 +208,19 @@ async def test_answers_that_cannot_be_used(
     client = ServiceClient(hass)
     aioclient_mock.get(LIMITS_URL, json={})
     with pytest.raises(WaterlevelError, match="another form"):
-        await client.max_stations()
+        await client.station_limits()
     aioclient_mock.clear_requests()
     aioclient_mock.get(LIMITS_URL, json=[])
     with pytest.raises(WaterlevelError, match="another form"):
-        await client.max_stations()
+        await client.station_limits()
     aioclient_mock.clear_requests()
     aioclient_mock.get(LIMITS_URL, status=404)
     with pytest.raises(StationNotFound):
-        await client.max_stations()
+        await client.station_limits()
     aioclient_mock.clear_requests()
     aioclient_mock.get(LIMITS_URL, exc=aiohttp.ClientError("down"))
     with pytest.raises(WaterlevelError, match="Error fetching"):
-        await client.max_stations()
+        await client.station_limits()
 
 
 def test_readings_in_another_form() -> None:
@@ -221,9 +228,5 @@ def test_readings_in_another_form() -> None:
         parse_readings({"readings": [["a", "b"]]})
 
 
-def test_paths_are_asked_for_twenty_at_a_time() -> None:
-    assert [len(batch) for batch in in_batches(str(at) for at in range(45))] == [20, 20, 5]
-
-
 def test_the_service_is_asked_over_https() -> None:
-    assert all(url.startswith("https://") for url in (PASS_URL, LIMITS_URL, BATCH_URL))
+    assert all(url.startswith("https://") for url in (PASS_URL, LIMITS_URL, READINGS_URL))

@@ -28,6 +28,7 @@ from .country import (
     CountryRuntime,
     async_refresh_sensors,
     async_remove_country_devices,
+    async_remove_station,
     device_key,
     holds_stations,
     is_country_entry,
@@ -45,7 +46,8 @@ from .service_api import async_get_service
 from .service_catalogue import async_get_catalogue
 from .service_country import ServiceCountryProvider
 from .service_readings import SharedReadings
-from .stations import async_forget_station, stations_of
+from .station_limit import async_apply_station_limit, async_note_kept_stations
+from .stations import Station, async_forget_station, stations_of
 
 # What an entry was set up with that needs a reload when it changes
 type _ReloadKey = tuple[Any, ...]
@@ -177,8 +179,11 @@ async def _async_make_coordinators(
 
 async def _async_setup_stations(hass: HomeAssistant, entry: CountryConfigEntry) -> bool:
     """Set up an entry that holds stations: a provider per country, a coordinator per station."""
+    set_up_stations = stations_of(entry)
+    async_note_kept_stations(hass, entry, [s.data[CONF_SOURCE] for s in stations_of(entry)])
     runtime = CountryRuntime(await _async_make_providers(hass, entry))
     await _async_make_coordinators(hass, entry, runtime)
+    await async_apply_station_limit(hass, entry, runtime)
     set_up_with = _reload_key(entry)
     await asyncio.gather(*(c.async_prepare() for c in runtime.coordinators.values()))
     errors = await asyncio.gather(*(_async_first_refresh(c) for c in runtime.coordinators.values()))
@@ -190,9 +195,24 @@ async def _async_setup_stations(hass: HomeAssistant, entry: CountryConfigEntry) 
     async_remove_country_devices(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _async_listen_for_changes(entry, set_up_with)
+    removed_meanwhile = _async_remove_those_gone(hass, entry, set_up_stations)
+    if removed_meanwhile or _reload_key(entry) != set_up_with:
+        # It changed before anything listened for it
+        hass.config_entries.async_schedule_reload(entry.entry_id)
     for coordinator in runtime.coordinators.values():
         _async_watch_station(hass, entry, coordinator)
     return True
+
+
+def _async_remove_those_gone(
+    hass: HomeAssistant, entry: CountryConfigEntry, set_up_stations: list[Station]
+) -> bool:
+    """Remove stations again that were removed while they were set up, which gave them a device."""
+    held = {station.station_id for station in stations_of(entry)}
+    gone = [station for station in set_up_stations if station.station_id not in held]
+    for station in gone:
+        async_remove_station(hass, entry, station)
+    return bool(gone)
 
 
 def _async_listen_for_changes(entry: CountryConfigEntry, set_up_with: _ReloadKey) -> None:

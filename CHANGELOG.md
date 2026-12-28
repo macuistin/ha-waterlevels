@@ -4,10 +4,23 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Added**
+- A notice in **Settings → System → Repairs** when you have more stations than the Water Levels service keeps up to date. It names the ones read only twice a day. Its text is machine-drafted in every language except English and needs review by a fluent speaker.
+- A message when you have changed stations as often as the service allows for a day. It too is machine-drafted in every language except English.
+
+**Changed**
+- **One request for all your stations.** Home Assistant asks the Water Levels service for every station together, at addresses of its own, instead of 20 measurements at a time.
+- You can replace all your stations, one by one and in any order, up to twice a day, and have up to 20 while you do. The service keeps 10 up to date, and reads the others at most twice a day. A station you add shows its level at once, also past 10.
+- Adding or removing a station no longer reads all the others again. Only the new one is read, and the rest when they are next due.
+
 **Fixes**
+- Removing several stations quickly, one after another, no longer leaves some of their devices behind.
 - The top bar of the full gauge no longer sits under the phone's status bar in the companion app, so its close, **All stations** and ⓘ buttons are in the clear.
 - On a narrow phone, or with large text, the level and its words in the full gauge no longer cover the names of your levels.
 - The picture on a river card fills the whole card. It sometimes left a flat strip at the bottom.
+
+**Upgrading**
+- Stations you already have are all kept and read as before, up to 40.
 
 ## v2.0.0b2
 

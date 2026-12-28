@@ -50,6 +50,7 @@
       "no_stations_selected": "Dewiswch o leiaf un orsaf.",
       "station_no_data": "Ni chanfuwyd darlleniad diweddar ar gyfer yr orsaf honno. Efallai bod ei mesurydd allan o wasanaeth, felly dewiswch un arall.",
       "too_many_stations": "Gallwch gael hyd at {limit} gorsaf. Dewiswch lai, neu tynnwch un nad oes ei hangen arnoch mwyach.",
+      "too_many_changes": "Rydych wedi newid gorsafoedd mor aml ag y mae'r gwasanaeth Water Levels yn ei ganiatáu heddiw. Tynnwch orsaf a rhowch gynnig arall arni ymhen awr, neu rhowch gynnig arall arni yfory.",
       "service_full": "Ni all gwasanaeth Water Levels dderbyn rhagor o gartrefi ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig ddyddiau.",
       "no_station_named": "Ni chanfuwyd gorsaf â \"{name}\" yn ei henw nac yn enw ei hafon yn y gwledydd hynny. Gwiriwch y sillafu, ychwanegwch wlad, neu ewch yn ôl a dewis ar y map.",
       "name_needed": "Teipiwch enw a dewiswch o leiaf un wlad."
@@ -122,6 +123,7 @@
       "nearest_station": "Nid oes unrhyw orsafoedd nad ydych eisoes wedi'u hychwanegu yn yr ardal honno. Yr agosaf yw {nearest}, {distance} km o'r pin. Mae'r map wedi symud yno, felly dewiswch Cyflwyno i chwilio o'i gwmpas, neu symudwch y pin yn gyntaf.",
       "station_no_data": "Ni chanfuwyd darlleniad diweddar ar gyfer yr orsaf honno. Efallai bod ei mesurydd allan o wasanaeth, felly dewiswch un arall.",
       "too_many_stations": "Gallwch gael hyd at {limit} gorsaf. Dewiswch lai, neu tynnwch un nad oes ei hangen arnoch mwyach.",
+      "too_many_changes": "Rydych wedi newid gorsafoedd mor aml ag y mae'r gwasanaeth Water Levels yn ei ganiatáu heddiw. Tynnwch orsaf a rhowch gynnig arall arni ymhen awr, neu rhowch gynnig arall arni yfory.",
       "service_full": "Ni all gwasanaeth Water Levels dderbyn rhagor o gartrefi ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig ddyddiau.",
       "no_station_named": "Ni chanfuwyd gorsaf â \"{name}\" yn ei henw nac yn enw ei hafon yn y gwledydd hynny. Gwiriwch y sillafu, ychwanegwch wlad, neu ewch yn ôl a dewis ar y map.",
       "name_needed": "Teipiwch enw a dewiswch o leiaf un wlad.",
@@ -428,6 +430,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "Mwy o orsafoedd nag y mae'r gwasanaeth yn eu darllen",
+      "description": "Mae gwasanaeth Water Levels yn cadw {limit} gorsaf fesul cartref yn gyfredol. Mae'r rhain dros y nifer hwnnw ac yn cael eu darllen ddwywaith y dydd ar y mwyaf: {stations}. I gadw pob gorsaf yn gyfredol, tynnwch y rhai nad oes eu hangen arnoch mwyach: agorwch ddewislen **⋮** yr orsaf ar dudalen yr integreiddiad a dewiswch **Tynnu'r ddyfais**."
     }
   },
   "exceptions": {

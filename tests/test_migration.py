@@ -75,7 +75,7 @@ async def test_station_entries_move_into_the_shared_entry(  # noqa: PLR0915
     assert shared.state is ConfigEntryState.LOADED
     assert shared.title == "Water Levels"
     assert shared.unique_id == "shared_stations"
-    assert set(shared.data) == {"entry_kind", "held_stations"}
+    assert set(shared.data) == {"entry_kind", "held_stations", "kept_stations"}
     # The options are every station's now: the first station's, with the shortest interval
     assert shared.options == {"scan_interval": 20, "stale_hours": 6, "alert_stage": "alert"}
     assert station_coordinator(shared, 1).alert_stage == "alert"

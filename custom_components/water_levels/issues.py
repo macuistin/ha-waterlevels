@@ -74,3 +74,24 @@ def async_report_unlisted_station(
         translation_placeholders={"station": station.title},
     )
     entry.async_on_unload(lambda: ir.async_delete_issue(hass, DOMAIN, unlisted_id))
+
+
+@callback
+def async_report_too_many_stations(
+    hass: HomeAssistant, entry: ConfigEntry[Any], late: list[str], limit: int
+) -> None:
+    """Say which stations are read only now and then, until the entry unloads.
+
+    Removing a station sets the entry up again, so the issue goes once there is room.
+    """
+    too_many_id = f"too_many_stations_{entry.entry_id}"
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        too_many_id,
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="too_many_stations",
+        translation_placeholders={"limit": str(limit), "stations": "; ".join(late)},
+    )
+    entry.async_on_unload(lambda: ir.async_delete_issue(hass, DOMAIN, too_many_id))

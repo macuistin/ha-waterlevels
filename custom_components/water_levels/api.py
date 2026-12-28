@@ -14,6 +14,10 @@ class StationNotFound(WaterlevelError):
     """No sensor data exists for the requested station."""
 
 
+class TooManyChanges(WaterlevelError):
+    """The service reads no more different stations for this home for now."""
+
+
 @dataclass(frozen=True)
 class Reading:
     """One timestamped value from a gauge sensor."""

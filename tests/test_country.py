@@ -21,6 +21,7 @@ from custom_components.water_levels.country import (
     CountryRuntime,
     async_remove_station,
     country_device_key,
+    device_key,
     is_shared_entry,
     station_coordinators,
 )
@@ -28,6 +29,7 @@ from custom_components.water_levels.diagnostics import async_get_config_entry_di
 from custom_components.water_levels.stations import (
     Station,
     async_add_stations,
+    async_forget_station,
     held,
     stations_of,
 )
@@ -259,7 +261,7 @@ async def test_diagnostics_hold_each_station(hass: HomeAssistant) -> None:
     entry = await _setup(hass, "A1", "B2")
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
 
-    assert set(diagnostics["entry"]["data"]) == {"entry_kind", "held_stations"}
+    assert set(diagnostics["entry"]["data"]) == {"entry_kind", "held_stations", "kept_stations"}
     assert set(diagnostics["stations"]) == {"fake_A1", "fake_B2"}
     assert diagnostics["stations"]["fake_A1"]["data"]["0001"] == 1.25
 
@@ -316,3 +318,26 @@ async def test_deleting_a_device_leaves_a_station_of_an_unknown_country(
     assert await async_remove_config_entry_device(hass, entry, upper)
 
     assert [each.unique_id for each in stations_of(entry)] == ["nowhere_1"]
+
+
+async def test_a_station_removed_while_the_entry_sets_up_stays_removed(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Several removed one after another: each reloads the entry, and the next comes meanwhile."""
+    entry = country_entry(hass, *STATIONS)
+    first, *rest = stations_of(entry)
+    forward = hass.config_entries.async_forward_entry_setups
+
+    async def _remove_during_setup(*args) -> None:
+        monkeypatch.undo()
+        async_forget_station(hass, entry, first.station_id)
+        await forward(*args)
+
+    monkeypatch.setattr(hass.config_entries, "async_forward_entry_setups", _remove_during_setup)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert _device(hass, entry, {(DOMAIN, device_key(first))}) is None
+    assert [station.station_id for station in stations_of(entry)] == [s.station_id for s in rest]
+    assert len(station_coordinators(entry)) == len(rest)
+    assert entry.state is ConfigEntryState.LOADED

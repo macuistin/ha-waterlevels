@@ -50,6 +50,7 @@
       "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad.",
       "station_no_data": "Níor aimsíodh léamh le déanaí don stáisiún sin. B'fhéidir go bhfuil a thomhaiseoir as seirbhís, mar sin roghnaigh ceann eile.",
       "too_many_stations": "Is féidir suas le {limit} stáisiún a bheith agat. Roghnaigh níos lú, nó bain ceann nach bhfuil uait a thuilleadh.",
+      "too_many_changes": "D'athraigh tú stáisiúin chomh minic agus a cheadaíonn an tseirbhís Water Levels inniu. Bain stáisiún agus bain triail eile as i gceann uair an chloig, nó bain triail eile as amárach.",
       "service_full": "Ní féidir le seirbhís Water Levels glacadh le tuilleadh tithe faoi láthair. Bain triail eile as i gceann cúpla lá.",
       "no_station_named": "Níor aimsíodh aon stáisiún sna tíortha sin a bhfuil \"{name}\" ina ainm nó in ainm a abhann. Seiceáil an litriú, cuir tír leis, nó téigh siar agus roghnaigh ar an léarscáil.",
       "name_needed": "Clóscríobh ainm agus roghnaigh tír amháin ar a laghad."
@@ -122,6 +123,7 @@
       "nearest_station": "Níl aon stáisiún nár chuir tú leis cheana sa limistéar sin. Is é {nearest} an ceann is gaire, {distance} km ón mbiorán. Bogadh an léarscáil ansin, mar sin roghnaigh Seol chun cuardach timpeall air, nó bog an biorán ar dtús.",
       "station_no_data": "Níor aimsíodh léamh le déanaí don stáisiún sin. B'fhéidir go bhfuil a thomhaiseoir as seirbhís, mar sin roghnaigh ceann eile.",
       "too_many_stations": "Is féidir suas le {limit} stáisiún a bheith agat. Roghnaigh níos lú, nó bain ceann nach bhfuil uait a thuilleadh.",
+      "too_many_changes": "D'athraigh tú stáisiúin chomh minic agus a cheadaíonn an tseirbhís Water Levels inniu. Bain stáisiún agus bain triail eile as i gceann uair an chloig, nó bain triail eile as amárach.",
       "service_full": "Ní féidir le seirbhís Water Levels glacadh le tuilleadh tithe faoi láthair. Bain triail eile as i gceann cúpla lá.",
       "no_station_named": "Níor aimsíodh aon stáisiún sna tíortha sin a bhfuil \"{name}\" ina ainm nó in ainm a abhann. Seiceáil an litriú, cuir tír leis, nó téigh siar agus roghnaigh ar an léarscáil.",
       "name_needed": "Clóscríobh ainm agus roghnaigh tír amháin ar a laghad.",
@@ -428,6 +430,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "Níos mó stáisiún ná mar a léann an tseirbhís",
+      "description": "Coinníonn seirbhís Water Levels {limit} stáisiún de chuid baile cothrom le dáta. Tá siad seo thar an líon sin agus ní léitear iad ach dhá uair sa lá ar a mhéad: {stations}. Chun gach stáisiún a choinneáil cothrom le dáta, bain na cinn nach bhfuil uait a thuilleadh: oscail roghchlár **⋮** an stáisiúin ar leathanach an chomhtháthaithe agus roghnaigh **Bain an gléas**."
     }
   },
   "exceptions": {

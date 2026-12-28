@@ -114,7 +114,7 @@ async def test_threshold_change_needs_no_request(hass: HomeAssistant, service: F
     _mock_readings(service, level=2.60)
     await _setup(hass)
     assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "alert"
-    batches = len(service.batches)
+    batches = len(service.rounds)
 
     await hass.services.async_call(
         "number",
@@ -125,7 +125,7 @@ async def test_threshold_change_needs_no_request(hass: HomeAssistant, service: F
     assert hass.states.get("number.graiguenamanagh_serious_level").state == "2.5"
     assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "serious"
     assert hass.states.get("binary_sensor.graiguenamanagh_flood_alert").state == "on"
-    assert len(service.batches) == batches
+    assert len(service.rounds) == batches
 
 
 async def test_low_water_has_no_level_until_one_is_set(
@@ -152,7 +152,7 @@ async def test_low_water_follows_the_level_number(
 ) -> None:
     _mock_readings(service, level=1.42)
     await _setup(hass)
-    batches = len(service.batches)
+    batches = len(service.rounds)
     for low, expected in ((1.0, "off"), (1.42, "on"), (2.0, "on")):
         await hass.services.async_call(
             "number",
@@ -164,7 +164,7 @@ async def test_low_water_follows_the_level_number(
     # Low water is not a flood stage: the stage and Flood Alert don't move
     assert hass.states.get("sensor.graiguenamanagh_flood_stage").state == "normal"
     assert hass.states.get("binary_sensor.graiguenamanagh_flood_alert").state == "off"
-    assert len(service.batches) == batches
+    assert len(service.rounds) == batches
 
 
 async def test_low_water_level_restored_after_restart(
@@ -299,7 +299,7 @@ async def test_diagnostics(hass: HomeAssistant, service: FakeService) -> None:
     entry = await _setup(hass)
 
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
-    assert set(diagnostics["entry"]["data"]) == {"entry_kind", "held_stations"}
+    assert set(diagnostics["entry"]["data"]) == {"entry_kind", "held_stations", "kept_stations"}
     diag = diagnostics["stations"][STATION]
     assert diag["coordinator"]["last_update_success"] is True
     assert diag["coordinator"]["update_interval_seconds"] == 900

@@ -50,6 +50,7 @@
       "no_stations_selected": "Välj minst en station.",
       "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan.",
       "too_many_stations": "Du kan ha upp till {limit} stationer. Välj färre eller ta bort en som du inte längre behöver.",
+      "too_many_changes": "Du har bytt stationer så ofta som tjänsten Water Levels tillåter i dag. Ta bort en station och försök igen om en timme, eller försök igen i morgon.",
       "service_full": "Tjänsten Water Levels kan inte ta emot fler hem just nu. Försök igen om några dagar.",
       "no_station_named": "Ingen station med \"{name}\" i sitt namn eller i vattendragets namn hittades i de länderna. Kontrollera stavningen, lägg till ett land, eller gå tillbaka och välj på kartan.",
       "name_needed": "Skriv ett namn och välj minst ett land."
@@ -122,6 +123,7 @@
       "nearest_station": "Det finns inga stationer i området som du inte redan har lagt till. Den närmaste är {nearest}, {distance} km från nålen. Kartan har flyttats dit, så välj Skicka för att söka runt den, eller flytta nålen först.",
       "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan.",
       "too_many_stations": "Du kan ha upp till {limit} stationer. Välj färre eller ta bort en som du inte längre behöver.",
+      "too_many_changes": "Du har bytt stationer så ofta som tjänsten Water Levels tillåter i dag. Ta bort en station och försök igen om en timme, eller försök igen i morgon.",
       "service_full": "Tjänsten Water Levels kan inte ta emot fler hem just nu. Försök igen om några dagar.",
       "no_station_named": "Ingen station med \"{name}\" i sitt namn eller i vattendragets namn hittades i de länderna. Kontrollera stavningen, lägg till ett land, eller gå tillbaka och välj på kartan.",
       "name_needed": "Skriv ett namn och välj minst ett land.",
@@ -428,6 +430,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "Fler stationer än tjänsten läser",
+      "description": "Tjänsten Water Levels håller {limit} stationer per hem aktuella. Dessa är fler än så och läses högst två gånger om dagen: {stations}. Ta bort dem du inte längre behöver för att hålla alla aktuella: öppna stationens meny **⋮** på integrationens sida och välj **Ta bort enhet**."
     }
   },
   "exceptions": {
