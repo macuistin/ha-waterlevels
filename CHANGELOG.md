@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.0.0b1
+
+The first beta of version 2. One setup now finds rivers in more than 30 countries, with no API key and no country to choose, and new dashboard cards draw them. Most stations are now read through the Water Levels service, a server run by this integration's author: read **Upgrading** before you install it.
 
 **Added**
 - A **river card** for dashboards. It draws a station as a picture: the last 24 hours as the river's surface, up to a staff gauge with your Watch, Alert, Serious and Low Water levels, under the daylight at the gauge. It comes with the integration, so there is nothing else to install. Find it under **Add card**, or see [Dashboard cards](docs/dashboard-cards.md). Its words are machine-drafted in every language except English and need review by a fluent speaker.
