@@ -1,0 +1,173 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import {
+  readHourlyMeans,
+  recentSeries,
+  valueAt,
+} from '../../custom_components/water_levels/card/data/history.js';
+import { spanText } from '../../custom_components/water_levels/card/data/number-text.js';
+import { readStation } from '../../custom_components/water_levels/card/data/station.js';
+import {
+  levelNumbers,
+  otherSensors,
+  sourceOf,
+} from '../../custom_components/water_levels/card/data/station-details.js';
+import {
+  about,
+  facts,
+  wordsNow,
+  wordsThen,
+  yourLevels,
+} from '../../custom_components/water_levels/card/gauge-words.js';
+import { lightAt } from '../../custom_components/water_levels/card/scene/daylight.js';
+import { gaugeScene } from '../../custom_components/water_levels/card/scene/gauge-scene.js';
+import { levelChart } from '../../custom_components/water_levels/card/scene/level-chart.js';
+import { spreadOut } from '../../custom_components/water_levels/card/scene/scale.js';
+import { DEVICE, entity, fakeHass, state } from './fake-home-assistant.mjs';
+
+const HOUR = 3_600_000;
+const NOON = Date.UTC(2026, 5, 21, 12);
+const size = { width: 390, height: 390 };
+const numberText = (value, decimals) => value.toFixed(decimals);
+const nameOf = (name) => name.toUpperCase();
+const BROKEN = /NaN|undefined|Infinity/;
+
+function sensor(key, value, unit, more = {}) {
+  const id = `sensor.mill_${key}`;
+  return [
+    entity(id, key, more),
+    state(id, value, { unit_of_measurement: unit, state_class: 'measurement', friendly_name: `Mill Bridge ${key}` }),
+  ];
+}
+
+const textOf = (parts) => [parts].flat().map(String).join('').replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+test('names that would cover each other are moved apart, and stay on the picture', () => {
+  assert.deepEqual(spreadOut([20, 60], 10, { top: 0, bottom: 100 }), [20, 60]);
+  assert.deepEqual(spreadOut([20, 22, 24], 10, { top: 0, bottom: 100 }), [20, 30, 40]);
+  assert.deepEqual(spreadOut([92, 99], 10, { top: 0, bottom: 100 }), [90, 100]);
+});
+
+test('the gauge draws the water at the moment asked for, on a staff that stands still', () => {
+  const station = readStation(fakeHass(), DEVICE);
+  const draw = (value) =>
+    String(
+      gaugeScene({
+        size, station, value, stage: 'watch', values: [0.4, 0.9], light: lightAt(station, NOON), numberText, nameOf,
+      }),
+    );
+  const [low, high] = [draw(0.4), draw(0.9)];
+  assert.doesNotMatch(low, BROKEN);
+  assert.match(low, />SERIOUS<\/text>/);
+  const surface = (scene) => Number(scene.match(/M-92 ([\d.]+)/)[1]);
+  assert.ok(surface(high) < surface(low));
+  const staff = (scene) => scene.match(/<text x="\d+" y="[\d.]+" text-anchor="end".*?<\/text>/gs).join();
+  assert.equal(staff(low), staff(high));
+});
+
+test('the chart has the readings, the levels and the typical level', () => {
+  const station = readStation(fakeHass(), DEVICE);
+  const points = recentSeries(undefined, 0.8, { hours: 24, count: 9, now: NOON });
+  const chart = String(
+    levelChart({
+      size,
+      station,
+      points,
+      span: { from: NOON - 24 * HOUR, to: NOON },
+      marked: points.at(-1),
+      text: { label: 'Mill "Bridge"', number: numberText, nameOf, typical: 'Typical', time: (time) => `${(time - NOON) / HOUR}h` },
+    }),
+  );
+  assert.doesNotMatch(chart, BROKEN);
+  assert.match(chart, /aria-label="Mill &quot;Bridge&quot;"/);
+  for (const text of ['WATCH', 'Typical', '-24h', '-16h', '0h']) assert.match(chart, new RegExp(`>${text}</text>`));
+  assert.match(chart, /class="marker" cx="380"/);
+});
+
+test('a replay reads between two readings', () => {
+  const series = [1, 2, 4].map((value) => ({ value }));
+  assert.deepEqual([0, 0.25, 0.75, 1].map((part) => valueAt(series, part)), [1, 1.5, 3, 4]);
+});
+
+test('hourly means come from the statistics, without the hours that have none', async () => {
+  const asked = [];
+  const callWS = async (message) => {
+    asked.push(message);
+    return { a: [{ start: 1, mean: 0.5 }, { start: 2, mean: null }] };
+  };
+  assert.deepEqual(await readHourlyMeans({ callWS }, 'a', 720, 720 * HOUR), [{ time: 1, value: 0.5 }]);
+  assert.equal(asked[0].start_time, new Date(0).toISOString());
+  assert.deepEqual(await readHourlyMeans({ callWS: async () => ({}) }, 'a', 1), []);
+});
+
+test('the other sensors are measurements of the river, not of the gauge', () => {
+  const hass = fakeHass({
+    extra: [
+      sensor('oxygen', 10.4, 'mg/L'),
+      sensor('ph', 'unknown', ''),
+      sensor('battery_voltage', 12, 'V', { entity_category: 'diagnostic' }),
+      sensor('turbidity', 3, 'NTU', { hidden: true }),
+      sensor('conductivity', 300, 'µS/cm', { name: 'My sensor' }),
+    ],
+  });
+  const sensors = otherSensors(hass, readStation(hass, DEVICE));
+  assert.deepEqual(sensors.map(({ name, text }) => [name, text]), [['oxygen', '10.4 mg/L'], ['My sensor', '300 µS/cm']]);
+});
+
+test('every level can be set, those with no value too, by the name it has on the gauge', () => {
+  const hass = fakeHass({ level: '1' });
+  hass.states['number.mill_serious'].state = '0.9';
+  const station = readStation(hass, DEVICE);
+  const names = Object.fromEntries(levelNumbers(hass, station).map((n) => [n.entityId, [n.name, n.value]]));
+  assert.deepEqual(names['number.mill_serious'], ['watch', 0.9]);
+  assert.deepEqual(names['number.mill_low'], ['low', undefined]);
+  assert.match(String(yourLevels(hass, station)), /data-entity="number.mill_low"/);
+});
+
+function factsAt(options) {
+  const hass = fakeHass(options);
+  return textOf(facts(hass, readStation(hass, DEVICE)));
+}
+
+test('the facts say how far it is to the next level, and how that compares with typical', () => {
+  const calm = factsAt();
+  assert.match(calm, /0\.54\u00a0m below Watch|0\.54 m below Watch/);
+  assert.match(calm, /0\.24.m above typical/);
+  assert.match(factsAt({ level: '1.5' }), /0\.30.m below Alert/);
+  assert.match(factsAt({ level: '2.5' }), /0\.20.m above Serious/);
+  assert.match(factsAt({ level: '0.5' }), /0\.12.m below typical/);
+  assert.match(factsAt({ level: '0.621' }), /At its typical level/);
+});
+
+test('nothing is compared with an old or missing reading', () => {
+  assert.equal(factsAt({ attributes: { stale: true } }), '');
+  assert.equal(factsAt({ level: 'unavailable' }), '');
+});
+
+test('the words over a replay are of that time only', () => {
+  const hass = fakeHass({ extra: [sensor('water_temperature', 11.2, '°C')] });
+  const station = readStation(hass, DEVICE);
+  assert.match(textOf(wordsNow(hass, station)), /0\.86.m Rising, .* Normal 11\.20.°C/);
+  const then = textOf(wordsThen(hass, station, { value: 1.45, stage: 'watch', time: NOON }));
+  assert.match(then, /1\.45.m .* Watch/);
+  assert.doesNotMatch(then, /Rising|°C/);
+});
+
+test('the source is named, and only a secure address is linked', () => {
+  const hass = fakeHass({ attributes: { attribution: 'Data: <OPW>' } });
+  const station = readStation(hass, DEVICE);
+  const words = String(about(hass, station));
+  assert.match(words, /Readings from OPW/);
+  assert.match(words, /Data: &lt;OPW&gt;/);
+  assert.match(words, /Unofficial/);
+  assert.match(words, /href="https:\/\/example.org\/mill"/);
+  hass.devices[DEVICE].configuration_url = 'javascript:alert(1)';
+  assert.equal(sourceOf(hass, station).page, undefined);
+  assert.doesNotMatch(String(about(hass, station)), /href/);
+});
+
+test('a period is written in the language of the user', () => {
+  assert.equal(spanText(fakeHass(), 7, 'day'), '7 days');
+  assert.equal(spanText({ locale: { language: 'de' } }, 24, 'hour'), '24 Stunden');
+});

@@ -1,18 +1,14 @@
 /** The staff gauge: a board with a scale, and the station's levels marked on it. */
 
 import { markup } from '../markup.js';
+import { stepFor } from './scale.js';
 import { STAGE_COLOURS } from './stages.js';
 
 const INK = '#1b2a30';
-const STEPS = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
 /** A board narrower than this has no room for numbers. */
 const ROOM_FOR_NUMBERS = 40;
 const NUMBER_CLEARANCE = 9;
 const WHOLE_NUMBERS_FROM = 5;
-
-function stepFor(scale, spacing) {
-  return STEPS.find((step) => scale.pixelsPer(step) >= spacing) ?? STEPS.at(-1);
-}
 
 function isClear(scale, levels, y) {
   return levels.every((level) => Math.abs(scale.y(level.value) - y) >= NUMBER_CLEARANCE);

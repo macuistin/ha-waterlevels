@@ -1,10 +1,11 @@
 /** The river card: one station as a picture, at whatever size the dashboard gives it. */
 
-import { CardElement, showMoreInfo } from './card-element.js';
+import { CardElement } from './card-element.js';
 import { cardForm } from './card-form.js';
 import { readHistory, recentSeries } from './data/history.js';
 import { numberText } from './data/number-text.js';
 import { deviceOfEntity, readStation, stationDevices, stationStates } from './data/station.js';
+import { openGauge } from './gauge.js';
 import { ICONS } from './icons.js';
 import { markup, trusted } from './markup.js';
 import { lightAt } from './scene/daylight.js';
@@ -56,6 +57,7 @@ export class RiverCard extends CardElement {
   #config;
   #station;
   #points;
+  #gauge;
 
   static getConfigForm() {
     return cardForm();
@@ -95,6 +97,7 @@ export class RiverCard extends CardElement {
 
   draw() {
     this.#prepare();
+    if (this.#gauge?.isConnected) this.#gauge.hass = this.hass;
     this.#station = readStation(this.hass, this.#config.device);
     if (!this.#station) {
       this.#button.innerHTML = markup`<span class="message">${word(this.hass, 'no_station')}</span>`;
@@ -117,7 +120,7 @@ export class RiverCard extends CardElement {
   }
 
   #open() {
-    if (this.#station) showMoreInfo(this, this.#station.water.entityId);
+    if (this.#station) this.#gauge = openGauge(this, this.#config);
   }
 
   async #loadHistory() {

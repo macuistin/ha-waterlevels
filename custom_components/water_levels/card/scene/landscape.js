@@ -37,6 +37,12 @@ export function skyGradient(id, colours) {
     <stop offset=".72" stop-color="${colours.skyLow}"/></linearGradient>`;
 }
 
+/** Darkens the side where the words are, so they can be read on any sky. */
+export function shadeGradient(id, opacity) {
+  return markup`<linearGradient id="${id}"><stop stop-color="#062b38" stop-opacity="${opacity}"/>
+    <stop offset=".62" stop-color="#062b38" stop-opacity="0"/></linearGradient>`;
+}
+
 /** `disc` is where the sun or moon stands, or undefined where words need the room. */
 export function landscape(size, light, { skyId, horizon, disc }) {
   return markup`<rect width="${size.width}" height="${size.height}" fill="url(#${skyId})"/>

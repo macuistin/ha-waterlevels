@@ -12,13 +12,13 @@ export const FLOOD_LEVELS = ['watch', 'alert', 'serious'];
 /** The water of a station. A station with neither is a country, or a sensor on its own. */
 const WATER = ['water_level', 'discharge'];
 
-function stationEntities(hass, deviceId) {
+export function stationEntities(hass, deviceId) {
   return Object.values(hass.entities).filter(
     (entity) => entity.device_id === deviceId && entity.platform === PLATFORM,
   );
 }
 
-function entitiesByKey(hass, deviceId) {
+export function entitiesByKey(hass, deviceId) {
   const found = {};
   for (const entity of stationEntities(hass, deviceId)) {
     // Low Water is a sensor and a number, but their keys differ, so a key is enough
@@ -46,7 +46,7 @@ export function deviceOfEntity(hass, entityId) {
   return stationDevices(hass).includes(deviceId) ? deviceId : undefined;
 }
 
-function deviceName(device) {
+export function deviceName(device) {
   return device?.name_by_user || device?.name || '';
 }
 
@@ -59,7 +59,7 @@ function decimalsOf(entity, value) {
 }
 
 /** One measurement now, or undefined where the station has none. */
-function measurement(hass, entity) {
+export function measurement(hass, entity) {
   const state = entity && hass.states[entity.entity_id];
   if (!state) return undefined;
   const value = NO_STATE.has(state.state) ? undefined : Number(state.state);

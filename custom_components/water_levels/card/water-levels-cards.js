@@ -5,6 +5,7 @@
  */
 
 import { loadFonts } from './fonts.js';
+import { GAUGE, Gauge } from './gauge.js';
 import { RIVER_CARD, RiverCard, riverCardFor } from './river-card.js';
 
 const DOCUMENTATION =
@@ -20,6 +21,7 @@ const CARDS = [
   },
 ];
 
+if (!customElements.get(GAUGE)) customElements.define(GAUGE, Gauge);
 window.customCards ??= [];
 for (const { element, ...card } of CARDS) {
   // A dashboard may list the file twice, by hand and by the integration

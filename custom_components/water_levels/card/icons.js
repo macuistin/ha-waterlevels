@@ -8,6 +8,13 @@ function icon(paths) {
 }
 
 export const ICONS = {
+  close: icon(markup`<path d="M6 6l12 12M18 6L6 18"/>`),
+  about: icon(markup`<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/>`),
+  play: icon(markup`<path d="M8 5l11 7-11 7Z" fill="currentColor"/>`),
+  stop: icon(markup`<path d="M8 5v14M16 5v14" stroke-width="3"/>`),
+  more: icon(markup`<path d="M9 5l7 7-7 7"/>`),
+  measure: icon(markup`<path d="M4 18l5-6 4 3 7-9"/>`),
+  typical: icon(markup`<path d="M3 9q3-3 6 0t6 0 6 0M3 16h2M9 16h2M15 16h2M20 16h1"/>`),
   clock: icon(markup`<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>`),
   temperature: icon(
     markup`<path d="M10 13.500V5a2 2 0 0 1 4 0v8.500a4.500 4.500 0 1 1-4 0Z"/><path d="M12 17.500v-5"/>`,
