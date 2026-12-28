@@ -14,18 +14,19 @@ Most stations are read through the Water Levels service, a server run by the aut
 | What | Why |
 | --- | --- |
 | Your home's internet address | Every request on the internet shows it. The service doesn't save it |
-| The stations you read and the countries you search | They are what it is asked for. The service doesn't save them |
+| The stations you read and the countries you search | They are what it is asked for. The service doesn't save which they are |
 | How many stations you had before there was a limit | So that they are all still read. The service doesn't save it |
-| A random number, called a pass | It limits how much one home reads. The service keeps it with the day it was first seen and the day it was last used, the last day you asked for more stations than usual and how often, and deletes it after 30 days without use, when the next new home is added |
+| A random number, called a pass | It limits how much one home reads. The service keeps it with the day it was first seen and the day it was last used, how many different stations it read in its last hour, and in how many hours of that day it read more than usual. It counts the stations by numbers that many of them share, so they don't say which you read. It deletes all this after 30 days without use, when the next new home is added |
 
 It isn't sent your name, an account, your location, the name of your home, your thresholds or any other entity. Home Assistant asks for the pass when you first open the setup of the integration, or when it starts with stations from an earlier version. It stores it in its own storage folder and forgets it when you remove the integration. The service's [privacy policy](https://www.waterlevels.stream/privacy) says the same in full.
 
 ## Limits
 
-- The service keeps 10 stations of a home up to date. You can have up to 20 for a while, so that you can add one before you remove another. The ones past 10 are read at most twice a day, and a notice in **Settings → System → Repairs** names them.
+- The service reads 10 different stations for a home in an hour. In two hours of a day it reads up to 20, so you can replace every station you have, one by one and in any order. After that a new station has to wait: remove one and try again in an hour, or try again the next day.
+- You can have up to 20 stations for a while. The ones past 10 show the reading they were added with and are then read at most twice a day, and a notice in **Settings → System → Repairs** names them.
 - Stations you had before the limit are all kept, up to 40.
 - The service takes a limited number of homes. When it is full, adding a station says so. Stations you already have can't be read either, until your home has a pass. Home Assistant tries again by itself.
-- Home Assistant asks for all its stations in one request, about every 15 minutes, and leaves out sensors you have disabled. The service answers 300 of these a day.
+- Home Assistant asks for all its stations in one request, about every 15 minutes, and leaves out sensors you have disabled. When you add a station only the new one is read, and removing one reads nothing. The service answers 300 of these a day.
 
 ## Stations read directly from the publisher
 

@@ -78,20 +78,30 @@ class Series:
 
 
 @dataclass(frozen=True)
+class Copy:
+    """The newest readings of a series, and when they came."""
+
+    readings: list[Reading]
+    came: datetime
+
+
+@dataclass(frozen=True)
 class NewestReadings:
     """What one request brought. A series that isn't there could not be read this time."""
 
     readings: dict[Series, list[Reading]]
     # What the service had no time for, and is worth asking for at once
     put_off: list[Series]
+    # Those of a station past the number a home may read in an hour
+    refused: list[Series]
 
 
 @dataclass(frozen=True)
 class StationLimits:
-    """How many stations the service reads for one home."""
+    """How many different stations the service reads for one home in an hour."""
 
     usual: int
-    # For a few requests in a day, so that a station can be added before another is removed
+    # In a few hours of a day, so that someone can replace all their stations
     while_changing: int
     # The most a home keeps that had more before there was a limit
     kept: int
@@ -127,9 +137,10 @@ def _parse_newest(wanted: list[Series], document: dict[str, Any]) -> NewestReadi
     stations = dict(zip(asked, answered, strict=True))
     readings: dict[Series, list[Reading]] = {}
     missing: list[Series] = []
+    refused: list[Series] = []
     for series in wanted:
-        # None is a station past the number one home may have
         if (station := stations[series.country, series.station]) is None:
+            refused.append(series)
             continue
         if (given := station.get(series.span.value, {}).get(series.sensor)) is None:
             missing.append(series)
@@ -138,7 +149,7 @@ def _parse_newest(wanted: list[Series], document: dict[str, Any]) -> NewestReadi
             readings[series] = parse_readings(given)
         except WaterlevelError as err:
             _LOGGER.debug("The answer for %s can't be read: %s", series, err)
-    return NewestReadings(readings, missing if document.get("askAgain") else [])
+    return NewestReadings(readings, missing if document.get("askAgain") else [], refused)
 
 
 class ServiceClient:
@@ -151,6 +162,10 @@ class ServiceClient:
         self._pass_lock = asyncio.Lock()
         self._pass_failure: tuple[datetime, WaterlevelError] | None = None
         self._stations: dict[str, tuple[datetime, list[dict[str, Any]]]] = {}
+        # Kept here as the client outlives a reload of the entry, which adding a station causes
+        self.copies: dict[Series, Copy] = {}
+        # How many stations this home had before there was a limit. The service allows it as many
+        self.kept_stations = 0
 
     async def stations(self, country: str) -> list[dict[str, Any]]:
         """Every station of a country, as `docs/api.md` of the service gives them."""
@@ -203,18 +218,19 @@ class ServiceClient:
         except (KeyError, TypeError, ValueError) as err:
             raise WaterlevelError(f"The service's limits have another form: {err}") from err
 
-    async def newest(self, wanted: list[Series], kept_stations: int = 0) -> NewestReadings:
-        """The newest readings of every series, whatever its station, in one request.
-
-        `kept_stations` is how many stations this home had before there was a limit.
-        """
-        question = {"stations": _questions(wanted), "keeps": kept_stations}
+    async def newest(self, wanted: list[Series]) -> NewestReadings:
+        """The newest readings of every series, whatever its station, in one request."""
+        question = {"stations": _questions(wanted), "keeps": self.kept_stations}
         document = await self._with_pass("POST", READINGS_URL, question)
-        return _parse_newest(wanted, document)
+        newest = _parse_newest(wanted, document)
+        now = dt_util.utcnow()
+        self.copies |= {each: Copy(readings, now) for each, readings in newest.readings.items()}
+        return newest
 
     async def async_forget_pass(self) -> None:
         """Forget the pass, once Home Assistant has no station left."""
         self._pass = None
+        self.copies.clear()
         await self._store.async_remove()
 
     async def _get(self, path: str) -> dict[str, Any]:

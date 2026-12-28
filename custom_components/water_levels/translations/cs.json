@@ -50,6 +50,7 @@
       "no_stations_selected": "Vyberte alespoň jednu stanici.",
       "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou.",
       "too_many_stations": "Můžete mít nejvýše {limit} stanic. Vyberte jich méně, nebo odeberte tu, kterou už nepotřebujete.",
+      "too_many_changes": "Dnešní počet změn stanic, který služba Water Levels dovoluje, je vyčerpán. Odeberte stanici a zkuste to znovu za hodinu, nebo to zkuste zítra.",
       "service_full": "Služba Water Levels teď nemůže přijmout další domácnosti. Zkuste to znovu za několik dní.",
       "no_station_named": "V těchto zemích nebyla nalezena žádná stanice s \"{name}\" v názvu nebo v názvu řeky. Zkontrolujte pravopis, přidejte zemi, nebo se vraťte a vyberte na mapě.",
       "name_needed": "Napište název a vyberte alespoň jednu zemi."
@@ -122,6 +123,7 @@
       "nearest_station": "V dané oblasti nejsou žádné stanice, které byste už nepřidali. Nejbližší je {nearest}, {distance} km od špendlíku. Mapa se tam přesunula, takže zvolte Odeslat a hledejte kolem ní, nebo nejprve posuňte špendlík.",
       "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou.",
       "too_many_stations": "Můžete mít nejvýše {limit} stanic. Vyberte jich méně, nebo odeberte tu, kterou už nepotřebujete.",
+      "too_many_changes": "Dnešní počet změn stanic, který služba Water Levels dovoluje, je vyčerpán. Odeberte stanici a zkuste to znovu za hodinu, nebo to zkuste zítra.",
       "service_full": "Služba Water Levels teď nemůže přijmout další domácnosti. Zkuste to znovu za několik dní.",
       "no_station_named": "V těchto zemích nebyla nalezena žádná stanice s \"{name}\" v názvu nebo v názvu řeky. Zkontrolujte pravopis, přidejte zemi, nebo se vraťte a vyberte na mapě.",
       "name_needed": "Napište název a vyberte alespoň jednu zemi.",

@@ -50,6 +50,7 @@
       "no_stations_selected": "Elige al menos una estación.",
       "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra.",
       "too_many_stations": "Puedes tener hasta {limit} estaciones. Elige menos o quita una que ya no necesites.",
+      "too_many_changes": "Hoy ya has cambiado de estaciones tantas veces como permite el servicio Water Levels. Quita una estación y vuelve a intentarlo dentro de una hora, o inténtalo mañana.",
       "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días.",
       "no_station_named": "No se encontró ninguna estación con \"{name}\" en su nombre o en el de su río en esos países. Revisa cómo está escrito, añade un país, o vuelve atrás y elige en el mapa.",
       "name_needed": "Escribe un nombre y elige al menos un país."
@@ -122,6 +123,7 @@
       "nearest_station": "No hay en esa zona estaciones que no hayas añadido ya. La más cercana es {nearest}, a {distance} km del marcador. El mapa se ha movido allí, así que selecciona Enviar para buscar a su alrededor, o mueve antes el marcador.",
       "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra.",
       "too_many_stations": "Puedes tener hasta {limit} estaciones. Elige menos o quita una que ya no necesites.",
+      "too_many_changes": "Hoy ya has cambiado de estaciones tantas veces como permite el servicio Water Levels. Quita una estación y vuelve a intentarlo dentro de una hora, o inténtalo mañana.",
       "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días.",
       "no_station_named": "No se encontró ninguna estación con \"{name}\" en su nombre o en el de su río en esos países. Revisa cómo está escrito, añade un país, o vuelve atrás y elige en el mapa.",
       "name_needed": "Escribe un nombre y elige al menos un país.",

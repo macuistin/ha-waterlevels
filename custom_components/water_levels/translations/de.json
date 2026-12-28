@@ -50,6 +50,7 @@
       "no_stations_selected": "Wähle mindestens eine Station.",
       "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere.",
       "too_many_stations": "Du kannst bis zu {limit} Stationen haben. Wähle weniger oder entferne eine, die du nicht mehr brauchst.",
+      "too_many_changes": "Du hast die Stationen heute so oft geändert, wie der Water-Levels-Dienst es zulässt. Entferne eine Station und versuche es in einer Stunde erneut, oder versuche es morgen wieder.",
       "service_full": "Der Dienst von Water Levels kann derzeit keine weiteren Haushalte aufnehmen. Versuche es in ein paar Tagen erneut.",
       "no_station_named": "In diesen Ländern wurde keine Station gefunden, deren Name oder Fluss \"{name}\" enthält. Prüfe die Schreibweise, füge ein Land hinzu oder geh zurück und wähle auf der Karte.",
       "name_needed": "Gib einen Namen ein und wähle mindestens ein Land."
@@ -122,6 +123,7 @@
       "nearest_station": "In diesem Gebiet gibt es keine Stationen, die du nicht schon hinzugefügt hast. Die nächste ist {nearest}, {distance} km von der Markierung entfernt. Die Karte wurde dorthin verschoben. Wähle Absenden, um dort zu suchen, oder verschiebe zuerst die Markierung.",
       "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere.",
       "too_many_stations": "Du kannst bis zu {limit} Stationen haben. Wähle weniger oder entferne eine, die du nicht mehr brauchst.",
+      "too_many_changes": "Du hast die Stationen heute so oft geändert, wie der Water-Levels-Dienst es zulässt. Entferne eine Station und versuche es in einer Stunde erneut, oder versuche es morgen wieder.",
       "service_full": "Der Dienst von Water Levels kann derzeit keine weiteren Haushalte aufnehmen. Versuche es in ein paar Tagen erneut.",
       "no_station_named": "In diesen Ländern wurde keine Station gefunden, deren Name oder Fluss \"{name}\" enthält. Prüfe die Schreibweise, füge ein Land hinzu oder geh zurück und wähle auf der Karte.",
       "name_needed": "Gib einen Namen ein und wähle mindestens ein Land.",

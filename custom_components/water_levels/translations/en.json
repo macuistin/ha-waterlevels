@@ -50,6 +50,7 @@
       "no_stations_selected": "Choose at least one station.",
       "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another.",
       "too_many_stations": "You can have up to {limit} stations. Choose fewer, or remove one you no longer need.",
+      "too_many_changes": "You've changed stations as often as the Water Levels service allows for today. Remove a station and try again in an hour, or try again tomorrow.",
       "service_full": "The Water Levels service can't take any more homes at the moment. Try again in a few days.",
       "no_station_named": "No station with \"{name}\" in its name or its river's name was found in those countries. Check the spelling, add a country, or go back and choose on the map.",
       "name_needed": "Type a name and choose at least one country."
@@ -122,6 +123,7 @@
       "nearest_station": "No stations that you haven't already added are in that area. The nearest is {nearest}, {distance} km from the pin. The map has moved there, so select Submit to search around it, or move the pin first.",
       "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another.",
       "too_many_stations": "You can have up to {limit} stations. Choose fewer, or remove one you no longer need.",
+      "too_many_changes": "You've changed stations as often as the Water Levels service allows for today. Remove a station and try again in an hour, or try again tomorrow.",
       "service_full": "The Water Levels service can't take any more homes at the moment. Try again in a few days.",
       "no_station_named": "No station with \"{name}\" in its name or its river's name was found in those countries. Check the spelling, add a country, or go back and choose on the map.",
       "name_needed": "Type a name and choose at least one country.",

@@ -9,7 +9,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .api import StationNotFound, WaterlevelError
+from .api import StationNotFound, TooManyChanges, WaterlevelError
 from .const import (
     CONF_SENSORS_VERSION,
     CONF_SOURCE,
@@ -73,6 +73,8 @@ async def async_read_stations(
         return [await _async_read_station(providers[item.country], item) for item in found]
     except StationNotFound as err:
         raise StationRefused("station_no_data") from err
+    except TooManyChanges as err:
+        raise StationRefused("too_many_changes") from err
     except WaterlevelError as err:
         _LOGGER.warning("Failed to add a station: %s", err)
         raise StationRefused(failure_reason(err)) from err

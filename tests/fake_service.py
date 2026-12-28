@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from http import HTTPStatus
 from typing import Any
 
+from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
@@ -48,7 +49,9 @@ class FakeService:
         self.max_stations_while_changing = 20
         self.max_stations_kept = 40
         # The larger questions left today: past them, only the usual number is answered
-        self.larger_left = 2
+        self.changing_hours_left = 2
+        self._hour: datetime | None = None
+        self._read_in_hour: set[str] = set()
         # Series the service has no time for, each once
         self.puts_off: set[str] = set()
         self.always_puts_off = False
@@ -134,22 +137,30 @@ class FakeService:
         self.questions.append(data)
         self.rounds.append([])
         put_off = len(self.puts_off)
-        given = self._given(len(data["stations"]), data["keeps"])
         stations = [
-            self._station(station) if at < given else None
-            for at, station in enumerate(data["stations"])
+            self._station(station) if self._may_read(station["id"], data["keeps"]) else None
+            for station in data["stations"]
         ]
         again = self.always_puts_off or len(self.puts_off) < put_off
         answer = {"stations": stations, "askAgain": again}
         return AiohttpClientMockResponse(method, url, json=answer)
 
-    def _given(self, asked: int, kept: int) -> int:
-        """How many of the stations are read, as the service counts them."""
+    def _may_read(self, station: str, kept: int) -> bool:
+        """Whether a station is read, counting the different ones in an hour as the service does."""
+        hour = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+        if hour != self._hour:
+            self._hour, self._read_in_hour = hour, set()
+        if station in self._read_in_hour:
+            return True
         always = max(self.max_stations, min(kept, self.max_stations_kept))
-        if asked <= always or not self.larger_left:
-            return always
-        self.larger_left -= 1
-        return max(always, self.max_stations_while_changing)
+        room_for_changes = self.max_stations_while_changing - self.max_stations
+        count = len(self._read_in_hour)
+        if count == always and self.changing_hours_left:
+            self.changing_hours_left -= 1
+        elif count == always or count == always + room_for_changes:
+            return False
+        self._read_in_hour.add(station)
+        return True
 
     def _station(self, station: dict[str, Any]) -> dict[str, Any]:
         path = f"/v2/sources/{station['source']}/stations/{station['id']}/series?sensor="

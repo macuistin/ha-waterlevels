@@ -12,7 +12,7 @@ from typing import Any, ClassVar
 
 from homeassistant.core import HomeAssistant
 
-from .api import StationNotFound, WaterlevelError
+from .api import StationNotFound, TooManyChanges, WaterlevelError
 from .const import (
     CONF_AVAILABLE_SENSORS,
     CONF_LATITUDE,
@@ -138,6 +138,8 @@ class ServiceCountryProvider(CountryProvider):
         possible = [name for name in MAY_MEASURE.get(self.source, ()) if name not in listed]
         names = {name: self._series(station, name) for name in [*listed, *possible]}
         newest = await self.client.newest(list(names.values()))
+        if newest.refused:
+            raise TooManyChanges("The service reads no more different stations for this home now")
         if not newest.readings:
             raise WaterlevelError(f"The service could not read station {station['id']}")
         reporting = {name for name, series in names.items() if newest.readings.get(series)}

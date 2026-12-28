@@ -15,7 +15,6 @@ from .country import COUNTRY_PROVIDERS, CountryRuntime
 from .issues import async_report_too_many_stations
 from .service_api import StationLimits, async_get_service
 from .service_country import ServiceCountryProvider
-from .service_readings import HomeAllowance
 from .service_station import ServiceStation
 
 _LOGGER = logging.getLogger(__name__)
@@ -52,11 +51,12 @@ async def async_most_stations(hass: HomeAssistant, entry: ConfigEntry[Any] | Non
 def async_note_kept_stations(
     hass: HomeAssistant, entry: ConfigEntry[Any], sources: Iterable[str]
 ) -> None:
-    """Note once how many stations a home has that is from before the limit."""
-    if CONF_KEPT_STATIONS in entry.data:
-        return
-    kept = count_read_by_service(sources)
-    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_KEPT_STATIONS: kept})
+    """Note once how many stations a home has that is from before the limit, and tell the client."""
+    if CONF_KEPT_STATIONS not in entry.data:
+        kept = count_read_by_service(sources)
+        hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_KEPT_STATIONS: kept})
+    # Before anything is read, as the service would take it for a home of the usual size
+    async_get_service(hass).kept_stations = kept_stations(entry)
 
 
 async def async_apply_station_limit(
@@ -71,16 +71,15 @@ async def async_apply_station_limit(
     if not stations:
         return
     kept = kept_stations(entry)
-    readings = stations[0].provider.readings
-    readings.allowance = HomeAllowance(None, kept)
+    client = async_get_service(hass)
     try:
-        limits = await async_get_service(hass).station_limits()
+        limits = await client.station_limits()
     except WaterlevelError as err:
         # The service keeps the limit itself, so this only means that no notice is shown
         _LOGGER.debug("The number of stations a home may have is not known: %s", err)
         return
     allowed = always_read(limits, kept)
-    readings.allowance = HomeAllowance(allowed, kept)
+    stations[0].provider.readings.always_read = allowed
     if len(stations) > allowed:
         late = [coordinator.station_name for coordinator in stations[allowed:]]
         async_report_too_many_stations(hass, entry, late, allowed)

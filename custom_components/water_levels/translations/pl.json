@@ -50,6 +50,7 @@
       "no_stations_selected": "Wybierz co najmniej jedną stację.",
       "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną.",
       "too_many_stations": "Możesz mieć do {limit} stacji. Wybierz mniej albo usuń tę, której już nie potrzebujesz.",
+      "too_many_changes": "Dzisiejszy limit zmian stacji w usłudze Water Levels został wykorzystany. Usuń stację i spróbuj ponownie za godzinę albo spróbuj jutro.",
       "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni.",
       "no_station_named": "W tych krajach nie znaleziono stacji z \"{name}\" w nazwie lub w nazwie rzeki. Sprawdź pisownię, dodaj kraj albo wróć i wybierz na mapie.",
       "name_needed": "Wpisz nazwę i wybierz co najmniej jeden kraj."
@@ -122,6 +123,7 @@
       "nearest_station": "Na tym obszarze nie ma stacji, których jeszcze nie dodałeś. Najbliższa to {nearest}, {distance} km od pinezki. Mapa została tam przesunięta, więc wybierz Zatwierdź, aby szukać wokół niej, albo najpierw przesuń pinezkę.",
       "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną.",
       "too_many_stations": "Możesz mieć do {limit} stacji. Wybierz mniej albo usuń tę, której już nie potrzebujesz.",
+      "too_many_changes": "Dzisiejszy limit zmian stacji w usłudze Water Levels został wykorzystany. Usuń stację i spróbuj ponownie za godzinę albo spróbuj jutro.",
       "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni.",
       "no_station_named": "W tych krajach nie znaleziono stacji z \"{name}\" w nazwie lub w nazwie rzeki. Sprawdź pisownię, dodaj kraj albo wróć i wybierz na mapie.",
       "name_needed": "Wpisz nazwę i wybierz co najmniej jeden kraj.",

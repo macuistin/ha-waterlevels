@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 import pytest
 
 from custom_components.water_levels.service_api import READINGS_URL, Series, ServiceClient, Span
-from custom_components.water_levels.service_readings import HomeAllowance, SharedReadings
+from custom_components.water_levels.service_readings import SharedReadings
 
 from .fake_service import FakeService
 
@@ -120,15 +120,15 @@ async def test_a_station_past_the_limit_is_read_twice_a_day(
     service.max_stations = 1
     shared.want([LEVEL], QUARTER)
     shared.want([OTHER], QUARTER)
-    shared.allowance = HomeAllowance(1, 0)
+    shared.always_read = 1
     assert await _values(shared, OTHER) == [2.0]
     for _ in range(47):
         frozen_now.tick(QUARTER)
         await shared.newest(LEVEL)
         await shared.newest(OTHER)
-    # The larger questions are kept for when they are needed
+    # The hours for changes are kept for when they are needed
     assert service.asked().count(_path(OTHER)) == 1
-    assert service.larger_left == 1
+    assert service.changing_hours_left == 1
     frozen_now.tick(QUARTER)
     await shared.newest(LEVEL)
     assert service.asked().count(_path(OTHER)) == 2
@@ -139,11 +139,11 @@ async def test_a_station_the_service_does_not_read_keeps_its_last_reading(
     shared: SharedReadings, service: FakeService, frozen_now: FrozenDateTimeFactory
 ) -> None:
     service.max_stations = 1
-    service.larger_left = 1
+    service.changing_hours_left = 1
     shared.want([LEVEL, OTHER], QUARTER)
     assert await _values(shared, OTHER) == [2.0]
     service.series("ea", "B", "level", 2.0, 2.1)
-    frozen_now.tick(QUARTER)
+    frozen_now.tick(timedelta(hours=1))
     assert await _values(shared, OTHER) == [2.0]
     # It is not asked for again at once: the service won't read it now
     assert len(service.rounds) == 2
@@ -153,8 +153,9 @@ async def test_the_service_is_told_how_many_stations_the_home_had(
     shared: SharedReadings, service: FakeService
 ) -> None:
     service.max_stations = 1
-    service.larger_left = 0
+    service.changing_hours_left = 0
     shared.want([LEVEL, OTHER], QUARTER)
-    shared.allowance = HomeAllowance(2, 2)
+    shared.always_read = 2
+    shared._client.kept_stations = 2
     assert await _values(shared, OTHER) == [2.0]
     assert service.questions[0]["keeps"] == 2

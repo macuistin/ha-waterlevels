@@ -6,10 +6,12 @@ What each release changed, newest first.
 
 **Added**
 - A notice in **Settings → System → Repairs** when you have more stations than the Water Levels service keeps up to date. It names the ones read only twice a day. Its text is machine-drafted in every language except English and needs review by a fluent speaker.
+- A message when you have changed stations as often as the service allows for a day. It too is machine-drafted in every language except English.
 
 **Changed**
 - **One request for all your stations.** Home Assistant asks the Water Levels service for every station together, at addresses of its own, instead of 20 measurements at a time.
-- You can have up to 20 stations while you change them, so a new one can go in before an old one goes out. The service keeps 10 up to date, and reads the others at most twice a day.
+- You can replace all your stations, one by one and in any order, up to twice a day, and have up to 20 while you do. The service keeps 10 up to date, and reads the others at most twice a day. A station you add shows its level at once, also past 10.
+- Adding or removing a station no longer reads all the others again. Only the new one is read, and the rest when they are next due.
 
 **Fixes**
 - The top bar of the full gauge no longer sits under the phone's status bar in the companion app, so its close, **All stations** and ⓘ buttons are in the clear.
