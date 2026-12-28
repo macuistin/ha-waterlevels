@@ -29,6 +29,20 @@ name: River at the bridge
 - **Flow.** A station that publishes only its flow shows the flow, with no staff gauge. Water temperature and flow are shown beside the level where the station has those sensors and they are enabled.
 - **Units and language.** Values are in the unit you chose for the Water Level sensor, and the words are in your Home Assistant language where the integration has it, or else in English.
 
+## The full gauge
+
+Tap a river card, and the full gauge opens over the dashboard. Close it with the cross, the Escape key or your phone's back button.
+
+![The full gauge of a made-up river, with its staff, chart, facts and levels](images/full-gauge.png)
+
+- **Replay.** Press play, or drag the slider, to see the last 24 hours again: the water moves, and the sky is that of the time.
+- **Chart.** 24 hours, 7 days or 30 days, with your levels and the typical level as lines. The 30 days are hourly means from Home Assistant's long-term statistics.
+- **Facts.** How far the river is from your next level and from its typical level, then the station's other sensors. Tap one to open it.
+- **Your levels.** Tap a level to change it. A level that isn't set shows a dash.
+- **ⓘ.** Whose readings these are, and a link to the station's own page where it has one.
+
+The water stops moving after half a minute, and does not move at all if your device asks for less motion.
+
 ## If your resources are in YAML
 
 Home Assistant normally keeps the list of dashboard resources itself, and the integration adds its cards there. If you use `resource_mode: yaml`, or `mode: yaml` on older versions, add this line to your `lovelace` configuration and restart:
@@ -42,4 +56,4 @@ resources:
 ## If a card doesn't show
 
 - "Custom element doesn't exist" after an update usually means that the browser still holds the old page. Reload it, or in the companion app use **Settings → Companion app → Debugging → Reset frontend cache**.
-- The past of a river comes from Home Assistant's recorder. A station you have just added has a level surface until there are readings to draw, and so does one that you exclude from the recorder.
+- The past of a river comes from Home Assistant's recorder, which keeps ten days unless you change it. A station you have just added has a level surface until there are readings to draw, and so does one that you exclude from the recorder.
