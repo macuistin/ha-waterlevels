@@ -4,8 +4,9 @@ Rules for AI assistants and contributors working in this repo.
 
 ## What this is
 
-A Home Assistant custom integration, distributed through HACS, that reads river gauge data
-published by OPW on waterlevel.ie (Ireland), the Environment Agency (England), SEPA (Scotland),
+A Home Assistant custom integration, distributed through HACS, that shows river gauge data of
+more than 30 countries. It reads them through the Water Levels service, and only Poland, Flanders
+and Wallonia from their publishers (`READ_DIRECTLY`). The data is published by, among others, OPW on waterlevel.ie (Ireland), the Environment Agency (England), SEPA (Scotland),
 PEGELONLINE of the WSV (Germany), IMGW-PIB (Poland) and Environment and Climate Change Canada (ECCC).
 It is unofficial: never present it as made or endorsed by waterlevel.ie, the OPW, the Environment
 Agency, SEPA, the WSV, IMGW-PIB or ECCC, and never copy their logos. The display name is "Water Levels";
@@ -26,42 +27,24 @@ and don't claim a rule the code doesn't meet.
 
 | Path | Role |
 | --- | --- |
-| `api.py` | `WaterlevelApi` and pure `parse_*` functions: every request to waterlevel.ie and all parsing |
-| `ea_api.py` | `EnvironmentAgencyApi` and its pure `parse_*` functions: every request to the Environment Agency API and its parsing |
+| `api.py` | What every client shares: `Reading`, `parse_time`, and the errors `WaterlevelError` and `StationNotFound` |
 | `country.py` | `CountryProvider` (the shared client of one country and its station coordinators), `CountryRuntime` (one provider for each country of an entry), `COUNTRY_PROVIDERS`, `station_coordinators(entry)`, `station_source(entry, subentry)` and the country device. Every country's stations are `station` subentries of the one shared entry (`is_shared_entry`), each with its `source` |
 | `service_api.py` | `ServiceClient`: every request to the Water Levels service. It gets and renews this Home Assistant's pass (kept with `Store`), and reads stations, series, levels, days and batches of 20 |
 | `service_readings.py` | `SharedReadings`: one round of requests for every series due, whatever the country, with ETags, and slower when a home has so many that it would pass the day's allowance |
 | `service_sensors.py` | The service's name of each measurement by our sensor key, and what is worked out from a day of levels. A measurement the service gains goes in here, with its country's `sensors_version` raised |
-| `service_station.py`, `service_country.py` | `ServiceStation` and `ServiceCountryProvider`, put in front of a country's own coordinator and provider by `through_service`, so the station keeps its ids, device, limits and thresholds and only the reading changes. A station the service doesn't list, or that could not be looked up yet, is still read by the country's own reader (`read_by`) |
+| `service_station.py`, `service_country.py` | `ServiceStation` and `ServiceCountryProvider`, joined to a country's own coordinator and provider by `through_service`, so a station of an earlier version keeps its ids, device and thresholds. A station the service doesn't list isn't read: `issues.py` tells the user, and it is looked for again at each start. When the service can't be asked, setup tries again by itself |
 | `add_station.py` | What every way of adding a station shares: reading it, the service's limit, the entry it goes in, and `StationRefused` |
 | `search.py`, `country_flow.py` | The map search every country shares (`async_search_map`, `found_nearby`, the location form, labels) and the **Add station** subentry flow (of any country). A country supplies only `CountryProvider.async_search` and `async_subentry_data`. An empty search names the nearest station (`search_country_or_nearest`, `nearest_reach`) |
-| `hubeau_api.py`, `hubeau_coordinator.py` | France: `HubeauApi` and `FranceProvider`/`FranceCoordinator` (one request for every station of the entry, through `SharedFetch`) |
-| `usgs_api.py`, `usgs_coordinator.py` | USA: `UsgsApi` (USGS OGC API readings, NOAA NWPS flood stages) and `UsaProvider`/`UsaCoordinator`; the first three NOAA stages a gauge defines become Watch, Alert and Serious |
-| `chmi_api.py`, `chmi_coordinator.py` | Czechia: `ChmiApi` (one file per station, metadata with flood degrees) and `CzechiaProvider`/`CzechiaCoordinator`; stations read every 30 minutes at most |
-| `age_api.py`, `age_coordinator.py` | Luxembourg: `AgeApi` (the AGE's levels file, local time converted to UTC, joined to the geoportail station layer) and `LuxembourgProvider`/`LuxembourgCoordinator` |
-| `lhmt_api.py`, `lhmt_coordinator.py` | Lithuania: `LhmtApi` (one request per station, hourly levels in cm) and `LithuaniaProvider`/`LithuaniaCoordinator`; stations read every 30 minutes |
-| `syke_api.py`, `syke_coordinator.py` | Finland: `SykeApi` (SYKE's OData interface; a place measures one quantity, so a level place and a discharge place are separate stations; one value a day) and `FinlandProvider`/`FinlandCoordinator`; stations read every 3 hours and are stale after 48 (`default_stale_hours` on a coordinator sets a source's own stale default) |
-| `rws_api.py`, `rws_coordinator.py` | Netherlands: `RwsApi` (Rijkswaterstaat's WaterWebservices, a JSON POST API; many retired series per location, so the newest valid one wins) and `NetherlandsProvider`/`NetherlandsCoordinator`; one request per station every 15 minutes; the trend from the readings seen since start. A coordinator's `reading_keys` names the sensors that say a station is reporting (a discharge-only station has no level) |
-| `smhi_api.py`, `smhi_coordinator.py` | Sweden: `SmhiApi` (SMHI's discharge every 15 minutes; its level and temperature are left out, see the README) and `SwedenProvider`/`SwedenCoordinator`; discharge-only stations, with SMHI's attribution on every entity |
-| `existenz_api.py`, `existenz_coordinator.py` | Switzerland: `ExistenzApi` (the FOEN's hydrological data through the unofficial Existenz mirror; one bulk request for every station) and `SwitzerlandProvider`/`SwitzerlandCoordinator`; the trend comes from `CountryStationCoordinator.trend_from_seen` |
-| `vandah_api.py`, `vandah_coordinator.py` | Denmark: `VandahApi` (Danmarks Miljøportal's VanDa hydrometry API; a station is a place plus a measurement point, positions in UTM 32N turned into latitude and longitude by `utm32_to_wgs84`, levels in cm and flows in l/s) and `DenmarkProvider`/`DenmarkCoordinator`; one request per sensor per station every 15 minutes; the battery voltage comes from the general `measurements/results/all` call, which needs `examinationTypeSc`, and a station must report a level or flow to be listed) |
-| `nve_coordinator.py`, `nrw_coordinator.py` | Norway and Wales: only how their stations appear. Their publishers want a key of each reader and the service has it, so the service alone reads them (`reads_itself = False`) and there is no client here |
 | `waterinfo_api.py`, `waterinfo_coordinator.py` | Flanders: `WaterinfoApi` (Waterinfo's KiWIS download service, which needs no key; a station is a set of 15-minute time series, `choose_series` picks the level and the other sensors, thresholds are series of their own read with `getTimeseriesValueLayer`) and `FlandersProvider`/`FlandersCoordinator` (source `vmm`; the Water Level is the gauge's own level, or the one upstream of a weir with the downstream level as its own sensor); one request per station every 15 minutes |
 | `spw_api.py`, `spw_coordinator.py` | Wallonia: `SpwApi` (the SPW's hydrometry KiWIS service, `datasource=0`, no key; the validated 10-minute level, discharge and water temperature series per station and the logger's own battery series (kept out of `reading_keys`), alarm thresholds `Seuil1` to `Seuil3` are fixed levels with a placeholder 1900 time) and `WalloniaProvider`/`WalloniaCoordinator` (source `spw`). Flanders and Wallonia share `KiwisClient`, `KiwisCoordinator` and `KiwisProvider`; the terms allow downloading but not passing the data on |
-| `arso_api.py`, `arso_coordinator.py` | Slovenia: `ArsoApi` (ARSO's latest-readings XML for every gauge, parsed with the standard library; levels in cm, times in CET, flood levels and flows per gauge) and `SloveniaProvider`/`SloveniaCoordinator` (source `arso`); one request for every station every 30 minutes through `SharedFetch`; the trend from `trend_from_seen` |
-| `arpal_api.py`, `arpal_coordinator.py` | Lombardy (Italy): `ArpalApi` (ARPA Lombardia's Socrata datasets on dati.lombardia.it, no key: the sensor list, and the ten-minute values of the last six hours of every level and discharge sensor in one request; levels in cm, times in CET) and `LombardyProvider`/`LombardyCoordinator` (source `arpal`); a station keeps its sensor ids in `CONF_SERIES`; the trend from the values in the window |
-| `ideam_api.py`, `ideam_coordinator.py` | Colombia: `IdeamApi` (IDEAM's raw hourly river levels, a Socrata dataset on datos.gov.co, no key; times without a zone read as UTC-5; the dataset is filled daily, so readings are a day or two old) and `ColombiaProvider`/`ColombiaCoordinator` (source `ideam`); one request per station every 3 hours, stale after 72 hours |
-| `providers.py` | `OWN_PROVIDERS` (every country as the integration reads it itself), `SERVICE_COUNTRIES` (those the service reads, with its code of each and what it offers), and `COUNTRY_PROVIDERS`, the two joined. A country says its own update interval, options and extra sensors (`extra_sensors()`) on its coordinator. **A new country goes in the service, not here**: it then needs no line in this repository. Only one the service can't read (its terms, say) gets files and a line in this registry |
-| `coordinator.py` | `StationCoordinator`, what every source shares (kept readings, thresholds, `flood_stage()`, device hooks), and the OPW `WaterlevelCoordinator`: it reads the shared latest-readings feed (`LatestReadings`) and each station's CSVs every 15 minutes |
-| `ea_coordinator.py` | `EnvironmentAgencyCoordinator`: the shared English latest-readings feed and a station's recent level; thresholds from its stage scale |
-| `sepa_api.py`, `sepa_coordinator.py` | `SepaApi` and `SepaCoordinator`: SEPA's KiWIS time series API, one request per station per update; thresholds from the station's daily record |
-| `pegelonline_api.py`, `pegelonline_coordinator.py` | `PegelonlineApi`, `PegelonlineCoordinator` and `GermanyProvider`: Germany's PEGELONLINE REST API, a station's current reading plus 3 hours of levels per update; thresholds from the gauge's navigation marks |
+| `*_coordinator.py` (one for each country the service reads) | Only how the country's stations appear: device key, publisher's page, attribution, pace, and which levels become thresholds. `through_service` joins each to the service. There is no client of a publisher here |
+| `providers.py` | `READ_DIRECTLY` (Poland, Flanders and Wallonia, whose publishers' terms don't clearly let a service pass the data on), `THROUGH_SERVICE` (the countries the service reads that had a source here before it, with its code of each and what it offers), and `NAMED_PROVIDERS`, the two joined. A country says its own update interval, options and extra sensors (`extra_sensors()`) on its coordinator. **A new country goes in the service, not here**: it then needs no line in this repository. Never add a client for a country the service has. Only one the service may not read gets files and a line in `READ_DIRECTLY` |
+| `coordinator.py` | `StationCoordinator`, what every station shares: kept readings, thresholds, `flood_stage()`, the trend (`trend_rate`, `trend_word`) and device hooks |
 | `imgw_api.py`, `imgw_coordinator.py` | `ImgwApi`, `ImgwCoordinator` and `PolandProvider`: Poland's IMGW-PIB public data, one small request per station per update; thresholds from its warning and alarm levels; the trend from the readings seen since start |
-| `eccc_api.py`, `eccc_coordinator.py` | `EcccApi`, `EcccCoordinator` and `CanadaProvider`: ECCC's OGC API (GeoMet) real-time hydrometric collection, one request per station per update; thresholds from the station's daily means |
 | `config_flow.py` | Setup, which starts at the map: `user` (where) and `stations` (which of those found, of any country). Nobody chooses a country. One options flow for all stations |
-| `first_countries.py` | Ireland, England and Scotland as `CountryProvider`s around their unchanged coordinators and clients |
-| `migration.py` | Moves the stations of earlier versions into the shared entry: a station that is still its own entry goes under its country's, then each country's entry into the shared one, dropping an API key it held, keeping devices, entities, ids and subentry ids. A country whose options differ keeps them on its stations (`kept_options`) until the options are saved. Runs in `async_setup` and when a flow starts. A station that can't be moved keeps working as a station entry, with the `migration_failed` repair issue |
-| `country_map.py`, `static/backdrop.json` | The overview picture above the map in setup, drawn when it is asked for from the outlines the service gives. It has no names. `backdrop.json` is the land, and the countries Home Assistant reads directly; `scripts/draw_country_map.py` makes it, only when one of those joins or leaves [`test_every_country_read_directly_is_in_the_overview_picture`] |
+| `first_countries.py` | How the stations of Ireland, England and Scotland appear, the sources that were here first |
+| `migration.py` | Moves the stations of earlier versions into the shared entry: a station that is still its own entry goes under its country's, then each country's entry into the shared one, dropping an API key it held, keeping devices, entities, ids and subentry ids. A country whose options differ keeps them on its stations (`kept_options`) until the options are saved. Runs in `async_setup` and when a flow starts. A station that can't be moved stays an entry of its own, which isn't read, with the `migration_failed` repair issue |
+| `country_map.py`, `static/backdrop.json` | The overview picture above the map in setup, drawn when it is asked for from the outlines the service gives. It has no names. `backdrop.json` is the land, and the countries the service gives no outline of (`WITHOUT_AN_OUTLINE`); `scripts/draw_country_map.py` makes it, only when one of those joins or leaves [`test_every_country_without_an_outline_is_in_the_overview_picture`] |
 | `service_catalogue.py`, `outlines.py` | `Catalogue`: every country as the service describes it (`/v2/sources`, `/v2/coverage`), kept with `Store` and read again once a day. A country with no provider here gets one made from its description, registered in `COUNTRY_PROVIDERS` under the service's code |
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
 | `sensor.py` | `SENSOR_DESCRIPTIONS`, keyed by OPW sensor code or summary key |
@@ -141,26 +124,23 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   every country but Ireland, whose device key stays the bare station number. Platforms and
   diagnostics get stations through `station_coordinators(entry)`, which hides the entry kinds. A station
   stores what it looks up about itself with `StationCoordinator._async_store`, never
-  `async_update_entry`. Tests run with Ireland, England and Scotland registered, read by the
-  integration itself, and add the others with the `real_countries` fixture. What goes through the
-  service is tested with the `service_countries` and `service` fixtures (`tests/fake_service.py`). A new country comes from the service with nothing added
+  `async_update_entry`. Tests run with Ireland, England and Scotland registered, and add the
+  others with the `every_country` fixture. The service is down in every test but those that use the
+  `service` fixture (`tests/fake_service.py`). `tests/service_stations.py` sets stations up on it. A new country comes from the service with nothing added
   here. One read directly is a `CountryProvider` in `COUNTRY_PROVIDERS`, and tests use `tests/fake_country.py` for what any country shares. Its `publisher`
   appears in the opening of `docs/countries.md`. There it has a row in the summary
   table and a `## <country_name>` section (Stations, Updates, Thresholds, Limits), and in
   `docs/attribution.md` a table row starting `| **<country_name>**` with its `licence` [`test_every_country_is_in_the_readme`]; its attribution is read from the
   publisher's terms, never guessed.
-- Use `entry.runtime_data`, never `hass.data[DOMAIN]`. Only the shared latest-readings feed,
-  used by every entry, lives in `hass.data`.
+- Use `entry.runtime_data`, never `hass.data[DOMAIN]`. Only what setup needs before
+  there is an entry (the service's client and catalogue) lives in `hass.data`.
 - The service is asked for all the due stations of a home in one round, every 15 minutes, and
   within `SERIES_PER_DAY`. Don't add a request for each station. The rest of this rule is for what
-  the integration reads from a publisher itself. Don't poll waterlevel.ie more often than every 15 minutes (their API terms). The Environment
-  Agency asks for one shared latest-readings call every 15 minutes, not one per station. SEPA
-  allows a daily credit allowance per IP address, so its stations update every 30 minutes
-  (the default and the options' minimum) and the setup steps warn about the limit. PEGELONLINE
-  and IMGW-PIB state no limit; their gauges report every 15 minutes to an hour, so they update
-  every 15 minutes, one small request per station. ECCC publishes no rate limit (checked
-  against the live API on 2026-12-13: no rate-limit headers), so its stations update every 15
-  minutes, one request each. LHMT (Lithuania) allows 180 requests a minute and asks for under 20,000 a day, and its gauges report hourly, so its stations update every 30 minutes, one request each. SYKE (Finland) states no limit and publishes one value a day, so its stations update every 3 hours. Rijkswaterstaat (Netherlands) states no limit, so its stations update every 15 minutes, one request each. SMHI (Sweden) states no limit but asks for no repeated bulk downloads, so its stations update every 15 minutes, one request each. Existenz (Switzerland) states no limit and serves every station in one request, so the FOEN's stations update every 15 minutes through a shared fetch. VanDa (Denmark) states no limit and gauges report every 10 minutes to an hour, so its stations update every 15 minutes, one request per sensor. Waterinfo (Flanders) states no limit and its gauges report every 15 minutes, so its stations update every 15 minutes, one request each. The SPW (Wallonia) states no limit and its gauges report every 10 minutes, so its stations update every 15 minutes, one request each. ARSO (Slovenia) states no limit and refreshes its one file every 30 minutes, so its stations update every 30 minutes through a shared fetch. ARPA Lombardia (Lombardy) states no limit and its sensors report every 10 minutes, so its stations update every 15 minutes through a shared fetch. IDEAM (Colombia) states no limit and fills its open dataset once a day, so its stations update every 3 hours, one request each.
+  the integration reads from a publisher itself: Poland, Flanders and Wallonia, which state no
+  limit. Their gauges report every 10 minutes to an hour, so their stations update every 15
+  minutes, one small request each. A country's own pace (its `default_scan_interval`) still holds for what
+  is asked of the service: SEPA, ČHMÚ, LHMT, NVE and ARSO every 30 minutes, SYKE and IDEAM every
+  3 hours.
 - The config flow tests the station before it adds it, and a search leaves out the stations
   already added (`async_configured_ids`), so a station can't be added twice. Setup raises `ConfigEntryNotReady` when the
   station can't be read at all.
@@ -217,10 +197,11 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   stations' devices sit under it (`async_link_station_devices`, as `via_device` in a device info is
   deprecated) and belong to their subentry. Diagnostics hold
   only public station data; anything else added to them must be redacted.
-- Two repair issues exist. `migration.py` raises "migration failed" for a station it could not
+- Three repair issues exist. `migration.py` raises "migration failed" for a station it could not
   move into the shared entry [`tests/test_migration.py`]. `issues.py` raises "station not reporting" when a station's
   newest reading is 30 days old, and clears it when the station reports again or the entry
-  unloads [`tests/test_repairs.py`]. It is not fixable (the user removes the entry), so a
+  unloads [`tests/test_repairs.py`]. It also raises "station not in service" for a station the service
+  doesn't list, looked for again at each start [`tests/test_service_station.py`]. None is fixable (the user removes the station), and a
   new repair issue needs its own translation under `issues` in `strings.json`.
 - There is nothing to reconfigure: an entry holds no address, key or account. A setting a user may want to change, outside the options, needs a reconfigure step.
 - The exemptions hold while the user adds each station (an entry, or a subentry of a country
@@ -234,7 +215,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   where one exists, and every `# type: ignore` names its error code and says why
   [`test_type_ignores_name_their_error`].
 - Use `async_get_clientsession(hass)`; never open an `aiohttp.ClientSession`. Requests go
-  through `WaterlevelApi`, which raises `WaterlevelError` (or `StationNotFound` for a 404).
+  through `ServiceClient`, or the client of a country read directly, which raise `WaterlevelError` (or `StationNotFound` for a 404).
 - async-dependency is exempt only while there is no dependency
   [`test_no_dependency_while_async_dependency_is_exempt`]. A dependency must be an asyncio
   library on PyPI that takes Home Assistant's session.
