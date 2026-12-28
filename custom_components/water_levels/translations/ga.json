@@ -2,8 +2,29 @@
   "config": {
     "step": {
       "user": {
-        "title": "Aimsigh stáisiúin ar an léarscáil",
-        "description": "![Léarscáil de na ceantair a bhfuil tomhsairí iontu, i ndath dorcha]({country_map})\n\nRoghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile.\n\nLéitear formhór na stáisiún trí sheirbhís Water Levels, a fheiceann do sheoladh idirlín agus na stáisiúin a léann tú.\n\nIs comhtháthú pobail neamhoifigiúil é Water Levels. Ní hiad foilsitheoirí na léamh a rinne é ná a fhormhuinigh é. Ná bí ag brath air le haghaidh rabhaidh tuile ná cinntí sábháilteachta.",
+        "title": "Cuir stáisiúin tomhais leis",
+        "description": "![Léarscáil de na ceantair a bhfuil tomhsairí iontu, i ndath dorcha]({country_map})\n\nLéitear formhór na stáisiún trí sheirbhís Water Levels, a fheiceann do sheoladh idirlín agus na stáisiúin a léann tú.\n\nIs comhtháthú pobail neamhoifigiúil é Water Levels. Ní hiad foilsitheoirí na léamh a rinne é ná a fhormhuinigh é. Ná bí ag brath air le haghaidh rabhaidh tuile ná cinntí sábháilteachta.\n\nConas is mian leat stáisiún a aimsiú?",
+        "menu_options": {
+          "nearby": "Is gaire do mo bhaile",
+          "name": "Cuardaigh de réir ainm abhann nó áite",
+          "map": "Roghnaigh ar an léarscáil"
+        }
+      },
+      "name": {
+        "title": "Cuardaigh de réir ainm",
+        "description": "Clóscríobh ainm abhann nó áite. Liostaítear gach stáisiún a bhfuil na focail sin ina ainm nó in ainm a abhann, na cinn is gaire do do bhaile ar dtús.",
+        "data": {
+          "name": "Abhainn nó áit",
+          "country": "Tíortha"
+        },
+        "data_description": {
+          "name": "Mar shampla abhainn, baile nó droichead. Is cuma faoi shínte fada agus faoi cheannlitreacha.",
+          "country": "Cá háit le cuardach. Tosaíonn sé le tíortha do shuímh baile, agus is féidir aon tír eile a chur leis."
+        }
+      },
+      "map": {
+        "title": "Roghnaigh ar an léarscáil",
+        "description": "Roghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile.",
         "data": {
           "location": "Suíomh"
         },
@@ -13,7 +34,7 @@
       },
       "stations": {
         "title": "Roghnaigh stáisiúin",
-        "description": "Stáisiúin tomhais sa limistéar sin, an ceann is gaire ar dtús, gach ceann lena thír. Ní liostaítear stáisiúin atá curtha leis cheana agat.",
+        "description": "Na stáisiúin a fuarthas, na cinn is gaire ar dtús, gach ceann lena fhad agus lena thír. Cuir tic leis na cinn atá uait. Ní liostaítear stáisiúin atá curtha leis agat cheana.",
         "data": {
           "stations": "Stáisiúin"
         },
@@ -29,10 +50,9 @@
       "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad.",
       "station_no_data": "Níor aimsíodh léamh le déanaí don stáisiún sin. B'fhéidir go bhfuil a thomhaiseoir as seirbhís, mar sin roghnaigh ceann eile.",
       "too_many_stations": "Is féidir suas le {limit} stáisiún a bheith agat. Roghnaigh níos lú, nó bain ceann nach bhfuil uait a thuilleadh.",
-      "service_full": "Ní féidir le seirbhís Water Levels glacadh le tuilleadh tithe faoi láthair. Bain triail eile as i gceann cúpla lá."
-    },
-    "abort": {
-      "stations_added": "Cuireadh na stáisiúin le d'iontráil Water Levels."
+      "service_full": "Ní féidir le seirbhís Water Levels glacadh le tuilleadh tithe faoi láthair. Bain triail eile as i gceann cúpla lá.",
+      "no_station_named": "Níor aimsíodh aon stáisiún sna tíortha sin a bhfuil \"{name}\" ina ainm nó in ainm a abhann. Seiceáil an litriú, cuir tír leis, nó téigh siar agus roghnaigh ar an léarscáil.",
+      "name_needed": "Clóscríobh ainm agus roghnaigh tír amháin ar a laghad."
     }
   },
   "options": {
@@ -376,33 +396,44 @@
       "entry_type": "Stáisiún",
       "step": {
         "user": {
-          "title": "Aimsigh stáisiúin i {country}",
-          "description": "Roghnaigh suíomh agus ga cuardaigh chun tomhaiseoirí aibhneacha i {country} a aimsiú. Tosaíonn sé ag do shuíomh baile, nó laistigh de {country} nuair atá do bhaile in áit eile.",
-          "data": {
-            "location": "Suíomh"
-          },
-          "data_description": {
-            "location": "Tarraing an biorán nó athraigh an ciorcal chun ceantar eile a chuardach."
+          "title": "Cuir stáisiún leis",
+          "description": "Conas is mian leat stáisiún a aimsiú?",
+          "menu_options": {
+            "nearby": "Is gaire do mo bhaile",
+            "name": "Cuardaigh de réir ainm abhann nó áite",
+            "map": "Roghnaigh ar an léarscáil"
           }
         },
-        "station": {
-          "title": "Roghnaigh stáisiún",
-          "description": "Stáisiúin tomhais sa limistéar sin, an ceann is gaire ar dtús, gach ceann lena thír. Ní liostaítear stáisiúin atá curtha leis cheana agat.",
+        "name": {
+          "title": "Cuardaigh de réir ainm",
+          "description": "Clóscríobh ainm abhann nó áite. Liostaítear gach stáisiún a bhfuil na focail sin ina ainm nó in ainm a abhann, na cinn is gaire do do bhaile ar dtús.",
           "data": {
-            "station": "Stáisiún"
+            "name": "Abhainn nó áit",
+            "country": "Tíortha"
           },
           "data_description": {
-            "station": "An stáisiún tomhais le cur leis."
+            "name": "Mar shampla abhainn, baile nó droichead. Is cuma faoi shínte fada agus faoi cheannlitreacha.",
+            "country": "Cá háit le cuardach. Tosaíonn sé le tíortha do shuímh baile, agus is féidir aon tír eile a chur leis."
           }
         },
         "map": {
-          "title": "Aimsigh stáisiúin ar an léarscáil",
+          "title": "Roghnaigh ar an léarscáil",
           "description": "Roghnaigh áit agus ga cuardaigh. Cuardaítear gach tír a shroicheann an ciorcal in éineacht, mar sin ní bhacann teorainn. Tosaíonn sé ag suíomh do bhaile.",
           "data": {
             "location": "Suíomh"
           },
           "data_description": {
             "location": "Tarraing an biorán nó athraigh an ciorcal chun limistéar eile a chuardach."
+          }
+        },
+        "stations": {
+          "title": "Roghnaigh stáisiúin",
+          "description": "Na stáisiúin a fuarthas, na cinn is gaire ar dtús, gach ceann lena fhad agus lena thír. Cuir tic leis na cinn atá uait. Ní liostaítear stáisiúin atá curtha leis agat cheana.",
+          "data": {
+            "stations": "Stáisiúin"
+          },
+          "data_description": {
+            "stations": "Na stáisiúin tomhais le cur leis."
           }
         }
       },
@@ -412,7 +443,10 @@
         "nearest_station": "Níl aon stáisiún nár chuir tú leis cheana sa limistéar sin. Is é {nearest} an ceann is gaire, {distance} km ón mbiorán. Bogadh an léarscáil ansin, mar sin roghnaigh Seol chun cuardach timpeall air, nó bog an biorán ar dtús.",
         "station_no_data": "Níor aimsíodh léamh le déanaí don stáisiún sin. B'fhéidir go bhfuil a thomhaiseoir as seirbhís, mar sin roghnaigh ceann eile.",
         "too_many_stations": "Is féidir suas le {limit} stáisiún a bheith agat. Roghnaigh níos lú, nó bain ceann nach bhfuil uait a thuilleadh.",
-        "service_full": "Ní féidir le seirbhís Water Levels glacadh le tuilleadh tithe faoi láthair. Bain triail eile as i gceann cúpla lá."
+        "service_full": "Ní féidir le seirbhís Water Levels glacadh le tuilleadh tithe faoi láthair. Bain triail eile as i gceann cúpla lá.",
+        "no_station_named": "Níor aimsíodh aon stáisiún sna tíortha sin a bhfuil \"{name}\" ina ainm nó in ainm a abhann. Seiceáil an litriú, cuir tír leis, nó téigh siar agus roghnaigh ar an léarscáil.",
+        "name_needed": "Clóscríobh ainm agus roghnaigh tír amháin ar a laghad.",
+        "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad."
       }
     }
   }

@@ -55,6 +55,8 @@ COUNTRY_START_RADIUS = 50000  # metres
 # A list longer than this is unusable in a dropdown, and a wider search is rarely wanted
 MAX_RESULTS = 200
 METRES_PER_DEGREE = 111_000
+# Closer than this, two gauges can be less than a kilometre apart
+NEAR_KILOMETRES = 10
 
 
 def station_unique_id(country: str, ref: str) -> str:
@@ -178,8 +180,7 @@ async def async_search_map(
             found.extend(result[0])
             nearest.extend(item for item in result[1:] if item)
     if found:
-        found.sort(key=_distance)
-        return MapSearch({f"{item.country}:{item.ref}": item for item in found[:MAX_RESULTS]})
+        return MapSearch(found_by_key(found, MAX_RESULTS))
     if failures and len(failures) == len(reached):
         return MapSearch(errors={"base": failure_reason(failures[0])})
     if not nearest:
@@ -195,6 +196,12 @@ async def async_search_map(
 
 def _distance(found: Found) -> float:
     return found.distance
+
+
+def found_by_key(found: list[Found], most: int) -> dict[str, Found]:
+    """The closest stations of a search, closest first, by a key no two countries share."""
+    closest = sorted(found, key=_distance)[:most]
+    return {f"{item.country}:{item.ref}": item for item in closest}
 
 
 def start_location(hass: HomeAssistant, provider: type[CountryProvider] | None) -> dict[str, Any]:
@@ -259,7 +266,13 @@ def station_options(found: dict[str, Found]) -> list[SelectOptionDict]:
 
 
 def station_label(found: Found) -> str:
-    """How a station reads in a list: name, river, number, distance and country."""
+    """How a station reads in a list: name and river, then distance, country and number."""
     river = f", {found.river}" if found.river else ""
     country = COUNTRY_PROVIDERS[found.country].country_name
-    return f"{found.name}{river} ({found.ref}), {found.distance / 1000:.1f} km, {country}"
+    return f"{found.name}{river} · {distance_text(found.distance)} · {country} · {found.ref}"
+
+
+def distance_text(metres: float) -> str:
+    """A distance as a list says it: to a tenth of a kilometre when it is close."""
+    kilometres = metres / 1000
+    return f"{kilometres:.1f} km" if kilometres < NEAR_KILOMETRES else f"{kilometres:.0f} km"

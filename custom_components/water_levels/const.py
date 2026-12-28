@@ -36,6 +36,7 @@ FLOW_PERCENTILE = "flow_percentile"
 TREND_RATE = "trend_rate"
 
 CONF_STATION = "station"
+CONF_STATIONS = "stations"
 CONF_STATION_NAME = "station_name"
 CONF_AVAILABLE_SENSORS = "available_sensors"
 # The provider's `sensors_version` when the station last looked for its sensors

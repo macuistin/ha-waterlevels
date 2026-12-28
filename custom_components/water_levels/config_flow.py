@@ -1,4 +1,4 @@
-"""Config flow: find stations on the map, whatever country they are in, and add them."""
+"""Config flow: find the first stations, whatever country they are in, and the options."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ from typing import Any
 
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
-from homeassistant.const import CONF_LOCATION
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -26,12 +25,7 @@ try:
 except ImportError:  # pragma: no cover - Home Assistant before 2026.10
     import voluptuous as vol  # type: ignore[no-redef]
 
-from .add_station import (
-    StationRefused,
-    async_add_to_entry,
-    async_read_stations,
-    async_shared_entry,
-)
+from .add_station import StationRefused
 from .api import WaterlevelError
 from .const import (
     CONF_ALERT_STAGE,
@@ -54,26 +48,22 @@ from .const import (
 from .coordinator import StationCoordinator
 from .country import (
     COUNTRY_PROVIDERS,
-    Found,
-    holds_stations,
     is_shared_entry,
     make_provider,
     merge_sensors,
     station_subentries,
 )
-from .country_flow import StationSubentryFlow, searchable_providers
+from .country_flow import StationSubentryFlow
 from .country_map import async_serve_country_map
-from .migration import async_migrate_entries
-from .search import MapSearch, async_search_map, failure_reason, location_schema, station_options
-from .service_catalogue import async_get_catalogue
+from .find_station import WAYS_TO_FIND, Form, StationFinder
+from .search import failure_reason
 from .service_country import ServiceCountryProvider
 
 _LOGGER = logging.getLogger(__name__)
-CONF_STATIONS = "stations"
 
 
 class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Config flow: find stations on the map and add them."""
+    """Config flow: find the first stations and create the one entry with them."""
 
     VERSION = 1
 
@@ -82,8 +72,8 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     def async_get_supported_subentry_types(
         cls, config_entry: config_entries.ConfigEntry
     ) -> dict[str, type[config_entries.ConfigSubentryFlow]]:
-        """An entry that holds stations takes more; a station entry takes none."""
-        if holds_stations(config_entry):
+        """The shared entry takes more stations; one left from an earlier version takes none."""
+        if is_shared_entry(config_entry):
             return {SUBENTRY_STATION: StationSubentryFlow}
         return {}
 
@@ -95,88 +85,53 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return WaterlevelOptionsFlow()
 
     def __init__(self) -> None:
-        self._found: dict[str, Found] = {}
-        # Where the user last searched
-        self._location: dict[str, Any] = {}
+        self._finder: StationFinder | None = None
+
+    @property
+    def _stations(self) -> StationFinder:
+        # `hass` is only set once the flow has started
+        if self._finder is None:
+            self._finder = StationFinder(self.hass)
+        return self._finder
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Search the map. The circle says which countries to ask, so nobody chooses one."""
-        # Setting up the integration moves older entries into the shared one. A flow can start
-        # before that, and must add to the same entry.
-        await async_migrate_entries(self.hass)
-        await async_get_catalogue(self.hass).async_refresh()
-        if user_input is None:
-            return await self._async_map()
-        self._location = user_input[CONF_LOCATION]
-        search = await async_search_map(self.hass, searchable_providers(self.hass), self._location)
-        if search.found:
-            self._found = search.found
-            return await self.async_step_stations()
-        return await self._async_map(search)
-
-    async def _async_map(self, search: MapSearch | None = None) -> ConfigFlowResult:
-        """The map, where the last search was, with why it gave nothing."""
-        return self.async_show_form(
+        """Choose how to find the first stations. Nobody chooses a country."""
+        await self._stations.async_know_countries()
+        return self.async_show_menu(
             step_id="user",
-            data_schema=location_schema(
-                self.hass, self._location, suggested=search.suggested if search else None
-            ),
-            errors=search.errors if search else {},
-            description_placeholders={
-                "country_map": await async_serve_country_map(self.hass),
-                **(search.placeholders if search else {}),
-            },
+            menu_options=WAYS_TO_FIND,
+            description_placeholders={"country_map": await async_serve_country_map(self.hass)},
         )
+
+    async def async_step_nearby(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._async_show(await self._stations.async_nearby())
+
+    async def async_step_name(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._async_show(await self._stations.async_named(user_input))
+
+    async def async_step_map(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._async_show(await self._stations.async_on_map(user_input))
+
+    async def _async_show(self, form: Form | None) -> ConfigFlowResult:
+        """Show a search step again, or the stations once it found some."""
+        if form is None:
+            return await self.async_step_stations()
+        return self.async_show_form(**form.shown())
 
     async def async_step_stations(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pick one or more of the stations found, closest first, each with its country."""
-        errors: dict[str, str] = {}
-        placeholders: dict[str, str] = {}
-        if user_input is not None:
-            try:
-                return await self._async_add_stations(user_input.get(CONF_STATIONS, []))
-            except StationRefused as refused:
-                errors["base"] = refused.reason
-                placeholders = refused.placeholders
-        fields: dict[vol.Marker, Any] = {
-            vol.Optional(CONF_STATIONS, default=[]): SelectSelector(
-                SelectSelectorConfig(
-                    options=station_options(self._found),
-                    multiple=True,
-                    mode=SelectSelectorMode.DROPDOWN,
-                )
-            )
-        }
-        return self.async_show_form(
-            step_id="stations",
-            data_schema=vol.Schema(fields),
-            errors=errors,
-            description_placeholders=placeholders,
+        """Tick one or more of the stations found, and create the entry with them."""
+        if user_input is None:
+            return self.async_show_form(**self._stations.stations_form().shown())
+        try:
+            stations = await self._stations.async_read(user_input)
+        except StationRefused as refused:
+            return self.async_show_form(**self._stations.stations_form(refused).shown())
+        await self.async_set_unique_id(SHARED_ENTRY_UNIQUE_ID)
+        return self.async_create_entry(
+            title=SHARED_ENTRY_TITLE, data={CONF_ENTRY_KIND: ENTRY_KIND_SHARED}, subentries=stations
         )
-
-    async def _async_add_stations(self, picked: list[str]) -> ConfigFlowResult:
-        """Add stations to the shared entry, creating it with its first stations.
-
-        Raises StationRefused when one can't be added, and then none is.
-        """
-        found = [self._found[key] for key in picked]
-        if not found:
-            raise StationRefused("no_stations_selected")
-        providers = {item.country: make_provider(self.hass, item.country) for item in found}
-        stations = await async_read_stations(self.hass, providers, found)
-        entry = async_shared_entry(self.hass)
-        if entry is None:
-            await self.async_set_unique_id(SHARED_ENTRY_UNIQUE_ID)
-            return self.async_create_entry(
-                title=SHARED_ENTRY_TITLE,
-                data={CONF_ENTRY_KIND: ENTRY_KIND_SHARED},
-                subentries=stations,
-            )
-        for station in stations:
-            async_add_to_entry(self.hass, entry, station)
-        return self.async_abort(reason="stations_added")
 
 
 class WaterlevelOptionsFlow(config_entries.OptionsFlow):

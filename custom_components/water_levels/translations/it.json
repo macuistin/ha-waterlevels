@@ -2,8 +2,29 @@
   "config": {
     "step": {
       "user": {
-        "title": "Trova stazioni sulla mappa",
-        "description": "![Mappa delle zone con stazioni, in colore scuro]({country_map})\n\nScegli una posizione e un raggio di ricerca. Vengono cercati contemporaneamente tutti i paesi raggiunti dal cerchio, quindi un confine non è un problema. Parte dalla tua posizione di casa.\n\nLa maggior parte delle stazioni viene letta tramite il servizio Water Levels, che vede il tuo indirizzo internet e le stazioni che leggi.\n\nWater Levels è un'integrazione non ufficiale della comunità. Non è realizzata né approvata da chi pubblica le letture. Non farvi affidamento per gli avvisi di piena o le decisioni di sicurezza.",
+        "title": "Aggiungi stazioni idrometriche",
+        "description": "![Mappa delle zone con stazioni, in colore scuro]({country_map})\n\nLa maggior parte delle stazioni viene letta tramite il servizio Water Levels, che vede il tuo indirizzo internet e le stazioni che leggi.\n\nWater Levels è un'integrazione non ufficiale della comunità. Non è realizzata né approvata da chi pubblica le letture. Non farvi affidamento per gli avvisi di piena o le decisioni di sicurezza.\n\nCome vuoi trovare una stazione?",
+        "menu_options": {
+          "nearby": "Le più vicine a casa mia",
+          "name": "Cerca per nome di fiume o di luogo",
+          "map": "Scegli sulla mappa"
+        }
+      },
+      "name": {
+        "title": "Cerca per nome",
+        "description": "Scrivi il nome di un fiume o di un luogo. Vengono elencate tutte le stazioni il cui nome o fiume contiene quelle parole, le più vicine a casa tua per prime.",
+        "data": {
+          "name": "Fiume o luogo",
+          "country": "Paesi"
+        },
+        "data_description": {
+          "name": "Per esempio un fiume, una città o un ponte. Accenti e maiuscole non contano.",
+          "country": "Dove cercare. Si parte dai paesi della tua posizione di casa, e puoi aggiungerne altri."
+        }
+      },
+      "map": {
+        "title": "Scegli sulla mappa",
+        "description": "Scegli una posizione e un raggio di ricerca. Vengono cercati contemporaneamente tutti i paesi raggiunti dal cerchio, quindi un confine non è un problema. Parte dalla tua posizione di casa.",
         "data": {
           "location": "Posizione"
         },
@@ -13,7 +34,7 @@
       },
       "stations": {
         "title": "Scegli le stazioni",
-        "description": "Stazioni idrometriche in quella zona, dalle più vicine, ciascuna con il suo paese. Le stazioni già aggiunte non sono elencate.",
+        "description": "Le stazioni trovate, le più vicine per prime, ciascuna con distanza e paese. Spunta quelle che vuoi. Le stazioni già aggiunte non sono elencate.",
         "data": {
           "stations": "Stazioni"
         },
@@ -29,10 +50,9 @@
       "no_stations_selected": "Scegli almeno una stazione.",
       "station_no_data": "Nessuna lettura recente trovata per quella stazione. Il suo idrometro potrebbe essere fuori servizio, quindi scegline un'altra.",
       "too_many_stations": "Puoi avere fino a {limit} stazioni. Scegline meno o rimuovine una che non ti serve più.",
-      "service_full": "Il servizio Water Levels al momento non può accogliere altre case. Riprova tra qualche giorno."
-    },
-    "abort": {
-      "stations_added": "Le stazioni sono state aggiunte alla tua voce Water Levels."
+      "service_full": "Il servizio Water Levels al momento non può accogliere altre case. Riprova tra qualche giorno.",
+      "no_station_named": "In quei paesi non è stata trovata nessuna stazione con \"{name}\" nel nome o nel nome del fiume. Controlla come è scritto, aggiungi un paese, oppure torna indietro e scegli sulla mappa.",
+      "name_needed": "Scrivi un nome e scegli almeno un paese."
     }
   },
   "options": {
@@ -376,33 +396,44 @@
       "entry_type": "Stazione",
       "step": {
         "user": {
-          "title": "Trova stazioni in {country}",
-          "description": "Scegli una posizione e un raggio di ricerca per cercare idrometri in {country}. Parte dalla tua posizione di casa, oppure dall'interno di {country} quando la tua casa è altrove.",
-          "data": {
-            "location": "Posizione"
-          },
-          "data_description": {
-            "location": "Trascina il segnaposto o cambia il cerchio per cercare in un'altra zona."
+          "title": "Aggiungi una stazione",
+          "description": "Come vuoi trovare una stazione?",
+          "menu_options": {
+            "nearby": "Le più vicine a casa mia",
+            "name": "Cerca per nome di fiume o di luogo",
+            "map": "Scegli sulla mappa"
           }
         },
-        "station": {
-          "title": "Scegli una stazione",
-          "description": "Stazioni idrometriche in quella zona, dalle più vicine, ciascuna con il suo paese. Le stazioni già aggiunte non sono elencate.",
+        "name": {
+          "title": "Cerca per nome",
+          "description": "Scrivi il nome di un fiume o di un luogo. Vengono elencate tutte le stazioni il cui nome o fiume contiene quelle parole, le più vicine a casa tua per prime.",
           "data": {
-            "station": "Stazione"
+            "name": "Fiume o luogo",
+            "country": "Paesi"
           },
           "data_description": {
-            "station": "La stazione idrometrica da aggiungere."
+            "name": "Per esempio un fiume, una città o un ponte. Accenti e maiuscole non contano.",
+            "country": "Dove cercare. Si parte dai paesi della tua posizione di casa, e puoi aggiungerne altri."
           }
         },
         "map": {
-          "title": "Trova stazioni sulla mappa",
+          "title": "Scegli sulla mappa",
           "description": "Scegli una posizione e un raggio di ricerca. Vengono cercati contemporaneamente tutti i paesi raggiunti dal cerchio, quindi un confine non è un problema. Parte dalla tua posizione di casa.",
           "data": {
             "location": "Posizione"
           },
           "data_description": {
             "location": "Trascina il segnaposto o cambia il cerchio per cercare in un'altra zona."
+          }
+        },
+        "stations": {
+          "title": "Scegli le stazioni",
+          "description": "Le stazioni trovate, le più vicine per prime, ciascuna con distanza e paese. Spunta quelle che vuoi. Le stazioni già aggiunte non sono elencate.",
+          "data": {
+            "stations": "Stazioni"
+          },
+          "data_description": {
+            "stations": "Le stazioni idrometriche da aggiungere."
           }
         }
       },
@@ -412,7 +443,10 @@
         "nearest_station": "In quella zona non ci sono stazioni che non hai già aggiunto. La più vicina è {nearest}, a {distance} km dal segnaposto. La mappa si è spostata lì: seleziona Invia per cercare lì intorno, oppure sposta prima il segnaposto.",
         "station_no_data": "Nessuna lettura recente trovata per quella stazione. Il suo idrometro potrebbe essere fuori servizio, quindi scegline un'altra.",
         "too_many_stations": "Puoi avere fino a {limit} stazioni. Scegline meno o rimuovine una che non ti serve più.",
-        "service_full": "Il servizio Water Levels al momento non può accogliere altre case. Riprova tra qualche giorno."
+        "service_full": "Il servizio Water Levels al momento non può accogliere altre case. Riprova tra qualche giorno.",
+        "no_station_named": "In quei paesi non è stata trovata nessuna stazione con \"{name}\" nel nome o nel nome del fiume. Controlla come è scritto, aggiungi un paese, oppure torna indietro e scegli sulla mappa.",
+        "name_needed": "Scrivi un nome e scegli almeno un paese.",
+        "no_stations_selected": "Scegli almeno una stazione."
       }
     }
   }

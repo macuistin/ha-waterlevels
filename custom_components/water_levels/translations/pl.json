@@ -2,8 +2,29 @@
   "config": {
     "step": {
       "user": {
-        "title": "Znajdź stacje na mapie",
-        "description": "![Mapa obszarów ze stacjami, zaznaczonych ciemnym kolorem]({country_map})\n\nWybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.\n\nWiększość stacji jest odczytywana przez usługę Water Levels, która widzi twój adres internetowy i odczytywane stacje.\n\nWater Levels to nieoficjalna integracja społecznościowa. Nie jest tworzona ani wspierana przez wydawców odczytów. Nie polegaj na niej w sprawie ostrzeżeń powodziowych ani decyzji dotyczących bezpieczeństwa.",
+        "title": "Dodaj stacje wodowskazowe",
+        "description": "![Mapa obszarów ze stacjami, zaznaczonych ciemnym kolorem]({country_map})\n\nWiększość stacji jest odczytywana przez usługę Water Levels, która widzi twój adres internetowy i odczytywane stacje.\n\nWater Levels to nieoficjalna integracja społecznościowa. Nie jest tworzona ani wspierana przez wydawców odczytów. Nie polegaj na niej w sprawie ostrzeżeń powodziowych ani decyzji dotyczących bezpieczeństwa.\n\nJak chcesz znaleźć stację?",
+        "menu_options": {
+          "nearby": "Najbliżej mojego domu",
+          "name": "Szukaj po nazwie rzeki lub miejscowości",
+          "map": "Wybierz na mapie"
+        }
+      },
+      "name": {
+        "title": "Szukaj po nazwie",
+        "description": "Wpisz nazwę rzeki lub miejscowości. Pojawi się każda stacja, której nazwa lub rzeka zawiera te słowa, najbliższe twojego domu najpierw.",
+        "data": {
+          "name": "Rzeka lub miejscowość",
+          "country": "Kraje"
+        },
+        "data_description": {
+          "name": "Na przykład rzeka, miasto lub most. Znaki diakrytyczne i wielkie litery nie mają znaczenia.",
+          "country": "Gdzie szukać. Na początku są to kraje twojej lokalizacji domowej, możesz dodać dowolny inny."
+        }
+      },
+      "map": {
+        "title": "Wybierz na mapie",
+        "description": "Wybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.",
         "data": {
           "location": "Lokalizacja"
         },
@@ -13,7 +34,7 @@
       },
       "stations": {
         "title": "Wybierz stacje",
-        "description": "Stacje wodowskazowe na tym obszarze, od najbliższych, każda z krajem. Stacje, które już dodałeś, nie są wyświetlane.",
+        "description": "Znalezione stacje, najbliższe najpierw, każda z odległością i krajem. Zaznacz te, które chcesz. Stacje już dodane nie są pokazywane.",
         "data": {
           "stations": "Stacje"
         },
@@ -29,10 +50,9 @@
       "no_stations_selected": "Wybierz co najmniej jedną stację.",
       "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną.",
       "too_many_stations": "Możesz mieć do {limit} stacji. Wybierz mniej albo usuń tę, której już nie potrzebujesz.",
-      "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni."
-    },
-    "abort": {
-      "stations_added": "Stacje zostały dodane do twojej pozycji Water Levels."
+      "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni.",
+      "no_station_named": "W tych krajach nie znaleziono stacji z \"{name}\" w nazwie lub w nazwie rzeki. Sprawdź pisownię, dodaj kraj albo wróć i wybierz na mapie.",
+      "name_needed": "Wpisz nazwę i wybierz co najmniej jeden kraj."
     }
   },
   "options": {
@@ -376,33 +396,44 @@
       "entry_type": "Stacja",
       "step": {
         "user": {
-          "title": "Znajdź stacje w kraju {country}",
-          "description": "Wybierz miejsce i promień wyszukiwania, aby znaleźć wodowskazy w kraju {country}. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej albo wewnątrz kraju {country}, gdy Twój dom jest gdzie indziej.",
-          "data": {
-            "location": "Lokalizacja"
-          },
-          "data_description": {
-            "location": "Przeciągnij pinezkę lub zmień okrąg, aby przeszukać inny obszar."
+          "title": "Dodaj stację",
+          "description": "Jak chcesz znaleźć stację?",
+          "menu_options": {
+            "nearby": "Najbliżej mojego domu",
+            "name": "Szukaj po nazwie rzeki lub miejscowości",
+            "map": "Wybierz na mapie"
           }
         },
-        "station": {
-          "title": "Wybierz stację",
-          "description": "Stacje wodowskazowe na tym obszarze, od najbliższych, każda z krajem. Stacje, które już dodałeś, nie są wyświetlane.",
+        "name": {
+          "title": "Szukaj po nazwie",
+          "description": "Wpisz nazwę rzeki lub miejscowości. Pojawi się każda stacja, której nazwa lub rzeka zawiera te słowa, najbliższe twojego domu najpierw.",
           "data": {
-            "station": "Stacja"
+            "name": "Rzeka lub miejscowość",
+            "country": "Kraje"
           },
           "data_description": {
-            "station": "Stacja wodowskazowa do dodania."
+            "name": "Na przykład rzeka, miasto lub most. Znaki diakrytyczne i wielkie litery nie mają znaczenia.",
+            "country": "Gdzie szukać. Na początku są to kraje twojej lokalizacji domowej, możesz dodać dowolny inny."
           }
         },
         "map": {
-          "title": "Znajdź stacje na mapie",
+          "title": "Wybierz na mapie",
           "description": "Wybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.",
           "data": {
             "location": "Lokalizacja"
           },
           "data_description": {
             "location": "Przeciągnij pinezkę lub zmień okrąg, aby przeszukać inny obszar."
+          }
+        },
+        "stations": {
+          "title": "Wybierz stacje",
+          "description": "Znalezione stacje, najbliższe najpierw, każda z odległością i krajem. Zaznacz te, które chcesz. Stacje już dodane nie są pokazywane.",
+          "data": {
+            "stations": "Stacje"
+          },
+          "data_description": {
+            "stations": "Stacje wodowskazowe do dodania."
           }
         }
       },
@@ -412,7 +443,10 @@
         "nearest_station": "Na tym obszarze nie ma stacji, których jeszcze nie dodałeś. Najbliższa to {nearest}, {distance} km od pinezki. Mapa została tam przesunięta, więc wybierz Zatwierdź, aby szukać wokół niej, albo najpierw przesuń pinezkę.",
         "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną.",
         "too_many_stations": "Możesz mieć do {limit} stacji. Wybierz mniej albo usuń tę, której już nie potrzebujesz.",
-        "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni."
+        "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni.",
+        "no_station_named": "W tych krajach nie znaleziono stacji z \"{name}\" w nazwie lub w nazwie rzeki. Sprawdź pisownię, dodaj kraj albo wróć i wybierz na mapie.",
+        "name_needed": "Wpisz nazwę i wybierz co najmniej jeden kraj.",
+        "no_stations_selected": "Wybierz co najmniej jedną stację."
       }
     }
   }
