@@ -4,11 +4,17 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Added**
+- A **river card** for dashboards. It draws a station as a picture: the last 24 hours as the river's surface, up to a staff gauge with your Watch, Alert, Serious and Low Water levels, under the daylight at the gauge. It comes with the integration, so there is nothing else to install. Find it under **Add card**, or see [Dashboard cards](docs/dashboard-cards.md). Its words are machine-drafted in every language except English and need review by a fluent speaker.
+
 **Changed**
 - A new logo and icon: a white water drop over wave lines on a teal tile, with gauge marks down the left edge, and the name set in Barlow Condensed. It replaces the gauge staff and rising arrow. It shows wherever Home Assistant and HACS show the integration, and at the top of the README and its translations. The picture is original artwork and is not made by or endorsed by any data provider.
 
 **Fixes**
 - Recent Home Assistant versions no longer log that Water Levels uses a deprecated `via_device` parameter, which stops working in Home Assistant 2027.8. Stations still sit under their country's device.
+
+**Upgrading**
+- Restart Home Assistant and reload the page once to see the card. If you keep your dashboard resources in YAML, add the card's file yourself, as [Dashboard cards](docs/dashboard-cards.md#if-your-resources-are-in-yaml) shows.
 
 ## v1.1.0b6
 

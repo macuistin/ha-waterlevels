@@ -64,6 +64,8 @@ and don't claim a rule the code doesn't meet.
 | `flow.py` | `flow_percentile()`: a discharge's percentile from the station's published flow percentiles (pure function) |
 | `thresholds.py` | Threshold suggestions from a station's Hydro-Data history (pure functions) |
 | `diagnostics.py` | Download diagnostics |
+| `card_resource.py` | Serves the dashboard cards (`card/`) under the version and `latest`, and keeps one dashboard resource for them. The last entry removed takes it away. Resources in YAML are left alone |
+| `card/` | The dashboard cards: plain JavaScript modules, no build step and no packages. `water-levels-cards.js` registers them. `data/` reads stations, history and formats from `hass`, `scene/` draws (pure functions that return SVG), `languages/` holds the words, `card-element.js` decides when a card draws again |
 | `strings.json`, `icons.json` | Every entity's name and icon, by translation key |
 | `brand/` | Icon and logos; sources in `docs/brand/` |
 
@@ -107,6 +109,7 @@ and don't claim a rule the code doesn't meet.
   standards checks in `tests/test_standards.py`.
 - Never rebase, amend or force-push a branch with an open PR. Never merge a PR or cut a release
   unless the maintainer asks.
+- The dashboard cards are plain modules the browser loads as they are: no packages, no build and no request to any other host. They read only `hass` (states, registries, the recorder's history), never a publisher. They find an entity by its translation key, so a changed key changes `card/data/station.js` too. Everything drawn goes through `markup` (`card/markup.js`), which escapes it: a station's name is text from outside. `trusted` is for our own styles only. A new text goes in every file of `card/languages/`, and mark a machine-drafted one for review. The artwork is original: never copy the phone app's code or drawings here, that repository is private.
 - Improve these instructions as you work. When a task costs you time on something the next
   session should already know, add it here or to a rule in the same PR.
 - `AGENTS.md` is a symlink to this file.
@@ -259,6 +262,7 @@ pip install -r requirements_test.txt
 ruff check . && ruff format --check .
 mypy
 pytest --cov
+node --test tests/card/*.test.mjs   # the dashboard cards, Node 22 or later
 ```
 
 The latest Home Assistant needs Python 3.14. CI also runs the floor in `hacs.json` on

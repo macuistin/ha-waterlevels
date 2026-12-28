@@ -35,6 +35,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 - Get a phone notification when the river near your home, farm or business passes a level you choose.
 - Check whether a river is safe to paddle, fish or walk beside before you set off.
 - Chart river levels next to rainfall from a weather integration to see how fast a catchment responds.
+- Put a picture of your river on a dashboard, with its level, trend and your own flood levels.
 - Show gauges on a map card, or watch a remote gauge's battery and signal.
 
 ## Features
@@ -54,6 +55,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 | [Entities](docs/entities.md) | Every sensor, flood alert and threshold number, and how default thresholds are chosen |
 | [Supported stations](docs/countries.md) | Each country's stations, update rate, thresholds and limits |
 | [Configuration](docs/configuration.md) | Every setup field and option |
+| [Dashboard cards](docs/dashboard-cards.md) | The river card that comes with the integration, its settings and fixes |
 | [Dashboards and automations](docs/automations.md) | A dashboard card, the flood warning blueprint and automation examples |
 | [Updates, limitations and troubleshooting](docs/troubleshooting.md) | How data is updated, known limitations and fixes for common problems |
 | [Data & Attribution](docs/attribution.md) | Each provider's licence, credit line and request limits |
@@ -104,6 +106,10 @@ Each station has a Water Level, Water Level Trend, Flood Stage, Flood Alert, thr
 <img src="docs/flags/ie.svg" alt="" height="14"> [Ireland](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [England](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Scotland](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Wales](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Germany](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Poland](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Canada](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [France](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [United States](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Czechia](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Luxembourg](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Lithuania](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finland](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Netherlands](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Sweden](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Switzerland](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Denmark](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Norway](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Flanders](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Wallonia](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Slovenia](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardy](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Colombia](docs/countries.md#colombia)
 
 ## Dashboards and automations
+
+![A river card with a made-up river](docs/images/river-card.png)
+
+The integration comes with its own [dashboard cards](docs/dashboard-cards.md). Select **Add card** on a dashboard and search for "Water Levels".
 
 A history graph card, a ready-made blueprint that notifies you when a river rises, and examples for alerts, rising rivers and offline gauges are in [Dashboards and automations](docs/automations.md).
 

@@ -1,0 +1,45 @@
+# Dashboard cards
+
+The integration brings its own dashboard cards. There is nothing else to install: Home Assistant lists them with its other cards as soon as you have a station.
+
+> **Unofficial.** The cards are part of this community integration and are not made or endorsed by any of the bodies that publish the readings. Their stages come from levels you set, or ones suggested from past data. They are not flood warnings.
+
+## River card
+
+One station as a picture. The river's surface is its level over the last 24 hours, up to a staff gauge with your Watch, Alert, Serious and Low Water levels on it.
+
+![Four river cards in different sizes, with made-up rivers](images/river-card.png)
+
+To add it, edit a dashboard, select **Add card** and search for "Water Levels". Then choose a station.
+
+| Setting | YAML | What it does |
+| --- | --- | --- |
+| Station | `device` | The station's device. Required |
+| Name to show | `name` | A name to use instead of the station's own |
+
+```yaml
+type: custom:water-levels-river-card
+device: 0123456789abcdef0123456789abcdef
+name: River at the bridge
+```
+
+- **Size.** In a sections view, drag the card to the size you want. A half-width card shows less beside the staff, and one of two rows is a strip.
+- **Light.** The sky follows the sun at the gauge, so it is dark there when it is night there.
+- **Old readings.** When a gauge has stopped reporting, the card keeps the last level, loses its colours and says "Old reading", with the time of that reading.
+- **Flow.** A station that publishes only its flow shows the flow, with no staff gauge. Water temperature and flow are shown beside the level where the station has those sensors and they are enabled.
+- **Units and language.** Values are in the unit you chose for the Water Level sensor, and the words are in your Home Assistant language where the integration has it, or else in English.
+
+## If your resources are in YAML
+
+Home Assistant normally keeps the list of dashboard resources itself, and the integration adds its cards there. If you use `resource_mode: yaml`, or `mode: yaml` on older versions, add this line to your `lovelace` configuration and restart:
+
+```yaml
+resources:
+  - url: /water_levels/card/latest/water-levels-cards.js
+    type: module
+```
+
+## If a card doesn't show
+
+- "Custom element doesn't exist" after an update usually means that the browser still holds the old page. Reload it, or in the companion app use **Settings → Companion app → Debugging → Reset frontend cache**.
+- The past of a river comes from Home Assistant's recorder. A station you have just added has a level surface until there are readings to draw, and so does one that you exclude from the recorder.

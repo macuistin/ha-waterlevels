@@ -4,6 +4,8 @@ Examples to copy. Replace `myriver` with your own station's entity names.
 
 ## Dashboard example
 
+The integration comes with a card of its own, see [Dashboard cards](dashboard-cards.md). The example below uses only Home Assistant's built-in cards.
+
 A history graph of the water level with its three thresholds shows at a glance how close the river is to each stage. Replace `myriver` with your station's entity names:
 
 ```yaml
