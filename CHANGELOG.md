@@ -2,6 +2,13 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Fixes**
+- The top bar of the full gauge no longer sits under the phone's status bar in the companion app, so its close, **All stations** and ⓘ buttons are in the clear.
+- On a narrow phone, or with large text, the level and its words in the full gauge no longer cover the names of your levels.
+- The picture on a river card fills the whole card. It sometimes left a flat strip at the bottom.
+
 ## v2.0.0b2
 
 The second beta of version 2. Each station is one row on the integration's page, adding a station takes one of three quick ways, and the full gauge of the dashboard cards lists all your stations.
