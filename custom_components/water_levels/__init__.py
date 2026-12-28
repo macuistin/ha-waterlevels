@@ -12,6 +12,11 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
+from .card_resource import (
+    async_add_card_resource,
+    async_remove_card_resource,
+    async_serve_cards,
+)
 from .const import CONF_AVAILABLE_SENSORS, CONF_SOURCE, DOMAIN
 from .coordinator import StationCoordinator, WaterlevelConfigEntry
 from .country import (
@@ -36,12 +41,14 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Move stations that are still their own entry under their country's entry."""
+    """Serve the cards, and move stations that are still their own entry under their country."""
+    await async_serve_cards(hass)
     await async_migrate_station_entries(hass)
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: AnyConfigEntry) -> bool:
+    await async_add_card_resource(hass)
     if is_country_entry(entry):
         return await _async_setup_country(hass, cast(CountryConfigEntry, entry))
     # Only a station that could not be moved under its country is still its own entry
@@ -153,3 +160,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: AnyConfigEntry) -> bool
     for _, coordinator in station_coordinators(entry):
         async_delete_station_issue(hass, coordinator)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: AnyConfigEntry) -> None:
+    """Take the cards off the dashboards with the last entry."""
+    if not hass.config_entries.async_entries(DOMAIN):
+        await async_remove_card_resource(hass)

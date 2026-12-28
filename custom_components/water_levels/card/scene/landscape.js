@@ -1,0 +1,46 @@
+/** The sky and the hills behind the river. */
+
+import { markup } from '../markup.js';
+
+const STARS = 26;
+/** The sun's height, in degrees, at which it is drawn at its highest. */
+const HIGH_SUN = 30;
+
+function stars({ width, height }, clearness) {
+  if (!clearness) return '';
+  // Spread by two steps that share no factor with the size, so they look scattered
+  return Array.from({ length: STARS }, (_, i) => {
+    const x = (i * 97.3) % width;
+    const y = (i * 41.7) % (height * 0.5);
+    const opacity = clearness * (0.4 + (i % 4) * 0.15);
+    return markup`<circle cx="${x}" cy="${y}" r="${i % 3 ? 0.8 : 1.3}" fill="#fff" opacity="${opacity}"/>`;
+  });
+}
+
+function sunOrMoon({ height }, light, { x, radius }) {
+  const risen = light.isMoon ? 1 : Math.min(Math.max(light.altitude / HIGH_SUN, 0), 1);
+  const y = height * (0.48 - 0.28 * risen);
+  return markup`<circle cx="${x}" cy="${y}" r="${radius}" fill="${light.colours.disc}"/>`;
+}
+
+function hills({ width: w, height: h }, colours, horizon) {
+  const near = horizon + 24;
+  return markup`<path fill="${colours.farHill}" d="M0 ${horizon}C${w * 0.2} ${horizon - 34} ${w * 0.35}
+      ${horizon + 14} ${w * 0.55} ${horizon - 8}S${w * 0.85} ${horizon - 34} ${w} ${horizon - 10}V${h}H0Z"/>
+    <path fill="${colours.nearHill}" d="M0 ${near}C${w * 0.25} ${near - 30} ${w * 0.4}
+      ${near + 10} ${w * 0.65} ${near - 10}S${w * 0.9} ${near - 24} ${w} ${near - 6}V${h}H0Z"/>`;
+}
+
+export function skyGradient(id, colours) {
+  return markup`<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${colours.skyTop}"/>
+    <stop offset=".45" stop-color="${colours.skyMiddle}"/>
+    <stop offset=".72" stop-color="${colours.skyLow}"/></linearGradient>`;
+}
+
+/** `disc` is where the sun or moon stands, or undefined where words need the room. */
+export function landscape(size, light, { skyId, horizon, disc }) {
+  return markup`<rect width="${size.width}" height="${size.height}" fill="url(#${skyId})"/>
+    ${stars(size, light.stars)}
+    ${disc ? sunOrMoon(size, light, disc) : ''}
+    ${hills(size, light.colours, horizon)}`;
+}

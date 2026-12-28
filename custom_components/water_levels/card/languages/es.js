@@ -1,0 +1,15 @@
+export default {
+  rising: 'Subiendo',
+  falling: 'Bajando',
+  steady: 'Estable',
+  old_reading: 'Lectura antigua',
+  no_reading: 'Sin lectura',
+  low: 'Aguas bajas',
+  normal: 'Normal',
+  watch: 'Vigilancia',
+  alert: 'Alerta',
+  serious: 'Grave',
+  no_station: 'Esta estación ya no está en Water Levels. Edita la tarjeta para elegir otra.',
+  station: 'Estación',
+  own_name: 'Nombre que se muestra (opcional)',
+};

@@ -42,6 +42,17 @@ jobs:
       # Strict, as configured in pyproject.toml
       - run: mypy
 
+  cards:
+    name: Tests (dashboard cards)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      # Nothing to install: the cards and their tests use no packages
+      - run: node --test tests/card/*.test.mjs
+
   pytest:
     name: Tests (Home Assistant ${{ matrix.home-assistant }})
     runs-on: ubuntu-latest

@@ -1,0 +1,15 @@
+export default {
+  rising: 'Yn codi',
+  falling: 'Yn gostwng',
+  steady: 'Sefydlog',
+  old_reading: 'Hen ddarlleniad',
+  no_reading: 'Dim darlleniad',
+  low: 'Dŵr isel',
+  normal: 'Arferol',
+  watch: 'Gwylio',
+  alert: 'Rhybudd',
+  serious: 'Difrifol',
+  no_station: "Nid yw'r orsaf hon yn Water Levels mwyach. Golygwch y cerdyn i ddewis un arall.",
+  station: 'Gorsaf',
+  own_name: "Enw i'w ddangos (dewisol)",
+};
