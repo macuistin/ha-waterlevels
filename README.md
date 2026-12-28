@@ -41,7 +41,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 ## Features
 
 - Add river gauges in more than 30 countries, from Ireland and the United Kingdom to Japan, Brazil and New Zealand
-- Find stations on the map, near your home or anywhere else. The circle decides which countries are searched, so there is no country to choose
+- Find stations three ways: the nearest to your home, by the name of a river or place, or on the map. There is no country to choose, and you can add several at once
 - A country added to the [Water Levels service](docs/service.md) is on the map without an update of the integration
 - Auto-detects which sensors are available for each station
 - Sensors poll every 15 minutes where the source allows it, asking for all your stations together, to keep requests low
@@ -91,7 +91,7 @@ Use this if the integration doesn't appear in the HACS search.
 ## Configuration
 
 1. Go to **Settings → Devices & Services → Add Integration** and search for **Water Levels**.
-2. Drag the pin or change the radius. Every country the circle reaches is searched.
+2. Choose how to find a gauge: **Nearest to my home**, **Search by name** or **Choose on the map**.
 3. Tick the stations you want.
 4. The integration detects each station's sensors and creates a device for it.
 
