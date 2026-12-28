@@ -55,7 +55,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 | [Entities](docs/entities.md) | Every sensor, flood alert and threshold number, and how default thresholds are chosen |
 | [Supported stations](docs/countries.md) | Each country's stations, update rate, thresholds and limits |
 | [Configuration](docs/configuration.md) | Every setup field and option |
-| [Dashboard cards](docs/dashboard-cards.md) | The river card that comes with the integration, its settings and fixes |
+| [Dashboard cards](docs/dashboard-cards.md) | The river card, the list of rivers and the full gauge that come with the integration |
 | [Dashboards and automations](docs/automations.md) | A dashboard card, the flood warning blueprint and automation examples |
 | [Updates, limitations and troubleshooting](docs/troubleshooting.md) | How data is updated, known limitations and fixes for common problems |
 | [Data & Attribution](docs/attribution.md) | Each provider's licence, credit line and request limits |

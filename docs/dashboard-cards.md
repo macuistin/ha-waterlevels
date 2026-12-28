@@ -29,9 +29,30 @@ name: River at the bridge
 - **Flow.** A station that publishes only its flow shows the flow, with no staff gauge. Water temperature and flow are shown beside the level where the station has those sensors and they are enabled.
 - **Units and language.** Values are in the unit you chose for the Water Level sensor, and the words are in your Home Assistant language where the integration has it, or else in English.
 
+## List of rivers
+
+Several stations on one card, a line each: a bar in the colour of the stage, the trend, the last 24 hours and the level.
+
+![A list card with five made-up rivers](images/list-card.png)
+
+To add it, edit a dashboard, select **Add card**, choose **By card** and search for "Water Levels".
+
+| Setting | YAML | What it does |
+| --- | --- | --- |
+| Title | `title` | A heading over the list. Optional |
+| Stations | `devices` | The stations' devices, in the order you want them. Leave it out to list every station by name |
+
+```yaml
+type: custom:water-levels-list-card
+title: My rivers
+devices:
+  - 0123456789abcdef0123456789abcdef
+  - fedcba9876543210fedcba9876543210
+```
+
 ## The full gauge
 
-Tap a river card, and the full gauge opens over the dashboard. Close it with the cross, the Escape key or your phone's back button.
+Tap a river card or a line of the list, and the full gauge opens over the dashboard. Close it with the cross, the Escape key or your phone's back button.
 
 ![The full gauge of a made-up river, with its staff, chart, facts and levels](images/full-gauge.png)
 
