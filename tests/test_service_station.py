@@ -234,6 +234,62 @@ async def test_a_finnish_station_goes_by_the_place_that_measures(
     assert added.data["service_station"] == "FI1"
 
 
+async def test_what_is_not_of_the_river_is_read_too(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    levels = {"watch": 6.2, "alert": 7.25, "serious": 8.3, "meanLowWater": 1.39}
+    service.stations(
+        "pegelonline", {**KINGSTON, "sensors": ["level"], "alsoMeasured": ["windSpeed"]}
+    )
+    service.series("pegelonline", "3400TH", "level", 1.5)
+    service.know("/v2/sources/pegelonline/stations/3400TH/levels", levels)
+    flow_id = (await _start(hass, "pegelonline"))["flow_id"]
+    await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    (added,) = result["result"].subentries.values()
+    assert added.data["measurements"] == {"0001": "level", "wind_speed": "windSpeed"}
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert coordinator(result["result"]).default_low_water() == 1.39
+
+
+async def test_a_gauge_that_only_measures_rain_now_is_not_added(
+    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+) -> None:
+    service.stations("sepa", {**KINGSTON, "sensors": ["level"], "alsoMeasured": ["rainfall"]})
+    service.series("sepa", "3400TH", "rainfall", 0.2)
+    flow_id = (await _start(hass, "sepa"))["flow_id"]
+    await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"]
+
+
+async def test_an_irish_stations_flow_percentiles_are_looked_up_once(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    entry = _shared(
+        hass,
+        _read(
+            "opw",
+            "14029",
+            "Graiguenamanagh",
+            available_sensors=["0001", "discharge"],
+            measurements={"0001": "level", "discharge": "flow"},
+        ),
+    )
+    service.series("opw", "14029", "level", 1.5)
+    service.series("opw", "14029", "flow", 20.0)
+    # The service fails at first, and the station is set up without them
+    await _setup(hass, entry)
+    assert coordinator(entry).flow_percentiles is None
+    record = {"exceeded": {"50": 0.5}, "flowExceeded": {"5": 60.0, "50": 20.0, "95": 5.0}}
+    service.know("/v2/sources/opw/stations/14029/record", record)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert coordinator(entry).flow_percentiles == {"p05": 60.0, "p50": 20.0, "p95": 5.0}
+    assert float(hass.states.get("sensor.graiguenamanagh_flow_percentile").state) == 50
+
+
 # --- Adding to the shared entry -----------------------------------------------------------
 
 
@@ -547,7 +603,8 @@ async def test_looking_again_while_the_service_is_down(
 
 def test_the_names_of_measurements() -> None:
     assert sensor_key("us", "temperature") == "water_temperature"
-    assert sensor_key("ea", "temperature") == "air_temperature"
+    assert sensor_key("us", "airTemperature") == "air_temperature"
+    assert sensor_key("opw", "backupLevel") == "0011"
     assert sensor_key("ea", "suspendedSediment") is None
 
 

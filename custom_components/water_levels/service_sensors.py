@@ -12,7 +12,12 @@ SERVICE_SENSORS = {
     WATER_LEVEL: "level",
     "discharge": "flow",
     "water_temperature": "waterTemperature",
-    "air_temperature": "temperature",
+    "air_temperature": "airTemperature",
+    "rainfall": "rainfall",
+    "water_speed": "waterSpeed",
+    "wind_speed": "windSpeed",
+    "wind_bearing": "windDirection",
+    "stored_volume": "storedVolume",
     "oxygen": "dissolvedOxygen",
     "ph": "acidity",
     "conductivity": "conductivity",
@@ -21,6 +26,10 @@ SERVICE_SENSORS = {
     "OD": "levelAboveDatum",
     "0015": "salinity",
     "0003": "gaugeBattery",
+    "0011": "backupLevel",
+    "0012": "backupTemperature",
+    "0013": "backupBattery",
+    "0014": "signalStrength",
 }
 # Where a source's sensors are named differently. The OPW's stations keep the sensor codes they
 # always had, and the USGS calls the water's temperature only a temperature.
@@ -36,7 +45,7 @@ MICROSIEMENS_IN_A_MILLISIEMENS = 1000
 MAY_MEASURE = {
     SOURCE_FR: ("flow",),
     SOURCE_ECCC: ("flow",),
-    SOURCE_US: ("flow", "temperature"),
+    SOURCE_US: ("flow", "temperature", "airTemperature"),
 }
 
 

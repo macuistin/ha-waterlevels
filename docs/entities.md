@@ -21,7 +21,7 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Discharge | m³/s | River flow. Ireland's comes from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/), only at stations where the OPW still reports flow. Other countries publish it at the gauges that measure it; each country's section under [Supported stations](countries.md) says which |
 | Flow Percentile | % | Where the current discharge sits in the station's flow record: 50 is the median, 90 means the river is flowing more than it does on 90% of days. See [Flow percentile](#flow-percentile). Only at stations with a flow record |
 | Water Temperature | °C | The water's temperature, at gauges that measure it: Germany, England, Poland, the United States, Czechia, Lithuania, the Netherlands, Switzerland, Norway, Flanders and Slovenia |
-| Air Temperature | °C | England and Germany, at stations with an air probe. Disabled by default |
+| Air Temperature | °C | England, Germany and the United States, at stations with an air probe. Disabled by default |
 | Oxygen | mg/L | Dissolved oxygen. Germany, the United States, Switzerland and Flanders, at gauges that measure it |
 | pH | — | Acidity of the water. Germany, the United States, Switzerland and Flanders, at gauges that measure it |
 | Conductivity, Turbidity | µS/cm, FNU | Conductivity: Germany, the United States, Switzerland and Flanders. Turbidity: Germany and the United States. At gauges that measure them. Disabled by default |
@@ -29,7 +29,7 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Clearance Height | m | Height under a bridge or lock above the water, for shipping. Germany, at a few gauges. Disabled by default |
 | Downstream Water Level | m | A second level below a weir or lock, where an England station measures one |
 | Groundwater Level, Stored Volume | m, m³ | Germany, at the few gauges that publish them. Disabled by default |
-| Rainfall | mm | Rain in the last 15 minutes where a rain gauge sits at the station: England and Scotland. Disabled by default |
+| Rainfall | mm | Rain in the newest 15 minutes published, where a rain gauge sits at the station: England and Scotland. Disabled by default |
 | Wind Speed, Wind Direction | m/s, ° | At England and German stations that have a wind sensor. Disabled by default |
 | Humidity, Visibility | %, m | Germany, at a few coastal gauges. Disabled by default |
 | Significant Wave Height, Maximum Wave Height, Wave Period | m, m, s | Germany, at a coastal wave gauge. Disabled by default |

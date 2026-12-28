@@ -53,7 +53,7 @@ Every station is a device of type River gauge station (manufacturer: its source)
 ## Scotland
 
 - **Stations:** any river gauge in SEPA's time series service that reports a level, with Discharge where SEPA derives a flow and Rainfall at stations with a rain gauge. Levels are metres above Ordnance Datum. No Flow Percentile or daily summaries.
-- **Updates:** every 30 minutes, through the service.
+- **Updates:** every 30 minutes, through the service, and rainfall once an hour.
 - **Thresholds:** the levels the station's daily mean exceeds 5%, 1% and 0.1% of the time become Watch, Alert and Serious, read once from its whole record. Stations with under a year of history have none.
 - **Limits:** SEPA allows anonymous access a daily allowance of 5,000 credits per IP address, shared by everything on that address. A station uses about 50 a day, so many stations could use it up. SEPA hasn't said whether regular polling is welcome, so 30 minutes is the minimum. If you hit the limit, sensors keep their last readings and flag them stale.
 

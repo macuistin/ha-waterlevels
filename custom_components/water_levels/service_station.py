@@ -14,6 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import Reading, WaterlevelError
 from .const import (
+    CONF_FLOW_PERCENTILES,
     CONF_MEASUREMENTS,
     CONF_RLOI_ID,
     CONF_SERVICE_STATION,
@@ -120,7 +121,22 @@ class ServiceStation(StationCoordinator):
         return {stage: None for stage in THRESHOLD_ENTITIES}, "fallback"
 
     async def async_prepare(self) -> None:
-        """Nothing to load first: the service has it all."""
+        """Look up an Irish station's flow percentiles, once, so the first update has them."""
+        if (
+            self.source != SOURCE_OPW
+            or self.flow_percentiles is not None
+            or "discharge" not in self.available_sensors
+        ):
+            return
+        try:
+            self.flow_percentiles = await self.provider.client.flow_percentiles(
+                self.provider.service_code, self._service_station
+            )
+        except WaterlevelError as err:
+            # Try again next time the station is set up
+            _LOGGER.debug("Could not fetch flow percentiles for station %s: %s", self.station, err)
+            return
+        self._async_store(**{CONF_FLOW_PERCENTILES: self.flow_percentiles})
 
     async def async_load_background(self) -> None:
         """Suggest thresholds from the station's history, once, where it publishes no levels."""

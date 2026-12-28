@@ -31,6 +31,7 @@ from .const import (
     SOURCE_CZ,
     SOURCE_EA,
     SOURCE_FI,
+    SOURCE_PEGELONLINE,
     SOURCE_SI,
 )
 from .coordinator import StationCoordinator
@@ -45,6 +46,7 @@ _LOGGER = logging.getLogger(__name__)
 FINNISH_PLACES = ("level", "flow")
 # Where a source's own names of its flood levels are kept, as its stations always had them
 LEVEL_NAMES = {
+    SOURCE_PEGELONLINE: {"meanLowWater": "mnw"},
     SOURCE_CZ: {"watch": "spa1", "alert": "spa2", "serious": "spa3"},
     SOURCE_SI: {"watch": "vv1", "alert": "vv2", "serious": "vv3"},
 }
@@ -135,7 +137,7 @@ class ServiceCountryProvider(CountryProvider):
             measurements = await self._measured(station)
         except StationNotFound:
             # Silent today, and still the same gauge
-            measurements = self._by_key(station["sensors"])
+            measurements = self._by_key(self._listed(station))
         if self.source == SOURCE_FI:
             # Its level and its flow were two stations here, and each stays what it was
             had = subentry.data[CONF_AVAILABLE_SENSORS]
@@ -153,7 +155,7 @@ class ServiceCountryProvider(CountryProvider):
 
     async def _measured(self, station: dict[str, Any]) -> dict[str, str]:
         """The service's name of each sensor the station has, once one of them has been read."""
-        listed: list[str] = station["sensors"]
+        listed = self._listed(station)
         possible = [name for name in MAY_MEASURE.get(self.source, ()) if name not in listed]
         names = {name: self._path(station, name) for name in [*listed, *possible]}
         answers = await self.client.batch({path: None for path in names.values()})
@@ -161,9 +163,15 @@ class ServiceCountryProvider(CountryProvider):
             raise WaterlevelError(f"The service could not read station {station['id']}")
         reporting = {name for name, path in names.items() if path in answers}
         reporting = {name for name in reporting if answers[names[name]].readings}
-        if not reporting:
+        # Rain or a battery alone doesn't make a river gauge
+        if not reporting.intersection([*station["sensors"], *possible]):
             raise StationNotFound(f"No recent reading for station {station['id']}")
         return self._by_key([name for name in names if name in listed or name in reporting])
+
+    @staticmethod
+    def _listed(station: dict[str, Any]) -> list[str]:
+        """What the station measures: of the river first, then the wind, the rain and so on."""
+        return [*station["sensors"], *station.get("alsoMeasured", ())]
 
     def _by_key(self, names: list[str]) -> dict[str, str]:
         """The service's names of the measurements we have a sensor for, by its key."""

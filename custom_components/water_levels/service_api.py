@@ -126,6 +126,12 @@ class ServiceClient:
         levels = await self._get(f"/v2/sources/{country}/stations/{station}/levels")
         return {stage: float(level) for stage, level in levels.items()}
 
+    async def flow_percentiles(self, country: str, station: str) -> dict[str, float]:
+        """The flow exceeded each percent of the time ({"p05": m³/s, ...}), or {} with none."""
+        record = await self._get(f"/v2/sources/{country}/stations/{station}/record")
+        exceeded = record.get("flowExceeded", {})
+        return {f"p{int(percent):02d}": float(flow) for percent, flow in exceeded.items()}
+
     async def days(self, country: str, station: str) -> list[Reading]:
         """A level for each day of the last ten years."""
         return await self.series(f"/v2/sources/{country}/stations/{station}/days")
