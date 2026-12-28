@@ -44,7 +44,7 @@ async def test_a_home_with_more_than_it_may_have_is_told_which(
     notice = _notice(hass, entry)
     assert notice is not None
     assert notice.translation_key == "too_many_stations"
-    assert notice.translation_placeholders == {"limit": "2", "stations": "Gauge 2, Gauge 3"}
+    assert notice.translation_placeholders == {"limit": "2", "stations": "Gauge 2; Gauge 3"}
 
     # It goes once enough stations are removed
     for station in stations_of(entry)[:2]:

@@ -92,6 +92,6 @@ def async_report_too_many_stations(
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key="too_many_stations",
-        translation_placeholders={"limit": str(limit), "stations": ", ".join(late)},
+        translation_placeholders={"limit": str(limit), "stations": "; ".join(late)},
     )
     entry.async_on_unload(lambda: ir.async_delete_issue(hass, DOMAIN, too_many_id))
