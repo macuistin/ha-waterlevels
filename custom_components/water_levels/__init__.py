@@ -138,7 +138,7 @@ async def _async_make_providers(
             translation_key="unknown_country",
             translation_placeholders={"country": ", ".join(sorted(unknown))},
         )
-    providers = {source: make_provider(hass, source, entry.data) for source in sorted(sources)}
+    providers = {source: make_provider(hass, source) for source in sorted(sources)}
     # One round of requests to the service for the stations of every country
     readings = SharedReadings(async_get_service(hass))
     for provider in providers.values():

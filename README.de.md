@@ -39,7 +39,7 @@ Jede Pegelstation wird in Home Assistant zu einem **Gerät**, dem alle Sensoren,
 
 ## Funktionen
 
-- Flusspegel in mehr als 30 Ländern hinzufügen, von Irland und dem Vereinigten Königreich bis Japan, Brasilien und Neuseeland. Neue Länder erscheinen ohne Update auf der Karte. Norwegen benötigt Ihren eigenen kostenlosen API-Schlüssel
+- Flusspegel in mehr als 30 Ländern hinzufügen, von Irland und dem Vereinigten Königreich bis Japan, Brasilien und Neuseeland. Neue Länder erscheinen ohne Update auf der Karte
 - Stationen auf der Karte finden, in der Nähe Ihres Zuhauses oder eines beliebigen Ortes, oder eine irische Stationsnummer direkt eingeben
 - Erkennt automatisch, welche Sensoren für jede Station verfügbar sind
 - Die Sensoren werden alle 15 Minuten abgefragt, wo die Quelle es erlaubt; wo möglich wird eine gemeinsame Datei oder Anfrage für alle Ihre Stationen gelesen, damit die Zahl der Anfragen niedrig bleibt
@@ -88,7 +88,7 @@ Verwenden Sie dies, wenn die Integration nicht in der HACS-Suche erscheint.
 
 1. Gehen Sie zu **Einstellungen → Geräte & Dienste → Integration hinzufügen** und suchen Sie nach **Water Levels**.
 2. Ziehen Sie den Pin oder ändern Sie den Radius. Es werden alle Länder durchsucht, die der Kreis berührt.
-3. Haken Sie die gewünschten Stationen an. Die Stationen in Norwegen brauchen Ihren eigenen kostenlosen API-Schlüssel, nach dem die Einrichtung fragt.
+3. Haken Sie die gewünschten Stationen an.
 4. Die Integration erkennt die Sensoren jeder Station und legt dafür ein Gerät an.
 
 Um später weitere Stationen hinzuzufügen, nutzen Sie **Station hinzufügen** im Eintrag Water Levels. Die Schwellenwerte stellen Sie auf der Seite jedes Geräts ein. [Konfiguration](docs/configuration.md) listet jedes Einrichtungsfeld und jede Option auf.

@@ -24,18 +24,15 @@ from custom_components.water_levels.const import (
     EA_STATION_URL,
     EA_STATIONS_URL,
     GEOJSON_URL,
-    NVE_URL,
 )
 from custom_components.water_levels.country import COUNTRY_PROVIDERS
 from custom_components.water_levels.country_map import COUNTRY_MAP_URL
-from custom_components.water_levels.nve_coordinator import NorwayProvider
 from custom_components.water_levels.search import start_location
 from custom_components.water_levels.service_catalogue import async_get_catalogue
 
 from .fake_country import STATIONS, FakeProvider, country_entry
-from .flows import listed, pick, search, start, start_map
+from .flows import pick, search, start, start_map
 from .test_england import LEVEL, MEASURES, SCALE, _entry, _reading, station_json
-from .test_norway import OBSERVATIONS as NVE_OBSERVATIONS, SERIES as NVE_SERIES
 from .test_sepa import LOCATION as SEPA_LOCATION, STATIONS as SEPA_STATIONS, _url as sepa_url
 
 pytestmark = pytest.mark.usefixtures("mock_setup_entry")
@@ -674,30 +671,24 @@ async def test_a_source_that_searches_by_radius_is_asked_again_for_the_nearest(
 
 
 @pytest.mark.parametrize(
-    ("home", "bounds", "start_at", "opens_at"),
+    ("home", "bounds", "opens_at"),
     [
         # Home is inside the country: the search opens there
-        ((53.2, -7.2), (51.0, -11.0, 56.0, -5.0), None, (53.2, -7.2, 15000)),
+        ((53.2, -7.2), (51.0, -11.0, 56.0, -5.0), (53.2, -7.2, 15000)),
         # Home is abroad: it opens in the middle of the country, with a wider circle
-        ((51.2, 3.8), (51.0, -11.0, 56.0, -5.0), None, (53.5, -8.0, 50000)),
-        # A country can say where its gauges are when its middle has few
-        ((51.2, 3.8), (51.0, -11.0, 56.0, -5.0), (52.0, -7.5), (52.0, -7.5, 50000)),
+        ((51.2, 3.8), (51.0, -11.0, 56.0, -5.0), (53.5, -8.0, 50000)),
         # A country that says nothing of where it is opens at home
-        ((51.2, 3.8), None, None, (51.2, 3.8, 15000)),
+        ((51.2, 3.8), None, (51.2, 3.8, 15000)),
     ],
 )
 def test_the_search_of_one_countrys_entry_opens_in_the_country(
     hass: HomeAssistant,
     home: tuple[float, float],
     bounds: tuple[float, float, float, float] | None,
-    start_at: tuple[float, float] | None,
     opens_at: tuple[float, float, int],
 ) -> None:
     hass.config.latitude, hass.config.longitude = home
-    with (
-        patch.object(FakeProvider, "bounds", bounds),
-        patch.object(FakeProvider, "search_start", start_at),
-    ):
+    with patch.object(FakeProvider, "bounds", bounds):
         opened = start_location(hass, FakeProvider)
     latitude, longitude, radius = opens_at
     assert opened == {"latitude": latitude, "longitude": longitude, "radius": radius}
@@ -880,166 +871,3 @@ async def test_the_country_picture_shows_what_the_service_covers(
     after = await (await client.get(COUNTRY_MAP_URL)).text()
     assert "M1,-2L3,-4L5,-6Z" in after
     assert "M1,-2L3,-4L5,-6Z" not in before
-
-
-# ── A country that needs the user's own API key ───────────────────────────────
-
-NVE_PARAMETERS = f"{NVE_URL}/Parameters"
-NVE_AREA = {CONF_LOCATION: {"latitude": 60.1, "longitude": 10.2, CONF_RADIUS: 30000}}
-
-
-def _mock_norway(aioclient_mock: AiohttpClientMocker) -> None:
-    aioclient_mock.get(NVE_PARAMETERS, json={"data": []})
-    aioclient_mock.get(f"{NVE_URL}/Series", json=NVE_SERIES)
-    aioclient_mock.get(f"{NVE_URL}/Observations", json=NVE_OBSERVATIONS)
-
-
-def _norwegian_entry(hass: HomeAssistant) -> MockConfigEntry:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id="country_no",
-        data={"entry_kind": "country", "source": "no", "api_key": "kept"},
-    )
-    entry.add_to_hass(hass)
-    return entry
-
-
-@pytest.mark.usefixtures("real_countries")
-async def test_a_country_that_needs_a_key_asks_for_it_and_stores_it(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    result = await search(hass, "no", NVE_AREA)
-    # Norway is the only country there, and without a key it isn't asked
-    assert aioclient_mock.call_count == 0
-    assert result["step_id"] == "country_credentials"
-    assert result["description_placeholders"]["key_url"] == "https://hydapi.nve.no/Users"
-
-    # A refused key, then a source that can't be reached, then a key that works
-    aioclient_mock.get(NVE_PARAMETERS, status=401)
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": "bad"})
-    assert result["errors"] == {"base": "invalid_auth"}
-    aioclient_mock.clear_requests()
-    aioclient_mock.get(NVE_PARAMETERS, status=500)
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": "bad"})
-    assert result["errors"] == {"base": "country_unreachable"}
-    aioclient_mock.clear_requests()
-    _mock_norway(aioclient_mock)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"api_key": " good-key "}
-    )
-    # Where the user pointed is searched with it, and nobody is asked for a key twice
-    assert listed(result) == ["no:12.209.0", "no:6.10.0"]
-    assert "with_key" not in result["data_schema"].schema
-
-    result = await pick(hass, result["flow_id"], "no:6.10.0")
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Norway"
-    assert result["data"]["api_key"] == "good-key"
-    # The search and the station check both sent it
-    assert all(call[3]["X-API-Key"] == "good-key" for call in aioclient_mock.mock_calls)
-
-
-@pytest.mark.usefixtures("fake_country")
-async def test_the_stations_found_are_not_held_up_by_a_country_that_needs_a_key(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    fakeland = COUNTRY_PROVIDERS["fake"]
-    COUNTRY_PROVIDERS.clear()
-    COUNTRY_PROVIDERS.update({"fake": fakeland, "no": NorwayProvider})
-    # Fakeland's far station is in Norway
-    flow_id = await start_map(hass)
-    result = await hass.config_entries.flow.async_configure(flow_id, NVE_AREA)
-    assert listed(result) == ["fake:C3"]
-    assert result["description_placeholders"] == {"locked": "Norway"}
-
-    # Ticking the box asks for the key, and then only Norway's stations are listed
-    result = await hass.config_entries.flow.async_configure(flow_id, {"with_key": True})
-    assert result["step_id"] == "country_credentials"
-    _mock_norway(aioclient_mock)
-    result = await hass.config_entries.flow.async_configure(flow_id, {"api_key": "good-key"})
-    assert listed(result) == ["no:12.209.0", "no:6.10.0"]
-
-
-@pytest.mark.usefixtures("real_countries")
-async def test_a_country_that_is_set_up_does_not_ask_for_its_key_again(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    entry = _norwegian_entry(hass)
-    _mock_norway(aioclient_mock)
-    result = await search(hass, "no", NVE_AREA)
-    result = await pick(hass, result["flow_id"], "no:6.10.0")
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "stations_added"
-    assert [sub.unique_id for sub in entry.subentries.values()] == ["no_6.10.0"]
-    assert aioclient_mock.mock_calls[0][3]["X-API-Key"] == "kept"
-
-
-@pytest.mark.usefixtures("real_countries")
-async def test_reauth_replaces_a_refused_key(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id="country_no",
-        data={"entry_kind": "country", "source": "no", "api_key": "old"},
-    )
-    entry.add_to_hass(hass)
-    result = await entry.start_reauth_flow(hass)
-    assert result["step_id"] == "reauth_confirm"
-    assert result["description_placeholders"]["country"] == "Norway"
-
-    aioclient_mock.get(NVE_PARAMETERS, status=401)
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": "bad"})
-    assert result["errors"] == {"base": "invalid_auth"}
-    aioclient_mock.clear_requests()
-    aioclient_mock.get(NVE_PARAMETERS, exc=aiohttp.ClientError("down"))
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": "bad"})
-    assert result["errors"] == {"base": "country_unreachable"}
-    aioclient_mock.clear_requests()
-    aioclient_mock.get(NVE_PARAMETERS, json={"data": []})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": "new"})
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "reauth_successful"
-    assert entry.data["api_key"] == "new"
-
-
-@pytest.mark.usefixtures("real_countries")
-async def test_reconfigure_changes_a_working_key(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id="country_no",
-        data={"entry_kind": "country", "source": "no", "api_key": "old"},
-    )
-    entry.add_to_hass(hass)
-    result = await entry.start_reconfigure_flow(hass)
-    assert result["step_id"] == "reconfigure"
-    assert result["description_placeholders"]["country"] == "Norway"
-
-    aioclient_mock.get(NVE_PARAMETERS, status=403)
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": "bad"})
-    assert result["errors"] == {"base": "invalid_auth"}
-    aioclient_mock.clear_requests()
-    aioclient_mock.get(NVE_PARAMETERS, exc=aiohttp.ClientError("down"))
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": "bad"})
-    assert result["errors"] == {"base": "country_unreachable"}
-    aioclient_mock.clear_requests()
-    aioclient_mock.get(NVE_PARAMETERS, json={"data": []})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"api_key": " new "})
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "reconfigure_successful"
-    assert entry.data["api_key"] == "new"
-
-
-@pytest.mark.usefixtures("real_countries")
-async def test_reconfigure_has_nothing_to_change_without_a_key(hass: HomeAssistant) -> None:
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        unique_id="country_fr",
-        data={"entry_kind": "country", "source": "fr"},
-    )
-    entry.add_to_hass(hass)
-    result = await entry.start_reconfigure_flow(hass)
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "nothing_to_reconfigure"

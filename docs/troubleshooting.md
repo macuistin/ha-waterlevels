@@ -1,6 +1,5 @@
 # Updates, limitations and troubleshooting
 
-
 ## How the data is updated
 
 Most stations are read through the [Water Levels service](service.md). Home Assistant asks it for the newest readings of all your stations together, every 15 minutes, and less often for a country whose gauges report more slowly. How often each country updates is under [Supported stations](countries.md).
@@ -27,15 +26,11 @@ If the service or a publisher can't be reached, or a gauge stops reporting, the 
 
 **"The Water Levels service can't take any more homes at the moment".** The service has a limit on how many homes it reads for. Try again in a few days. Stations you already have keep working.
 
-**A station I had isn't in the search any more.** The service doesn't list every gauge of every country. A station you had before keeps working, read directly from its publisher. Ask for a missing gauge on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
+**A station I had isn't in the search any more.** The service doesn't list every gauge of every country. A station you had before keeps working, read directly from its publisher. The exceptions are Wales and Norway, which only the service reads. A Norwegian gauge with a discharge and no level is not in it, so its sensors stay unavailable: remove that station. Ask for a missing gauge on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
 **"No sensor data found for that station".** The number doesn't match a station that publishes data. Copy the address from the station's page on waterlevel.ie and paste it in.
 
 **Flood Stage is wrong for my river.** The thresholds are set per station on the device page. Compare them with the `suggested_value` attribute, and set what matches your stretch of river.
-
-**"Could not reach the country's data source" in Norway.** Home Assistant checked your key, but the publisher's service didn't answer the search. Try again later. If it keeps failing, turn on debug logging and look for "Failed to search" in the log, which holds the publisher's own error, and attach it to an [issue](https://github.com/macuistin/ha-waterlevels/issues). Norway has not been tested against the live service.
-
-**Home Assistant asks for a new API key.** NVE (Norway) stopped accepting your key, or it was revoked. Follow the prompt and paste a new one. To change a working key without waiting, use **Reconfigure** on the Norway entry.
 
 **Colombia's readings are a day or two old.** IDEAM adds its gauges' readings to its open data portal in a daily batch, so this is expected. Don't use Colombia for time-critical alerts.
 

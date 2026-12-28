@@ -15,42 +15,10 @@
         "title": "Scegli le stazioni",
         "description": "Stazioni idrometriche in quella zona, dalle più vicine, ciascuna con il suo paese. Le stazioni già aggiunte non sono elencate.",
         "data": {
-          "stations": "Stazioni",
-          "with_key": "Cerca con una mia chiave API"
+          "stations": "Stazioni"
         },
         "data_description": {
-          "stations": "Le stazioni idrometriche da aggiungere.",
-          "with_key": "Le stazioni di {locked} richiedono una tua chiave API, che è gratuita. Seleziona questa opzione per inserirla e cercarle."
-        }
-      },
-      "country_credentials": {
-        "title": "{country}: chiave API",
-        "description": "{publisher} condivide questi dati solo con gli utenti che hanno una propria chiave API gratuita. Creane una su {key_url} e incollala qui. Home Assistant la conserva e la invia solo a {publisher}.",
-        "data": {
-          "api_key": "Chiave API"
-        },
-        "data_description": {
-          "api_key": "La chiave del tuo account presso l'editore dei dati."
-        }
-      },
-      "reauth_confirm": {
-        "title": "{country}: nuova chiave API",
-        "description": "La fonte dei dati non accetta più la chiave API per {country}. Crea o copia una chiave su {key_url} e inseriscila qui.",
-        "data": {
-          "api_key": "Chiave API"
-        },
-        "data_description": {
-          "api_key": "La chiave del tuo account presso l'editore dei dati."
-        }
-      },
-      "reconfigure": {
-        "title": "{country}: cambia la chiave API",
-        "description": "Inserisci una nuova chiave API per {country}. Creane o copiane una su {key_url}. Home Assistant la verifica prima di sostituire la chiave precedente.",
-        "data": {
-          "api_key": "Chiave API"
-        },
-        "data_description": {
-          "api_key": "La chiave del tuo account presso l'editore dei dati."
+          "stations": "Le stazioni idrometriche da aggiungere."
         }
       }
     },
@@ -60,15 +28,11 @@
       "country_unreachable": "Impossibile raggiungere la fonte dei dati del paese. Controlla la connessione internet e riprova.",
       "no_stations_selected": "Scegli almeno una stazione.",
       "station_no_data": "Nessuna lettura recente trovata per quella stazione. Il suo idrometro potrebbe essere fuori servizio, quindi scegline un'altra.",
-      "invalid_auth": "La fonte dei dati non ha accettato quella chiave API. Controlla di averla copiata per intero.",
       "too_many_stations": "Puoi avere fino a {limit} stazioni. Scegline meno o rimuovine una che non ti serve più.",
       "service_full": "Il servizio Water Levels al momento non può accogliere altre case. Riprova tra qualche giorno."
     },
     "abort": {
-      "stations_added": "Le stazioni sono state aggiunte alla tua voce Water Levels.",
-      "reauth_successful": "La nuova chiave API funziona. Le stazioni si aggiorneranno di nuovo a breve.",
-      "reconfigure_successful": "La nuova chiave API funziona. Le stazioni si aggiorneranno di nuovo a breve.",
-      "nothing_to_reconfigure": "Questo paese non ha alcuna chiave API da cambiare."
+      "stations_added": "Le stazioni sono state aggiunte alla tua voce Water Levels."
     }
   },
   "options": {
@@ -392,9 +356,6 @@
     },
     "unknown_country": {
       "message": "Water Levels non ha una fonte per il paese {country}. Reinstalla o aggiorna l'integrazione."
-    },
-    "auth_failed": {
-      "message": "La fonte dei dati per {country} non ha accettato la chiave API. Inseriscine una nuova per continuare."
     }
   },
   "config_subentries": {

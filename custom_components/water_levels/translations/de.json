@@ -15,42 +15,10 @@
         "title": "Stationen wählen",
         "description": "Pegelstationen in diesem Gebiet, die nächsten zuerst, jeweils mit ihrem Land. Bereits hinzugefügte Stationen werden nicht angezeigt.",
         "data": {
-          "stations": "Stationen",
-          "with_key": "Mit eigenem API-Schlüssel suchen"
+          "stations": "Stationen"
         },
         "data_description": {
-          "stations": "Die Pegelstationen, die hinzugefügt werden.",
-          "with_key": "Die Stationen von {locked} brauchen einen eigenen, kostenlosen API-Schlüssel. Aktiviere dies, um ihn einzugeben und sie zu durchsuchen."
-        }
-      },
-      "country_credentials": {
-        "title": "{country}: API-Schlüssel",
-        "description": "{publisher} gibt diese Daten nur an Nutzer mit eigenem, kostenlosem API-Schlüssel weiter. Erstelle unter {key_url} einen und füge ihn hier ein. Home Assistant speichert ihn und sendet ihn nur an {publisher}.",
-        "data": {
-          "api_key": "API-Schlüssel"
-        },
-        "data_description": {
-          "api_key": "Der Schlüssel aus deinem Konto beim Datenanbieter."
-        }
-      },
-      "reauth_confirm": {
-        "title": "{country}: neuer API-Schlüssel",
-        "description": "Die Datenquelle akzeptiert den API-Schlüssel für {country} nicht mehr. Erstelle oder kopiere unter {key_url} einen Schlüssel und gib ihn hier ein.",
-        "data": {
-          "api_key": "API-Schlüssel"
-        },
-        "data_description": {
-          "api_key": "Der Schlüssel aus deinem Konto beim Datenanbieter."
-        }
-      },
-      "reconfigure": {
-        "title": "{country}: API-Schlüssel ändern",
-        "description": "Gib einen neuen API-Schlüssel für {country} ein. Erstelle oder kopiere unter {key_url} einen. Home Assistant testet ihn, bevor er den alten Schlüssel ersetzt.",
-        "data": {
-          "api_key": "API-Schlüssel"
-        },
-        "data_description": {
-          "api_key": "Der Schlüssel aus deinem Konto beim Datenanbieter."
+          "stations": "Die Pegelstationen, die hinzugefügt werden."
         }
       }
     },
@@ -60,15 +28,11 @@
       "country_unreachable": "Die Datenquelle des Landes ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
       "no_stations_selected": "Wähle mindestens eine Station.",
       "station_no_data": "Für diese Station wurde kein aktueller Messwert gefunden. Ihr Pegel ist vielleicht außer Betrieb, wähle daher eine andere.",
-      "invalid_auth": "Die Datenquelle hat diesen API-Schlüssel nicht akzeptiert. Prüfe, ob du ihn vollständig kopiert hast.",
       "too_many_stations": "Du kannst bis zu {limit} Stationen haben. Wähle weniger oder entferne eine, die du nicht mehr brauchst.",
       "service_full": "Der Dienst von Water Levels kann derzeit keine weiteren Haushalte aufnehmen. Versuche es in ein paar Tagen erneut."
     },
     "abort": {
-      "stations_added": "Die Stationen wurden deinem Eintrag Water Levels hinzugefügt.",
-      "reauth_successful": "Der neue API-Schlüssel funktioniert. Die Stationen werden in Kürze wieder aktualisiert.",
-      "reconfigure_successful": "Der neue API-Schlüssel funktioniert. Die Stationen werden in Kürze wieder aktualisiert.",
-      "nothing_to_reconfigure": "Dieses Land hat keinen API-Schlüssel, der geändert werden könnte."
+      "stations_added": "Die Stationen wurden deinem Eintrag Water Levels hinzugefügt."
     }
   },
   "options": {
@@ -392,9 +356,6 @@
     },
     "unknown_country": {
       "message": "Water Levels hat keine Quelle für das Land {country}. Installiere die Integration neu oder aktualisiere sie."
-    },
-    "auth_failed": {
-      "message": "Die Datenquelle für {country} hat den API-Schlüssel nicht akzeptiert. Gib einen neuen ein, um fortzufahren."
     }
   },
   "config_subentries": {

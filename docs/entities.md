@@ -21,7 +21,7 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Discharge | m³/s | River flow. Ireland's comes from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/), only at stations where the OPW still reports flow. Other countries publish it at the gauges that measure it; each country's section under [Supported stations](countries.md) says which |
 | Flow Percentile | % | Where the current discharge sits in the station's flow record: 50 is the median, 90 means the river is flowing more than it does on 90% of days. See [Flow percentile](#flow-percentile). Only at stations with a flow record |
 | Water Temperature | °C | The water's temperature, at gauges that measure it: Germany, England, Poland, the United States, Czechia, Lithuania, the Netherlands, Switzerland, Norway, Flanders and Slovenia |
-| Air Temperature | °C | England, Germany and the United States, at stations with an air probe. Disabled by default |
+| Air Temperature | °C | England, Germany, Norway and the United States, at stations with an air probe. Disabled by default |
 | Oxygen | mg/L | Dissolved oxygen. Germany, the United States, Switzerland and Flanders, at gauges that measure it |
 | pH | — | Acidity of the water. Germany, the United States, Switzerland and Flanders, at gauges that measure it |
 | Conductivity, Turbidity | µS/cm, FNU | Conductivity: Germany, the United States, Switzerland and Flanders. Turbidity: Germany and the United States. At gauges that measure them. Disabled by default |

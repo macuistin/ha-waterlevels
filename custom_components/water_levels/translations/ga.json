@@ -15,42 +15,10 @@
         "title": "Roghnaigh stáisiúin",
         "description": "Stáisiúin tomhais sa limistéar sin, an ceann is gaire ar dtús, gach ceann lena thír. Ní liostaítear stáisiúin atá curtha leis cheana agat.",
         "data": {
-          "stations": "Stáisiúin",
-          "with_key": "Cuardaigh le m'eochair API féin"
+          "stations": "Stáisiúin"
         },
         "data_description": {
-          "stations": "Na stáisiúin tomhais le cur leis.",
-          "with_key": "Teastaíonn d'eochair API féin, atá saor in aisce, do stáisiúin {locked}. Cuir tic anseo chun í a iontráil agus iad a chuardach."
-        }
-      },
-      "country_credentials": {
-        "title": "{country}: eochair API",
-        "description": "Roinneann {publisher} na sonraí seo leis na húsáideoirí a bhfuil a n-eochair API saor in aisce féin acu amháin. Cruthaigh ceann ag {key_url}, ansin greamaigh anseo í. Stórálann Home Assistant í agus ní sheolann sé í ach chuig {publisher}.",
-        "data": {
-          "api_key": "Eochair API"
-        },
-        "data_description": {
-          "api_key": "An eochair ó do chuntas le foilsitheoir na sonraí."
-        }
-      },
-      "reauth_confirm": {
-        "title": "{country}: eochair API nua",
-        "description": "Ní ghlacann an fhoinse sonraí le heochair API {country} a thuilleadh. Cruthaigh nó cóipeáil eochair ag {key_url} agus iontráil anseo í.",
-        "data": {
-          "api_key": "Eochair API"
-        },
-        "data_description": {
-          "api_key": "An eochair ó do chuntas le foilsitheoir na sonraí."
-        }
-      },
-      "reconfigure": {
-        "title": "{country}: athraigh an eochair API",
-        "description": "Cuir isteach eochair API nua do {country}. Cruthaigh nó cóipeáil ceann ag {key_url}. Déanann Home Assistant tástáil uirthi sula n-athsholáthraíonn sí an seanchineál.",
-        "data": {
-          "api_key": "Eochair API"
-        },
-        "data_description": {
-          "api_key": "An eochair ó do chuntas leis an bhfoilsitheoir sonraí."
+          "stations": "Na stáisiúin tomhais le cur leis."
         }
       }
     },
@@ -60,15 +28,11 @@
       "country_unreachable": "Níorbh fhéidir foinse sonraí na tíre a shroicheadh. Seiceáil do cheangal idirlín agus bain triail eile as.",
       "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad.",
       "station_no_data": "Níor aimsíodh léamh le déanaí don stáisiún sin. B'fhéidir go bhfuil a thomhaiseoir as seirbhís, mar sin roghnaigh ceann eile.",
-      "invalid_auth": "Níor ghlac an fhoinse sonraí leis an eochair API sin. Seiceáil gur chóipeáil tú an eochair ar fad.",
       "too_many_stations": "Is féidir suas le {limit} stáisiún a bheith agat. Roghnaigh níos lú, nó bain ceann nach bhfuil uait a thuilleadh.",
       "service_full": "Ní féidir le seirbhís Water Levels glacadh le tuilleadh tithe faoi láthair. Bain triail eile as i gceann cúpla lá."
     },
     "abort": {
-      "stations_added": "Cuireadh na stáisiúin le d'iontráil Water Levels.",
-      "reauth_successful": "Oibríonn an eochair API nua. Nuashonrófar na stáisiúin arís gan mhoill.",
-      "reconfigure_successful": "Oibríonn an eochair API nua. Nuashonrófar na stáisiúin arís gan mhoill.",
-      "nothing_to_reconfigure": "Níl eochair API ag an tír seo le hathrú."
+      "stations_added": "Cuireadh na stáisiúin le d'iontráil Water Levels."
     }
   },
   "options": {
@@ -392,9 +356,6 @@
     },
     "unknown_country": {
       "message": "Níl foinse ag Water Levels don tír {country}. Athshuiteáil nó nuashonraigh an comhtháthú."
-    },
-    "auth_failed": {
-      "message": "Níor ghlac an fhoinse sonraí do {country} leis an eochair API. Iontráil ceann nua chun leanúint ar aghaidh."
     }
   },
   "config_subentries": {

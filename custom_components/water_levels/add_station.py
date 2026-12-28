@@ -21,7 +21,7 @@ from .const import (
     SHARED_ENTRY_UNIQUE_ID,
     SUBENTRY_STATION,
 )
-from .country import CountryProvider, Found, country_device_key, station_subentries
+from .country import CountryProvider, Found, station_subentries
 from .search import failure_reason, station_unique_id
 from .service_api import async_get_service
 from .service_country import ServiceCountryProvider
@@ -45,15 +45,9 @@ def station_title(found: Found, data: dict[str, Any]) -> str:
     return f"{name}, {found.river}" if found.river else name
 
 
-def async_entry_for(hass: HomeAssistant, provider: CountryProvider) -> ConfigEntry[Any] | None:
-    """The entry a country's stations go in, or None before the first one.
-
-    Every country shares one, but a country that needs the user's own key has its own to hold it.
-    """
-    unique_id = (
-        country_device_key(provider.source) if provider.needs_api_key else SHARED_ENTRY_UNIQUE_ID
-    )
-    return hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, unique_id)
+def async_shared_entry(hass: HomeAssistant) -> ConfigEntry[Any] | None:
+    """The entry that every country's stations go in, or None before the first one."""
+    return hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, SHARED_ENTRY_UNIQUE_ID)
 
 
 def _read_by_service(entry: ConfigEntry[Any] | None) -> int:
@@ -74,7 +68,7 @@ async def _async_check_room(hass: HomeAssistant, providers: list[CountryProvider
     if not by_service:
         return
     most = await async_get_service(hass).max_stations()
-    if _read_by_service(async_entry_for(hass, by_service[0])) + len(by_service) > most:
+    if _read_by_service(async_shared_entry(hass)) + len(by_service) > most:
         raise StationRefused("too_many_stations", limit=str(most))
 
 

@@ -39,7 +39,7 @@ Cada estación de aforo se convierte en un **dispositivo** en Home Assistant, co
 
 ## Características
 
-- Añada estaciones de aforo de más de 30 países, desde Irlanda y el Reino Unido hasta Japón, Brasil y Nueva Zelanda. Los países nuevos aparecen en el mapa sin actualizar. Noruega requiere su propia clave de API gratuita
+- Añada estaciones de aforo de más de 30 países, desde Irlanda y el Reino Unido hasta Japón, Brasil y Nueva Zelanda. Los países nuevos aparecen en el mapa sin actualizar
 - Encuentre estaciones en el mapa, cerca de su casa o de cualquier lugar, o introduzca directamente un número de estación irlandesa
 - Detecta automáticamente qué sensores hay disponibles en cada estación
 - Los sensores se consultan cada 15 minutos cuando la fuente lo permite, leyendo un único archivo o solicitud compartido para todas sus estaciones cuando la fuente lo ofrece, para reducir el número de peticiones
@@ -88,7 +88,7 @@ Use este método si la integración no aparece en la búsqueda de HACS.
 
 1. Vaya a **Ajustes → Dispositivos y servicios → Añadir integración** y busque **Water Levels**.
 2. Arrastre el marcador o cambie el radio. Se buscan todos los países que alcance el círculo.
-3. Marque las estaciones que quiera. Las de Noruega necesitan su propia clave de API gratuita, que se pide durante la configuración.
+3. Marque las estaciones que quiera.
 4. La integración detecta los sensores de cada estación y crea un dispositivo para ella.
 
 Para añadir más estaciones después, use **Añadir estación** en la entrada Water Levels. Los umbrales se ajustan en la página de cada dispositivo. [Configuración](docs/configuration.md) recoge cada campo y opción.
