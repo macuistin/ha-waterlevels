@@ -87,6 +87,8 @@ and don't claim a rule the code doesn't meet.
 - Docs, strings and workflow follow `.claude/rules/docs-and-style.md` (UK English, generic, the
   unofficial notice, Conventional Commits, stacked PRs with merge commits).
 - Python limits and typing are in `.claude/rules/python-style.md`; ruff enforces them.
+- Structure, naming, comments and commit size follow `.claude/rules/code-structure.md`: small
+  functions, split files that mix roles, comments that say why, one change per commit.
 - A source supports every measurement its API publishes in a unit we know, not only level and
   flow: one sensor key per measurement, read from the request the coordinator already makes,
   detected when the station is added and kept in `available_sensors`. Measurements most people
