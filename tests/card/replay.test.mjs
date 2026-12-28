@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { BackButton } from '../../custom_components/water_levels/card/back-button.js';
 import { Replay } from '../../custom_components/water_levels/card/replay.js';
+import { fakeHistory, wait } from './fake-page.mjs';
 
 /** Frames that a test hands out itself. */
 function fakeFrames() {
@@ -46,42 +47,24 @@ test('moving the slider stops a replay, which then goes on from there', () => {
   assert.equal(replay.position, 0.6);
 });
 
-/** A browser history of a page, whose steps back arrive later, as in a browser. */
-function fakeBrowser() {
-  const steps = [{ root: true }];
-  const events = new EventTarget();
-  globalThis.window = events;
-  globalThis.history = {
-    get state() {
-      return steps.at(-1);
-    },
-    pushState: (step) => steps.push(step),
-    back: () => setTimeout(() => {
-      steps.pop();
-      events.dispatchEvent(new Event('popstate'));
-    }),
-  };
-  return steps;
-}
-
 test('closing takes the step back that opening added', async () => {
-  const steps = fakeBrowser();
+  const browser = fakeHistory();
   let closed = 0;
   const button = new BackButton(() => { closed += 1; });
   button.opened();
-  assert.equal(steps.length, 2);
+  assert.equal(browser.steps, 1);
   await button.closed();
-  assert.deepEqual(steps, [{ root: true }]);
+  assert.equal(browser.steps, 0);
   assert.equal(closed, 0);
 });
 
 test('the back button closes, and is not pressed twice', async () => {
-  const steps = fakeBrowser();
+  const browser = fakeHistory();
   let closing;
   const button = new BackButton(() => { closing = button.closed(); });
   button.opened();
-  history.back();
-  await new Promise((resolve) => { window.addEventListener('popstate', resolve, { once: true }); });
+  browser.back();
+  await wait();
   await closing;
-  assert.deepEqual(steps, [{ root: true }]);
+  assert.equal(browser.steps, 0);
 });

@@ -4,7 +4,7 @@ import { BackButton } from './back-button.js';
 import { CardElement, showMoreInfo } from './card-element.js';
 import { evenlySpaced, readHistory, readHourlyMeans, recentSeries, valueAt } from './data/history.js';
 import { agoText, dateText, numberText, spanText, timeText } from './data/number-text.js';
-import { readStation, stageOf, stationStates } from './data/station.js';
+import { readStation, stageOf, stationDevices, stationStates } from './data/station.js';
 import { GAUGE_STYLES } from './gauge-styles.js';
 import { about, facts, wordsNow, wordsThen, yourLevels } from './gauge-words.js';
 import { ICONS } from './icons.js';
@@ -13,6 +13,7 @@ import { Replay } from './replay.js';
 import { lightAt } from './scene/daylight.js';
 import { gaugeScene } from './scene/gauge-scene.js';
 import { levelChart } from './scene/level-chart.js';
+import { StationLines } from './station-lines.js';
 import { valueText } from './station-words.js';
 import { word } from './words.js';
 
@@ -29,21 +30,24 @@ const PERIODS = [
 ];
 
 export class Gauge extends CardElement {
+  /** The station it was opened for, and the name that card gave it. */
+  #openedFor;
   #device;
-  #name;
   #station;
+  #lines;
+  #isListing = false;
   #period = PERIODS[0];
   /** The recorded points of each period that has been asked for. */
   #points = new Map();
   #replay = new Replay(() => this.#drawMoment());
-  #backButton = new BackButton(() => this.#dialog.close());
+  #backButton = new BackButton((open) => (open ? this.#showStation() : this.#dialog.close()));
   #openedAt = performance.now();
   #opensNext;
 
   /** Which station, and the name a card gave it. */
   show(device, name) {
+    this.#openedFor = { device, name };
     this.#device = device;
-    this.#name = name;
     this.redraw();
     this.#dialog.showModal();
     this.#backButton.opened();
@@ -55,7 +59,9 @@ export class Gauge extends CardElement {
   }
 
   statesShown(hass) {
-    return this.#device ? stationStates(hass, this.#device) : [];
+    if (!this.#device) return [];
+    const devices = this.#isListing ? stationDevices(hass) : [this.#device];
+    return devices.flatMap((device) => stationStates(hass, device));
   }
 
   isReady() {
@@ -69,9 +75,30 @@ export class Gauge extends CardElement {
       this.#dialog.close();
       return;
     }
-    this.#station = { ...station, name: this.#name || station.name };
+    this.#station = { ...station, name: this.#ownName || station.name };
     this.toggleAttribute('dark', this.hass.themes?.darkMode === true);
-    fill(this.#part('h2'), markup`${this.#station.name}`);
+    this.#drawHeader();
+    if (this.#isListing) this.#lines.show(this.hass, stationDevices(this.hass), this.#device);
+    else this.#drawStation();
+  }
+
+  /** The name the card gave the station it opened. The others go by their own. */
+  get #ownName() {
+    return this.#device === this.#openedFor.device ? this.#openedFor.name : undefined;
+  }
+
+  #drawHeader() {
+    const title = this.#isListing ? word(this.hass, 'all_stations') : this.#station.name;
+    fill(this.#part('h2'), markup`${title}`);
+    const button = this.#part('.stations');
+    button.hidden = stationDevices(this.hass).length < 2;
+    button.setAttribute('aria-pressed', String(this.#isListing));
+    this.#part('.source').hidden = this.#isListing;
+    this.#part('.lines').hidden = !this.#isListing;
+    this.#part('.body').hidden = this.#isListing;
+  }
+
+  #drawStation() {
     fill(this.#part('.about'), about(this.hass, this.#station));
     fill(this.#part('.rows'), facts(this.hass, this.#station));
     fill(this.#part('.numbers'), yourLevels(this.hass, this.#station));
@@ -99,9 +126,11 @@ export class Gauge extends CardElement {
         <header>
           <button class="round close" type="button" aria-label="${say('close')}">${ICONS.close}</button>
           <h2 id="name"></h2>
+          <button class="stations" type="button" aria-label="${say('all_stations')}">${ICONS.list}<span>${say('all_stations')}</span></button>
           <button class="round source" type="button" aria-expanded="false" aria-label="${say('about')}">${ICONS.about}</button>
         </header>
         <div class="about" hidden></div>
+        <div class="lines" hidden></div>
         <div class="body">
           <section class="river">
             <div class="hero"></div>
@@ -119,6 +148,7 @@ export class Gauge extends CardElement {
           </section>
         </div>
       </dialog>`;
+    this.#lines = new StationLines(this.#part('.lines'));
     this.#listen();
     this.watchSizeOf(this.#dialog);
   }
@@ -135,10 +165,51 @@ export class Gauge extends CardElement {
   #clicked({ target }) {
     const button = target.closest('button');
     if (target === this.#dialog || button?.matches('.close')) this.#dialog.close();
-    else if (button?.matches('.source')) this.#toggleAbout(button);
+    else if (button?.matches('.stations')) this.#listOrStation();
+    else if (button?.dataset.device) this.#chooseStation(button.dataset.device);
+    else if (button?.matches('.source')) this.#showAbout(this.#part('.about').hidden);
     else if (button?.matches('.play')) this.#playOrStop();
     else if (button?.dataset.period) this.#choosePeriod(PERIODS[button.dataset.period]);
     else if (button?.dataset.entity) this.#openEntity(button.dataset.entity);
+  }
+
+  #listOrStation() {
+    if (this.#isListing) {
+      this.#backButton.closedLast();
+      this.#showStation();
+      return;
+    }
+    this.#replay.stop();
+    this.#showAbout(false);
+    this.#isListing = true;
+    this.#backButton.opened();
+    this.#drawFromTop();
+  }
+
+  #chooseStation(device) {
+    if (device !== this.#device) {
+      this.#device = device;
+      this.#points = new Map();
+      this.#period = PERIODS[0];
+      this.#replay = new Replay(() => this.#drawMoment());
+      // Until the recorder answers, the chart would be the other river's
+      fill(this.#part('.history'), '');
+    }
+    this.#backButton.closedLast();
+    this.#showStation();
+    // The line that had the focus is gone
+    this.#part('.stations').focus();
+  }
+
+  #showStation() {
+    if (!this.#isListing) return;
+    this.#isListing = false;
+    this.#drawFromTop();
+  }
+
+  #drawFromTop() {
+    this.redraw();
+    this.#dialog.scrollTop = 0;
   }
 
   async #leave() {
@@ -155,10 +226,9 @@ export class Gauge extends CardElement {
     this.#dialog.close();
   }
 
-  #toggleAbout(button) {
-    const section = this.#part('.about');
-    section.hidden = !section.hidden;
-    button.setAttribute('aria-expanded', String(!section.hidden));
+  #showAbout(isShown) {
+    this.#part('.about').hidden = !isShown;
+    this.#part('.source').setAttribute('aria-expanded', String(isShown));
   }
 
   #playOrStop() {
@@ -186,7 +256,8 @@ export class Gauge extends CardElement {
   async #load(period) {
     const { entityId } = this.#station.water;
     const points = await this.#ask(period, entityId).catch(() => []);
-    if (points === this.#points.get(period)) return;
+    const isOfAnother = entityId !== this.#station.water.entityId;
+    if (isOfAnother || points === this.#points.get(period)) return;
     this.#points.set(period, points);
     this.#drawMoment();
   }
@@ -213,7 +284,7 @@ export class Gauge extends CardElement {
   }
 
   #drawMoment() {
-    if (!this.#station) return;
+    if (!this.#station || this.#isListing) return;
     const moment = this.#moment;
     this.#drawHero(moment);
     this.#drawReplay(moment);

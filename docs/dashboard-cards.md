@@ -56,11 +56,14 @@ Tap a river card or a line of the list, and the full gauge opens over the dashbo
 
 ![The full gauge of a made-up river, with its staff, chart, facts and levels](images/full-gauge.png)
 
+- **All stations.** The list at the top right shows every station you have, with its last 24 hours. Tap one to see its full gauge. The back button takes you back from the list to the gauge.
 - **Replay.** Press play, or drag the slider, to see the last 24 hours again: the water moves, and the sky is that of the time.
 - **Chart.** 24 hours, 7 days or 30 days, with your levels and the typical level as lines. The 30 days are hourly means from Home Assistant's long-term statistics.
 - **Facts.** How far the river is from your next level and from its typical level, then the station's other sensors. Tap one to open it.
 - **Your levels.** Tap a level to change it. A level that isn't set shows a dash.
 - **ⓘ.** Whose readings these are, and a link to the station's own page where it has one.
+
+![Every station with its last 24 hours, opened from the full gauge, with made-up rivers](images/gauge-stations.png)
 
 The water stops moving after half a minute, and does not move at all if your device asks for less motion.
 

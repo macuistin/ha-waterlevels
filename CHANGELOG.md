@@ -10,6 +10,7 @@ What each release changed, newest first.
 - **Nearest to my home.** Setup and adding a station can list the ten gauges closest to your home location, with nothing to fill in.
 - **Search by river or place name.** Type a few words of a station's name or its river's. It looks in the countries of your home location, and you can add any other.
 - Adding a station adds several at once, as first setup does.
+- **All stations** in the full gauge of the dashboard cards: a list of every station with its last 24 hours, and a tap opens that station's gauge. Its words are machine-drafted in every language except English and need review by a fluent speaker.
 
 **Changed**
 - **Adding a station is in Configure.** The integration's page had **Add service** and **Add station**, which did the same. Both are gone: the cog on the **Water Levels** entry opens the three ways to find a station, and **Station options**.
