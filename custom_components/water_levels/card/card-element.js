@@ -8,7 +8,7 @@ export class CardElement extends HTMLElement {
   #shown = [];
   #timer;
   #size = { width: 0, height: 0 };
-  #sizes = new ResizeObserver(([entry]) => this.#resized(entry.contentRect));
+  #sizes = new ResizeObserver((entries) => this.#resized(entries.at(-1).contentRect));
 
   constructor() {
     super();
@@ -22,7 +22,7 @@ export class CardElement extends HTMLElement {
   /** Home Assistant sets this at every change of any state, most of them not ours. */
   set hass(hass) {
     this.#hass = hass;
-    const shown = [hass.locale, hass.language, hass.devices, hass.entities, ...this.statesShown(hass)];
+    const shown = [hass.locale, hass.themes, hass.devices, hass.entities, ...this.statesShown(hass)];
     const same = shown.length === this.#shown.length && shown.every((s, i) => s === this.#shown[i]);
     if (same) return;
     this.#shown = shown;
@@ -42,6 +42,11 @@ export class CardElement extends HTMLElement {
   disconnectedCallback() {
     this.#sizes.disconnect();
     clearInterval(this.#timer);
+  }
+
+  /** Draw again when a part of this card changes size, for a card that takes no room itself. */
+  watchSizeOf(part) {
+    this.#sizes.observe(part);
   }
 
   #resized({ width, height }) {

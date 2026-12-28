@@ -37,7 +37,10 @@ export function fakeHass({ level = '0.862', unit = 'm', attributes = {}, extra =
   return {
     locale: { language: 'en', number_format: 'language', time_format: '24' },
     config: { latitude: 10, longitude: 20, time_zone: 'UTC' },
-    devices: { [DEVICE]: { name: 'Mill Bridge' } },
+    devices: {
+      [DEVICE]: { name: 'Mill Bridge', manufacturer: 'OPW', configuration_url: 'https://example.org/mill' },
+    },
+    formatEntityState: ({ state: value, attributes: { unit_of_measurement: unitShown } }) => `${value} ${unitShown}`,
     entities: Object.fromEntries(pairs.map(([entry]) => [entry.entity_id, entry])),
     states: Object.fromEntries(pairs.map(([, value]) => [value.entity_id, value])),
   };

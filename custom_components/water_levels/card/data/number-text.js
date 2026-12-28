@@ -29,8 +29,16 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
+function hasTwelveHours(hass) {
+  const { time_format: format } = hass.locale;
+  if (format === '12' || format === '24') return format === '12';
+  return new Intl.DateTimeFormat(timeLocale(hass), { hour: 'numeric' }).resolvedOptions().hour12;
+}
+
 function clock(hass) {
   const options = { hour: '2-digit', minute: '2-digit' };
+  // "8:26 PM" but "08:26", as Home Assistant writes them
+  if (hasTwelveHours(hass)) options.hour = 'numeric';
   if (hass.locale.time_format === '12') options.hour12 = true;
   if (hass.locale.time_format === '24') options.hourCycle = 'h23';
   if (hass.locale.time_zone === 'server') options.timeZone = hass.config.time_zone;
@@ -66,4 +74,10 @@ export function agoText(hass, time, now = Date.now()) {
   if (age < HOUR) return words.format(-Math.round(age / MINUTE), 'minute');
   if (age < 2 * DAY) return words.format(-Math.round(age / HOUR), 'hour');
   return words.format(-Math.round(age / DAY), 'day');
+}
+
+/** "24 hours" or "7 days", in the user's language. */
+export function spanText(hass, count, unit) {
+  const words = { style: 'unit', unit, unitDisplay: 'long' };
+  return new Intl.NumberFormat(hass.locale.language, words).format(count);
 }

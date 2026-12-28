@@ -3,8 +3,9 @@
 import { markup } from '../markup.js';
 import { smoothPath } from './curve.js';
 import { HERON_HEIGHT, heron } from './heron.js';
-import { landscape, skyGradient } from './landscape.js';
+import { landscape, shadeGradient, skyGradient } from './landscape.js';
 import { levelScale } from './scale.js';
+import { newSceneId } from './scene-id.js';
 import { levelBand, staffBoard } from './staff.js';
 import { water, waterBehind, waterGradient } from './water.js';
 
@@ -16,8 +17,7 @@ const TICK_SPACING = 15;
 const ROOM_BESIDE_WORDS = 330;
 const HERON_SHARE = 0.35;
 const TOP_MARGIN = 14;
-
-let scenes = 0;
+const SHADE = 0.72;
 
 function surfacePoints(series, scale, end) {
   const last = series.length - 1;
@@ -36,11 +36,6 @@ function standingHeron({ size, station, points, light }) {
   return heron({ x, feet: feet + 6, size: height / HERON_HEIGHT, opacity: light.stars ? 0.6 : 1 });
 }
 
-function shade(id) {
-  return markup`<linearGradient id="${id}"><stop stop-color="#062b38" stop-opacity=".72"/>
-    <stop offset=".62" stop-color="#062b38" stop-opacity="0"/></linearGradient>`;
-}
-
 /**
  * `size` is in pixels, `series` the last day's evenly spaced readings and `light` from
  * `lightAt`. A station that has only its flow gets no staff: a staff gauge reads levels.
@@ -48,7 +43,7 @@ function shade(id) {
 export function riverScene({ size, station, series, light, numberText }) {
   const { width, height } = size;
   const small = width < 260;
-  const id = `river-${(scenes += 1)}`;
+  const id = newSceneId();
   const boardWidth = small ? 30 : 46;
   const staffX = width - boardWidth - STAFF_MARGIN;
   const values = [...series.map((reading) => reading.value), ...station.levels.map((l) => l.value)];
@@ -62,17 +57,18 @@ export function riverScene({ size, station, series, light, numberText }) {
       .map((level) => levelBand(board, level, { submerged }));
   const surfaceAt = (depth) =>
     `${smoothPath(points.map(([x, y]) => [x, y + depth]))}L${width} ${now + depth}`;
+  const outline = `${surfaceAt(0)}L${width} ${height}L0 ${height}Z`;
   return markup`<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-hidden="true">
-    <defs>${skyGradient(`${id}-sky`, light.colours)}${waterGradient(`${id}-water`, light.colours)}${shade(`${id}-shade`)}</defs>
+    <defs>${skyGradient(`${id}-sky`, light.colours)}${waterGradient(`${id}-water`, light.colours)}${shadeGradient(`${id}-shade`, SHADE)}</defs>
     ${landscape(size, light, {
       skyId: `${id}-sky`,
       horizon: height * 0.55,
       disc: size.width < ROOM_BESIDE_WORDS ? undefined : { x: staffX - 34, radius: 14 },
     })}
     ${standingHeron({ size, station, points, light })}
-    ${waterBehind(size, light.colours, surfaceAt(0))}
+    ${waterBehind(outline, light.colours)}
     ${station.isLevel ? markup`${staffBoard(board, TICK_SPACING)}${band(false)}` : ''}
-    ${water(size, light.colours, { fillId: `${id}-water`, surfaceAt, depths: [11, 24, 40] })}
+    ${water(outline, light.colours, { fillId: `${id}-water`, surfaceAt, depths: [11, 24, 40] })}
     ${band(true)}
     <rect width="${width}" height="${height}" fill="url(#${id}-shade)"/>
   </svg>`;

@@ -65,7 +65,7 @@ and don't claim a rule the code doesn't meet.
 | `thresholds.py` | Threshold suggestions from a station's Hydro-Data history (pure functions) |
 | `diagnostics.py` | Download diagnostics |
 | `card_resource.py` | Serves the dashboard cards (`card/`) under the version and `latest`, and keeps one dashboard resource for them. The last entry removed takes it away. Resources in YAML are left alone |
-| `card/` | The dashboard cards: plain JavaScript modules, no build step and no packages. `water-levels-cards.js` registers them. `data/` reads stations, history and formats from `hass`, `scene/` draws (pure functions that return SVG), `languages/` holds the words, `card-element.js` decides when a card draws again |
+| `card/` | The dashboard cards: plain JavaScript modules, no build step and no packages. `water-levels-cards.js` registers them. `data/` reads stations, history and formats from `hass`, `scene/` draws (pure functions that return SVG), `languages/` holds the words, `card-element.js` decides when a card draws again. `gauge.js` is the full gauge a tap opens, a `<dialog>` in the card that opened it: Home Assistant's own dialogs can't show over it, so it closes before it opens one. `fill` (`markup.js`) replaces only what changed, so a control keeps the focus |
 | `strings.json`, `icons.json` | Every entity's name and icon, by translation key |
 | `brand/` | Icon and logos; sources in `docs/brand/` |
 
