@@ -428,6 +428,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "Fler stationer än tjänsten läser",
+      "description": "Tjänsten Water Levels håller {limit} stationer per hem aktuella. Dessa är fler än så och läses högst två gånger om dagen: {stations}. Ta bort dem du inte längre behöver för att hålla alla aktuella: öppna stationens meny **⋮** på integrationens sida och välj **Ta bort enhet**."
     }
   },
   "exceptions": {

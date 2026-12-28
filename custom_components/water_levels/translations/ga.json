@@ -428,6 +428,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "Níos mó stáisiún ná mar a léann an tseirbhís",
+      "description": "Coinníonn seirbhís Water Levels {limit} stáisiún de chuid baile cothrom le dáta. Tá siad seo thar an líon sin agus ní léitear iad ach dhá uair sa lá ar a mhéad: {stations}. Chun gach stáisiún a choinneáil cothrom le dáta, bain na cinn nach bhfuil uait a thuilleadh: oscail roghchlár **⋮** an stáisiúin ar leathanach an chomhtháthaithe agus roghnaigh **Bain an gléas**."
     }
   },
   "exceptions": {

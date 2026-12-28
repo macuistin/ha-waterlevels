@@ -2,6 +2,18 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Added**
+- A notice in **Settings → System → Repairs** when you have more stations than the Water Levels service keeps up to date. It names the ones read only twice a day. Its text is machine-drafted in every language except English and needs review by a fluent speaker.
+
+**Changed**
+- **One request for all your stations.** Home Assistant asks the Water Levels service for every station together, at addresses of its own, instead of 20 measurements at a time.
+- You can have up to 20 stations while you change them, so a new one can go in before an old one goes out. The service keeps 10 up to date, and reads the others at most twice a day.
+
+**Upgrading**
+- Stations you already have are all kept and read as before, up to 40.
+
 ## v2.0.0b2
 
 The second beta of version 2. Each station is one row on the integration's page, adding a station takes one of three quick ways, and the full gauge of the dashboard cards lists all your stations.

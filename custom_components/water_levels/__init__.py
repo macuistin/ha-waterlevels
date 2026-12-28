@@ -45,6 +45,7 @@ from .service_api import async_get_service
 from .service_catalogue import async_get_catalogue
 from .service_country import ServiceCountryProvider
 from .service_readings import SharedReadings
+from .station_limit import async_apply_station_limit, async_note_kept_stations
 from .stations import async_forget_station, stations_of
 
 # What an entry was set up with that needs a reload when it changes
@@ -177,8 +178,10 @@ async def _async_make_coordinators(
 
 async def _async_setup_stations(hass: HomeAssistant, entry: CountryConfigEntry) -> bool:
     """Set up an entry that holds stations: a provider per country, a coordinator per station."""
+    async_note_kept_stations(hass, entry, [s.data[CONF_SOURCE] for s in stations_of(entry)])
     runtime = CountryRuntime(await _async_make_providers(hass, entry))
     await _async_make_coordinators(hass, entry, runtime)
+    await async_apply_station_limit(hass, entry, runtime)
     set_up_with = _reload_key(entry)
     await asyncio.gather(*(c.async_prepare() for c in runtime.coordinators.values()))
     errors = await asyncio.gather(*(_async_first_refresh(c) for c in runtime.coordinators.values()))

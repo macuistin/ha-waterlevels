@@ -45,7 +45,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 - A country added to the [Water Levels service](docs/service.md) is on the map without an update of the integration
 - Auto-detects which sensors are available for each station
 - Sensors poll every 15 minutes where the source allows it, asking for all your stations together, to keep requests low
-- Add up to 10 stations, each its own device. Stations you had before version 2 are all kept, also when you have more
+- Up to 10 stations kept up to date, each its own device. Stations you had before version 2 are all kept, also when you have more
 - No YAML configuration required
 - Setup and entity names in English, Irish, Welsh, German, Polish, French, Spanish, Italian, Dutch, Czech and Swedish (all but English are machine-drafted and need review by a fluent speaker)
 

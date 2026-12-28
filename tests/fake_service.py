@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 from http import HTTPStatus
-import json
 from typing import Any
 
 import pytest
@@ -14,10 +13,17 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 )
 from yarl import URL
 
-from custom_components.water_levels.service_api import BATCH_URL, LIMITS_URL, PASS_URL
+from custom_components.water_levels.service_api import (
+    HOME_ASSISTANT_URL,
+    LIMITS_URL,
+    PASS_URL,
+    READINGS_URL,
+)
 
 NOW = datetime.fromisoformat("2026-10-19T18:15:00+00:00")
 PASS_DAYS = 30
+# What Home Assistant's own addresses add to those the documents are known by here
+HOME_ASSISTANT_PATH = "/home-assistant"
 
 
 def readings(*values: float, until: datetime = NOW, every: int = 15) -> list[list[float]]:
@@ -37,7 +43,15 @@ class FakeService:
         self.documents: dict[str, Any] = {}
         # Paths answered with another status, in a batch and on their own
         self.statuses: dict[str, int] = {}
+        self.says_its_limits = True
         self.max_stations = 10
+        self.max_stations_while_changing = 20
+        self.max_stations_kept = 40
+        # The larger questions left today: past them, only the usual number is answered
+        self.larger_left = 2
+        # Series the service has no time for, each once
+        self.puts_off: set[str] = set()
+        self.always_puts_off = False
         # What the account host says instead of giving a pass
         self.pass_refusal: AiohttpClientMockResponse | None = None
         self.passes = 0
@@ -45,12 +59,14 @@ class FakeService:
         self.expires = datetime.fromisoformat("2026-10-19T18:30:00+00:00") + timedelta(
             days=PASS_DAYS
         )
-        self.batches: list[list[dict[str, Any]]] = []
+        # Each question for readings as it was sent, and as the paths of its series
+        self.questions: list[dict[str, Any]] = []
+        self.rounds: list[list[str]] = []
         self.pass_headers: list[str | None] = []
         self._mocker = mocker
         mocker.post(PASS_URL, side_effect=self._pass)
         mocker.get(LIMITS_URL, side_effect=self._limits)
-        mocker.post(BATCH_URL, side_effect=self._batch)
+        mocker.post(READINGS_URL, side_effect=self._readings)
 
     def stations(self, code: str, *stations: dict[str, Any]) -> None:
         self.know(f"/v2/sources/{code}/stations", {"stations": list(stations)})
@@ -60,14 +76,15 @@ class FakeService:
         self.know(path, {"readings": readings(*values, **when)})
 
     def know(self, path: str, document: Any) -> None:
-        """Answer a path with a document, on its own and in a batch."""
+        """Answer a path with a document, on its own and among a home's readings."""
         if path not in self.documents:
-            self._mocker.get(f"https://api.waterlevels.stream{path}", side_effect=self._document)
+            own_path = path.removeprefix("/v2")
+            self._mocker.get(f"{HOME_ASSISTANT_URL}{own_path}", side_effect=self._document)
         self.documents[path] = document
 
     def asked(self) -> list[str]:
-        """Every path asked for in a batch so far."""
-        return [question["path"] for batch in self.batches for question in batch]
+        """Every series asked for so far, as the path of its document."""
+        return [path for asked in self.rounds for path in asked]
 
     def _last_authorisation(self) -> str | None:
         headers = self._mocker.mock_calls[-1][3] or {}
@@ -90,13 +107,20 @@ class FakeService:
         return AiohttpClientMockResponse(method, url, json={"pass": token, "expiresAt": expires})
 
     async def _limits(self, method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
-        limits = {"account": {"followedStations": {"maxOnFreePlan": self.max_stations}}}
+        if not self.says_its_limits:
+            return AiohttpClientMockResponse(method, url, status=HTTPStatus.BAD_GATEWAY)
+        home = {
+            "maxStations": self.max_stations,
+            "maxStationsWhileChanging": self.max_stations_while_changing,
+            "maxStationsKept": self.max_stations_kept,
+        }
+        limits = {"account": {"homeAssistant": home}}
         return AiohttpClientMockResponse(method, url, json=limits)
 
     async def _document(self, method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
         if not self._is_known():
             return AiohttpClientMockResponse(method, url, status=HTTPStatus.UNAUTHORIZED)
-        path = url.path_qs
+        path = url.path_qs.replace(HOME_ASSISTANT_PATH, "")
         status = self.statuses.get(path)
         if status is None and path not in self.documents:
             status = HTTPStatus.NOT_FOUND
@@ -104,24 +128,46 @@ class FakeService:
             return AiohttpClientMockResponse(method, url, status=status)
         return AiohttpClientMockResponse(method, url, json=self.documents[path])
 
-    async def _batch(self, method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
+    async def _readings(self, method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
         if not self._is_known():
             return AiohttpClientMockResponse(method, url, status=HTTPStatus.UNAUTHORIZED)
-        self.batches.append(data["requests"])
-        results = [self._answer(question) for question in data["requests"]]
-        return AiohttpClientMockResponse(method, url, json={"results": results})
+        self.questions.append(data)
+        self.rounds.append([])
+        put_off = len(self.puts_off)
+        given = self._given(len(data["stations"]), data["keeps"])
+        stations = [
+            self._station(station) if at < given else None
+            for at, station in enumerate(data["stations"])
+        ]
+        again = self.always_puts_off or len(self.puts_off) < put_off
+        answer = {"stations": stations, "askAgain": again}
+        return AiohttpClientMockResponse(method, url, json=answer)
 
-    def _answer(self, question: dict[str, Any]) -> dict[str, Any]:
-        path = question["path"]
-        if status := self.statuses.get(path):
-            return {"status": status}
-        if path not in self.documents:
-            return {"status": HTTPStatus.NOT_FOUND}
-        body = json.dumps(self.documents[path])
-        etag = f'"{hash(body)}"'
-        if question.get("ifNoneMatch") == etag:
-            return {"status": HTTPStatus.NOT_MODIFIED, "etag": etag}
-        return {"status": HTTPStatus.OK, "etag": etag, "body": body}
+    def _given(self, asked: int, kept: int) -> int:
+        """How many of the stations are read, as the service counts them."""
+        always = max(self.max_stations, min(kept, self.max_stations_kept))
+        if asked <= always or not self.larger_left:
+            return always
+        self.larger_left -= 1
+        return max(always, self.max_stations_while_changing)
+
+    def _station(self, station: dict[str, Any]) -> dict[str, Any]:
+        path = f"/v2/sources/{station['source']}/stations/{station['id']}/series?sensor="
+        return {
+            span: self._series_of([(sensor, f"{path}{sensor}{suffix}") for sensor in station[span]])
+            for span, suffix in (("sensors", ""), ("week", "&span=week"))
+            if span in station
+        }
+
+    def _series_of(self, asked: list[tuple[str, str]]) -> dict[str, Any]:
+        self.rounds[-1] += [path for _, path in asked]
+        answered = {}
+        for sensor, path in asked:
+            if path in self.puts_off:
+                self.puts_off.remove(path)
+            elif path in self.documents and path not in self.statuses:
+                answered[sensor] = self.documents[path]
+        return answered
 
 
 @pytest.fixture

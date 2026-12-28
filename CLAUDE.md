@@ -30,8 +30,9 @@ and don't claim a rule the code doesn't meet.
 | `api.py` | What every client shares: `Reading`, `parse_time`, and the errors `WaterlevelError` and `StationNotFound` |
 | `country.py` | `CountryProvider` (the shared client of one country and its station coordinators), `CountryRuntime` (one provider for each country of an entry), `COUNTRY_PROVIDERS`, `station_coordinators(entry)`, `device_key(station)`, `async_remove_station` (the device, then the station) and `async_remove_country_devices`, which takes away the device each country had before version 2 |
 | `stations.py` | `Station` and where the stations are kept: in the data of the one shared entry (`CONF_HELD_STATIONS`, by station id), each with its `source`. Not subentries: Home Assistant lists a subentry and its device as two rows. Read them with `stations_of(entry)`, and change them only with `async_add_stations`, `async_store_in_station` and `async_forget_station` |
-| `service_api.py` | `ServiceClient`: every request to the Water Levels service. It gets and renews this Home Assistant's pass (kept with `Store`), and reads stations, series, levels, days and batches of 20 |
-| `service_readings.py` | `SharedReadings`: one round of requests for every series due, whatever the country, with ETags, and slower when a home has so many that it would pass the day's allowance |
+| `service_api.py` | `ServiceClient`: every request to the Water Levels service, at its addresses for Home Assistant (`/v2/home-assistant`), never those of the phone app. It gets and renews this Home Assistant's pass (kept with `Store`), and reads lists, levels and days, and the newest readings of any number of stations in one request |
+| `service_readings.py` | `SharedReadings`: one request for every series due, whatever the country, and again only for what the service had no time for. Stations past the number a home may have are asked for every 12 hours |
+| `station_limit.py` | How many stations the service reads for one home, those a home had before the limit (`CONF_KEPT_STATIONS`, noted once), and the notice for a home with more. The service keeps the limit; this only avoids asking in vain |
 | `service_sensors.py` | The service's name of each measurement by our sensor key, and what is worked out from a day of levels. A measurement the service gains goes in here, with its country's `sensors_version` raised |
 | `service_station.py`, `service_country.py` | `ServiceStation` and `ServiceCountryProvider`, joined to a country's own coordinator and provider by `through_service`, so a station of an earlier version keeps its ids, device and thresholds. A station the service doesn't list isn't read: `issues.py` tells the user, and it is looked for again at each start. When the service can't be asked, setup tries again by itself |
 | `add_station.py` | What every way of adding a station shares: reading it, the service's limit, the entry it goes in, and `StationRefused` |
@@ -136,8 +137,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   publisher's terms, never guessed.
 - Use `entry.runtime_data`, never `hass.data[DOMAIN]`. Only what setup needs before
   there is an entry (the service's client and catalogue) lives in `hass.data`.
-- The service is asked for all the due stations of a home in one round, every 15 minutes, and
-  within `SERIES_PER_DAY`. Don't add a request for each station. The rest of this rule is for what
+- The service is asked for all the due stations of a home in one request, every 15 minutes. Don't add a request for each station. The rest of this rule is for what
   the integration reads from a publisher itself: Poland, Flanders and Wallonia, which state no
   limit. Their gauges report every 10 minutes to an hour, so their stations update every 15
   minutes, one small request each. A country's own pace (its `default_scan_interval`) still holds for what
@@ -198,11 +198,11 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - One device per station, which belongs to the entry and names its publisher as manufacturer. Removing the device removes the station (`async_remove_config_entry_device`). No country has a
   device: the ones earlier versions made are removed at setup. Diagnostics hold
   only public station data; anything else added to them must be redacted.
-- Three repair issues exist. `migration.py` raises "migration failed" for a station it could not
+- Four repair issues exist. `migration.py` raises "migration failed" for a station it could not
   move into the shared entry [`tests/test_migration.py`]. `issues.py` raises "station not reporting" when a station's
   newest reading is 30 days old, and clears it when the station reports again or the entry
   unloads [`tests/test_repairs.py`]. It also raises "station not in service" for a station the service
-  doesn't list, looked for again at each start [`tests/test_service_station.py`]. Only that last one is fixable: its repair asks once, then removes the station (`repairs.py`). The other two say how to remove it. A
+  doesn't list, looked for again at each start [`tests/test_service_station.py`]. Only that last one is fixable: its repair asks once, then removes the station (`repairs.py`). The others say how to remove it. `station_limit.py` raises "too many stations" for a home with more than the service keeps up to date [`tests/test_station_limit.py`]. A
   new repair issue needs its own translation under `issues` in `strings.json`.
 - There is nothing to reconfigure: an entry holds no address, key or account. A setting a user may want to change, outside the options, needs a reconfigure step.
 - The exemptions hold while the user adds each station with nothing on the network to

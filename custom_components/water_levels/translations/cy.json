@@ -428,6 +428,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "Mwy o orsafoedd nag y mae'r gwasanaeth yn eu darllen",
+      "description": "Mae gwasanaeth Water Levels yn cadw {limit} gorsaf fesul cartref yn gyfredol. Mae'r rhain dros y nifer hwnnw ac yn cael eu darllen ddwywaith y dydd ar y mwyaf: {stations}. I gadw pob gorsaf yn gyfredol, tynnwch y rhai nad oes eu hangen arnoch mwyach: agorwch ddewislen **⋮** yr orsaf ar dudalen yr integreiddiad a dewiswch **Tynnu'r ddyfais**."
     }
   },
   "exceptions": {

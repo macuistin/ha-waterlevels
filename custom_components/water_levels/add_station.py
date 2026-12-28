@@ -12,7 +12,6 @@ from homeassistant.core import HomeAssistant
 from .api import StationNotFound, WaterlevelError
 from .const import (
     CONF_SENSORS_VERSION,
-    CONF_SERVICE_STATION,
     CONF_SOURCE,
     CONF_STATION_NAME,
     DOMAIN,
@@ -20,8 +19,7 @@ from .const import (
 )
 from .country import CountryProvider, Found
 from .search import failure_reason, station_unique_id
-from .service_api import async_get_service
-from .service_country import ServiceCountryProvider
+from .station_limit import async_most_stations, count_read_by_service
 from .stations import Station, stations_of
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,24 +46,18 @@ def async_shared_entry(hass: HomeAssistant) -> ConfigEntry[Any] | None:
     return hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, SHARED_ENTRY_UNIQUE_ID)
 
 
-def _read_by_service(entry: ConfigEntry[Any] | None) -> int:
-    """How many of an entry's stations the service reads."""
-    if entry is None:
-        return 0
-    return sum(CONF_SERVICE_STATION in station.data for station in stations_of(entry))
-
-
-async def _async_check_room(hass: HomeAssistant, providers: list[CountryProvider]) -> None:
-    """Refuse more stations than the service reads for one home, given the provider of each.
+async def _async_check_room(hass: HomeAssistant, more: list[str]) -> None:
+    """Refuse more stations than the service reads for one home, given the country of each.
 
     Those a home already has are never taken away, and stations read from their publisher
     don't count.
     """
-    by_service = [each for each in providers if isinstance(each, ServiceCountryProvider)]
-    if not by_service:
+    if not (added := count_read_by_service(more)):
         return
-    most = await async_get_service(hass).max_stations()
-    if _read_by_service(async_shared_entry(hass)) + len(by_service) > most:
+    entry = async_shared_entry(hass)
+    had = [station.data[CONF_SOURCE] for station in stations_of(entry)] if entry else []
+    most = await async_most_stations(hass, entry)
+    if count_read_by_service(had) + added > most:
         raise StationRefused("too_many_stations", limit=str(most))
 
 
@@ -77,7 +69,7 @@ async def async_read_stations(
     `providers` has the provider of each country picked from, by its source.
     """
     try:
-        await _async_check_room(hass, [providers[item.country] for item in found])
+        await _async_check_room(hass, [item.country for item in found])
         return [await _async_read_station(providers[item.country], item) for item in found]
     except StationNotFound as err:
         raise StationRefused("station_no_data") from err

@@ -11,8 +11,8 @@ import asyncio
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from enum import StrEnum
 from http import HTTPStatus
-import json
 import logging
 from typing import Any
 
@@ -27,11 +27,13 @@ from .const import DOMAIN, SERVICE_ACCOUNT_URL, SERVICE_READINGS_URL
 
 _LOGGER = logging.getLogger(__name__)
 TIMEOUT = aiohttp.ClientTimeout(total=30)
+# All of a home's stations are read in one request, which waits for the slowest publisher
+READINGS_TIMEOUT = aiohttp.ClientTimeout(total=60)
 PASS_URL = f"{SERVICE_ACCOUNT_URL}/v2/auth/home-assistant-pass"
 LIMITS_URL = f"{SERVICE_ACCOUNT_URL}/v2/config"
-BATCH_URL = f"{SERVICE_READINGS_URL}/v1/batch"
-# The most questions the service takes in one request
-BATCH_SIZE = 20
+# Home Assistant has addresses of its own on the service, apart from those of the phone app
+HOME_ASSISTANT_URL = f"{SERVICE_READINGS_URL}/v2/home-assistant"
+READINGS_URL = f"{HOME_ASSISTANT_URL}/readings"
 # A pass is good for 30 days, and is renewed well before it ends
 RENEW_BEFORE = timedelta(days=10)
 # After the service gave no pass, nothing asks for one again for this long. Every station of a
@@ -58,12 +60,41 @@ class ServicePass:
     expires: datetime
 
 
-@dataclass(frozen=True)
-class SeriesAnswer:
-    """One series of a batch. No `readings` means the copy already held is still the newest."""
+class Span(StrEnum):
+    """How much of a series is asked for, by the service's name of it."""
 
-    readings: list[Reading] | None
-    etag: str | None
+    DAY = "sensors"
+    WEEK = "week"
+
+
+@dataclass(frozen=True)
+class Series:
+    """The readings of one sensor of one station, all by the service's names."""
+
+    country: str
+    station: str
+    sensor: str
+    span: Span = Span.DAY
+
+
+@dataclass(frozen=True)
+class NewestReadings:
+    """What one request brought. A series that isn't there could not be read this time."""
+
+    readings: dict[Series, list[Reading]]
+    # What the service had no time for, and is worth asking for at once
+    put_off: list[Series]
+
+
+@dataclass(frozen=True)
+class StationLimits:
+    """How many stations the service reads for one home."""
+
+    usual: int
+    # For a few requests in a day, so that a station can be added before another is removed
+    while_changing: int
+    # The most a home keeps that had more before there was a limit
+    kept: int
 
 
 def parse_readings(document: Any) -> list[Reading]:
@@ -77,22 +108,37 @@ def parse_readings(document: Any) -> list[Reading]:
         raise WaterlevelError(f"The service's readings have another form: {err}") from err
 
 
-def series_path(country: str, station: str, sensor: str) -> str:
-    """The last day of one sensor, as a batch and a single request both name it."""
-    return f"/v2/sources/{country}/stations/{station}/series?sensor={sensor}"
+def _questions(wanted: Iterable[Series]) -> list[dict[str, Any]]:
+    """Each station once, in the order given, with the sensors wanted of it."""
+    stations: dict[tuple[str, str], dict[str, Any]] = {}
+    for series in wanted:
+        blank = {"source": series.country, "id": series.station}
+        station = stations.setdefault((series.country, series.station), blank)
+        station.setdefault(series.span.value, []).append(series.sensor)
+    return list(stations.values())
 
 
-def _parse_answer(answer: dict[str, Any]) -> SeriesAnswer | None:
-    """One answer of a batch, or None where the publisher or the service failed."""
-    if answer.get("status") == HTTPStatus.NOT_MODIFIED:
-        return SeriesAnswer(None, answer.get("etag"))
-    if answer.get("status") != HTTPStatus.OK:
-        return None
-    try:
-        return SeriesAnswer(parse_readings(json.loads(answer["body"])), answer.get("etag"))
-    except (KeyError, TypeError, ValueError, WaterlevelError) as err:
-        _LOGGER.debug("An answer of the service can't be read: %s", err)
-        return None
+def _parse_newest(wanted: list[Series], document: dict[str, Any]) -> NewestReadings:
+    """The answer for each series, by the station's place in the question."""
+    answered = document.get("stations")
+    asked = list(dict.fromkeys((series.country, series.station) for series in wanted))
+    if not isinstance(answered, list) or len(answered) != len(asked):
+        raise WaterlevelError("The service's readings have another form")
+    stations = dict(zip(asked, answered, strict=True))
+    readings: dict[Series, list[Reading]] = {}
+    missing: list[Series] = []
+    for series in wanted:
+        # None is a station past the number one home may have
+        if (station := stations[series.country, series.station]) is None:
+            continue
+        if (given := station.get(series.span.value, {}).get(series.sensor)) is None:
+            missing.append(series)
+            continue
+        try:
+            readings[series] = parse_readings(given)
+        except WaterlevelError as err:
+            _LOGGER.debug("The answer for %s can't be read: %s", series, err)
+    return NewestReadings(readings, missing if document.get("askAgain") else [])
 
 
 class ServiceClient:
@@ -112,18 +158,18 @@ class ServiceClient:
         held = self._stations.get(country)
         if held is not None and now - held[0] < STATIONS_TTL:
             return held[1]
-        document = await self._get(f"/v2/sources/{country}/stations")
+        document = await self._get(f"/sources/{country}/stations")
         stations: list[dict[str, Any]] = document.get("stations", [])
         self._stations[country] = (now, stations)
         return stations
 
     async def described(self) -> dict[str, Any]:
         """What the service says of every country it reads."""
-        return await self._get("/v2/sources")
+        return await self._get("/sources")
 
     async def coverage(self) -> dict[str, Any]:
         """The outline of what each country's stations cover."""
-        return await self._get("/v2/coverage")
+        return await self._get("/coverage")
 
     async def series(self, path: str) -> list[Reading]:
         """The readings at one address of a station."""
@@ -131,40 +177,40 @@ class ServiceClient:
 
     async def levels(self, country: str, station: str) -> dict[str, float]:
         """The watch, alert and serious levels of a station, each only where there is one."""
-        levels = await self._get(f"/v2/sources/{country}/stations/{station}/levels")
+        levels = await self._get(f"/sources/{country}/stations/{station}/levels")
         return {stage: float(level) for stage, level in levels.items()}
 
     async def flow_percentiles(self, country: str, station: str) -> dict[str, float]:
         """The flow exceeded each percent of the time ({"p05": m³/s, ...}), or {} with none."""
-        record = await self._get(f"/v2/sources/{country}/stations/{station}/record")
+        record = await self._get(f"/sources/{country}/stations/{station}/record")
         exceeded = record.get("flowExceeded", {})
         return {f"p{int(percent):02d}": float(flow) for percent, flow in exceeded.items()}
 
     async def days(self, country: str, station: str) -> list[Reading]:
         """A level for each day of the last ten years."""
-        return await self.series(f"/v2/sources/{country}/stations/{station}/days")
+        return await self.series(f"/sources/{country}/stations/{station}/days")
 
-    async def max_stations(self) -> int:
-        """How many stations one home may add."""
+    async def station_limits(self) -> StationLimits:
+        """How many stations the service reads for one home."""
         limits = await self._request("GET", LIMITS_URL, {})
         try:
-            return int(limits["account"]["followedStations"]["maxOnFreePlan"])
+            home = limits["account"]["homeAssistant"]
+            return StationLimits(
+                int(home["maxStations"]),
+                int(home["maxStationsWhileChanging"]),
+                int(home["maxStationsKept"]),
+            )
         except (KeyError, TypeError, ValueError) as err:
             raise WaterlevelError(f"The service's limits have another form: {err}") from err
 
-    async def batch(self, held: dict[str, str | None]) -> dict[str, SeriesAnswer]:
-        """The newest readings at up to `BATCH_SIZE` paths, given the ETag of each copy held.
+    async def newest(self, wanted: list[Series], kept_stations: int = 0) -> NewestReadings:
+        """The newest readings of every series, whatever its station, in one request.
 
-        A path without an answer could not be read this time.
+        `kept_stations` is how many stations this home had before there was a limit.
         """
-        paths = list(held)
-        questions = [
-            {"path": path, **({"ifNoneMatch": etag} if etag else {})} for path, etag in held.items()
-        ]
-        document = await self._with_pass("POST", BATCH_URL, {"requests": questions})
-        answers = zip(paths, document.get("results", []), strict=False)
-        parsed = ((path, _parse_answer(answer)) for path, answer in answers)
-        return {path: answer for path, answer in parsed if answer is not None}
+        question = {"stations": _questions(wanted), "keeps": kept_stations}
+        document = await self._with_pass("POST", READINGS_URL, question)
+        return _parse_newest(wanted, document)
 
     async def async_forget_pass(self) -> None:
         """Forget the pass, once Home Assistant has no station left."""
@@ -172,7 +218,7 @@ class ServiceClient:
         await self._store.async_remove()
 
     async def _get(self, path: str) -> dict[str, Any]:
-        return await self._with_pass("GET", f"{SERVICE_READINGS_URL}{path}", None)
+        return await self._with_pass("GET", f"{HOME_ASSISTANT_URL}{path}", None)
 
     async def _with_pass(self, method: str, url: str, body: Any) -> dict[str, Any]:
         """Ask with the pass, and once more with a new one if the service no longer knows it."""
@@ -237,9 +283,10 @@ class ServiceClient:
         self, method: str, url: str, headers: dict[str, str], body: Any = None
     ) -> dict[str, Any]:
         """One request. Home Assistant's own session names itself, as the service asks."""
+        timeout = READINGS_TIMEOUT if url == READINGS_URL else TIMEOUT
         try:
             async with self._session.request(
-                method, url, headers=headers, json=body, timeout=TIMEOUT
+                method, url, headers=headers, json=body, timeout=timeout
             ) as answer:
                 if answer.status == HTTPStatus.UNAUTHORIZED:
                     raise _PassRefused(f"The pass was refused by {url}")
@@ -277,12 +324,6 @@ def _parse_pass(given: dict[str, Any]) -> ServicePass | None:
         return ServicePass(given["pass"], datetime.fromtimestamp(given["expiresAt"], UTC))
     except (KeyError, TypeError, ValueError):
         return None
-
-
-def in_batches(paths: Iterable[str]) -> list[list[str]]:
-    """The paths in groups the service takes in one request."""
-    ordered = list(paths)
-    return [ordered[at : at + BATCH_SIZE] for at in range(0, len(ordered), BATCH_SIZE)]
 
 
 def async_get_service(hass: HomeAssistant) -> ServiceClient:

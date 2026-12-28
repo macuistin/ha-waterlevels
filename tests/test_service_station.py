@@ -25,7 +25,9 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 
 from custom_components.water_levels import LOOK_UP_AGAIN
 from custom_components.water_levels.const import DOMAIN
+from custom_components.water_levels.country import COUNTRY_PROVIDERS
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
+from custom_components.water_levels.providers import NAMED_PROVIDERS
 from custom_components.water_levels.service_api import DATA_CLIENT, PASS_URL
 from custom_components.water_levels.service_sensors import day_so_far, sensor_key
 from custom_components.water_levels.stations import async_forget_station, stations_of
@@ -135,7 +137,7 @@ async def test_a_station_that_gives_nothing_is_refused(
 async def test_a_home_can_have_only_so_many_stations(
     hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
 ) -> None:
-    service.max_stations = 2
+    service.max_stations = service.max_stations_while_changing = 2
     service.stations("ea", KINGSTON)
     service.series("ea", "3400TH", "level", 1.5)
     # A station read from its own publisher doesn't count
@@ -146,12 +148,13 @@ async def test_a_home_can_have_only_so_many_stations(
         WARSAW,
     )
     flow_id = await start(hass, "ea")
+    COUNTRY_PROVIDERS.update(NAMED_PROVIDERS)
     await configure(hass, flow_id, NEAR_KINGSTON)
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
     assert result["errors"] == {"base": "too_many_stations"}
     assert result["description_placeholders"]["limit"] == "2"
 
-    service.max_stations = 3
+    service.max_stations_while_changing = 3
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert len(stations_of(entry)) == 4
@@ -646,7 +649,7 @@ async def test_a_norwegian_station_from_before_needs_no_key(
     )
     entry.add_to_hass(hass)
     await set_up(hass, entry)
-    assert set(entry.data) == {"entry_kind", "held_stations"}
+    assert set(entry.data) == {"entry_kind", "held_stations", "kept_stations"}
     assert station(entry).data["service_station"] == "6.10.0"
     # It gains what the service reads besides, under the same device
     assert station(entry).data["available_sensors"] == ["0001", "air_temperature"]

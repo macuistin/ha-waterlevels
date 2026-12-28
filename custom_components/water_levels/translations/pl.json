@@ -428,6 +428,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "Więcej stacji, niż odczytuje usługa",
+      "description": "Usługa Water Levels utrzymuje aktualne dane {limit} stacji na dom. Te stacje przekraczają tę liczbę i są odczytywane najwyżej dwa razy dziennie: {stations}. Aby wszystkie były aktualne, usuń te, których już nie potrzebujesz: otwórz menu **⋮** stacji na stronie integracji i wybierz **Usuń urządzenie**."
     }
   },
   "exceptions": {

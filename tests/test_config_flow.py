@@ -44,7 +44,7 @@ IRISH_STATIONS = [
     _listed_station("14019", "Levitstown", 52.45, -6.95),
     _listed_station("01041", "Sandy Mills", 54.838318, -7.575758),
 ]
-STATIONS_PATH = "/v2/sources/{country}/stations"
+STATIONS_PATH = "/v2/home-assistant/sources/{country}/stations"
 
 
 def _added(result: dict[str, Any]) -> Station:
@@ -154,7 +154,7 @@ async def test_the_map_creates_the_shared_entry(
     result = await pick(hass, flow_id, picked)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Water Levels"
-    assert set(result["data"]) == {"entry_kind", "held_stations"}
+    assert set(result["data"]) == {"entry_kind", "held_stations", "kept_stations"}
     assert result["result"].unique_id == "shared_stations"
     assert _added(result).unique_id == picked.replace(":", "_")
     # The map gave the station's name
@@ -174,7 +174,7 @@ async def test_stations_of_two_countries_are_added_at_once(
 async def test_the_map_skips_a_country_that_is_down(
     hass: HomeAssistant, three_countries: FakeService
 ) -> None:
-    three_countries.statuses[STATIONS_PATH.format(country="opw")] = HTTPStatus.BAD_GATEWAY
+    three_countries.statuses["/v2/sources/opw/stations"] = HTTPStatus.BAD_GATEWAY
     flow_id = await start_map(hass)
     result = await configure(hass, flow_id, EVERYWHERE)
     assert sorted(listed(result)) == ["ea:3400TH", "sepa:234253"]
@@ -232,7 +232,7 @@ async def test_the_shared_entry_is_created_with_its_stations(hass: HomeAssistant
     result = await configure(hass, flow_id, {"stations": ["fake:A1", "fake:B2"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Water Levels"
-    assert set(result["data"]) == {"entry_kind", "held_stations"}
+    assert set(result["data"]) == {"entry_kind", "held_stations", "kept_stations"}
     entry = result["result"]
     assert entry.unique_id == "shared_stations"
     upper, lower = stations_of(entry)

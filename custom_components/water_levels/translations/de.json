@@ -428,6 +428,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "Mehr Stationen, als der Dienst liest",
+      "description": "Der Water-Levels-Dienst hält {limit} Stationen pro Zuhause aktuell. Diese liegen darüber und werden höchstens zweimal am Tag gelesen: {stations}. Damit alle Stationen aktuell sind, entferne die, die du nicht mehr brauchst: Öffne auf der Seite der Integration das Menü **⋮** der Station und wähle **Gerät entfernen**."
     }
   },
   "exceptions": {

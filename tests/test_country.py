@@ -259,7 +259,7 @@ async def test_diagnostics_hold_each_station(hass: HomeAssistant) -> None:
     entry = await _setup(hass, "A1", "B2")
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
 
-    assert set(diagnostics["entry"]["data"]) == {"entry_kind", "held_stations"}
+    assert set(diagnostics["entry"]["data"]) == {"entry_kind", "held_stations", "kept_stations"}
     assert set(diagnostics["stations"]) == {"fake_A1", "fake_B2"}
     assert diagnostics["stations"]["fake_A1"]["data"]["0001"] == 1.25
 

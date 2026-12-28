@@ -85,6 +85,8 @@ ENTRY_KIND_COUNTRY = "country"
 SUBENTRY_STATION = "station"
 # Where the shared entry keeps its stations, by their ids
 CONF_HELD_STATIONS = "held_stations"
+# How many stations read by the service a home had before the service kept a limit
+CONF_KEPT_STATIONS = "kept_stations"
 
 # France: Hub'Eau's hydrometry API (Eaufrance, from the Vigicrues network)
 SOURCE_FR = "fr"

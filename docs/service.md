@@ -15,15 +15,17 @@ Most stations are read through the Water Levels service, a server run by the aut
 | --- | --- |
 | Your home's internet address | Every request on the internet shows it. The service doesn't save it |
 | The stations you read and the countries you search | They are what it is asked for. The service doesn't save them |
-| A random number, called a pass | It limits how much one home reads. The service keeps it with the day it was first seen and the day it was last used, and deletes it after 30 days without use, when the next new home is added |
+| How many stations you had before there was a limit | So that they are all still read. The service doesn't save it |
+| A random number, called a pass | It limits how much one home reads. The service keeps it with the day it was first seen and the day it was last used, the last day you asked for more stations than usual and how often, and deletes it after 30 days without use, when the next new home is added |
 
 It isn't sent your name, an account, your location, the name of your home, your thresholds or any other entity. Home Assistant asks for the pass when you first open the setup of the integration, or when it starts with stations from an earlier version. It stores it in its own storage folder and forgets it when you remove the integration. The service's [privacy policy](https://www.waterlevels.stream/privacy) says the same in full.
 
 ## Limits
 
-- You can add up to 10 stations read through the service. Stations you had before it are all kept, also when you have more.
+- The service keeps 10 stations of a home up to date. You can have up to 20 for a while, so that you can add one before you remove another. The ones past 10 are read at most twice a day, and a notice in **Settings → System → Repairs** names them.
+- Stations you had before the limit are all kept, up to 40.
 - The service takes a limited number of homes. When it is full, adding a station says so. Stations you already have can't be read either, until your home has a pass. Home Assistant tries again by itself.
-- A home can read 5,000 series a day, which is one measurement of one station each time. The integration asks for what is due together, skips sensors you have disabled, and reads less often when you have many, so a normal home stays well below that.
+- Home Assistant asks for all its stations in one request, about every 15 minutes, and leaves out sensors you have disabled. The service answers 300 of these a day.
 
 ## Stations read directly from the publisher
 

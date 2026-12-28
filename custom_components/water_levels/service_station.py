@@ -31,7 +31,7 @@ from .const import (
 )
 from .coordinator import StationCoordinator, trend_rate, trend_word
 from .flow import flow_percentile
-from .service_api import series_path
+from .service_api import Series, Span
 from .service_sensors import day_so_far, in_our_unit
 from .stations import Station
 from .thresholds import suggest_thresholds
@@ -71,11 +71,11 @@ class ServiceStation(StationCoordinator):
         super().__init__(hass, entry, saved, provider)
         self._service_station: str = self.entry_data[CONF_SERVICE_STATION]
         self._measurements: dict[str, str] = self._read_measurements()
-        self._week: list[Reading] = []
-        self._week_read = dt_util.utc_from_timestamp(0)
         provider.readings.want(
-            (self._path(name) for name in self._measurements.values()), self.update_every
+            (self._series(name) for name in self._measurements.values()), self.update_every
         )
+        if self.source == SOURCE_OPW:
+            provider.readings.want([self._week], WEEK_TTL)
 
     @property
     def update_every(self) -> timedelta:
@@ -83,8 +83,13 @@ class ServiceStation(StationCoordinator):
         assert self.update_interval is not None
         return self.update_interval
 
-    def _path(self, measurement: str) -> str:
-        return series_path(self.provider.service_code, self._service_station, measurement)
+    def _series(self, measurement: str, span: Span = Span.DAY) -> Series:
+        return Series(self.provider.service_code, self._service_station, measurement, span)
+
+    @property
+    def _week(self) -> Series:
+        """The last week of levels, read seldom: each day's are read anyway."""
+        return self._series("level", Span.WEEK)
 
     def _read_measurements(self) -> dict[str, str]:
         """The sensors to read: not those the user has switched off, which would cost a request.
@@ -163,7 +168,7 @@ class ServiceStation(StationCoordinator):
         levels: list[Reading] = []
         data: dict[str, Any] = {}
         for key, measurement in self._measurements.items():
-            newest = await self.provider.readings.newest(self._path(measurement))
+            newest = await self.provider.readings.newest(self._series(measurement))
             readings = in_our_unit(measurement, newest)
             data[key] = self._keep_reading(key, readings[-1] if readings else None)
             if key == WATER_LEVEL:
@@ -200,19 +205,8 @@ class ServiceStation(StationCoordinator):
         for key, summary in SUMMARY_SENSOR_TYPES.items():
             if key in self.available_sensors:
                 data[key] = day.get(summary["summary_col"])
-        await self._refresh_week()
-        if week := [r.value for r in [*self._week, *levels]]:
+        last_week = await self.provider.readings.newest(self._week)
+        if week := [r.value for r in [*last_week, *levels]]:
             self.sensor_attrs.setdefault(WATER_LEVEL, {}).update(
                 week_min=round(min(week), 3), week_max=round(max(week), 3)
             )
-
-    async def _refresh_week(self) -> None:
-        """Read the last week of levels, seldom: each day's are read anyway."""
-        now = dt_util.utcnow()
-        if now - self._week_read < WEEK_TTL:
-            return
-        self._week_read = now
-        try:
-            self._week = await self.provider.client.series(f"{self._path('level')}&span=week")
-        except WaterlevelError as err:
-            _LOGGER.debug("Could not fetch the week of station %s: %s", self.station, err)

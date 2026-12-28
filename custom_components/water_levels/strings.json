@@ -428,6 +428,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "More stations than the service reads",
+      "description": "The Water Levels service keeps {limit} stations of a home up to date. These are past that number and are read at most twice a day: {stations}. To have every station up to date, remove those you no longer need: open a station's **⋮** menu on the integration's page and choose **Remove device**."
     }
   },
   "exceptions": {

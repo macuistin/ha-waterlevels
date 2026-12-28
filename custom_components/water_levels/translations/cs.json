@@ -428,6 +428,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "Více stanic, než služba čte",
+      "description": "Služba Water Levels udržuje aktuální údaje {limit} stanic na domácnost. Tyto stanice jsou nad tento počet a čtou se nejvýše dvakrát denně: {stations}. Aby byly aktuální všechny, odeberte ty, které už nepotřebujete: otevřete nabídku **⋮** stanice na stránce integrace a zvolte **Odebrat zařízení**."
     }
   },
   "exceptions": {

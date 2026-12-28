@@ -428,6 +428,10 @@
           }
         }
       }
+    },
+    "too_many_stations": {
+      "title": "Más estaciones de las que lee el servicio",
+      "description": "El servicio Water Levels mantiene al día {limit} estaciones por casa. Estas superan ese número y se leen como mucho dos veces al día: {stations}. Para tener todas al día, quita las que ya no necesites: abre el menú **⋮** de la estación en la página de la integración y elige **Eliminar dispositivo**."
     }
   },
   "exceptions": {

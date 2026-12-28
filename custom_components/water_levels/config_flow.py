@@ -12,6 +12,7 @@ from .add_station import StationRefused
 from .const import (
     CONF_ENTRY_KIND,
     CONF_HELD_STATIONS,
+    CONF_KEPT_STATIONS,
     DOMAIN,
     ENTRY_KIND_SHARED,
     SHARED_ENTRY_TITLE,
@@ -82,5 +83,10 @@ class WaterlevelConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(SHARED_ENTRY_UNIQUE_ID)
         return self.async_create_entry(
             title=SHARED_ENTRY_TITLE,
-            data={CONF_ENTRY_KIND: ENTRY_KIND_SHARED, CONF_HELD_STATIONS: held(stations)},
+            data={
+                CONF_ENTRY_KIND: ENTRY_KIND_SHARED,
+                CONF_HELD_STATIONS: held(stations),
+                # A new home has none from before the limit
+                CONF_KEPT_STATIONS: 0,
+            },
         )

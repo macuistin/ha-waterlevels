@@ -30,7 +30,7 @@ from .const import (
     SOURCE_SI,
 )
 from .country import CountryProvider, Found
-from .service_api import async_get_service, series_path
+from .service_api import Series, async_get_service
 from .service_readings import SharedReadings
 from .service_sensors import MAY_MEASURE, sensor_key
 from .service_station import ServiceStation
@@ -136,12 +136,11 @@ class ServiceCountryProvider(CountryProvider):
         """The service's name of each sensor the station has, once one of them has been read."""
         listed = self._listed(station)
         possible = [name for name in MAY_MEASURE.get(self.source, ()) if name not in listed]
-        names = {name: self._path(station, name) for name in [*listed, *possible]}
-        answers = await self.client.batch({path: None for path in names.values()})
-        if not answers:
+        names = {name: self._series(station, name) for name in [*listed, *possible]}
+        newest = await self.client.newest(list(names.values()))
+        if not newest.readings:
             raise WaterlevelError(f"The service could not read station {station['id']}")
-        reporting = {name for name, path in names.items() if path in answers}
-        reporting = {name for name in reporting if answers[names[name]].readings}
+        reporting = {name for name, series in names.items() if newest.readings.get(series)}
         # Rain or a battery alone doesn't make a river gauge
         if not reporting.intersection([*station["sensors"], *possible]):
             raise StationNotFound(f"No recent reading for station {station['id']}")
@@ -157,8 +156,8 @@ class ServiceCountryProvider(CountryProvider):
         sensors = ((sensor_key(self.source, name), name) for name in names)
         return {key: name for key, name in sensors if key is not None}
 
-    def _path(self, station: dict[str, Any], measurement: str) -> str:
-        return series_path(self.service_code, station["id"], measurement)
+    def _series(self, station: dict[str, Any], measurement: str) -> Series:
+        return Series(self.service_code, station["id"], measurement)
 
     async def _station_info(self, station: dict[str, Any]) -> dict[str, Any]:
         details = {"river": station["river"]} if station.get("river") else {}
