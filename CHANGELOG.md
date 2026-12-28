@@ -14,6 +14,7 @@ What each release changed, newest first.
 - Setup opens with the three ways to find a gauge: nearest to home, by name, or on the map.
 - The stations found are a list to tick. Each shows its river, its distance, its country and its number. More than ten are a dropdown you can search.
 - The new texts are machine-drafted in every language except English and need review by a fluent speaker.
+- The repair for a station the Water Levels service doesn't have can now remove the station itself. It asks first.
 - **No more country devices.** The integration's page listed a device for each country before any station, with nothing in it. They are gone, and each station's device names its publisher. Nothing changes for your stations, entities or history.
 - Irish stations are devices like every other station. Some were listed as services, with their number as model.
 

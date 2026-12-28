@@ -371,7 +371,14 @@
     },
     "station_not_in_service": {
       "title": "{station} finns inte i Water Levels tjänst",
-      "description": "Water Levels tjänst har ingen station {station}, så dess sensorer är inte tillgängliga. Utgivaren kan ha stängt mätstationen eller gett den ett nytt nummer. Om du inte längre behöver den, ta bort den från Water Levels under Inställningar, Enheter och tjänster, eller lägg till en annan station i närheten. Water Levels letar efter den igen varje gång Home Assistant startar."
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} finns inte i Water Levels tjänst",
+            "description": "Water Levels tjänst har ingen station {station}, så dess sensorer är inte tillgängliga. Utgivaren kan ha stängt mätstationen eller gett den ett nytt nummer. Välj Skicka för att ta bort den från Home Assistant, med dess entiteter och historik, eller stäng detta och lägg först till en annan station i närheten. Water Levels letar efter den igen varje gång Home Assistant startar."
+          }
+        }
+      }
     }
   },
   "exceptions": {

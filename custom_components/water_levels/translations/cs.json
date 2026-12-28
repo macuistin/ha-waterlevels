@@ -371,7 +371,14 @@
     },
     "station_not_in_service": {
       "title": "{station} není ve službě Water Levels",
-      "description": "Služba Water Levels nemá stanici {station}, takže její senzory jsou nedostupné. Provozovatel mohl měření ukončit nebo stanici přečíslovat. Pokud ji už nepotřebujete, odeberte ji z Water Levels v Nastavení, Zařízení a služby, nebo přidejte jinou stanici poblízku. Water Levels ji hledá znovu při každém spuštění Home Assistantu."
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} není ve službě Water Levels",
+            "description": "Služba Water Levels nemá stanici {station}, takže její senzory jsou nedostupné. Provozovatel mohl měření ukončit nebo stanici přečíslovat. Zvolte Odeslat, chcete-li ji odebrat z Home Assistant i s jejími entitami a historií, nebo toto zavřete a nejprve přidejte jinou stanici poblíž. Water Levels ji hledá znovu při každém spuštění Home Assistantu."
+          }
+        }
+      }
     }
   },
   "exceptions": {

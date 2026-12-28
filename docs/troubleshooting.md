@@ -26,7 +26,7 @@ If the service or a publisher can't be reached, or a gauge stops reporting, the 
 
 **"The Water Levels service can't take any more homes at the moment".** The service has a limit on how many homes it reads for. Try again in a few days.
 
-**"Station … is not in the Water Levels service".** The service doesn't list every gauge of every country, and publishers close or renumber gauges, so the station's sensors are unavailable. A Norwegian gauge with a discharge and no level is one of these. Remove the station, or add another one close to it. The notice goes by itself if the service gains the station. Ask for a missing gauge on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
+**"Station … is not in the Water Levels service".** The service doesn't list every gauge of every country, and publishers close or renumber gauges, so the station's sensors are unavailable. A Norwegian gauge with a discharge and no level is one of these. Add another station close to it, then select the repair and **Submit** to remove the missing one. The notice goes by itself if the service gains the station. Ask for a missing gauge on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
 **Flood Stage is wrong for my river.** The thresholds are set per station on the device page. Compare them with the `suggested_value` attribute, and set what matches your stretch of river.
 

@@ -371,7 +371,14 @@
     },
     "station_not_in_service": {
       "title": "Stacji {station} nie ma w usłudze Water Levels",
-      "description": "Usługa Water Levels nie ma stacji {station}, więc jej czujniki są niedostępne. Operator mógł zamknąć wodowskaz albo nadać mu nowy numer. Jeśli już jej nie potrzebujesz, usuń ją z Water Levels w Ustawieniach, w Urządzeniach i usługach, albo dodaj inną stację w pobliżu. Water Levels szuka jej ponownie przy każdym uruchomieniu Home Assistant."
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Stacji {station} nie ma w usłudze Water Levels",
+            "description": "Usługa Water Levels nie ma stacji {station}, więc jej czujniki są niedostępne. Operator mógł zamknąć wodowskaz albo nadać mu nowy numer. Wybierz Zatwierdź, aby usunąć ją z Home Assistant razem z jej encjami i historią, albo zamknij to okno i najpierw dodaj inną stację w pobliżu. Water Levels szuka jej ponownie przy każdym uruchomieniu Home Assistant."
+          }
+        }
+      }
     }
   },
   "exceptions": {

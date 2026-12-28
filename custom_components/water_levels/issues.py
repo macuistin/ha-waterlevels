@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import StationCoordinator
+from .repairs import CONF_ENTRY_ID, CONF_SUBENTRY_ID
 
 # A gauge that has reported nothing for this long has most likely been decommissioned.
 # Shorter outages are shown by Data Stale and Last Reading, which need no action.
@@ -57,15 +58,16 @@ def async_report_unlisted_station(
 ) -> None:
     """Say that the service doesn't have a station, until the entry unloads.
 
-    Each setup looks for the station again, so the issue goes once the service has it, or once
-    the user removes it.
+    Each setup looks for the station again, so the issue goes once the service has it. The
+    repair itself removes the station (`repairs.py`).
     """
     unlisted_id = f"station_not_in_service_{entry.entry_id}_{subentry.subentry_id}"
     ir.async_create_issue(
         hass,
         DOMAIN,
         unlisted_id,
-        is_fixable=False,
+        data={CONF_ENTRY_ID: entry.entry_id, CONF_SUBENTRY_ID: subentry.subentry_id},
+        is_fixable=True,
         severity=ir.IssueSeverity.WARNING,
         translation_key="station_not_in_service",
         translation_placeholders={"station": subentry.title},

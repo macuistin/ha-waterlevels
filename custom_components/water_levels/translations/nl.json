@@ -371,7 +371,14 @@
     },
     "station_not_in_service": {
       "title": "{station} staat niet in de dienst van Water Levels",
-      "description": "De dienst van Water Levels heeft geen station {station}, dus de sensoren zijn niet beschikbaar. De beheerder heeft het meetpunt misschien gesloten of een nieuw nummer gegeven. Heb je het niet meer nodig, verwijder het dan uit Water Levels in Instellingen, Apparaten en services, of voeg een ander station in de buurt toe. Water Levels zoekt het opnieuw telkens als Home Assistant start."
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} staat niet in de dienst van Water Levels",
+            "description": "De dienst van Water Levels heeft geen station {station}, dus de sensoren zijn niet beschikbaar. De beheerder heeft het meetpunt misschien gesloten of een nieuw nummer gegeven. Kies Verzenden om het uit Home Assistant te verwijderen, met zijn entiteiten en geschiedenis, of sluit dit en voeg eerst een ander station in de buurt toe. Water Levels zoekt het opnieuw telkens als Home Assistant start."
+          }
+        }
+      }
     }
   },
   "exceptions": {

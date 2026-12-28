@@ -7,11 +7,13 @@ from http import HTTPStatus
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.components.repairs import DOMAIN as REPAIRS_DOMAIN
 from homeassistant.config_entries import ConfigEntryState, ConfigSubentryData
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -707,3 +709,53 @@ def test_the_names_of_measurements() -> None:
 
 def test_a_day_without_levels() -> None:
     assert day_so_far([], NOW.tzinfo) == {}
+
+
+async def test_the_notice_can_remove_the_station(hass: HomeAssistant, service: FakeService) -> None:
+    assert await async_setup_component(hass, REPAIRS_DOMAIN, {})
+    service.stations("opw", GRAIGUE)
+    service.series("opw", "14029", "level", 1.5)
+    entry = shared_entry(hass, _before("14029", "Graigue"), _before("14019", "Levitstown"))
+    await set_up(hass, entry)
+    known, missing = entry.subentries
+    notice = _notice(hass, entry, missing)
+    assert notice is not None
+    assert notice.is_fixable
+
+    # The repair asks first, naming the station
+    repairs = hass.data[REPAIRS_DOMAIN]["flow_manager"]
+    asked = await repairs.async_init(DOMAIN, data={"issue_id": notice.issue_id})
+    assert asked["type"] is FlowResultType.FORM
+    assert asked["step_id"] == "confirm"
+    assert asked["description_placeholders"] == {"station": "Levitstown"}
+    assert missing in entry.subentries
+
+    done = await repairs.async_configure(asked["flow_id"], {})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert done["type"] is FlowResultType.CREATE_ENTRY
+    assert list(entry.subentries) == [known]
+    assert _notice(hass, entry, missing) is None
+    assert hass.states.get("sensor.graigue_water_level").state == "1.5"
+
+
+async def test_the_notice_of_a_station_already_removed_only_closes(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    assert await async_setup_component(hass, REPAIRS_DOMAIN, {})
+    service.stations("opw", GRAIGUE)
+    service.series("opw", "14029", "level", 1.5)
+    entry = shared_entry(hass, _before("14029", "Graigue"), _before("14019", "Levitstown"))
+    await set_up(hass, entry)
+    known, missing = entry.subentries
+    notice = _notice(hass, entry, missing)
+    assert notice is not None
+    repairs = hass.data[REPAIRS_DOMAIN]["flow_manager"]
+    asked = await repairs.async_init(DOMAIN, data={"issue_id": notice.issue_id})
+
+    # Removed in another window while the repair was open
+    hass.config_entries.async_remove_subentry(entry, missing)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    done = await repairs.async_configure(asked["flow_id"], {})
+    assert done["type"] is FlowResultType.CREATE_ENTRY
+    assert list(entry.subentries) == [known]

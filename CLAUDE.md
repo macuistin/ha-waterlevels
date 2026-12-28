@@ -200,7 +200,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   move into the shared entry [`tests/test_migration.py`]. `issues.py` raises "station not reporting" when a station's
   newest reading is 30 days old, and clears it when the station reports again or the entry
   unloads [`tests/test_repairs.py`]. It also raises "station not in service" for a station the service
-  doesn't list, looked for again at each start [`tests/test_service_station.py`]. None is fixable (the user removes the station), and a
+  doesn't list, looked for again at each start [`tests/test_service_station.py`]. Only that last one is fixable: its repair asks once, then removes the station (`repairs.py`). The other two say how to remove it. A
   new repair issue needs its own translation under `issues` in `strings.json`.
 - There is nothing to reconfigure: an entry holds no address, key or account. A setting a user may want to change, outside the options, needs a reconfigure step.
 - The exemptions hold while the user adds each station (an entry, or a subentry of a country
