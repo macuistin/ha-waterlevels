@@ -18,7 +18,7 @@ Most stations are read through the Water Levels service. [The Water Levels servi
 
 ### Stations from earlier versions
 
-In earlier versions each country had an entry of its own, and before that each station. They all move into the one entry the first time Home Assistant starts with this version. Their devices, entities, entity ids, history and thresholds are kept. The first country's options become everyone's. A country that had other options keeps them for its stations until you save the options again. If a station can't be moved it keeps working as it was, and a repair issue says how to move it.
+In earlier versions each country had an entry of its own, and before that each station. They all move into the one entry the first time Home Assistant starts with this version. Their devices, entities, entity ids, history and thresholds are kept. The first country's options become everyone's. A country that had other options keeps them for its stations until you save the options again. If a station can't be moved it is no longer read, and a repair issue says how to get it back.
 
 ## Setup fields
 

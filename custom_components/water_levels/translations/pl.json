@@ -347,7 +347,11 @@
     },
     "migration_failed": {
       "title": "Nie udało się przenieść stacji {station} do wspólnej pozycji",
-      "description": "Water Levels trzyma teraz wszystkie stacje w jednej pozycji. Stacji {station} nie udało się przenieść automatycznie, więc nadal działa jako osobna pozycja. Aby ją przenieść, usuń ją w Ustawieniach, w Urządzeniach i usługach, i dodaj ponownie. Dzienniki Home Assistant podają, dlaczego nie udało się jej przenieść."
+      "description": "Water Levels trzyma teraz wszystkie stacje w jednej pozycji. Stacji {station} nie udało się przenieść automatycznie, więc nie jest już odczytywana. Aby ją odzyskać, usuń ją w Ustawieniach, w Urządzeniach i usługach, i dodaj ponownie. Dzienniki Home Assistant podają, dlaczego nie udało się jej przenieść."
+    },
+    "station_not_in_service": {
+      "title": "Stacji {station} nie ma w usłudze Water Levels",
+      "description": "Usługa Water Levels nie ma stacji {station}, więc jej czujniki są niedostępne. Operator mógł zamknąć wodowskaz albo nadać mu nowy numer. Jeśli już jej nie potrzebujesz, usuń ją z Water Levels w Ustawieniach, w Urządzeniach i usługach, albo dodaj inną stację w pobliżu. Water Levels szuka jej ponownie przy każdym uruchomieniu Home Assistant."
     }
   },
   "exceptions": {
@@ -356,6 +360,12 @@
     },
     "unknown_country": {
       "message": "Water Levels nie ma źródła dla kraju {country}. Zainstaluj integrację ponownie lub ją zaktualizuj."
+    },
+    "station_not_moved": {
+      "message": "Nie udało się przenieść pozycji do wspólnej pozycji Water Levels. Usuń ją i dodaj jej stację ponownie."
+    },
+    "not_looked_up": {
+      "message": "Nie udało się zapytać usługi Water Levels o żadną z twoich stacji. Home Assistant spróbuje ponownie."
     }
   },
   "config_subentries": {

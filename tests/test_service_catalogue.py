@@ -21,7 +21,7 @@ from custom_components.water_levels.service_catalogue import (
 from .common import coordinator
 from .fake_service import FakeService
 from .flows import listed, options, pick
-from .test_service_station import _read, _setup, _shared
+from .service_stations import set_up, shared_entry, stored_station
 
 SQUARE = [[[[10.0, 60.0], [12.0, 60.0], [12.0, 62.0], [10.0, 62.0], [10.0, 60.0]]]]
 ATLANTIS = {
@@ -194,8 +194,8 @@ async def test_home_assistant_starts_without_a_connection(
     hass_storage[STORAGE_KEY] = {"version": 1, "key": STORAGE_KEY, "data": data}
     service.statuses["/v2/sources"] = 503
     service.series("atlantis", "W1", "level", 712.4)
-    entry = _shared(hass, _read("atlantis", "W1", "Weir"))
-    await _setup(hass, entry)
+    entry = shared_entry(hass, stored_station("atlantis", "W1", "Weir"))
+    await set_up(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
     assert hass.states.get("sensor.weir_water_level") is not None
 
@@ -203,8 +203,8 @@ async def test_home_assistant_starts_without_a_connection(
 async def test_a_country_nobody_can_describe_yet_is_tried_again(
     hass: HomeAssistant, service: FakeService
 ) -> None:
-    entry = _shared(hass, _read("atlantis", "W1", "Weir"))
-    await _setup(hass, entry)
+    entry = shared_entry(hass, stored_station("atlantis", "W1", "Weir"))
+    await set_up(hass, entry)
     assert entry.state is ConfigEntryState.SETUP_RETRY
     # Once the service answers, its stations are there
     _describe(service, ATLANTIS)

@@ -12,7 +12,7 @@ What each release changed, newest first.
 - **Check the station for new sensors** in the options now works for every country the service reads, not only Ireland.
 
 **Changed**
-- Most stations are now read through the **Water Levels service**, a server run by this integration's author, instead of from each publisher. It needs no account and no API key. It sees your home's internet address and the stations you read, and saves neither. [The Water Levels service](docs/service.md) says what it does, what it sees and its limits. Poland, Flanders, Wallonia and Sweden are still read by Home Assistant itself, and so is any station you already have that the service doesn't list.
+- Most stations are now read through the **Water Levels service**, a server run by this integration's author, instead of from each publisher. It needs no account and no API key. It sees your home's internet address and the stations you read, and saves neither. [The Water Levels service](docs/service.md) says what it does, what it sees and its limits. Poland, Flanders and Wallonia are still read by Home Assistant itself, as their publishers' terms don't clearly let a service pass the data on. Every other country is read only through the service.
 - **One entry for every country.** All your stations sit under one **Water Levels** entry with one set of options, and **Add station** on it finds stations of any country.
 - **Setup starts at the map.** Point at a river and pick from the stations found, whatever country they are in, one or several at a time. The picture above the map now shows every area the service covers, worldwide. The new texts are machine-drafted in every language except English and need review by a fluent speaker.
 - The credit a publisher asks for is on every entity of a station read through the service, in its `attribution` attribute.
@@ -26,12 +26,14 @@ What each release changed, newest first.
 **Removed**
 - **Choose a country**, with Ireland's **Browse by river** and **Enter a station number**. Find a station on the map: each shows its name, river and number.
 - The steps that asked for an API key, with **Reconfigure** for a country's key.
+- The code that read 18 countries directly from their publishers, from Ireland to Colombia. The service reads them all.
 
 **Fixes**
 - Recent Home Assistant versions no longer log that Water Levels uses a deprecated `via_device` parameter, which stops working in Home Assistant 2027.8. Stations still sit under their country's device.
 
 **Upgrading**
 - Your stations move into the one entry by themselves when Home Assistant starts. Devices, entities, entity ids, history and thresholds are kept, and automations go on working. A country whose options differed keeps them for its stations until you save the options again. Take a backup first, as going back to an earlier version needs it.
+- A station the service doesn't have is not read any more. Its sensors are unavailable, and a notice under **Settings → System → Repairs** names it, so you can remove it or add another one close to it. The notice's texts are machine-drafted in every language except English and need review by a fluent speaker.
 - Your home starts to read through the Water Levels service. If you don't want that, stay on the version you have.
 - An API key you entered for Norway or Wales is dropped, so you can revoke it with the publisher. A Norwegian gauge that reports a discharge and no level is not read any more: remove it.
 - Restart Home Assistant and reload the page once to see the card. If you keep your dashboard resources in YAML, add the card's file yourself, as [Dashboard cards](docs/dashboard-cards.md#if-your-resources-are-in-yaml) shows.

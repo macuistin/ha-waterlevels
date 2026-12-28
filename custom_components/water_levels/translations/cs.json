@@ -347,7 +347,11 @@
     },
     "migration_failed": {
       "title": "Stanici {station} se nepodařilo přesunout do společné položky",
-      "description": "Water Levels nyní drží všechny stanice pod jednou položkou. Stanici {station} se nepodařilo přesunout automaticky, takže dál funguje jako samostatná položka. Pro přesun ji odeberte v Nastavení, Zařízení a služby a přidejte znovu. Protokoly Home Assistantu uvádějí, proč se ji nepodařilo přesunout."
+      "description": "Water Levels nyní drží všechny stanice pod jednou položkou. Stanici {station} se nepodařilo přesunout automaticky, takže se už nenačítá. Chcete-li ji zpět, odeberte ji v Nastavení, Zařízení a služby a přidejte znovu. Protokoly Home Assistantu uvádějí, proč se ji nepodařilo přesunout."
+    },
+    "station_not_in_service": {
+      "title": "{station} není ve službě Water Levels",
+      "description": "Služba Water Levels nemá stanici {station}, takže její senzory jsou nedostupné. Provozovatel mohl měření ukončit nebo stanici přečíslovat. Pokud ji už nepotřebujete, odeberte ji z Water Levels v Nastavení, Zařízení a služby, nebo přidejte jinou stanici poblízku. Water Levels ji hledá znovu při každém spuštění Home Assistantu."
     }
   },
   "exceptions": {
@@ -356,6 +360,12 @@
     },
     "unknown_country": {
       "message": "Water Levels nemá zdroj pro zemi {country}. Přeinstalujte nebo aktualizujte integraci."
+    },
+    "station_not_moved": {
+      "message": "Položku se nepodařilo přesunout do společné položky Water Levels. Odeberte ji a přidejte její stanici znovu."
+    },
+    "not_looked_up": {
+      "message": "Služby Water Levels se nepodařilo zeptat na žádnou z vašich stanic. Home Assistant to zkusí znovu."
     }
   },
   "config_subentries": {

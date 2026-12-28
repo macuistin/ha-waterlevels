@@ -24,8 +24,8 @@ from .const import (
     WATER_LEVEL,
     WATERINFO_WEB_URL,
 )
-from .coordinator import trend_rate
-from .country import CountryProvider, CountryStationCoordinator, Found
+from .coordinator import StationCoordinator, trend_rate
+from .country import CountryProvider, Found
 from .waterinfo_api import WaterinfoApi
 
 _LOGGER = logging.getLogger(__name__)
@@ -59,7 +59,7 @@ class KiwisApi(Protocol):
     async def thresholds(self, station: str, now: datetime) -> dict[str, float]: ...
 
 
-class KiwisCoordinator(CountryStationCoordinator):
+class KiwisCoordinator(StationCoordinator):
     """A station read from a KiWIS service: one request for its recent series."""
 
     provider: KiwisProvider

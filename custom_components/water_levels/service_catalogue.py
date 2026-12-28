@@ -26,7 +26,8 @@ from .const import (
     MAX_SCAN_INTERVAL,
     WATER_LEVEL,
 )
-from .country import COUNTRY_PROVIDERS, CountryProvider, CountryStationCoordinator
+from .coordinator import StationCoordinator
+from .country import COUNTRY_PROVIDERS, CountryProvider
 from .outlines import Box, box_of, outline_of
 from .providers import CODES_KNOWN
 from .service_api import async_get_service
@@ -47,7 +48,7 @@ ANY_LEVEL = (-50.0, 5000.0)
 APP_NAMES = {"The app ": "Water Levels ", "このアプリ": "Water Levels "}
 
 
-class DescribedCoordinator(CountryStationCoordinator):
+class DescribedCoordinator(StationCoordinator):
     """A station of a country that only the service's description says anything about."""
 
     threshold_limits = ANY_LEVEL
@@ -58,12 +59,6 @@ class DescribedCoordinator(CountryStationCoordinator):
     @property
     def configuration_url(self) -> str | None:
         return self.website
-
-
-class DescribedProvider(CountryProvider):
-    """A country the integration can't read by itself."""
-
-    reads_itself = False
 
 
 def parse_catalogue(described: dict[str, Any], coverage: dict[str, Any]) -> list[dict[str, Any]]:
@@ -137,7 +132,7 @@ def described_provider(country: dict[str, Any]) -> type[CountryProvider]:
     )
     provider = type(
         "DescribedProvider",
-        (DescribedProvider,),
+        (CountryProvider,),
         {
             "source": country["code"],
             "country_name": country["name"],

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from .const import NVE_WEB_URL, SOURCE_NO, WATER_LEVEL
-from .country import CountryProvider, CountryStationCoordinator
+from .coordinator import StationCoordinator
+from .country import CountryProvider
 
 # The gauges send hourly means, so a station is read every 30 minutes
 NVE_SCAN_INTERVAL = 30
@@ -13,7 +14,7 @@ NVE_ATTRIBUTION = (
 )
 
 
-class NorwayCoordinator(CountryStationCoordinator):
+class NorwayCoordinator(StationCoordinator):
     """How one Norwegian station appears."""
 
     source = SOURCE_NO
@@ -39,5 +40,4 @@ class NorwayProvider(CountryProvider):
     attribution = NVE_ATTRIBUTION
     licence = "NLOD"
     bounds = (57.9, 4.4, 71.3, 31.2)
-    reads_itself = False
     coordinator_class = NorwayCoordinator

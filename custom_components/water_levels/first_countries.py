@@ -1,125 +1,51 @@
-"""Ireland, England and Scotland as countries.
+"""Ireland, England and Scotland: how their stations appear.
 
-These three were the first sources, when every station was its own config entry. Their
-coordinators and clients are unchanged. Each now has a provider, so their stations sit
-under a country entry like every other country's, found by the same map search.
+These three were the first sources, when every station was its own config entry, so Ireland's
+stations keep a device key with no prefix. The service reads all three.
 """
 
 from __future__ import annotations
 
-from typing import Any
-
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-
-from .api import StationNotFound, WaterlevelApi, WaterlevelError
 from .const import (
-    CONF_AVAILABLE_SENSORS,
-    CONF_EXTRA_MEASURES,
-    CONF_FLOW_MEASURE,
-    CONF_FLOW_TS,
-    CONF_LATITUDE,
-    CONF_LEVEL_MEASURE,
-    CONF_LEVEL_TS,
-    CONF_LONGITUDE,
-    CONF_RAIN_TS,
     CONF_RLOI_ID,
-    CONF_SOURCE,
-    CONF_STATION,
-    CONF_STATION_INFO,
-    CONF_STATION_NAME,
+    EA_STATION_PAGE_URL,
+    SEPA_SCAN_INTERVAL,
+    SEPA_STATION_PAGE_URL,
     SOURCE_EA,
     SOURCE_OPW,
     SOURCE_SEPA,
-    WATER_LEVEL,
+    STATION_PAGE_URL,
 )
-from .coordinator import WaterlevelCoordinator
-from .country import CountryProvider, Found
-from .ea_api import EnvironmentAgencyApi
-from .ea_coordinator import EnvironmentAgencyCoordinator
-from .sepa_api import SepaApi
-from .sepa_coordinator import SepaCoordinator
-
-# The Environment Agency search is limited to this distance, in km
-MAX_EA_DISTANCE_KM = 100
+from .coordinator import StationCoordinator
+from .country import CountryProvider
+from .thresholds import alarm_thresholds, stage_scale_thresholds
 
 
-async def detect_station(
-    api: WaterlevelApi, station: str, name_hint: str | None = None
-) -> dict[str, Any]:
-    """Probe an Irish station and build its subentry data.
+class IrelandCoordinator(StationCoordinator):
+    """How one Irish station appears."""
 
-    name_hint: preferred display name (e.g. from the river group picker).
-    Falls back to the station page title, then to 'Station {station}'.
-    """
-    page_name, available = await api.detect_station(station)
-    result: dict[str, Any] = {
-        CONF_STATION: station,
-        CONF_STATION_NAME: name_hint or page_name or f"Station {station}",
-        CONF_AVAILABLE_SENSORS: available,
-    }
-    if coords := await api.station_coords(station):
-        result[CONF_LATITUDE], result[CONF_LONGITUDE] = coords
-    return result
+    source = SOURCE_OPW
+    manufacturer = "OPW Ireland"
 
+    @property
+    def device_key(self) -> str:
+        """The station's 5-digit number alone, which has never changed."""
+        return self.station
 
-def england_station_data(station: dict[str, Any]) -> dict[str, Any]:
-    """The subentry data for an Environment Agency station from EnvironmentAgencyApi."""
-    available = (
-        [WATER_LEVEL]
-        + (["discharge"] if station["flow_measure"] else [])
-        + list(station["extra_measures"])
-    )
-    details = {"status": "active"}
-    if station["catchment"]:
-        details["catchment"] = station["catchment"]
-    return {
-        CONF_SOURCE: SOURCE_EA,
-        CONF_STATION: station["station"],
-        CONF_STATION_NAME: station["name"],
-        CONF_AVAILABLE_SENSORS: available,
-        CONF_LATITUDE: station["latitude"],
-        CONF_LONGITUDE: station["longitude"],
-        CONF_LEVEL_MEASURE: station["level_measure"],
-        CONF_FLOW_MEASURE: station["flow_measure"],
-        CONF_EXTRA_MEASURES: station["extra_measures"],
-        CONF_RLOI_ID: station["rloi_id"],
-        # The stage scale becomes the default flood thresholds (see thresholds.py)
-        CONF_STATION_INFO: {"details": details, "levels": station["stage_scale"]},
-    }
+    @property
+    def device_model(self) -> str:
+        return f"Gauge Station {self.station}"
 
+    @property
+    def configuration_url(self) -> str | None:
+        return STATION_PAGE_URL.format(station_padded=self.station.zfill(10))
 
-def scotland_station_data(
-    station: dict[str, Any], level_ts: str, flow_ts: str | None, rain_ts: str | None = None
-) -> dict[str, Any]:
-    """The subentry data for a SEPA station and its time series."""
-    return {
-        CONF_SOURCE: SOURCE_SEPA,
-        CONF_STATION: station["station"],
-        CONF_STATION_NAME: station["name"],
-        CONF_AVAILABLE_SENSORS: [WATER_LEVEL]
-        + (["discharge"] if flow_ts else [])
-        + (["rainfall"] if rain_ts else []),
-        CONF_LATITUDE: station["latitude"],
-        CONF_LONGITUDE: station["longitude"],
-        CONF_LEVEL_TS: level_ts,
-        CONF_FLOW_TS: flow_ts,
-        CONF_RAIN_TS: rain_ts,
-        CONF_STATION_INFO: {"details": {"river": station["river"]} if station["river"] else {}},
-    }
-
-
-def _found(country: str, station: dict[str, Any]) -> Found:
-    """A station from the Environment Agency or SEPA, as a Found."""
-    return Found(
-        country,
-        station["station"],
-        station["name"],
-        station["latitude"],
-        station["longitude"],
-        station["river"],
-        station,
-    )
+    def default_thresholds(self) -> tuple[dict[str, float | None], str]:
+        """The station's OPW alarm levels, where it has them; unset otherwise."""
+        levels = (self.station_info or {}).get("levels", {})
+        if (alarm := alarm_thresholds(levels)) is not None:
+            return dict(alarm), "alarm_levels"
+        return super().default_thresholds()
 
 
 class IrelandProvider(CountryProvider):
@@ -136,21 +62,30 @@ class IrelandProvider(CountryProvider):
     )
     licence = "Creative Commons Attribution 4.0"
     bounds = (51.3, -10.8, 55.5, -5.9)
-    coordinator_class = WaterlevelCoordinator
+    coordinator_class = IrelandCoordinator
 
-    def __init__(self, hass: HomeAssistant) -> None:
-        super().__init__(hass)
-        self.api = WaterlevelApi(async_get_clientsession(hass))
 
-    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
-        stations = await self.api.stations()
-        return [
-            Found(SOURCE_OPW, sid, name, lat, lon) for sid, (name, lat, lon) in stations.items()
-        ]
+class EnglandCoordinator(StationCoordinator):
+    """How one English station appears."""
 
-    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
-        # A station typed in by its number has no name yet: the station's page gives it
-        return await detect_station(self.api, found.ref, name_hint=found.name or None)
+    source = SOURCE_EA
+    manufacturer = "Environment Agency"
+    # Levels are on the station's own datum, which can be well above sea level
+    threshold_limits = (-50.0, 1000.0)
+
+    @property
+    def configuration_url(self) -> str | None:
+        """The station's page, by a number that isn't the station's own; not all have one."""
+        if not (page := self.entry_data.get(CONF_RLOI_ID)):
+            return None
+        return EA_STATION_PAGE_URL.format(rloi_id=page)
+
+    def default_thresholds(self) -> tuple[dict[str, float | None], str]:
+        """Thresholds from the station's stage scale; unset where it has none."""
+        levels = (self.station_info or {}).get("levels", {})
+        if (scale := stage_scale_thresholds(levels)) is not None:
+            return dict(scale), "stage_scale"
+        return super().default_thresholds()
 
 
 class EnglandProvider(CountryProvider):
@@ -166,25 +101,23 @@ class EnglandProvider(CountryProvider):
     )
     licence = "Open Government Licence v3.0"
     bounds = (49.8, -6.5, 55.9, 1.9)
-    coordinator_class = EnvironmentAgencyCoordinator
+    coordinator_class = EnglandCoordinator
 
-    def __init__(self, hass: HomeAssistant) -> None:
-        super().__init__(hass)
-        self.api = EnvironmentAgencyApi(async_get_clientsession(hass))
 
-    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
-        stations = await self.api.stations_near(
-            latitude, longitude, min(radius / 1000, MAX_EA_DISTANCE_KM)
-        )
-        return [_found(SOURCE_EA, item) for item in stations]
+class ScotlandCoordinator(StationCoordinator):
+    """How one Scottish station appears."""
 
-    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
-        # The station list leaves out some measures, so read the station itself
-        station = await self.api.station(found.ref)
-        # A station can stay listed as active long after its gauge stops reporting
-        if station["level_measure"] not in await self.api.latest():
-            raise StationNotFound(f"No recent reading for station {found.ref}")
-        return england_station_data(station)
+    source = SOURCE_SEPA
+    manufacturer = "SEPA"
+    # Levels are in metres above Ordnance Datum, which can be high in the Highlands
+    threshold_limits = (-50.0, 1500.0)
+    # SEPA limits how much may be read in a day, so update half as often
+    default_scan_interval = SEPA_SCAN_INTERVAL
+    min_scan_interval = SEPA_SCAN_INTERVAL
+
+    @property
+    def configuration_url(self) -> str | None:
+        return SEPA_STATION_PAGE_URL.format(station=self.station)
 
 
 class ScotlandProvider(CountryProvider):
@@ -197,20 +130,4 @@ class ScotlandProvider(CountryProvider):
     attribution = "Contains SEPA data © Scottish Environment Protection Agency and database right."
     licence = "Open Government Licence v3.0"
     bounds = (54.5, -8.8, 61.0, -0.6)
-    coordinator_class = SepaCoordinator
-
-    def __init__(self, hass: HomeAssistant) -> None:
-        super().__init__(hass)
-        self.api = SepaApi(async_get_clientsession(hass))
-
-    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
-        return [_found(SOURCE_SEPA, item) for item in await self.api.stations()]
-
-    async def async_subentry_data(self, found: Found) -> dict[str, Any]:
-        level_ts, flow_ts = await self.api.station_series(found.ref)
-        try:
-            rain_ts = await self.api.rain_series(found.ref)
-        except WaterlevelError:
-            # The rain gauge is a bonus: a station is still added without it
-            rain_ts = None
-        return scotland_station_data(found.data, level_ts, flow_ts, rain_ts)
+    coordinator_class = ScotlandCoordinator

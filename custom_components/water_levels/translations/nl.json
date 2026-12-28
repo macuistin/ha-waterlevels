@@ -347,7 +347,11 @@
     },
     "migration_failed": {
       "title": "{station} kon niet naar de gedeelde invoer worden verplaatst",
-      "description": "Water Levels houdt nu alle stations onder één invoer. Station {station} kon niet automatisch worden verplaatst en werkt daarom nog als eigen invoer. Om het te verplaatsen, verwijder je het in Instellingen, Apparaten en services en voeg je het opnieuw toe. De logboeken van Home Assistant vermelden waarom het niet kon worden verplaatst."
+      "description": "Water Levels houdt nu alle stations onder één invoer. Station {station} kon niet automatisch worden verplaatst en wordt daarom niet meer gelezen. Om het terug te krijgen, verwijder je het in Instellingen, Apparaten en services en voeg je het opnieuw toe. De logboeken van Home Assistant vermelden waarom het niet kon worden verplaatst."
+    },
+    "station_not_in_service": {
+      "title": "{station} staat niet in de dienst van Water Levels",
+      "description": "De dienst van Water Levels heeft geen station {station}, dus de sensoren zijn niet beschikbaar. De beheerder heeft het meetpunt misschien gesloten of een nieuw nummer gegeven. Heb je het niet meer nodig, verwijder het dan uit Water Levels in Instellingen, Apparaten en services, of voeg een ander station in de buurt toe. Water Levels zoekt het opnieuw telkens als Home Assistant start."
     }
   },
   "exceptions": {
@@ -356,6 +360,12 @@
     },
     "unknown_country": {
       "message": "Water Levels heeft geen bron voor het land {country}. Installeer de integratie opnieuw of werk hem bij."
+    },
+    "station_not_moved": {
+      "message": "De invoer kon niet naar de gedeelde invoer van Water Levels worden verplaatst. Verwijder de invoer en voeg het station opnieuw toe."
+    },
+    "not_looked_up": {
+      "message": "De dienst van Water Levels kon over geen van je stations worden bevraagd. Home Assistant probeert het opnieuw."
     }
   },
   "config_subentries": {

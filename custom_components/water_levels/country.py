@@ -1,20 +1,15 @@
-"""Country entries: one config entry per country, with each station as a subentry.
+"""What a country is here: a `CountryProvider`, registered in `COUNTRY_PROVIDERS`.
 
-A country entry is one country: it owns the client every station of that country shares,
-and each station is a config subentry with its own device, linked to the country's device.
-A country supplies a `CountryProvider`, and registers it in `COUNTRY_PROVIDERS`.
-
-Before country entries every station was its own entry. `migration.py` moves those under
-their country when Home Assistant starts, and one that can't be moved keeps working as a
-station entry.
+One config entry holds the stations of every country. Each station is a subentry that names its
+country's source, with a device of its own under the country's device. The provider holds the
+client all the stations of its country share. `migration.py` moves the entries of earlier
+versions, one for each country or station, into that one entry.
 """
 
 from __future__ import annotations
 
-import asyncio
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import datetime
 import logging
 from typing import Any, ClassVar
 
@@ -22,16 +17,14 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
-from homeassistant.util import dt as dt_util
 
-from .api import Reading, StationNotFound, WaterlevelError
+from .api import StationNotFound, WaterlevelError
 from .const import (
     CONF_AVAILABLE_SENSORS,
     CONF_ENTRY_KIND,
     CONF_LATITUDE,
     CONF_LONGITUDE,
     CONF_MEASUREMENTS,
-    CONF_READ_BY,
     CONF_SENSORS_VERSION,
     CONF_SERIES,
     CONF_SERVICE_STATION,
@@ -42,15 +35,8 @@ from .const import (
     ENTRY_KIND_COUNTRY,
     ENTRY_KIND_SHARED,
     SUBENTRY_STATION,
-    THRESHOLD_ENTITIES,
 )
-from .coordinator import (
-    LATEST_FEED_TTL,
-    TREND_WINDOW,
-    StationCoordinator,
-    WaterlevelConfigEntry,
-    trend_rate,
-)
+from .coordinator import StationCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 TIMEOUT = aiohttp.ClientTimeout(total=30)
@@ -73,34 +59,6 @@ async def get_json(
         raise WaterlevelError(f"Error fetching {url}: {err}") from err
 
 
-class SharedFetch[T]:
-    """One fetch that every station of a country shares, at most once per LATEST_FEED_TTL.
-
-    Stations ask for it in turn and the first one that finds it out of date fetches. When a
-    fetch fails the last good copy stays, so a broken feed doesn't blank the stations and
-    isn't retried by each of them.
-    """
-
-    def __init__(self, fetch: Callable[[], Awaitable[T]], empty: T) -> None:
-        self._fetch = fetch
-        self._data = empty
-        self._fetched: datetime | None = None
-        self._lock = asyncio.Lock()
-
-    async def get(self) -> T:
-        """The shared data, fetched again if it is out of date."""
-        async with self._lock:
-            now = dt_util.utcnow()
-            if self._fetched is None or now - self._fetched >= LATEST_FEED_TTL:
-                # Set before fetching so a broken feed isn't retried by every station
-                self._fetched = now
-                try:
-                    self._data = await self._fetch()
-                except WaterlevelError as err:
-                    _LOGGER.debug("Shared feed unavailable: %s", err)
-        return self._data
-
-
 @dataclass(frozen=True)
 class Found:
     """A station from a country's list, and how far it is from a search location."""
@@ -114,61 +72,6 @@ class Found:
     # The station as the source's API gave it, for the provider to build its subentry from
     data: dict[str, Any] = field(default_factory=dict)
     distance: float = 0.0
-
-
-class CountryStationCoordinator(StationCoordinator):
-    """What every country entry's station shares, on top of `StationCoordinator`.
-
-    A country's coordinator sets `source`, reads its station from `self.entry_data` and
-    the country's shared client from `self.provider`, and fills `_async_update_data`.
-    """
-
-    source: ClassVar[str]
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        entry: ConfigEntry[CountryRuntime],
-        subentry: ConfigSubentry,
-        provider: CountryProvider,
-    ) -> None:
-        self.provider = provider
-        super().__init__(hass, entry, subentry)
-        # The newest levels seen, for a source that gives only the latest reading
-        self._history: list[Reading] = []
-
-    @property
-    def device_key(self) -> str:
-        """The source's prefix keeps keys from colliding with any other source's."""
-        return f"{self.source}_{self.station}"
-
-    @property
-    def device_model(self) -> str:
-        return "River gauge station"
-
-    @property
-    def configuration_url(self) -> str | None:
-        return None
-
-    def default_thresholds(self) -> tuple[dict[str, float | None], str]:
-        """No fixed fallback: every gauge measures from its own datum.
-
-        The flood entities stay unknown until the user sets thresholds, unless the country
-        publishes the station's own and says so by overriding this.
-        """
-        return {key: None for key in THRESHOLD_ENTITIES}, "fallback"
-
-    def trend_from_seen(self, level: Reading | None) -> float | None:
-        """The trend in m/h from the levels seen since Home Assistant started.
-
-        For a source that gives only the newest reading. Pass each update's level; it is
-        None until there are enough readings.
-        """
-        if level is not None and all(seen.time != level.time for seen in self._history):
-            self._history = sorted([*self._history, level], key=lambda reading: reading.time)
-            newest = self._history[-1].time
-            self._history = [r for r in self._history if r.time >= newest - TREND_WINDOW]
-        return trend_rate(self._history)
 
 
 class CountryProvider:
@@ -190,15 +93,13 @@ class CountryProvider:
     # The attribution sentence the publisher asks for, and its licence, shown when adding
     attribution: ClassVar[str]
     licence: ClassVar[str]
-    # Ireland, England and Scotland keep the coordinators they had as station entries
+    # How its stations appear, and how they are read
     coordinator_class: ClassVar[type[StationCoordinator]]
     # (south, west, north, east) in degrees, a loose box around the country's stations. A
     # search of every country skips one the search circle can't reach. None is always searched.
     bounds: ClassVar[tuple[float, float, float, float] | None] = None
     # How far, in metres, an empty search looks for the nearest station to suggest
     nearest_reach: ClassVar[int] = 300_000
-    # Whether the integration can read the country's publisher. If not, only the service can.
-    reads_itself: ClassVar[bool] = True
     # Raise this by one in any change that lets the country's stations have a sensor they
     # didn't. Each station is looked up again once at the next setup, so existing stations
     # get the sensor without being removed and added again (see `async_refresh_sensors`).
@@ -240,16 +141,17 @@ class CountryProvider:
                 return await self.async_subentry_data(found)
         return None
 
+    def can_read(self, subentry: ConfigSubentry) -> bool:
+        """Whether what a station stores is enough to read it."""
+        return True
+
     def create_coordinator(
         self,
         hass: HomeAssistant,
         entry: ConfigEntry[CountryRuntime],
         subentry: ConfigSubentry,
     ) -> StationCoordinator:
-        cls = self.coordinator_class
-        if issubclass(cls, CountryStationCoordinator):
-            return cls(hass, entry, subentry, self)
-        return cls(hass, entry, subentry)
+        return self.coordinator_class(hass, entry, subentry, self)
 
 
 # Published levels that merge_sensors adds to a station already stored
@@ -273,9 +175,8 @@ def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[s
         if key in LOW_LEVEL_KEYS
         and key not in (stored.get(CONF_STATION_INFO) or {}).get("levels", {})
     }
-    for name in (CONF_READ_BY, CONF_SERVICE_STATION):
-        if name in fresh:
-            merged[name] = fresh[name]
+    if CONF_SERVICE_STATION in fresh:
+        merged[CONF_SERVICE_STATION] = fresh[CONF_SERVICE_STATION]
     if new_low:
         info = dict(stored.get(CONF_STATION_INFO) or {})
         info["levels"] = {**info.get("levels", {}), **new_low}
@@ -288,17 +189,20 @@ def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[s
 
 async def async_refresh_sensors(
     hass: HomeAssistant, entry: ConfigEntry[Any], provider: CountryProvider
-) -> None:
+) -> list[ConfigSubentry]:
     """Look again for the sensors of every station added before the provider's last change.
 
     A station stores its sensors when it is added, so without this a new sensor would reach
     only stations added afterwards. A station that can't be looked up now is tried again at
-    the next setup, and the others are not held up.
+    the next setup, and the others are not held up. Returns the stations the provider's source
+    doesn't have.
     """
+    missing = []
     for subentry in station_subentries(entry):
         if station_source(entry, subentry) != provider.source:
             continue
-        if subentry.data.get(CONF_SENSORS_VERSION, 1) >= provider.sensors_version:
+        is_current = subentry.data.get(CONF_SENSORS_VERSION, 1) >= provider.sensors_version
+        if is_current and provider.can_read(subentry):
             continue
         try:
             fresh = await provider.async_redetect(subentry)
@@ -306,12 +210,14 @@ async def async_refresh_sensors(
             _LOGGER.debug("Could not look again at %s station: %s", provider.source, err)
             continue
         if fresh is None:
+            missing.append(subentry)
             continue
         data = {
             **merge_sensors(subentry.data, fresh),
             CONF_SENSORS_VERSION: provider.sensors_version,
         }
         hass.config_entries.async_update_subentry(entry, subentry, data=data)
+    return missing
 
 
 def make_provider(hass: HomeAssistant, source: str) -> CountryProvider:
@@ -328,7 +234,6 @@ class CountryRuntime:
 
 
 type CountryConfigEntry = ConfigEntry[CountryRuntime]
-type AnyConfigEntry = WaterlevelConfigEntry | CountryConfigEntry
 
 # The countries with a country entry, by source
 COUNTRY_PROVIDERS: dict[str, type[CountryProvider]] = {}
@@ -360,15 +265,9 @@ def station_subentries(entry: ConfigEntry[Any]) -> list[ConfigSubentry]:
     return [sub for sub in entry.subentries.values() if sub.subentry_type == SUBENTRY_STATION]
 
 
-def station_coordinators(entry: AnyConfigEntry) -> list[tuple[str | None, StationCoordinator]]:
-    """Each station of a loaded entry with its subentry id (None for a station entry).
-
-    This is all the platforms need to know about the two kinds of entry.
-    """
-    runtime = entry.runtime_data
-    if isinstance(runtime, CountryRuntime):
-        return list(runtime.coordinators.items())
-    return [(None, runtime)]
+def station_coordinators(entry: CountryConfigEntry) -> list[tuple[str, StationCoordinator]]:
+    """Each station of a loaded entry that can be read, with its subentry id."""
+    return list(entry.runtime_data.coordinators.items())
 
 
 def country_device_key(source: str) -> str:

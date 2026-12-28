@@ -15,7 +15,7 @@ If the service or a publisher can't be reached, or a gauge stops reporting, the 
 - Suggested thresholds come from daily means and the station's own record, and stations with less than a year of history fall back to defaults from one River Barrow station. Check them before relying on Flood Alert.
 - England's wind speed in knots and flow in megalitres a day, which a few stations report, are left out for now. Scotland's groundwater and tidal gauges, and USGS's nitrate, are not river sensors or have no sensor here, so they aren't added. France, Canada and Luxembourg publish only a level (and a flow, except Luxembourg).
 - Temperature (Ireland) is the gauge housing's temperature, not the water's. Water Temperature (every country that has it, listed in the [sensor table](entities.md#sensors)) is the water's.
-- The service lists most gauges of each country, not every one. [Which stations are read directly](service.md#stations-read-directly-from-the-publisher) has the details.
+- The service lists most gauges of each country, not every one. See [Stations the service doesn't have](service.md#stations-the-service-doesnt-have).
 - Gauges report every 15 minutes, and readings can arrive late or be revised by the OPW, so the latest value can be up to about half an hour old.
 
 ## Troubleshooting
@@ -24,11 +24,9 @@ If the service or a publisher can't be reached, or a gauge stops reporting, the 
 
 **"You can have up to 10 stations".** The service reads up to 10 for one home. Remove one you no longer need. Stations read directly from their publisher don't count ([which ones](service.md#stations-read-directly-from-the-publisher)).
 
-**"The Water Levels service can't take any more homes at the moment".** The service has a limit on how many homes it reads for. Try again in a few days. Stations you already have keep working.
+**"The Water Levels service can't take any more homes at the moment".** The service has a limit on how many homes it reads for. Try again in a few days.
 
-**A station I had isn't in the search any more.** The service doesn't list every gauge of every country. A station you had before keeps working, read directly from its publisher. The exceptions are Wales and Norway, which only the service reads. A Norwegian gauge with a discharge and no level is not in it, so its sensors stay unavailable: remove that station. Ask for a missing gauge on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
-
-**"No sensor data found for that station".** The number doesn't match a station that publishes data. Copy the address from the station's page on waterlevel.ie and paste it in.
+**"Station … is not in the Water Levels service".** The service doesn't list every gauge of every country, and publishers close or renumber gauges, so the station's sensors are unavailable. A Norwegian gauge with a discharge and no level is one of these. Remove the station, or add another one close to it. The notice goes by itself if the service gains the station. Ask for a missing gauge on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
 **Flood Stage is wrong for my river.** The thresholds are set per station on the device page. Compare them with the `suggested_value` attribute, and set what matches your stretch of river.
 

@@ -9,15 +9,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.water_levels.const import DOMAIN, LATEST_GEOJSON_URL
-from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
+from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.migration import async_migrate_entries
 from custom_components.water_levels.search import async_configured_ids
 
 from .common import coordinator as station_coordinator, device as station_device, device_owner
-from .test_init import LATEST, _mock_station
+from .fake_service import FakeService
 
 
 def _old_entry(hass: HomeAssistant, station: str, name: str, **options: object) -> MockConfigEntry:
@@ -54,11 +52,13 @@ def _old_entry(hass: HomeAssistant, station: str, name: str, **options: object) 
 
 
 async def test_station_entries_move_into_the_shared_entry(  # noqa: PLR0915
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant, service: FakeService
 ) -> None:
-    _mock_station(aioclient_mock, "14029")
-    _mock_station(aioclient_mock, "14019")
-    aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
+    place = {"lat": 52.54, "lon": -6.95, "sensors": ["level"]}
+    names = {"14029": "Graiguenamanagh", "14019": "Levitstown"}
+    service.stations("opw", *({"id": ref, "name": name, **place} for ref, name in names.items()))
+    for ref in names:
+        service.series("opw", ref, "level", 1.42)
     first = _old_entry(
         hass, "14029", "Graiguenamanagh", scan_interval=30, stale_hours=6, alert_stage="alert"
     )
@@ -204,7 +204,7 @@ async def test_a_country_keeps_the_options_that_differ(hass: HomeAssistant) -> N
     assert scottish.data["kept_options"] == {"stale_hours": 3, "alert_stage": "serious"}
 
 
-@pytest.mark.usefixtures("service_countries")
+@pytest.mark.usefixtures("every_country")
 async def test_a_country_that_held_a_key_moves_like_the_others(hass: HomeAssistant) -> None:
     norway = _country_entry(hass, "no", "Norway", "6.10.0")
     hass.config_entries.async_update_entry(norway, data={**norway.data, "api_key": "secret"})
@@ -276,33 +276,26 @@ async def test_entries_that_cannot_be_moved_raise_a_repair_issue(hass: HomeAssis
         assert not issue.is_fixable
 
 
-async def test_a_station_that_cannot_be_moved_keeps_working_until_it_can(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    _mock_station(aioclient_mock)
-    aioclient_mock.get(LATEST_GEOJSON_URL, json=LATEST)
+async def test_a_station_that_cannot_be_moved_says_so_until_it_can(hass: HomeAssistant) -> None:
     entry = _old_entry(hass, "14029", "Graiguenamanagh")
     issue_id = f"migration_failed_{entry.entry_id}"
 
     with patch(
         "custom_components.water_levels.migration._async_migrate", side_effect=RuntimeError("no")
     ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
+        assert not await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-    # Still its own entry, with its readings
-    assert entry.state is ConfigEntryState.LOADED
+    # Still its own entry, with its device and entities, and an issue that says what to do
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert entry.error_reason_translation_key == "station_not_moved"
     assert entry.unique_id == f"{DOMAIN}_14029"
-    assert hass.states.get("sensor.my_14029_level").state == "1.42"
+    assert er.async_get(hass).async_get("sensor.my_14029_level") is not None
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is not None
-    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
-    assert diagnostics["entry"]["data"]["station"] == "14029"
-    assert diagnostics["data"]["0001"] == 1.42
     # A search still knows the station is added
     assert "opw_14029" in async_configured_ids(hass)
 
     # The next start moves it, and the issue goes
-    assert await hass.config_entries.async_unload(entry.entry_id)
     await async_migrate_entries(hass)
     assert entry.unique_id == "shared_stations"
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None

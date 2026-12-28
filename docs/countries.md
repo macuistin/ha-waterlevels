@@ -6,7 +6,7 @@ This integration reads real-time river gauge data from [waterlevel.ie](https://w
 
 Licences, credit lines and limits are on the [Data & Attribution](attribution.md) page.
 
-Most countries are read through the [Water Levels service](service.md), which also reads [more countries](#more-countries) than those in this table. The sections below say how it or Home Assistant reads each publisher. Poland, Flanders, Wallonia and Sweden are read by Home Assistant itself.
+Most countries are read through the [Water Levels service](service.md), which also reads [more countries](#more-countries) than those in this table. The sections below say how it or Home Assistant reads each publisher. Poland, Flanders and Wallonia are read by Home Assistant itself.
 
 | Country | Source | Stations | Updates | Default thresholds from | Official flood warnings |
 | --- | --- | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Most countries are read through the [Water Levels service](service.md), which al
 | <img src="flags/fi.svg" alt="" height="14"> [Finland](#finland) | [SYKE](https://www.syke.fi/en), Suomen ympäristökeskus | About 1,270 gauges in use (levels, mostly of lakes, and flows) | 3 h (one value a day) | None published | [SYKE](https://www.vesi.fi/) |
 | <img src="flags/nl.svg" alt="" height="14"> [Netherlands](#netherlands) | [Rijkswaterstaat](https://www.rijkswaterstaat.nl/en), WaterWebservices | About 900 locations (rivers, canals, lakes and the coast) | 15 min | None published | [Rijkswaterstaat](https://waterinfo.rws.nl/) |
 | <img src="flags/se.svg" alt="" height="14"> [Sweden](#sweden) | [SMHI](https://opendata.smhi.se/apidocs/hydroobs/) | About 265 stations with a discharge | 15 min | None published | [SMHI](https://www.smhi.se/en/weather/warnings) |
-| <img src="flags/ch.svg" alt="" height="14"> [Switzerland](#switzerland) | [FOEN](https://www.hydrodaten.admin.ch/en/), through the unofficial [Existenz](https://api.existenz.ch/) API | Federal gauges that report a level or flow | 15 min | None published | [hydrodaten.admin.ch](https://www.hydrodaten.admin.ch/en/) |
+| <img src="flags/ch.svg" alt="" height="14"> [Switzerland](#switzerland) | [FOEN](https://www.hydrodaten.admin.ch/en/) | Federal gauges that report a level or flow | 15 min | None published | [hydrodaten.admin.ch](https://www.hydrodaten.admin.ch/en/) |
 | <img src="flags/dk.svg" alt="" height="14"> [Denmark](#denmark) | [Danmarks Miljøportal](https://vandah.miljoeportal.dk/), VanDa | About 1,200 river, lake and coastal gauges | 15 min | None published | [Danmarks Miljøportal](https://vandah.miljoeportal.dk/) |
 | <img src="flags/no.svg" alt="" height="14"> [Norway](#norway) | [NVE](https://hydapi.nve.no/UserDocumentation/), HydAPI | River gauges with a level | 30 min (hourly values) | Flood levels at most gauges | [Sildre](https://sildre.nve.no/) |
 | <img src="flags/gb-wls.svg" alt="" height="14"> [Wales](#wales) | [Natural Resources Wales](https://api-portal.naturalresources.wales/) | River gauges with a level | 15 min | None published | [Rivers and seas](https://rivers-and-seas.naturalresources.wales/) |
@@ -64,7 +64,7 @@ The [Water Levels service](service.md) reads more countries than this page descr
 - **Stations:** any river gauge in SEPA's time series service that reports a level, with Discharge where SEPA derives a flow and Rainfall at stations with a rain gauge. Levels are metres above Ordnance Datum. No Flow Percentile or daily summaries.
 - **Updates:** every 30 minutes, through the service, and rainfall once an hour.
 - **Thresholds:** the levels the station's daily mean exceeds 5%, 1% and 0.1% of the time become Watch, Alert and Serious, read once from its whole record. Stations with under a year of history have none.
-- **Limits:** SEPA allows anonymous access a daily allowance of 5,000 credits per IP address, shared by everything on that address. A station uses about 50 a day, so many stations could use it up. SEPA hasn't said whether regular polling is welcome, so 30 minutes is the minimum. If you hit the limit, sensors keep their last readings and flag them stale.
+- **Limits:** SEPA gives each reader a daily allowance, which the service shares between every home, so 30 minutes is the minimum. If it runs out, sensors keep their last readings and flag them stale. The data is unvalidated.
 
 ## Germany
 
@@ -120,7 +120,7 @@ The [Water Levels service](service.md) reads more countries than this page descr
 - **Stations:** the river gauges in LHMT's hydrology API (about 100). Each station's device sits under a Lithuania device. Levels are converted from centimetres. Also Water Temperature, which LHMT leaves out while there is ice. A gauge whose name repeats on another water shows its water body in brackets.
 - **Updates:** every 30 minutes, through the service. The gauges report once an hour.
 - **Thresholds:** LHMT publishes none, so Flood Stage and Flood Alert show unknown until you set your own.
-- **Limits:** LHMT's daily discharge is published only as history, years behind, so there is no Discharge. LHMT allows 180 requests a minute from one address.
+- **Limits:** LHMT's daily discharge is published only as history, years behind, so there is no Discharge.
 
 ## Finland
 
@@ -139,23 +139,23 @@ The [Water Levels service](service.md) reads more countries than this page descr
 ## Sweden
 
 - **Stations:** the stations in service in SMHI's discharge observations (about 265). Each station's device sits under a Sweden device. A Swedish station has Discharge and no Water Level.
-- **Updates:** every 15 minutes, one request per station. SMHI measures the discharge every 15 minutes.
+- **Updates:** every 15 minutes, through the service. SMHI measures the discharge every 15 minutes.
 - **Thresholds:** none, and there is no level, so Flood Stage and Flood Alert show unknown.
 - **Limits:** SMHI's water levels are daily values for ten large lakes, in a datum that isn't comparable with other gauges, and its river temperature has no station in service, so neither is added. Discharge values can be revised after the fact.
 
 ## Switzerland
 
-- **Stations:** the federal gauges in the FOEN's hydrological data, read through [Existenz](https://api.existenz.ch/), a free third-party service that mirrors it. A station has Water Level (metres, above the gauge's datum or sea level), Discharge, Water Temperature, Oxygen, pH and Conductivity where it measures them. Turbidity is left out because its unit is not a standard one.
+- **Stations:** the federal gauges in the FOEN's hydrological data. A station has Water Level (metres, above the gauge's datum or sea level), Discharge, Water Temperature, Oxygen, pH and Conductivity where it measures them. Turbidity is left out because its unit is not a standard one.
 - **Updates:** every 15 minutes, through the service.
 - **Thresholds:** none published, so Flood Stage and Flood Alert show unknown until you set your own. The FOEN's danger levels are not in the data.
-- **Limits:** Existenz is not run by the FOEN. It is free for non-commercial use, gives no availability guarantee and asks users to credit the FOEN. The FOEN's own terms of use apply to the data, and getting any licence the FOEN requires for your use is your responsibility. Water Level Trend is worked out from the readings seen since Home Assistant started.
+- **Limits:** readings are provisional and can be revised. Water Level Trend is worked out from the readings seen since Home Assistant started.
 
 ## Denmark
 
 - **Stations:** the rivers, lakes and coastal places in VanDa that have reported a water level or discharge in the last week (about 1,200). A station has Water Level, in metres on the gauge's own zero, Discharge where it measures flow (about 200), and Battery Voltage of its datalogger (a diagnostic sensor, disabled by default) where it reports one. Each station's device sits under a Denmark device. Groundwater wells are not included, and neither are VanDa's temperature, oxygen and conductivity series, which no station has reported lately.
 - **Updates:** every 15 minutes, through the service. Gauges report every 10 minutes to an hour.
 - **Thresholds:** none published, so Flood Stage and Flood Alert show unknown until you set your own.
-- **Limits:** VanDa's list is a large download (a few megabytes), so searching Denmark takes a moment. Levels are staff gauge readings from each gauge's own zero, not heights above sea level. The service states no request limit and gives no guarantee of availability. A station whose gauge stops reporting for a week can't be added.
+- **Limits:** levels are staff gauge readings from each gauge's own zero, not heights above sea level. The service states no request limit and gives no guarantee of availability. A station whose gauge stops reporting for a week can't be added.
 
 ## Norway
 
@@ -201,7 +201,7 @@ The [Water Levels service](service.md) reads more countries than this page descr
 - **Stations:** the river gauges in ARPA Lombardia's sensor list that are in service (about 80), from the region's open data portal. A station has Water Level in metres on the gauge's own zero (the portal gives centimetres), and Discharge at about a third of them. Each station's device sits under a Lombardy device. The province and the station's height above sea level are on Station Information. The portal's rain, snow, wind and temperature sensors, and sensors that are no longer in service, are not included. Lombardy is a region of Italy; no other Italian region is covered yet.
 - **Updates:** every 15 minutes, through the service. The sensors report every 10 minutes, and their values reach the portal about 45 minutes later.
 - **Thresholds:** none are published, so Flood Stage and Flood Alert show unknown until you set your own.
-- **Limits:** the readings are not validated by ARPA Lombardia, so they are not for uses that need quality-controlled data. The portal gives no guarantee of availability and may limit requests that come in too fast; one request every 15 minutes is well under that. A gauge that has not reported for a week can't be added.
+- **Limits:** the readings are not validated by ARPA Lombardia, so they are not for uses that need quality-controlled data. The portal gives no guarantee of availability and may limit requests that come in too fast. A gauge that has not reported for a week can't be added.
 
 ## Slovenia
 

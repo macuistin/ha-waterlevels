@@ -8,11 +8,11 @@ rules:
   action-setup:
     status: exempt
     comment: The integration registers no actions
-  appropriate-polling: done    # one round of requests every 15 minutes to the Water Levels service for all stations, at most 4,500 series a day. For what is read directly: 15 minutes, the gauges' own reporting interval, the OPW's requested limit the Environment Agency's shared feed, SEPA's daily allowance (30 minutes for its stations), and one small request per station for PEGELONLINE and IMGW-PIB, which state no limit and ECCC's unpublished limit (15 minutes)
+  appropriate-polling: done    # one round of requests every 15 minutes to the Water Levels service for all stations, at most 4,500 series a day. Poland, Flanders and Wallonia are read directly: one small request per station every 15 minutes, their gauges' own reporting interval, as none states a limit
   brands: done                 # icon and logo (light and dark) in brand/
   common-modules: done         # coordinator.py, entity.py, const.py
   config-flow-test-coverage: done  # every step, error and abort in tests/test_config_flow.py
-  config-flow: done            # map, country and station_number steps, each field with data_description
+  config-flow: done            # the map and the stations found on it, each field with data_description
   dependency-transparency: done  # requirements: []
   docs-actions:
     status: exempt
@@ -53,7 +53,7 @@ rules:
   test-coverage: done          # 97% with branches; CI fails below 95% (fail_under in pyproject.toml)
 
   # ── Gold ────────────────────────────────────────────────────────────────────
-  devices: done                # one device per station; a country's stations sit under its device
+  devices: done                # one device per station, under its country's device
   diagnostics: done            # diagnostics.py; public station data, with any API key of an older version redacted
   discovery:
     status: exempt
@@ -80,7 +80,7 @@ rules:
   reconfiguration-flow:
     status: exempt
     comment: The entry holds no address, key or account to change. Stations are subentries, and what can be changed is in the options
-  repair-issues: done  # issues.py: a station silent for 30 days; migration.py: a station that could not be moved into the shared entry
+  repair-issues: done  # issues.py: a station silent for 30 days, and one the service doesn't have; migration.py: a station that could not be moved into the shared entry
   stale-devices:
     status: exempt
     comment: A station's device is removed with its config entry, or with its subentry; a country's device goes with its last station
@@ -89,7 +89,7 @@ rules:
   async-dependency:
     status: exempt
     comment: >-
-      There is no third-party dependency. The waterlevel.ie client is api.py inside the
-      integration, and it is asyncio throughout, on Home Assistant's shared aiohttp session
+      There is no third-party dependency. The client of the Water Levels service is
+      service_api.py inside the integration, and it is asyncio throughout, on Home Assistant's shared aiohttp session
   inject-websession: done      # async_get_clientsession everywhere
   strict-typing: done          # mypy --strict in CI, configured in pyproject.toml

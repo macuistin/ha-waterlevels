@@ -1,8 +1,7 @@
 """The countries the Water Levels service reads, each still known by the source it had here.
 
-A country's provider and coordinator from before the service say how its stations appear.
-`through_service` puts the service in front of them for finding and reading stations. What the
-service doesn't list is still read from the publisher by the country's own provider.
+A country's provider and coordinator say how its stations appear. `through_service` puts the
+service in front of them for finding and reading stations.
 """
 
 from __future__ import annotations
@@ -11,7 +10,7 @@ from dataclasses import dataclass
 import logging
 from typing import Any, ClassVar
 
-from homeassistant.config_entries import ConfigEntry, ConfigSubentry
+from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant
 
 from .api import StationNotFound, WaterlevelError
@@ -20,22 +19,18 @@ from .const import (
     CONF_LATITUDE,
     CONF_LONGITUDE,
     CONF_MEASUREMENTS,
-    CONF_READ_BY,
     CONF_RLOI_ID,
     CONF_SERVICE_STATION,
     CONF_STATION,
     CONF_STATION_INFO,
     CONF_STATION_NAME,
-    READ_BY_INTEGRATION,
-    READ_BY_SERVICE,
     SOURCE_CZ,
     SOURCE_EA,
     SOURCE_FI,
     SOURCE_PEGELONLINE,
     SOURCE_SI,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider, CountryRuntime, Found
+from .country import CountryProvider, Found
 from .service_api import async_get_service, series_path
 from .service_readings import SharedReadings
 from .service_sensors import MAY_MEASURE, sensor_key
@@ -59,6 +54,8 @@ class ServiceCountry:
     code: str
     has_levels: bool = False
     has_days: bool = False
+    # Whether it is among the countries the service describes and outlines
+    is_described: bool = True
 
 
 class ServiceCountryProvider(CountryProvider):
@@ -67,23 +64,11 @@ class ServiceCountryProvider(CountryProvider):
     service_code: ClassVar[str]
     has_levels: ClassVar[bool]
     has_days: ClassVar[bool]
-    # The provider that reads the publisher itself
-    own_provider: ClassVar[type[CountryProvider]]
-    service_coordinator: ClassVar[type[ServiceStation]]
 
     def __init__(self, hass: HomeAssistant) -> None:
-        # Not the country's own: that one makes the publisher's client, used only by `own`
-        CountryProvider.__init__(self, hass)
+        super().__init__(hass)
         self.client = async_get_service(hass)
         self.readings = SharedReadings(self.client)
-        self._own: CountryProvider | None = None
-
-    @property
-    def own(self) -> CountryProvider:
-        """The provider that reads the publisher itself, for a station the service lacks."""
-        if self._own is None:
-            self._own = self.own_provider(self.hass)
-        return self._own
 
     async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
         return [self._found(station) for station in await self.client.stations(self.service_code)]
@@ -115,7 +100,6 @@ class ServiceCountryProvider(CountryProvider):
             CONF_STATION_NAME: found.name or station["name"],
             CONF_LATITUDE: station["lat"],
             CONF_LONGITUDE: station["lon"],
-            CONF_READ_BY: READ_BY_SERVICE,
             CONF_SERVICE_STATION: station["id"],
             CONF_AVAILABLE_SENSORS: list(measurements),
             CONF_MEASUREMENTS: measurements,
@@ -128,7 +112,7 @@ class ServiceCountryProvider(CountryProvider):
         ref = subentry.data[CONF_STATION]
         station = await self._station(ref)
         if station is None:
-            return {CONF_READ_BY: READ_BY_INTEGRATION} if self.own_provider.reads_itself else None
+            return None
         try:
             measurements = await self._measured(station)
         except StationNotFound:
@@ -139,7 +123,6 @@ class ServiceCountryProvider(CountryProvider):
             had = subentry.data[CONF_AVAILABLE_SENSORS]
             measurements = {key: name for key, name in measurements.items() if key in had}
         return {
-            CONF_READ_BY: READ_BY_SERVICE,
             CONF_SERVICE_STATION: station["id"],
             CONF_AVAILABLE_SENSORS: list(measurements),
             CONF_MEASUREMENTS: measurements,
@@ -199,38 +182,31 @@ class ServiceCountryProvider(CountryProvider):
             return {CONF_RLOI_ID: station["page"]}
         return {}
 
-    def create_coordinator(
-        self,
-        hass: HomeAssistant,
-        entry: ConfigEntry[CountryRuntime],
-        subentry: ConfigSubentry,
-    ) -> StationCoordinator:
-        """The station's reader. One not looked up yet is read as it was before the service."""
-        by_service = subentry.data.get(CONF_READ_BY) == READ_BY_SERVICE
-        if by_service or not self.own_provider.reads_itself:
-            return self.service_coordinator(hass, entry, subentry, self)
-        return self.own.create_coordinator(hass, entry, subentry)
+    def can_read(self, subentry: ConfigSubentry) -> bool:
+        """Whether the station has been found in the service."""
+        return CONF_SERVICE_STATION in subentry.data
 
 
-def through_service(own: type[CountryProvider], country: ServiceCountry) -> type[CountryProvider]:
+def through_service(
+    shown: type[CountryProvider], country: ServiceCountry
+) -> type[ServiceCountryProvider]:
     """The country's provider, with its stations found and read through the service."""
-    name = own.__name__
     coordinator = type(
-        f"Service{own.coordinator_class.__name__}",
-        (ServiceStation, own.coordinator_class),
+        f"Service{shown.coordinator_class.__name__}",
+        (ServiceStation, shown.coordinator_class),
         # Every publisher is named on its stations, as setup asks for no country and names none
-        {"attribution": own.attribution},
+        {"attribution": shown.attribution},
     )
     return type(
-        f"Service{name}",
-        (ServiceCountryProvider, own),
+        f"Service{shown.__name__}",
+        (ServiceCountryProvider, shown),
         {
-            "__doc__": own.__doc__,
+            "__doc__": shown.__doc__,
             "service_code": country.code,
             "has_levels": country.has_levels,
             "has_days": country.has_days,
-            "own_provider": own,
-            "service_coordinator": coordinator,
-            "sensors_version": own.sensors_version + 1,
+            "coordinator_class": coordinator,
+            # One more than before the service, so that each station is looked up in it once
+            "sensors_version": shown.sensors_version + 1,
         },
     )

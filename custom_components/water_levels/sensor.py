@@ -38,7 +38,7 @@ from .const import (
     WATER_LEVEL,
 )
 from .coordinator import StationCoordinator
-from .country import AnyConfigEntry, station_coordinators
+from .country import CountryConfigEntry, station_coordinators
 from .entity import WaterlevelEntity
 
 # Entities only read the coordinator's data, so updates need no limit
@@ -383,7 +383,7 @@ DATA_AGE_DESCRIPTION = SensorEntityDescription(
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: AnyConfigEntry,
+    entry: CountryConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     for subentry_id, coordinator in station_coordinators(entry):

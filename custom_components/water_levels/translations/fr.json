@@ -347,7 +347,11 @@
     },
     "migration_failed": {
       "title": "{station} n'a pas pu être déplacée dans l'entrée commune",
-      "description": "Water Levels regroupe désormais toutes les stations sous une seule entrée. La station {station} n'a pas pu être déplacée automatiquement et fonctionne donc toujours comme entrée à part. Pour la déplacer, supprimez-la dans Paramètres, Appareils et services, puis ajoutez-la de nouveau. Les journaux de Home Assistant indiquent pourquoi elle n'a pas pu être déplacée."
+      "description": "Water Levels regroupe désormais toutes les stations sous une seule entrée. La station {station} n'a pas pu être déplacée automatiquement et n'est donc plus lue. Pour la retrouver, supprimez-la dans Paramètres, Appareils et services, puis ajoutez-la de nouveau. Les journaux de Home Assistant indiquent pourquoi elle n'a pas pu être déplacée."
+    },
+    "station_not_in_service": {
+      "title": "{station} n'est pas dans le service Water Levels",
+      "description": "Le service Water Levels n'a pas de station {station}, ses capteurs sont donc indisponibles. L'organisme a peut-être fermé la station ou changé son numéro. Si vous n'en avez plus besoin, supprimez-la de Water Levels dans Paramètres, Appareils et services, ou ajoutez une autre station proche. Water Levels la recherche de nouveau à chaque démarrage de Home Assistant."
     }
   },
   "exceptions": {
@@ -356,6 +360,12 @@
     },
     "unknown_country": {
       "message": "Water Levels n'a aucune source pour le pays {country}. Réinstallez ou mettez à jour l'intégration."
+    },
+    "station_not_moved": {
+      "message": "L'entrée n'a pas pu être déplacée dans l'entrée commune de Water Levels. Supprimez-la et ajoutez de nouveau sa station."
+    },
+    "not_looked_up": {
+      "message": "Le service Water Levels n'a pu être interrogé sur aucune de vos stations. Home Assistant réessaiera."
     }
   },
   "config_subentries": {

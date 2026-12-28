@@ -347,7 +347,11 @@
     },
     "migration_failed": {
       "title": "{station} konnte nicht in den gemeinsamen Eintrag verschoben werden",
-      "description": "Water Levels hält jetzt alle Stationen unter einem Eintrag. Die Station {station} konnte nicht automatisch verschoben werden und funktioniert daher weiter als eigener Eintrag. Um sie zu verschieben, entferne sie in den Einstellungen unter Geräte & Dienste und füge sie erneut hinzu. Die Home-Assistant-Protokolle nennen den Grund."
+      "description": "Water Levels hält jetzt alle Stationen unter einem Eintrag. Die Station {station} konnte nicht automatisch verschoben werden und wird daher nicht mehr gelesen. Um sie zurückzuholen, entferne sie in den Einstellungen unter Geräte & Dienste und füge sie erneut hinzu. Die Home-Assistant-Protokolle nennen den Grund."
+    },
+    "station_not_in_service": {
+      "title": "{station} ist nicht im Water-Levels-Dienst",
+      "description": "Der Water-Levels-Dienst hat keine Station {station}, daher sind ihre Sensoren nicht verfügbar. Der Betreiber hat den Pegel vielleicht geschlossen oder ihm eine neue Nummer gegeben. Wenn du sie nicht mehr brauchst, entferne sie in den Einstellungen unter Geräte & Dienste aus Water Levels oder füge eine andere Station in der Nähe hinzu. Water Levels sucht bei jedem Start von Home Assistant erneut nach ihr."
     }
   },
   "exceptions": {
@@ -356,6 +360,12 @@
     },
     "unknown_country": {
       "message": "Water Levels hat keine Quelle für das Land {country}. Installiere die Integration neu oder aktualisiere sie."
+    },
+    "station_not_moved": {
+      "message": "Der Eintrag konnte nicht in den gemeinsamen Water-Levels-Eintrag verschoben werden. Entferne ihn und füge seine Station erneut hinzu."
+    },
+    "not_looked_up": {
+      "message": "Der Water-Levels-Dienst konnte nach keiner deiner Stationen gefragt werden. Home Assistant versucht es erneut."
     }
   },
   "config_subentries": {

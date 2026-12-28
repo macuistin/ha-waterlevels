@@ -12,13 +12,13 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_READ_BY, THRESHOLD_ENTITIES
+from .const import CONF_SERVICE_STATION, THRESHOLD_ENTITIES
 from .coordinator import StationCoordinator
-from .country import AnyConfigEntry, CountryRuntime
+from .country import CountryConfigEntry, station_coordinators
 
 
 async def async_get_config_entry_diagnostics(
-    hass: HomeAssistant, entry: AnyConfigEntry
+    hass: HomeAssistant, entry: CountryConfigEntry
 ) -> dict[str, Any]:
     """Return the entry, the latest readings and the coordinator's state."""
     entry_info = {
@@ -27,17 +27,14 @@ async def async_get_config_entry_diagnostics(
         "data": async_redact_data(entry.data, {CONF_API_KEY}),
         "options": dict(entry.options),
     }
-    runtime = entry.runtime_data
-    if isinstance(runtime, CountryRuntime):
-        # One block per station, keyed by its device key
-        return {
-            "entry": entry_info,
-            "stations": {
-                coordinator.device_key: _station_diagnostics(coordinator)
-                for coordinator in runtime.coordinators.values()
-            },
-        }
-    return {"entry": entry_info, **_station_diagnostics(runtime)}
+    # One block per station, keyed by its device key
+    return {
+        "entry": entry_info,
+        "stations": {
+            coordinator.device_key: _station_diagnostics(coordinator)
+            for _, coordinator in station_coordinators(entry)
+        },
+    }
 
 
 def _station_diagnostics(coordinator: StationCoordinator) -> dict[str, Any]:
@@ -55,7 +52,7 @@ def _station_diagnostics(coordinator: StationCoordinator) -> dict[str, Any]:
             "longitude": coordinator.longitude,
         },
         # Whether the service or the publisher is asked, for a report of a wrong reading
-        "read_by": coordinator.entry_data.get(CONF_READ_BY),
+        "read_by": "service" if CONF_SERVICE_STATION in coordinator.entry_data else "integration",
         "data": coordinator.data,
         "sensor_attributes": coordinator.sensor_attrs,
         "thresholds": {key: coordinator.get_threshold(key) for key in THRESHOLD_ENTITIES},

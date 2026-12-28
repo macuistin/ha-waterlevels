@@ -347,7 +347,11 @@
     },
     "migration_failed": {
       "title": "Impossibile spostare {station} nella voce condivisa",
-      "description": "Water Levels ora tiene tutte le stazioni sotto un'unica voce. La stazione {station} non è stata spostata automaticamente, quindi funziona ancora come voce a sé. Per spostarla, rimuovila in Impostazioni, Dispositivi e servizi e aggiungila di nuovo. I log di Home Assistant indicano perché non è stato possibile spostarla."
+      "description": "Water Levels ora tiene tutte le stazioni sotto un'unica voce. La stazione {station} non è stata spostata automaticamente, quindi non viene più letta. Per riaverla, rimuovila in Impostazioni, Dispositivi e servizi e aggiungila di nuovo. I log di Home Assistant indicano perché non è stato possibile spostarla."
+    },
+    "station_not_in_service": {
+      "title": "{station} non è nel servizio Water Levels",
+      "description": "Il servizio Water Levels non ha la stazione {station}, quindi i suoi sensori non sono disponibili. L'ente potrebbe aver chiuso la stazione o averle dato un nuovo numero. Se non ti serve più, rimuovila da Water Levels in Impostazioni, Dispositivi e servizi, oppure aggiungi un'altra stazione vicina. Water Levels la cerca di nuovo a ogni avvio di Home Assistant."
     }
   },
   "exceptions": {
@@ -356,6 +360,12 @@
     },
     "unknown_country": {
       "message": "Water Levels non ha una fonte per il paese {country}. Reinstalla o aggiorna l'integrazione."
+    },
+    "station_not_moved": {
+      "message": "La voce non è stata spostata nella voce condivisa di Water Levels. Rimuovila e aggiungi di nuovo la sua stazione."
+    },
+    "not_looked_up": {
+      "message": "Non è stato possibile chiedere al servizio Water Levels di nessuna delle tue stazioni. Home Assistant riproverà."
     }
   },
   "config_subentries": {

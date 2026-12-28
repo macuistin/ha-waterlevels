@@ -1,22 +1,19 @@
-"""Data coordinator for the Waterlevel.ie integration."""
+"""What every station's coordinator shares, whoever reads its publisher."""
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Mapping
-import contextlib
 from datetime import datetime, timedelta
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import Reading, StationNotFound, WaterlevelApi, WaterlevelError
+from .api import Reading
 from .const import (
     CONF_ALERT_STAGE,
     CONF_AVAILABLE_SENSORS,
@@ -37,36 +34,25 @@ from .const import (
     DOMAIN,
     ENTRY_KIND_SHARED,
     FLOOD_STAGES,
-    FLOW_PERCENTILE,
-    HYDRO_SENSOR_TYPES,
     MIN_SCAN_INTERVAL,
     SENSOR_TYPES,
-    STATION_PAGE_URL,
-    SUMMARY_SENSOR_TYPES,
     THRESHOLD_ENTITIES,
-    TREND_RATE,
     WATER_LEVEL,
 )
-from .flow import flow_percentile
-from .thresholds import alarm_thresholds, datum_offset, suggest_thresholds
+
+if TYPE_CHECKING:
+    from .country import CountryProvider
 
 _LOGGER = logging.getLogger(__name__)
-# OPW asks for bulk files to be fetched no more than once every 15 minutes
-LATEST_FEED_TTL = timedelta(minutes=15)
-# Daily summaries only change once a day
-SUMMARY_TTL = timedelta(hours=1)
 # Trend threshold: ±this many metres vs a reading TREND_LOOKBACK earlier = rising/falling
 TREND_THRESHOLD = 0.02
 TREND_LOOKBACK = timedelta(hours=2)
 # The reference reading may be this far from TREND_LOOKBACK before there is no trend
 TREND_LOOKBACK_TOLERANCE = timedelta(minutes=45)
-DATA_LATEST = f"{DOMAIN}_latest"
 # The trend rate is fitted over this much recent history...
 TREND_WINDOW = timedelta(hours=3)
 # ...and needs readings spanning at least this long
 TREND_MIN_SPAN = timedelta(minutes=45)
-
-type WaterlevelConfigEntry = ConfigEntry[StationCoordinator]
 
 
 def trend_rate(readings: list[Reading]) -> float | None:
@@ -100,59 +86,20 @@ def trend_word(current: Reading | None, levels: list[Reading]) -> str | None:
     return "rising" if change > 0 else "falling"
 
 
-class LatestReadings:
-    """Shared copy of the all-stations latest-readings feed.
-
-    Every station's coordinator reads from one copy, so the feed is fetched at
-    most once per LATEST_FEED_TTL however many stations are configured.
-    """
-
-    def __init__(self, api: WaterlevelApi) -> None:
-        self._api = api
-        self._data: dict[str, dict[str, Reading]] = {}
-        self._fetched: datetime | None = None
-        self._lock = asyncio.Lock()
-
-    async def get(self, station: str) -> dict[str, Reading]:
-        """Latest readings for one station, as {sensor: Reading}."""
-        async with self._lock:
-            now = dt_util.utcnow()
-            if self._fetched is None or now - self._fetched >= LATEST_FEED_TTL:
-                # Set before fetching so a broken feed isn't retried by every station
-                self._fetched = now
-                try:
-                    self._data = await self._api.latest()
-                except WaterlevelError as err:
-                    _LOGGER.debug("Latest-readings feed unavailable: %s", err)
-        return self._data.get(station, {})
-
-
-def async_get_latest(hass: HomeAssistant) -> LatestReadings:
-    """Return the shared latest-readings feed, creating it on first use.
-
-    It is shared by every config entry, so it lives in hass.data rather than in one
-    entry's runtime_data.
-    """
-    latest: LatestReadings | None = hass.data.get(DATA_LATEST)
-    if latest is None:
-        latest = hass.data[DATA_LATEST] = LatestReadings(
-            WaterlevelApi(async_get_clientsession(hass))
-        )
-    return latest
-
-
 class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """What every source's coordinator shares: one station's readings and flood stage.
 
-    A source (OPW, the Environment Agency, ...) subclasses this, reads its own API in
-    _async_update_data and says how its station appears as a device. The platforms only
-    use what is defined here, so they work for every source.
+    A country subclasses this and says how its station appears as a device. `ServiceStation`
+    reads it from the service, or the country reads its own API in _async_update_data. The
+    platforms only use what is defined here, so they work for every country.
     """
 
-    # A station's own config entry, or the country entry that holds it as a subentry
+    # The country's key, the prefix of its stations' device keys
+    source: ClassVar[str]
+    # The entry that holds the station as a subentry
     config_entry: ConfigEntry[Any]
     # How the station appears in Home Assistant's device registry
-    manufacturer: str = "OPW Ireland"
+    manufacturer: str
     # The credit a source's terms ask to be shown with its data; shown on every entity
     attribution: str | None = None
     # Limits of the flood threshold number entities, in metres
@@ -170,19 +117,19 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     # the threshold numbers and the alert stage option. A source whose terms bar using its
     # data for warnings sets this False and leaves alerting to the user's own automations
     supports_alerts: bool = True
-    # Whether the options can look the station's sensors up again (a source's sensors may be fixed)
-    supports_redetect: bool = False
 
     def __init__(
         self,
         hass: HomeAssistant,
         entry: ConfigEntry[Any],
-        subentry: ConfigSubentry | None = None,
+        subentry: ConfigSubentry,
+        provider: CountryProvider,
     ) -> None:
-        # A country entry holds each station as a subentry: the station's own data is
-        # there, and the options (intervals, alert stage) are the country's
+        self.provider = provider
+        # The station's own data is in its subentry, and the options (intervals, alert stage)
+        # are the entry's
         self.subentry = subentry
-        data = subentry.data if subentry is not None else entry.data
+        data = subentry.data
         self.entry_data: Mapping[str, Any] = data
         self.station: str = data[CONF_STATION]
         self.station_name: str = data[CONF_STATION_NAME]
@@ -245,12 +192,7 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return {**options, **data.get(CONF_KEPT_OPTIONS, {})}
 
     def _async_store(self, **changes: Any) -> None:
-        """Keep what was looked up about the station, in its subentry or its own entry."""
-        if self.subentry is None:
-            self.hass.config_entries.async_update_entry(
-                self.config_entry, data={**self.config_entry.data, **changes}
-            )
-            return
+        """Keep what was looked up about the station, in its subentry."""
         # The subentry object is replaced on every update, so read the current one
         subentry = self.config_entry.subentries[self.subentry.subentry_id]
         self.hass.config_entries.async_update_subentry(
@@ -261,20 +203,19 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def device_key(self) -> str:
         """The station's key in unique ids and device identifiers.
 
-        OPW stations use their 5-digit number, which has never changed. Every other
-        source prefixes its own station reference, so the keys can't collide.
+        The country's prefix keeps keys from colliding with any other country's.
         """
-        return self.station
+        return f"{self.source}_{self.station}"
 
     @property
     def device_model(self) -> str:
         """The device's model, shown in the device registry."""
-        return f"Gauge Station {self.station}"
+        return "River gauge station"
 
     @property
     def configuration_url(self) -> str | None:
         """A page about the station on its publisher's site."""
-        return STATION_PAGE_URL.format(station_padded=self.station.zfill(10))
+        return None
 
     async def async_prepare(self) -> None:
         """Load what the first update needs. A source overrides this if it has something."""
@@ -289,9 +230,11 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def default_thresholds(self) -> tuple[dict[str, float | None], str]:
         """The thresholds used until the user sets their own, and where they come from.
 
-        The base class has no data to suggest from, so it returns the fixed fallback.
+        No fixed fallback: every gauge measures from its own datum. The flood entities stay
+        unknown until the user sets thresholds, unless the country publishes the station's own
+        and says so by overriding this.
         """
-        return {key: cfg["default"] for key, cfg in THRESHOLD_ENTITIES.items()}, "fallback"
+        return {key: None for key in THRESHOLD_ENTITIES}, "fallback"
 
     def default_low_water(self) -> float | None:
         """The low-water level the source publishes for the station, or None.
@@ -406,254 +349,3 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # a kept last value from a current one
         attrs["stale"] = dt_util.utcnow() - reading.time > self.stale_after
         return reading.value
-
-
-class WaterlevelCoordinator(StationCoordinator):
-    """Coordinator that fetches data for all sensors on one OPW station."""
-
-    supports_redetect = True
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        entry: ConfigEntry[Any],
-        subentry: ConfigSubentry | None = None,
-    ) -> None:
-        super().__init__(hass, entry, subentry)
-        self.api = WaterlevelApi(async_get_clientsession(hass))
-        self._latest = async_get_latest(hass)
-        # The last good week of water levels, kept across updates like the readings
-        self._week: dict[str, list[Reading]] = {}
-        # Daily summaries by source sensor, refreshed every SUMMARY_TTL
-        self._summaries: dict[str, dict[str, float | None]] = {}
-        self._summaries_fetched: datetime | None = None
-        # Only attempt the GeoJSON coordinate fetch once per session
-        self._coord_fetch_attempted: bool = False
-
-    async def async_prepare(self) -> None:
-        # Before the first update, so the percentile has its flows from the start
-        await self.async_load_flow_percentiles()
-
-    async def async_load_background(self) -> None:
-        """Look up what Hydro-Data holds about the station, once: thresholds, then details."""
-        await self.async_load_suggested_thresholds()
-        await self.async_load_station_info()
-
-    def default_thresholds(self) -> tuple[dict[str, float | None], str]:
-        """The thresholds used until the user sets their own, and where they come from.
-
-        The source is "alarm_levels" (the station's OPW alarm levels), "history"
-        (percentiles of its daily record) or "fallback" (none: a station with neither
-        has no levels of its own, so Flood Stage is unknown until you set them).
-        """
-        if alarm := alarm_thresholds((self.station_info or {}).get("levels", {})):
-            return dict(alarm), "alarm_levels"
-        if self.suggested and all(key in self.suggested for key in THRESHOLD_ENTITIES):
-            return {key: self.suggested[key] for key in THRESHOLD_ENTITIES}, "history"
-        # The fixed Barrow values mean nothing at another gauge (a tidal pier, say)
-        return {key: None for key in THRESHOLD_ENTITIES}, "fallback"
-
-    async def async_load_suggested_thresholds(self) -> None:
-        """Look up thresholds from the station's OPW Hydro-Data history, once.
-
-        Thresholds the user hasn't set move to the suggestions. The result is kept in
-        the config entry so the (large) history file is only fetched once per station.
-        """
-        if self.suggested is not None or WATER_LEVEL not in self.available_sensors:
-            return
-        try:
-            history = await self.api.hydro_series(self.station, "S", "year", "WEB.Day.Mean")
-            recent = await self.api.hydro_series(self.station, "S", "week")
-        except StationNotFound:
-            history = recent = []
-        except WaterlevelError as err:
-            # Try again next time the station is set up
-            _LOGGER.debug("Could not fetch history for station %s: %s", self.station, err)
-            return
-        offset = datum_offset(self._week.get(WATER_LEVEL, []), recent)
-        self.suggested = (suggest_thresholds(history, offset) if offset is not None else None) or {}
-        _LOGGER.debug("Suggested thresholds for station %s: %s", self.station, self.suggested)
-        self._async_store(**{CONF_SUGGESTED_THRESHOLDS: self.suggested})
-        self._apply_default_thresholds()
-        self.async_update_listeners()
-
-    async def async_load_station_info(self) -> None:
-        """Look up the station's Hydro-Data details and alarm levels, once.
-
-        The alarm levels are on Hydro-Data's absolute datum, so they are shifted onto
-        the staff gauge the Water Level sensor reads, the same way the threshold
-        suggestions are. The result is kept in the config entry.
-        """
-        if self.station_info is not None:
-            return
-        info: dict[str, str | float] = {}
-        absolute: dict[str, float] = {}
-        recent: list[Reading] = []
-        try:
-            with contextlib.suppress(StationNotFound):
-                info = await self.api.station_info(self.station)
-            if WATER_LEVEL in self.available_sensors:
-                with contextlib.suppress(StationNotFound):
-                    absolute = await self.api.alarm_levels(self.station)
-                if absolute:
-                    with contextlib.suppress(StationNotFound):
-                        recent = await self.api.hydro_series(self.station, "S", "week")
-        except WaterlevelError as err:
-            # Try again next time the station is set up
-            _LOGGER.debug("Could not fetch details for station %s: %s", self.station, err)
-            return
-        levels: dict[str, float] = {}
-        if (offset := datum_offset(self._week.get(WATER_LEVEL, []), recent)) is not None:
-            levels = {name: round(value + offset, 2) for name, value in absolute.items()}
-        self.station_info = {"details": info, "levels": levels}
-        _LOGGER.debug("Details for station %s: %s", self.station, self.station_info)
-        self._async_store(**{CONF_STATION_INFO: self.station_info})
-        self._apply_default_thresholds()
-        self.async_update_listeners()
-
-    async def async_load_flow_percentiles(self) -> None:
-        """Look up the station's flow percentiles from Hydro-Data, once.
-
-        They describe the station's whole record, so the result is kept in the config entry.
-        """
-        if self.flow_percentiles is not None or "discharge" not in self.available_sensors:
-            return
-        try:
-            percentiles = await self.api.flow_percentiles(self.station)
-        except StationNotFound:
-            percentiles = {}
-        except WaterlevelError as err:
-            # Try again next time the station is set up
-            _LOGGER.debug("Could not fetch flow percentiles for station %s: %s", self.station, err)
-            return
-        self.flow_percentiles = percentiles
-        self._async_store(**{CONF_FLOW_PERCENTILES: percentiles})
-
-    async def _async_update_data(self) -> dict[str, Any]:  # noqa: C901, PLR0912, PLR0915
-        data: dict[str, Any] = {}
-        # Reset per-update metadata — prevents stale attrs surviving a failed fetch
-        self.sensor_attrs = {}
-
-        # Lazily fetch GPS coordinates once per session if missing at setup time
-        if self.latitude is None and not self._coord_fetch_attempted:
-            self._coord_fetch_attempted = True
-            if coords := await self.api.station_coords(self.station):
-                self.latitude, self.longitude = coords
-
-        live_keys = [k for k in self.available_sensors if k in SENSOR_TYPES]
-        summary_keys = [k for k in self.available_sensors if k in SUMMARY_SENSOR_TYPES]
-
-        latest = await self._latest.get(self.station)
-        if WATER_LEVEL in live_keys and (fetched := await self._fetch_week(WATER_LEVEL)):
-            self._week[WATER_LEVEL] = fetched
-        await self._refresh_summaries(summary_keys)
-
-        for key in live_keys:
-            reading = latest.get(key)
-            if key == WATER_LEVEL and (week := self._week.get(WATER_LEVEL)):
-                # The week CSV has the history the trend and week stats need;
-                # use whichever of it and the feed is newer for the current value
-                if reading is None or week[-1].time > reading.time:
-                    reading = week[-1]
-                values = [r.value for r in week]
-                self.sensor_attrs.setdefault(key, {}).update(
-                    week_min=round(min(values), 3), week_max=round(max(values), 3)
-                )
-            if reading is None:
-                reading = await self._fetch_last_reading(key)
-            data[key] = self._keep_reading(key, reading)
-
-        for key in (k for k in self.available_sensors if k in HYDRO_SENSOR_TYPES):
-            cfg = HYDRO_SENSOR_TYPES[key]
-            try:
-                readings = await self.api.hydro_series(
-                    self.station, cfg["hydro_param"], "week", cfg["hydro_series"]
-                )
-            except WaterlevelError as err:
-                _LOGGER.debug("Failed to fetch %s for station %s: %s", key, self.station, err)
-                readings = []
-            data[key] = self._keep_reading(key, readings[-1] if readings else None)
-
-        if self.flow_percentiles and "discharge" in data:
-            data[FLOW_PERCENTILE] = flow_percentile(data["discharge"], self.flow_percentiles)
-            # The percentile is as old as the flow it comes from
-            self.sensor_attrs[FLOW_PERCENTILE] = {
-                k: v
-                for k, v in self.sensor_attrs.get("discharge", {}).items()
-                if k in ("last_reported", "stale")
-            }
-
-        # Rate of change from the last few hours of water levels
-        if week := self._week.get(WATER_LEVEL):
-            current = self._readings.get(WATER_LEVEL)
-            if current and current.time > week[-1].time:
-                week = [*week, current]
-            data[TREND_RATE] = trend_rate(week)
-
-        if live_keys and self.last_reading_time is None:
-            # Nothing has ever been read, so there is no last value to show. Entities
-            # go unavailable (and setup retries); once there is a reading, it is kept
-            # through any outage and Data Stale reports its age.
-            # The coordinator logs this once, and again when the station recovers.
-            raise UpdateFailed(
-                translation_domain=DOMAIN,
-                translation_key="update_failed",
-                translation_placeholders={
-                    "station": self.station,
-                    "error": "no reading available",
-                },
-            )
-
-        # Populate daily-summary sensor values
-        for key in summary_keys:
-            cfg = SUMMARY_SENSOR_TYPES[key]
-            data[key] = self._summaries.get(cfg["summary_source"], {}).get(cfg["summary_col"])
-
-        # Compare the water level with a reading from about TREND_LOOKBACK earlier
-        if trend := trend_word(self._readings.get(WATER_LEVEL), self._week.get(WATER_LEVEL, [])):
-            self.sensor_attrs.setdefault(WATER_LEVEL, {})["trend"] = trend
-
-        return data
-
-    async def _fetch_week(self, sensor: str) -> list[Reading]:
-        """Week of readings for a sensor, or [] if it can't be fetched."""
-        try:
-            return await self.api.series(self.station, sensor, "week")
-        except WaterlevelError as err:
-            _LOGGER.debug("Failed to fetch %s for station %s: %s", sensor, self.station, err)
-            return []
-
-    async def _fetch_last_reading(self, sensor: str) -> Reading | None:
-        """Last reading from the day CSV, falling back to the week CSV."""
-        for period in ("day", "week"):
-            try:
-                if readings := await self.api.series(self.station, sensor, period):
-                    return readings[-1]
-            except WaterlevelError as err:
-                _LOGGER.debug(
-                    "Failed to fetch %s %s for station %s: %s", period, sensor, self.station, err
-                )
-        return None
-
-    async def _refresh_summaries(self, summary_keys: list[str]) -> None:
-        """Re-fetch daily summaries when older than SUMMARY_TTL; keep old ones on failure."""
-        now = dt_util.utcnow()
-        if not summary_keys or (
-            self._summaries_fetched and now - self._summaries_fetched < SUMMARY_TTL
-        ):
-            return
-        self._summaries_fetched = now
-        sources = list(
-            dict.fromkeys(SUMMARY_SENSOR_TYPES[k]["summary_source"] for k in summary_keys)
-        )
-        results = await asyncio.gather(
-            *(self.api.daily_summary(self.station, src) for src in sources),
-            return_exceptions=True,
-        )
-        for src, result in zip(sources, results, strict=True):
-            if isinstance(result, BaseException):
-                _LOGGER.debug(
-                    "Failed to fetch summary for station %s / %s: %s", self.station, src, result
-                )
-            elif result:
-                self._summaries[src] = result

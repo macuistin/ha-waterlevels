@@ -1,7 +1,7 @@
 """Draw what stands behind the countries in the overview picture of the add flow.
 
-The service gives the outline of every country it reads, so nothing is drawn here for those. This
-makes the pale land behind them, and the countries Home Assistant reads by itself. Run it only
+The service gives the outline of nearly every country, so nothing is drawn here for those. This
+makes the pale land behind them, and the countries it gives no outline of. Run it only
 when a country of that kind joins or leaves:
 
     python scripts/draw_country_map.py WORLD.geojson MAP_UNITS.geojson
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from custom_components.water_levels.country_map import BACKDROP_FILE
 from custom_components.water_levels.outlines import Area, outline_of
-from custom_components.water_levels.providers import OWN_PROVIDERS, SERVICE_COUNTRIES
+from custom_components.water_levels.providers import WITHOUT_AN_OUTLINE
 
 # Natural Earth's name where it differs from the country's name here
 NATURAL_EARTH_NAMES = {"Flanders": "Flemish", "Wallonia": "Walloon"}
@@ -43,12 +43,11 @@ def _area(geometry: dict[str, Any]) -> Area:
 
 
 def draw(world_path: str, map_units_path: str) -> dict[str, Any]:
-    """The land, and each country read directly by its source."""
+    """The land, and each country the service gives no outline of, by its source."""
     world, map_units = _areas(world_path), _areas(map_units_path)
     names = {
-        source: NATURAL_EARTH_NAMES.get(provider.country_name, provider.country_name)
-        for source, provider in OWN_PROVIDERS.items()
-        if source not in SERVICE_COUNTRIES
+        provider.source: NATURAL_EARTH_NAMES.get(provider.country_name, provider.country_name)
+        for provider in WITHOUT_AN_OUTLINE
     }
     return {
         "land": "".join(outline_of(area) for name, area in world.items() if name != LEFT_OUT),
