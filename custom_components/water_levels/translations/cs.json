@@ -15,42 +15,10 @@
         "title": "Vyberte stanice",
         "description": "Vodoměrné stanice v dané oblasti, nejbližší první, každá se svou zemí. Stanice, které jste už přidali, se nezobrazují.",
         "data": {
-          "stations": "Stanice",
-          "with_key": "Hledat s vlastním klíčem API"
+          "stations": "Stanice"
         },
         "data_description": {
-          "stations": "Vodoměrné stanice, které se přidají.",
-          "with_key": "Stanice země {locked} vyžadují vlastní bezplatný klíč API. Zaškrtněte pro jeho zadání a jejich prohledání."
-        }
-      },
-      "country_credentials": {
-        "title": "{country}: klíč API",
-        "description": "{publisher} sdílí tato data jen s uživateli, kteří mají vlastní bezplatný klíč API. Vytvořte si ho na {key_url} a vložte sem. Home Assistant ho uloží a odesílá jen {publisher}.",
-        "data": {
-          "api_key": "Klíč API"
-        },
-        "data_description": {
-          "api_key": "Klíč z vašeho účtu u vydavatele dat."
-        }
-      },
-      "reauth_confirm": {
-        "title": "{country}: nový klíč API",
-        "description": "Zdroj dat už nepřijímá klíč API pro {country}. Vytvořte nebo zkopírujte klíč na {key_url} a zadejte ho sem.",
-        "data": {
-          "api_key": "Klíč API"
-        },
-        "data_description": {
-          "api_key": "Klíč z vašeho účtu u vydavatele dat."
-        }
-      },
-      "reconfigure": {
-        "title": "{country}: změna klíče API",
-        "description": "Zadej nový klíč API pro {country}. Vytvoř ho nebo zkopíruj na {key_url}. Home Assistant ho otestuje, než nahradí starý klíč.",
-        "data": {
-          "api_key": "Klíč API"
-        },
-        "data_description": {
-          "api_key": "Klíč z tvého účtu u vydavatele dat."
+          "stations": "Vodoměrné stanice, které se přidají."
         }
       }
     },
@@ -60,15 +28,11 @@
       "country_unreachable": "Zdroj dat země není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
       "no_stations_selected": "Vyberte alespoň jednu stanici.",
       "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou.",
-      "invalid_auth": "Zdroj dat tento klíč API nepřijal. Zkontrolujte, zda jste ho zkopírovali celý.",
       "too_many_stations": "Můžete mít nejvýše {limit} stanic. Vyberte jich méně, nebo odeberte tu, kterou už nepotřebujete.",
       "service_full": "Služba Water Levels teď nemůže přijmout další domácnosti. Zkuste to znovu za několik dní."
     },
     "abort": {
-      "stations_added": "Stanice byly přidány k vaší položce Water Levels.",
-      "reauth_successful": "Nový klíč API funguje. Stanice se brzy zase aktualizují.",
-      "reconfigure_successful": "Nový klíč API funguje. Stanice se brzy znovu aktualizují.",
-      "nothing_to_reconfigure": "Tato země nemá žádný klíč API, který by šel změnit."
+      "stations_added": "Stanice byly přidány k vaší položce Water Levels."
     }
   },
   "options": {
@@ -392,9 +356,6 @@
     },
     "unknown_country": {
       "message": "Water Levels nemá zdroj pro zemi {country}. Přeinstalujte nebo aktualizujte integraci."
-    },
-    "auth_failed": {
-      "message": "Zdroj dat pro {country} nepřijal klíč API. Pro pokračování zadejte nový."
     }
   },
   "config_subentries": {

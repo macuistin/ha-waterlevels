@@ -15,42 +15,10 @@
         "title": "Välj stationer",
         "description": "Mätstationer i området, närmast först, var och en med sitt land. Stationer som du redan har lagt till visas inte.",
         "data": {
-          "stations": "Stationer",
-          "with_key": "Sök med min egen API-nyckel"
+          "stations": "Stationer"
         },
         "data_description": {
-          "stations": "Mätstationerna som läggs till.",
-          "with_key": "Stationerna i {locked} kräver en egen API-nyckel, som är gratis. Markera detta för att ange den och söka bland dem."
-        }
-      },
-      "country_credentials": {
-        "title": "{country}: API-nyckel",
-        "description": "{publisher} delar dessa data bara med användare som har en egen, kostnadsfri API-nyckel. Skapa en på {key_url} och klistra in den här. Home Assistant lagrar den och skickar den bara till {publisher}.",
-        "data": {
-          "api_key": "API-nyckel"
-        },
-        "data_description": {
-          "api_key": "Nyckeln från ditt konto hos dataleverantören."
-        }
-      },
-      "reauth_confirm": {
-        "title": "{country}: ny API-nyckel",
-        "description": "Datakällan godtar inte längre API-nyckeln för {country}. Skapa eller kopiera en nyckel på {key_url} och ange den här.",
-        "data": {
-          "api_key": "API-nyckel"
-        },
-        "data_description": {
-          "api_key": "Nyckeln från ditt konto hos dataleverantören."
-        }
-      },
-      "reconfigure": {
-        "title": "{country}: byt API-nyckel",
-        "description": "Ange en ny API-nyckel för {country}. Skapa eller kopiera en på {key_url}. Home Assistant testar den innan den ersätter den gamla nyckeln.",
-        "data": {
-          "api_key": "API-nyckel"
-        },
-        "data_description": {
-          "api_key": "Nyckeln från ditt konto hos dataleverantören."
+          "stations": "Mätstationerna som läggs till."
         }
       }
     },
@@ -60,15 +28,11 @@
       "country_unreachable": "Det gick inte att nå landets datakälla. Kontrollera din internetanslutning och försök igen.",
       "no_stations_selected": "Välj minst en station.",
       "station_no_data": "Ingen färsk avläsning hittades för stationen. Dess pegel kan vara ur drift, så välj en annan.",
-      "invalid_auth": "Datakällan godtog inte den API-nyckeln. Kontrollera att du kopierade hela nyckeln.",
       "too_many_stations": "Du kan ha upp till {limit} stationer. Välj färre eller ta bort en som du inte längre behöver.",
       "service_full": "Tjänsten Water Levels kan inte ta emot fler hem just nu. Försök igen om några dagar."
     },
     "abort": {
-      "stations_added": "Stationerna lades till i din post Water Levels.",
-      "reauth_successful": "Den nya API-nyckeln fungerar. Stationerna uppdateras snart igen.",
-      "reconfigure_successful": "Den nya API-nyckeln fungerar. Stationerna uppdateras snart igen.",
-      "nothing_to_reconfigure": "Det här landet har ingen API-nyckel som kan bytas."
+      "stations_added": "Stationerna lades till i din post Water Levels."
     }
   },
   "options": {
@@ -392,9 +356,6 @@
     },
     "unknown_country": {
       "message": "Water Levels har ingen källa för landet {country}. Installera om eller uppdatera integrationen."
-    },
-    "auth_failed": {
-      "message": "Datakällan för {country} godtog inte API-nyckeln. Ange en ny för att fortsätta."
     }
   },
   "config_subentries": {

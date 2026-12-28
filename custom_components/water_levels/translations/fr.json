@@ -15,42 +15,10 @@
         "title": "Choisir des stations",
         "description": "Stations de jaugeage de cette zone, les plus proches d'abord, chacune avec son pays. Les stations déjà ajoutées ne sont pas listées.",
         "data": {
-          "stations": "Stations",
-          "with_key": "Chercher avec ma propre clé API"
+          "stations": "Stations"
         },
         "data_description": {
-          "stations": "Les stations de jaugeage à ajouter.",
-          "with_key": "Les stations de {locked} demandent votre propre clé API, qui est gratuite. Cochez cette case pour la saisir et les chercher."
-        }
-      },
-      "country_credentials": {
-        "title": "{country} : clé d'API",
-        "description": "{publisher} ne partage ces données qu'avec les utilisateurs qui ont leur propre clé d'API gratuite. Créez-en une sur {key_url}, puis collez-la ici. Home Assistant la conserve et ne l'envoie qu'à {publisher}.",
-        "data": {
-          "api_key": "Clé d'API"
-        },
-        "data_description": {
-          "api_key": "La clé de votre compte chez l'éditeur des données."
-        }
-      },
-      "reauth_confirm": {
-        "title": "{country} : nouvelle clé d'API",
-        "description": "La source de données n'accepte plus la clé d'API pour {country}. Créez ou copiez une clé sur {key_url} et saisissez-la ici.",
-        "data": {
-          "api_key": "Clé d'API"
-        },
-        "data_description": {
-          "api_key": "La clé de votre compte chez l'éditeur des données."
-        }
-      },
-      "reconfigure": {
-        "title": "{country} : changer la clé d'API",
-        "description": "Saisis une nouvelle clé d'API pour {country}. Crée-en une ou copie-la sur {key_url}. Home Assistant la teste avant de remplacer l'ancienne clé.",
-        "data": {
-          "api_key": "Clé d'API"
-        },
-        "data_description": {
-          "api_key": "La clé de ton compte chez l'éditeur des données."
+          "stations": "Les stations de jaugeage à ajouter."
         }
       }
     },
@@ -60,15 +28,11 @@
       "country_unreachable": "Impossible de joindre la source de données du pays. Vérifiez votre connexion internet et réessayez.",
       "no_stations_selected": "Choisissez au moins une station.",
       "station_no_data": "Aucune mesure récente n'a été trouvée pour cette station. Sa jauge est peut-être hors service, choisissez-en une autre.",
-      "invalid_auth": "La source de données n'a pas accepté cette clé d'API. Vérifiez que vous l'avez copiée en entier.",
       "too_many_stations": "Vous pouvez avoir jusqu'à {limit} stations. Choisissez-en moins ou supprimez-en une dont vous n'avez plus besoin.",
       "service_full": "Le service Water Levels ne peut pas accueillir d'autres foyers pour le moment. Réessayez dans quelques jours."
     },
     "abort": {
-      "stations_added": "Les stations ont été ajoutées à votre entrée Water Levels.",
-      "reauth_successful": "La nouvelle clé d'API fonctionne. Les stations seront bientôt à nouveau mises à jour.",
-      "reconfigure_successful": "La nouvelle clé d'API fonctionne. Les stations seront bientôt à nouveau mises à jour.",
-      "nothing_to_reconfigure": "Ce pays n'a aucune clé d'API à changer."
+      "stations_added": "Les stations ont été ajoutées à votre entrée Water Levels."
     }
   },
   "options": {
@@ -392,9 +356,6 @@
     },
     "unknown_country": {
       "message": "Water Levels n'a aucune source pour le pays {country}. Réinstallez ou mettez à jour l'intégration."
-    },
-    "auth_failed": {
-      "message": "La source de données pour {country} n'a pas accepté la clé d'API. Saisissez-en une nouvelle pour continuer."
     }
   },
   "config_subentries": {

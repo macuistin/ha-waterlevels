@@ -204,14 +204,25 @@ async def test_a_country_keeps_the_options_that_differ(hass: HomeAssistant) -> N
     assert scottish.data["kept_options"] == {"stale_hours": 3, "alert_stage": "serious"}
 
 
-@pytest.mark.usefixtures("real_countries")
-async def test_a_country_with_a_key_keeps_its_own_entry(hass: HomeAssistant) -> None:
+@pytest.mark.usefixtures("service_countries")
+async def test_a_country_that_held_a_key_moves_like_the_others(hass: HomeAssistant) -> None:
     norway = _country_entry(hass, "no", "Norway", "6.10.0")
+    hass.config_entries.async_update_entry(norway, data={**norway.data, "api_key": "secret"})
+    irish = _country_entry(hass, "opw", "Ireland", "14029")
+    await async_migrate_entries(hass)
+    (shared,) = hass.config_entries.async_entries(DOMAIN)
+    assert shared.unique_id == "shared_stations"
+    # The key is not kept, as nothing reads with it any more
+    assert shared.data == {"entry_kind": "shared"}
+    assert [sub.unique_id for sub in shared.subentries.values()] == ["no_6.10.0", "opw_14029"]
+    assert irish.entry_id != shared.entry_id
+
+
+async def test_a_country_nothing_can_read_keeps_its_own_entry(hass: HomeAssistant) -> None:
     unknown = _country_entry(hass, "nowhere", "Elsewhere", "1")
     irish = _country_entry(hass, "opw", "Ireland", "14029")
     await async_migrate_entries(hass)
     assert irish.unique_id == "shared_stations"
-    assert norway.unique_id == "country_no"
     assert unknown.unique_id == "country_nowhere"
 
 

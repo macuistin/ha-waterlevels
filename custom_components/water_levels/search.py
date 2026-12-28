@@ -209,7 +209,7 @@ def start_location(hass: HomeAssistant, provider: type[CountryProvider] | None) 
     south, west, north, east = provider.bounds
     if south <= hass.config.latitude <= north and west <= hass.config.longitude <= east:
         return home
-    latitude, longitude = provider.search_start or ((south + north) / 2, (west + east) / 2)
+    latitude, longitude = (south + north) / 2, (west + east) / 2
     return {
         CONF_LATITUDE: latitude,
         CONF_LONGITUDE: longitude,

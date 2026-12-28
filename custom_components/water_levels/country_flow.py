@@ -20,41 +20,21 @@ except ImportError:  # pragma: no cover - Home Assistant before 2026.10
     import voluptuous as vol  # type: ignore[no-redef]
 
 from .add_station import StationRefused, async_read_stations
-from .const import CONF_SOURCE, CONF_STATION, DOMAIN
+from .const import CONF_SOURCE, CONF_STATION
 from .country import (
     COUNTRY_PROVIDERS,
     CountryProvider,
     Found,
-    country_device_key,
     is_shared_entry,
     make_provider,
 )
-from .search import MapSearch, async_search_map, location_schema, station_options, touches
+from .search import MapSearch, async_search_map, location_schema, station_options
 from .service_catalogue import async_get_catalogue
 
 
 def searchable_providers(hass: HomeAssistant) -> list[CountryProvider]:
-    """Every country the map can search: one that needs a key only once it is set up."""
-    providers = []
-    for source, provider in COUNTRY_PROVIDERS.items():
-        entry = hass.config_entries.async_entry_for_domain_unique_id(
-            DOMAIN, country_device_key(source)
-        )
-        if not provider.needs_api_key:
-            providers.append(make_provider(hass, source))
-        elif entry is not None:
-            providers.append(make_provider(hass, source, entry.data))
-    return providers
-
-
-def locked_country(hass: HomeAssistant, location: dict[str, Any]) -> str:
-    """The country in a search circle that needs a key the user hasn't given, or an empty text."""
-    for source, provider in COUNTRY_PROVIDERS.items():
-        if any(touches(area, location) for area in provider.key_areas):
-            unique_id = country_device_key(source)
-            if not hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, unique_id):
-                return source
-    return ""
+    """Every country the map can search."""
+    return [make_provider(hass, source) for source in COUNTRY_PROVIDERS]
 
 
 class StationSubentryFlow(ConfigSubentryFlow):
@@ -75,7 +55,7 @@ class StationSubentryFlow(ConfigSubentryFlow):
         entry = self._entry()
         if is_shared_entry(entry):
             return await self.async_step_map()
-        provider = make_provider(self.hass, entry.data[CONF_SOURCE], entry.data)
+        provider = make_provider(self.hass, entry.data[CONF_SOURCE])
         return await self._async_search("user", [provider], user_input)
 
     async def async_step_map(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
@@ -112,7 +92,7 @@ class StationSubentryFlow(ConfigSubentryFlow):
         placeholders: dict[str, str] = {}
         if user_input is not None:
             picked = self._found[user_input[CONF_STATION]]
-            provider = make_provider(self.hass, picked.country, self._entry().data)
+            provider = make_provider(self.hass, picked.country)
             try:
                 (station,) = await async_read_stations(
                     self.hass, {picked.country: provider}, [picked]

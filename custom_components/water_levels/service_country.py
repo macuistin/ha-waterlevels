@@ -70,8 +70,6 @@ class ServiceCountryProvider(CountryProvider):
     # The provider that reads the publisher itself
     own_provider: ClassVar[type[CountryProvider]]
     service_coordinator: ClassVar[type[ServiceStation]]
-    # No user needs a key: the service has its own
-    needs_api_key = False
 
     def __init__(self, hass: HomeAssistant) -> None:
         # Not the country's own: that one makes the publisher's client, used only by `own`

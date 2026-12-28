@@ -211,12 +211,8 @@ VANDAH_URL = "https://vandah.miljoeportal.dk/api"
 VANDAH_WEB_URL = "https://vandah.miljoeportal.dk/"
 CONF_MEASUREMENT_POINT = "measurement_point"
 SOURCE_NO = "no"
-NVE_URL = "https://hydapi.nve.no/api/v1"
-NVE_KEY_URL = "https://hydapi.nve.no/Users"
 NVE_WEB_URL = "https://sildre.nve.no/"
 SOURCE_NRW = "nrw"
-NRW_URL = "https://api.naturalresources.wales/rivers-and-seas/v1/api"
-NRW_KEY_URL = "https://api-portal.naturalresources.wales/products"
 NRW_WEB_URL = "https://rivers-and-seas.naturalresources.wales/"
 
 # Flanders: Waterinfo (the Flemish Environment Agency, VMM, and the other Flemish water

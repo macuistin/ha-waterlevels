@@ -15,42 +15,10 @@
         "title": "Dewiswch orsafoedd",
         "description": "Gorsafoedd mesur yn yr ardal honno, y agosaf yn gyntaf, pob un gyda'i wlad. Nid yw gorsafoedd rydych eisoes wedi'u hychwanegu wedi'u rhestru.",
         "data": {
-          "stations": "Gorsafoedd",
-          "with_key": "Chwilio gyda fy allwedd API fy hun"
+          "stations": "Gorsafoedd"
         },
         "data_description": {
-          "stations": "Y gorsafoedd mesur i'w hychwanegu.",
-          "with_key": "Mae angen eich allwedd API eich hun, sydd am ddim, ar orsafoedd {locked}. Ticiwch hwn i'w rhoi a'u chwilio."
-        }
-      },
-      "country_credentials": {
-        "title": "{country}: allwedd API",
-        "description": "Mae {publisher} yn rhannu'r data hwn â defnyddwyr sydd â'u hallwedd API rhad ac am ddim eu hunain yn unig. Crëwch un yn {key_url}, yna gludwch hi yma. Mae Home Assistant yn ei storio ac yn ei hanfon at {publisher} yn unig.",
-        "data": {
-          "api_key": "Allwedd API"
-        },
-        "data_description": {
-          "api_key": "Yr allwedd o'ch cyfrif gyda chyhoeddwr y data."
-        }
-      },
-      "reauth_confirm": {
-        "title": "{country}: allwedd API newydd",
-        "description": "Nid yw'r ffynhonnell ddata bellach yn derbyn yr allwedd API ar gyfer {country}. Crëwch neu copïwch allwedd yn {key_url} a'i rhoi yma.",
-        "data": {
-          "api_key": "Allwedd API"
-        },
-        "data_description": {
-          "api_key": "Yr allwedd o'ch cyfrif gyda chyhoeddwr y data."
-        }
-      },
-      "reconfigure": {
-        "title": "{country}: newid yr allwedd API",
-        "description": "Rhowch allwedd API newydd ar gyfer {country}. Crëwch neu copïwch un yn {key_url}. Mae Home Assistant yn ei phrofi cyn iddi ddisodli'r hen allwedd.",
-        "data": {
-          "api_key": "Allwedd API"
-        },
-        "data_description": {
-          "api_key": "Yr allwedd o'ch cyfrif gyda chyhoeddwr y data."
+          "stations": "Y gorsafoedd mesur i'w hychwanegu."
         }
       }
     },
@@ -60,15 +28,11 @@
       "country_unreachable": "Methu cyrraedd ffynhonnell ddata'r wlad. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
       "no_stations_selected": "Dewiswch o leiaf un orsaf.",
       "station_no_data": "Ni chanfuwyd darlleniad diweddar ar gyfer yr orsaf honno. Efallai bod ei mesurydd allan o wasanaeth, felly dewiswch un arall.",
-      "invalid_auth": "Ni dderbyniodd y ffynhonnell ddata yr allwedd API honno. Gwiriwch eich bod wedi copïo'r cyfan ohoni.",
       "too_many_stations": "Gallwch gael hyd at {limit} gorsaf. Dewiswch lai, neu tynnwch un nad oes ei hangen arnoch mwyach.",
       "service_full": "Ni all gwasanaeth Water Levels dderbyn rhagor o gartrefi ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig ddyddiau."
     },
     "abort": {
-      "stations_added": "Ychwanegwyd y gorsafoedd at eich cofnod Water Levels.",
-      "reauth_successful": "Mae'r allwedd API newydd yn gweithio. Bydd yr orsafoedd yn diweddaru eto cyn bo hir.",
-      "reconfigure_successful": "Mae'r allwedd API newydd yn gweithio. Bydd y gorsafoedd yn diweddaru eto cyn bo hir.",
-      "nothing_to_reconfigure": "Nid oes gan y wlad hon allwedd API i'w newid."
+      "stations_added": "Ychwanegwyd y gorsafoedd at eich cofnod Water Levels."
     }
   },
   "options": {
@@ -392,9 +356,6 @@
     },
     "unknown_country": {
       "message": "Nid oes gan Water Levels ffynhonnell ar gyfer y wlad {country}. Ailosodwch neu diweddarwch yr integreiddiad."
-    },
-    "auth_failed": {
-      "message": "Ni dderbyniodd y ffynhonnell ddata ar gyfer {country} yr allwedd API. Rhowch un newydd i barhau."
     }
   },
   "config_subentries": {

@@ -15,42 +15,10 @@
         "title": "Elige estaciones",
         "description": "Estaciones de aforo de esa zona, las más cercanas primero, cada una con su país. Las estaciones que ya has añadido no aparecen.",
         "data": {
-          "stations": "Estaciones",
-          "with_key": "Buscar con mi propia clave de API"
+          "stations": "Estaciones"
         },
         "data_description": {
-          "stations": "Las estaciones de aforo que se añadirán.",
-          "with_key": "Las estaciones de {locked} necesitan una clave de API propia, que es gratuita. Marca esta opción para introducirla y buscarlas."
-        }
-      },
-      "country_credentials": {
-        "title": "{country}: clave de API",
-        "description": "{publisher} comparte estos datos solo con usuarios que tienen su propia clave de API gratuita. Crea una en {key_url} y pégala aquí. Home Assistant la guarda y la envía únicamente a {publisher}.",
-        "data": {
-          "api_key": "Clave de API"
-        },
-        "data_description": {
-          "api_key": "La clave de tu cuenta con el editor de los datos."
-        }
-      },
-      "reauth_confirm": {
-        "title": "{country}: nueva clave de API",
-        "description": "La fuente de datos ya no acepta la clave de API de {country}. Crea o copia una clave en {key_url} e introdúcela aquí.",
-        "data": {
-          "api_key": "Clave de API"
-        },
-        "data_description": {
-          "api_key": "La clave de tu cuenta con el editor de los datos."
-        }
-      },
-      "reconfigure": {
-        "title": "{country}: cambiar la clave de API",
-        "description": "Introduce una nueva clave de API para {country}. Crea o copia una en {key_url}. Home Assistant la prueba antes de sustituir la clave anterior.",
-        "data": {
-          "api_key": "Clave de API"
-        },
-        "data_description": {
-          "api_key": "La clave de tu cuenta con el editor de los datos."
+          "stations": "Las estaciones de aforo que se añadirán."
         }
       }
     },
@@ -60,15 +28,11 @@
       "country_unreachable": "No se pudo conectar con la fuente de datos del país. Comprueba tu conexión a internet e inténtalo de nuevo.",
       "no_stations_selected": "Elige al menos una estación.",
       "station_no_data": "No se encontró ninguna lectura reciente de esa estación. Puede que su medidor esté fuera de servicio, así que elige otra.",
-      "invalid_auth": "La fuente de datos no aceptó esa clave de API. Comprueba que la has copiado entera.",
       "too_many_stations": "Puedes tener hasta {limit} estaciones. Elige menos o quita una que ya no necesites.",
       "service_full": "El servicio de Water Levels no puede aceptar más hogares por ahora. Inténtalo de nuevo dentro de unos días."
     },
     "abort": {
-      "stations_added": "Las estaciones se añadieron a tu entrada de Water Levels.",
-      "reauth_successful": "La nueva clave de API funciona. Las estaciones se actualizarán de nuevo en breve.",
-      "reconfigure_successful": "La nueva clave de API funciona. Las estaciones se actualizarán de nuevo en breve.",
-      "nothing_to_reconfigure": "Este país no tiene ninguna clave de API que cambiar."
+      "stations_added": "Las estaciones se añadieron a tu entrada de Water Levels."
     }
   },
   "options": {
@@ -392,9 +356,6 @@
     },
     "unknown_country": {
       "message": "Water Levels no tiene fuente para el país {country}. Reinstala o actualiza la integración."
-    },
-    "auth_failed": {
-      "message": "La fuente de datos de {country} no aceptó la clave de API. Introduce una nueva para continuar."
     }
   },
   "config_subentries": {

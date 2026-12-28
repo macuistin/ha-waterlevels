@@ -567,6 +567,35 @@ async def test_finnish_and_welsh_stations_from_before(
     assert hass.states.get("sensor.chepstow_water_level").state == "0.5"
 
 
+async def test_a_norwegian_station_from_before_needs_no_key(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    gryta = {"id": "6.10.0", "name": "Gryta", "lat": 59.99, "lon": 10.8, "sensors": ["level"]}
+    service.stations("norway", {**gryta, "alsoMeasured": ["airTemperature"]})
+    service.series("norway", "6.10.0", "level", 0.5)
+    service.series("norway", "6.10.0", "airTemperature", -3)
+    before = _before("6.10.0", "Gryta", source="no", available_sensors=["0001"])
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Norway",
+        unique_id="country_no",
+        data={"entry_kind": "country", "source": "no", "api_key": "secret"},
+        subentries_data=[
+            ConfigSubentryData(
+                data=before, subentry_type="station", title="Gryta", unique_id="no_6.10.0"
+            )
+        ],
+    )
+    entry.add_to_hass(hass)
+    await _setup(hass, entry)
+    assert entry.data == {"entry_kind": "shared"}
+    assert station(entry).data["read_by"] == "service"
+    # It gains what the service reads besides, under the same device
+    assert station(entry).data["available_sensors"] == ["0001", "air_temperature"]
+    assert hass.states.get("sensor.gryta_water_level").state == "0.5"
+    assert device(hass, "no_6.10.0") is not None
+
+
 # --- Options ------------------------------------------------------------------------------
 
 

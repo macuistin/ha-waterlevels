@@ -15,42 +15,10 @@
         "title": "Kies stations",
         "description": "Meetstations in dat gebied, de dichtstbijzijnde eerst, elk met zijn land. Stations die je al hebt toegevoegd worden niet getoond.",
         "data": {
-          "stations": "Stations",
-          "with_key": "Zoeken met mijn eigen API-sleutel"
+          "stations": "Stations"
         },
         "data_description": {
-          "stations": "De meetstations die worden toegevoegd.",
-          "with_key": "De stations van {locked} hebben een eigen, gratis API-sleutel nodig. Vink dit aan om die in te voeren en ze te doorzoeken."
-        }
-      },
-      "country_credentials": {
-        "title": "{country}: API-sleutel",
-        "description": "{publisher} deelt deze gegevens alleen met gebruikers die een eigen gratis API-sleutel hebben. Maak er een aan op {key_url} en plak hem hier. Home Assistant bewaart hem en stuurt hem alleen naar {publisher}.",
-        "data": {
-          "api_key": "API-sleutel"
-        },
-        "data_description": {
-          "api_key": "De sleutel van je account bij de uitgever van de gegevens."
-        }
-      },
-      "reauth_confirm": {
-        "title": "{country}: nieuwe API-sleutel",
-        "description": "De gegevensbron accepteert de API-sleutel voor {country} niet meer. Maak of kopieer een sleutel op {key_url} en voer hem hier in.",
-        "data": {
-          "api_key": "API-sleutel"
-        },
-        "data_description": {
-          "api_key": "De sleutel van je account bij de uitgever van de gegevens."
-        }
-      },
-      "reconfigure": {
-        "title": "{country}: API-sleutel wijzigen",
-        "description": "Voer een nieuwe API-sleutel in voor {country}. Maak er een aan of kopieer er een via {key_url}. Home Assistant test de sleutel voordat die de oude vervangt.",
-        "data": {
-          "api_key": "API-sleutel"
-        },
-        "data_description": {
-          "api_key": "De sleutel van je account bij de gegevensuitgever."
+          "stations": "De meetstations die worden toegevoegd."
         }
       }
     },
@@ -60,15 +28,11 @@
       "country_unreachable": "Kan de gegevensbron van het land niet bereiken. Controleer je internetverbinding en probeer het opnieuw.",
       "no_stations_selected": "Kies minstens één station.",
       "station_no_data": "Geen recente meting gevonden voor dat station. De peilschaal is mogelijk buiten dienst, kies dus een ander.",
-      "invalid_auth": "De gegevensbron heeft die API-sleutel niet geaccepteerd. Controleer of je hem helemaal hebt gekopieerd.",
       "too_many_stations": "Je kunt maximaal {limit} stations hebben. Kies er minder of verwijder er een die je niet meer nodig hebt.",
       "service_full": "De dienst van Water Levels kan op dit moment geen huizen meer toelaten. Probeer het over een paar dagen opnieuw."
     },
     "abort": {
-      "stations_added": "De stations zijn toegevoegd aan je invoer Water Levels.",
-      "reauth_successful": "De nieuwe API-sleutel werkt. De stations worden binnenkort weer bijgewerkt.",
-      "reconfigure_successful": "De nieuwe API-sleutel werkt. De stations worden binnenkort weer bijgewerkt.",
-      "nothing_to_reconfigure": "Dit land heeft geen API-sleutel die gewijzigd kan worden."
+      "stations_added": "De stations zijn toegevoegd aan je invoer Water Levels."
     }
   },
   "options": {
@@ -392,9 +356,6 @@
     },
     "unknown_country": {
       "message": "Water Levels heeft geen bron voor het land {country}. Installeer de integratie opnieuw of werk hem bij."
-    },
-    "auth_failed": {
-      "message": "De gegevensbron voor {country} heeft de API-sleutel niet geaccepteerd. Voer een nieuwe in om door te gaan."
     }
   },
   "config_subentries": {

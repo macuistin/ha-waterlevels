@@ -20,13 +20,11 @@ from typing import Any, ClassVar
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
-from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 
-from .api import Reading, StationNotFound, WaterlevelAuthError, WaterlevelError
+from .api import Reading, StationNotFound, WaterlevelError
 from .const import (
     CONF_AVAILABLE_SENSORS,
     CONF_ENTRY_KIND,
@@ -64,17 +62,11 @@ async def get_json(
     params: dict[str, str | int] | None = None,
     headers: dict[str, str] | None = None,
 ) -> Any:
-    """Read a JSON document.
-
-    Raises StationNotFound for a 404, WaterlevelAuthError when the source refuses the key
-    (401 or 403) and WaterlevelError otherwise.
-    """
+    """Read a JSON document. Raises StationNotFound for a 404 and WaterlevelError otherwise."""
     try:
         async with session.get(url, params=params, headers=headers, timeout=TIMEOUT) as resp:
             if resp.status == 404:
                 raise StationNotFound(f"Not found: {url}")
-            if resp.status in (401, 403):
-                raise WaterlevelAuthError(f"The key was refused by {url}")
             resp.raise_for_status()
             return await resp.json(content_type=None)
     except (aiohttp.ClientError, TimeoutError, ValueError) as err:
@@ -86,7 +78,7 @@ class SharedFetch[T]:
 
     Stations ask for it in turn and the first one that finds it out of date fetches. When a
     fetch fails the last good copy stays, so a broken feed doesn't blank the stations and
-    isn't retried by each of them. A refused API key is raised to the caller instead.
+    isn't retried by each of them.
     """
 
     def __init__(self, fetch: Callable[[], Awaitable[T]], empty: T) -> None:
@@ -104,9 +96,6 @@ class SharedFetch[T]:
                 self._fetched = now
                 try:
                     self._data = await self._fetch()
-                except WaterlevelAuthError:
-                    # A refused key isn't an outage: the stations must ask for a new one
-                    raise
                 except WaterlevelError as err:
                     _LOGGER.debug("Shared feed unavailable: %s", err)
         return self._data
@@ -206,18 +195,8 @@ class CountryProvider:
     # (south, west, north, east) in degrees, a loose box around the country's stations. A
     # search of every country skips one the search circle can't reach. None is always searched.
     bounds: ClassVar[tuple[float, float, float, float] | None] = None
-    # (latitude, longitude) where the search of a country with an entry of its own opens for a
-    # home outside it. None is the middle of `bounds`.
-    search_start: ClassVar[tuple[float, float] | None] = None
     # How far, in metres, an empty search looks for the nearest station to suggest
     nearest_reach: ClassVar[int] = 300_000
-    # A country whose data needs the user's own API key. The setup flow asks for it once,
-    # checks it with `async_check_key`, and keeps it in the country entry, where a reauth
-    # flow asks again if the source refuses it. `api_key_url` is where to get one.
-    needs_api_key: ClassVar[bool] = False
-    api_key_url: ClassVar[str] = ""
-    # Boxes like `bounds`, but closer: setup offers to ask for the key only for a search in one
-    key_areas: ClassVar[tuple[tuple[float, float, float, float], ...]] = ()
     # Whether the integration can read the country's publisher. If not, only the service can.
     reads_itself: ClassVar[bool] = True
     # Raise this by one in any change that lets the country's stations have a sensor they
@@ -229,16 +208,6 @@ class CountryProvider:
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        # Set by `make_provider` for a country that needs a key
-        self.api_key = ""
-
-    async def async_check_key(self) -> None:
-        """Make one cheap authenticated request with `api_key`.
-
-        Raises WaterlevelAuthError if the source refuses the key, and WaterlevelError if it
-        can't be reached. Only a country with `needs_api_key` implements this.
-        """
-        raise NotImplementedError
 
     async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
         """The country's stations within `radius` metres of a point, with any distance unset.
@@ -345,23 +314,9 @@ async def async_refresh_sensors(
         hass.config_entries.async_update_subentry(entry, subentry, data=data)
 
 
-def auth_failed(provider: CountryProvider) -> ConfigEntryAuthFailed:
-    """The error that makes Home Assistant ask the user for a new API key."""
-    return ConfigEntryAuthFailed(
-        translation_domain=DOMAIN,
-        translation_key="auth_failed",
-        translation_placeholders={"country": provider.country_name},
-    )
-
-
-def make_provider(
-    hass: HomeAssistant, source: str, data: Mapping[str, Any] | None = None
-) -> CountryProvider:
-    """A country's provider, with the API key from the entry's data when it needs one."""
-    provider = COUNTRY_PROVIDERS[source](hass)
-    if provider.needs_api_key:
-        provider.api_key = str((data or {}).get(CONF_API_KEY, ""))
-    return provider
+def make_provider(hass: HomeAssistant, source: str) -> CountryProvider:
+    """A country's provider."""
+    return COUNTRY_PROVIDERS[source](hass)
 
 
 @dataclass

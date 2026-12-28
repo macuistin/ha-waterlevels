@@ -26,6 +26,7 @@ from .const import (
     SOURCE_LT,
     SOURCE_LU,
     SOURCE_NL,
+    SOURCE_NO,
     SOURCE_NRW,
     SOURCE_OPW,
     SOURCE_PEGELONLINE,
@@ -96,12 +97,13 @@ OWN_PROVIDERS: dict[str, type[CountryProvider]] = {
 
 # The countries the service reads, by the source each has here, and what it offers of each.
 # Poland, Flanders and Wallonia are not among them: their publishers' terms let a user read the
-# data, not a service pass it on. Sweden publishes no levels, and Norway needs a key.
+# data, not a service pass it on. Sweden publishes no levels.
 SERVICE_COUNTRIES = {
     SOURCE_OPW: ServiceCountry("opw", has_levels=True, has_days=True),
     SOURCE_EA: ServiceCountry("ea", has_levels=True),
     SOURCE_SEPA: ServiceCountry("sepa", has_days=True),
     SOURCE_NRW: ServiceCountry("nrw"),
+    SOURCE_NO: ServiceCountry("norway", has_levels=True, has_days=True),
     SOURCE_PEGELONLINE: ServiceCountry("pegelonline", has_levels=True),
     SOURCE_ECCC: ServiceCountry("environment_canada", has_days=True),
     SOURCE_FR: ServiceCountry("hubeau", has_days=True),

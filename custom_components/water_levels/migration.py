@@ -213,13 +213,12 @@ def _move_country_registry(
 async def _async_share_countries(hass: HomeAssistant) -> None:
     """Move every country's stations into the shared entry.
 
-    A country whose data needs the user's own key keeps an entry of its own, which holds the key.
+    An API key that a country's entry held is dropped with it: nothing asks for one any more.
     """
     for country in hass.config_entries.async_entries(DOMAIN):
         if not is_country_entry(country):
             continue
-        provider = COUNTRY_PROVIDERS.get(country.data[CONF_SOURCE])
-        if provider is None or provider.needs_api_key:
+        if country.data[CONF_SOURCE] not in COUNTRY_PROVIDERS:
             continue
         try:
             await _async_share(hass, country)

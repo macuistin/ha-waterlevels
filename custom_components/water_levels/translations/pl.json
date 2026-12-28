@@ -15,42 +15,10 @@
         "title": "Wybierz stacje",
         "description": "Stacje wodowskazowe na tym obszarze, od najbliższych, każda z krajem. Stacje, które już dodałeś, nie są wyświetlane.",
         "data": {
-          "stations": "Stacje",
-          "with_key": "Szukaj z własnym kluczem API"
+          "stations": "Stacje"
         },
         "data_description": {
-          "stations": "Stacje wodowskazowe do dodania.",
-          "with_key": "Stacje kraju {locked} wymagają własnego, bezpłatnego klucza API. Zaznacz to, aby go wpisać i je przeszukać."
-        }
-      },
-      "country_credentials": {
-        "title": "{country}: klucz API",
-        "description": "{publisher} udostępnia te dane tylko użytkownikom z własnym, bezpłatnym kluczem API. Utwórz go na {key_url} i wklej tutaj. Home Assistant go przechowuje i wysyła wyłącznie do {publisher}.",
-        "data": {
-          "api_key": "Klucz API"
-        },
-        "data_description": {
-          "api_key": "Klucz z Twojego konta u wydawcy danych."
-        }
-      },
-      "reauth_confirm": {
-        "title": "{country}: nowy klucz API",
-        "description": "Źródło danych nie akceptuje już klucza API dla {country}. Utwórz lub skopiuj klucz na {key_url} i wpisz go tutaj.",
-        "data": {
-          "api_key": "Klucz API"
-        },
-        "data_description": {
-          "api_key": "Klucz z Twojego konta u wydawcy danych."
-        }
-      },
-      "reconfigure": {
-        "title": "{country}: zmień klucz API",
-        "description": "Wpisz nowy klucz API dla {country}. Utwórz go lub skopiuj na {key_url}. Home Assistant sprawdza go, zanim zastąpi stary klucz.",
-        "data": {
-          "api_key": "Klucz API"
-        },
-        "data_description": {
-          "api_key": "Klucz z Twojego konta u wydawcy danych."
+          "stations": "Stacje wodowskazowe do dodania."
         }
       }
     },
@@ -60,15 +28,11 @@
       "country_unreachable": "Nie można połączyć się ze źródłem danych kraju. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "no_stations_selected": "Wybierz co najmniej jedną stację.",
       "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną.",
-      "invalid_auth": "Źródło danych nie przyjęło tego klucza API. Sprawdź, czy skopiowano go w całości.",
       "too_many_stations": "Możesz mieć do {limit} stacji. Wybierz mniej albo usuń tę, której już nie potrzebujesz.",
       "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni."
     },
     "abort": {
-      "stations_added": "Stacje zostały dodane do twojej pozycji Water Levels.",
-      "reauth_successful": "Nowy klucz API działa. Stacje wkrótce znów będą się aktualizować.",
-      "reconfigure_successful": "Nowy klucz API działa. Stacje wkrótce znów się zaktualizują.",
-      "nothing_to_reconfigure": "Ten kraj nie ma klucza API do zmiany."
+      "stations_added": "Stacje zostały dodane do twojej pozycji Water Levels."
     }
   },
   "options": {
@@ -392,9 +356,6 @@
     },
     "unknown_country": {
       "message": "Water Levels nie ma źródła dla kraju {country}. Zainstaluj integrację ponownie lub ją zaktualizuj."
-    },
-    "auth_failed": {
-      "message": "Źródło danych dla {country} nie przyjęło klucza API. Wpisz nowy, aby kontynuować."
     }
   },
   "config_subentries": {
