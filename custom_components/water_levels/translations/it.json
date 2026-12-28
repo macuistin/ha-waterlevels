@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Aggiungi una stazione",
-        "description": "Trova le stazioni sulla mappa, in qualsiasi paese si trovino, oppure scegli prima un paese.",
+        "description": "Trova le stazioni sulla mappa, in qualsiasi paese si trovino, oppure scegli prima un paese.\n\nLa maggior parte delle stazioni viene letta tramite il servizio Water Levels, che vede il tuo indirizzo internet e le stazioni che leggi.",
         "menu_options": {
           "anywhere": "Trova stazioni sulla mappa",
           "country": "Scegli un paese"
@@ -14,28 +14,7 @@
         "description": "Come vuoi trovare la stazione? Le stazioni irlandesi provengono da waterlevel.ie (OPW).",
         "menu_options": {
           "country_location": "Trova stazioni vicino a una posizione",
-          "river": "Sfoglia per fiume",
           "station_number": "Inserisci un numero di stazione"
-        }
-      },
-      "river": {
-        "title": "Scegli un fiume",
-        "description": "Scegli il fiume o il bacino su cui si trova l'idrometro.",
-        "data": {
-          "group": "Fiume"
-        },
-        "data_description": {
-          "group": "Il fiume o il bacino su cui si trova l'idrometro, come elencato su waterlevel.ie."
-        }
-      },
-      "select_station": {
-        "title": "Scegli una stazione",
-        "description": "Stazioni idrometriche su {river_name}. Le stazioni già aggiunte non sono elencate.",
-        "data": {
-          "station": "Stazione"
-        },
-        "data_description": {
-          "station": "La stazione idrometrica da aggiungere. Diventa un dispositivo a sé sotto la voce del suo paese."
         }
       },
       "station_number": {
@@ -48,13 +27,9 @@
           "station": "Il numero mostrato nella pagina della stazione su waterlevel.ie, oppure l'indirizzo della pagina."
         }
       },
-      "scotland": {
-        "title": "Scozia: il limite giornaliero della SEPA",
-        "description": "La SEPA limita la quantità di dati che gli utenti anonimi possono leggere ogni giorno, limite condiviso da tutto ciò che usa il tuo indirizzo internet, e non dice se le interrogazioni regolari siano gradite. Le stazioni scozzesi si aggiornano quindi ogni 30 minuti anziché ogni 15, e ogni stazione aggiunta conta per il limite. Se il limite viene raggiunto, le stazioni mantengono le ultime letture e le segnano come obsolete finché non si azzera."
-      },
       "anywhere": {
         "title": "Trova stazioni sulla mappa",
-        "description": "![Mappa dei paesi in cui puoi cercare, scuri e con il nome]({country_map})\n\nScegli una posizione e un raggio di ricerca. Vengono cercati contemporaneamente tutti i paesi raggiunti dal cerchio, quindi un confine non è un problema. Parte dalla tua posizione di casa.\n\n**Paesi in cui puoi cercare:** {countries}. Un cerchio che non ne raggiunge nessuno non trova nulla.\n\nLe stazioni scozzesi si aggiornano ogni 30 minuti anziché ogni 15, perché la SEPA limita la quantità di dati che gli utenti anonimi possono leggere ogni giorno.",
+        "description": "![Mappa dei paesi in cui puoi cercare, scuri e con il nome]({country_map})\n\nScegli una posizione e un raggio di ricerca. Vengono cercati contemporaneamente tutti i paesi raggiunti dal cerchio, quindi un confine non è un problema. Parte dalla tua posizione di casa.\n\n**Paesi in cui puoi cercare:** {countries}. Un cerchio che non ne raggiunge nessuno non trova nulla.",
         "data": {
           "location": "Posizione"
         },
@@ -64,17 +39,17 @@
       },
       "anywhere_station": {
         "title": "Scegli una stazione",
-        "description": "Stazioni idrometriche in quella zona, dalle più vicine, ciascuna con il suo paese. Le stazioni già aggiunte non sono elencate. Una stazione entra nella voce del suo paese, che viene creata se non ne hai ancora una.",
+        "description": "Stazioni idrometriche in quella zona, dalle più vicine, ciascuna con il suo paese. Le stazioni già aggiunte non sono elencate.",
         "data": {
           "station": "Stazione"
         },
         "data_description": {
-          "station": "La stazione idrometrica da aggiungere. Diventa un dispositivo a sé sotto la voce del suo paese."
+          "station": "La stazione idrometrica da aggiungere."
         }
       },
       "country": {
         "title": "Scegli un paese",
-        "description": "![Mappa dei paesi che puoi scegliere, scuri e con il nome]({country_map})\n\nOgni paese tiene tutte le sue stazioni sotto un'unica voce, che condivide una connessione con la fonte dei dati.",
+        "description": "![Mappa dei paesi che puoi scegliere, scuri e con il nome]({country_map})\n\nLa mappa si apre nel paese che scegli. Le stazioni di tutti i paesi stanno insieme sotto un'unica voce.",
         "data": {
           "country": "Paese"
         },
@@ -84,7 +59,7 @@
       },
       "country_intro": {
         "title": "{country}: informazioni sui dati",
-        "description": "Le stazioni in {country} provengono da {publisher}. {attribution} Licenza: {licence}.\n\nWater Levels è un'integrazione comunitaria non ufficiale. Non è creata né approvata da {publisher}. Le letture sono solo a scopo informativo: non farvi affidamento per allerte alluvione o decisioni di sicurezza.\n\nPoi scegli una zona e aggiungi una o più stazioni. Restano insieme sotto un'unica voce per {country}."
+        "description": "Le stazioni in {country} provengono da {publisher}. {attribution} Licenza: {licence}.\n\nWater Levels è un'integrazione comunitaria non ufficiale. Non è creata né approvata da {publisher}. Le letture sono solo a scopo informativo: non farvi affidamento per allerte alluvione o decisioni di sicurezza.\n\nPoi scegli una zona e aggiungi una o più stazioni."
       },
       "country_location": {
         "title": "Trova stazioni in {country}",
@@ -98,12 +73,12 @@
       },
       "country_stations": {
         "title": "Scegli stazioni in {country}",
-        "description": "Idrometri fluviali in quella zona, dai più vicini. Le stazioni già aggiunte non sono elencate. Ogni stazione diventa un dispositivo a sé sotto la voce {country}.",
+        "description": "Idrometri fluviali in quella zona, dai più vicini. Le stazioni già aggiunte non sono elencate.",
         "data": {
           "stations": "Stazioni"
         },
         "data_description": {
-          "stations": "Le stazioni idrometriche da aggiungere. Puoi aggiungerne altre più tardi dalla voce {country}."
+          "stations": "Le stazioni idrometriche da aggiungere."
         }
       },
       "country_credentials": {
@@ -138,22 +113,21 @@
       }
     },
     "error": {
-      "cannot_connect": "Impossibile raggiungere waterlevel.ie. Controlla la connessione internet e riprova.",
       "invalid_station": "Non sembra un numero di stazione. Inserisci solo cifre o incolla l'indirizzo della pagina della stazione.",
       "station_not_found": "Nessun dato dei sensori trovato per quella stazione. Verifica che esista su waterlevel.ie.",
-      "no_stations": "Su questo fiume non sono state trovate stazioni che non hai già aggiunto.",
       "no_nearby_stations": "In quella zona non sono state trovate stazioni che non hai già aggiunto. Sposta il segnaposto o prova con un raggio maggiore.",
       "nearest_station": "In quella zona non ci sono stazioni che non hai già aggiunto. La più vicina è {nearest}, a {distance} km dal segnaposto. La mappa si è spostata lì: seleziona Invia per cercare lì intorno, oppure sposta prima il segnaposto.",
       "anywhere_unreachable": "Impossibile raggiungere il servizio di alcun paese per quella zona. Controlla la connessione internet e riprova.",
       "country_unreachable": "Impossibile raggiungere la fonte dei dati del paese. Controlla la connessione internet e riprova.",
       "no_stations_selected": "Scegli almeno una stazione.",
       "station_no_data": "Nessuna lettura recente trovata per quella stazione. Il suo idrometro potrebbe essere fuori servizio, quindi scegline un'altra.",
-      "invalid_auth": "La fonte dei dati non ha accettato quella chiave API. Controlla di averla copiata per intero."
+      "invalid_auth": "La fonte dei dati non ha accettato quella chiave API. Controlla di averla copiata per intero.",
+      "too_many_stations": "Puoi avere fino a {limit} stazioni. Scegline meno o rimuovine una che non ti serve più.",
+      "service_full": "Il servizio Water Levels al momento non può accogliere altre case. Riprova tra qualche giorno."
     },
     "abort": {
       "already_configured": "Questa stazione è già configurata.",
-      "cannot_load_rivers": "Impossibile caricare l'elenco dei fiumi da waterlevel.ie. Riprova più tardi oppure aggiungi la stazione tramite il suo numero.",
-      "stations_added": "Le stazioni sono state aggiunte alla voce esistente per quel paese.",
+      "stations_added": "Le stazioni sono state aggiunte alla tua voce Water Levels.",
       "reauth_successful": "La nuova chiave API funziona. Le stazioni si aggiorneranno di nuovo a breve.",
       "reconfigure_successful": "La nuova chiave API funziona. Le stazioni si aggiorneranno di nuovo a breve.",
       "nothing_to_reconfigure": "Questo paese non ha alcuna chiave API da cambiare."
@@ -163,7 +137,7 @@
     "step": {
       "init": {
         "title": "Opzioni della stazione",
-        "description": "Le stazioni in Irlanda, Inghilterra, Germania e Polonia si aggiornano circa ogni 15 minuti e i loro editori chiedono di non interrogarle più spesso. Le stazioni in Scozia si aggiornano ogni 30 minuti, per restare entro il limite giornaliero della SEPA.",
+        "description": "Queste impostazioni valgono per tutte le tue stazioni. Una stazione il cui editore aggiorna più di rado viene letta solo quando si aggiorna.",
         "data": {
           "scan_interval": "Intervallo di aggiornamento",
           "stale_hours": "Segna i dati come obsoleti dopo",
@@ -171,7 +145,7 @@
           "redetect_sensors": "Cerca nuovi sensori nella stazione"
         },
         "data_description": {
-          "scan_interval": "Ogni quanto leggere nuovi dati dalla fonte della stazione. Il minimo consentito è 15 minuti, o 30 minuti per una stazione in Scozia.",
+          "scan_interval": "Ogni quanto leggere nuove misure. Il minimo consentito è 15 minuti.",
           "stale_hours": "Quando la stazione non invia una lettura per questo tempo, si attiva Dati obsoleti. Le altre entità continuano a mostrare l'ultima lettura, con un attributo stale.",
           "alert_stage": "Il livello di piena più basso che attiva il sensore binario Allerta alluvione.",
           "redetect_sensors": "Cerca i sensori che la stazione ha ora e aggiunge quelli nuovi."
@@ -179,8 +153,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Impossibile raggiungere la fonte dei dati della stazione. Controlla la connessione internet e riprova.",
-      "station_not_found": "La fonte dei dati della stazione non elenca più alcun dato dei sensori per questa stazione."
+      "country_unreachable": "Impossibile raggiungere la fonte dei dati del paese. Controlla la connessione internet e riprova.",
+      "service_full": "Il servizio Water Levels al momento non può accogliere altre case. Riprova tra qualche giorno."
     }
   },
   "entity": {
@@ -470,8 +444,8 @@
       "description": "La stazione {station} non invia letture da {days} giorni, quindi è molto probabile che sia stata dismessa o spostata. I suoi sensori mostrano ancora l'ultima lettura inviata. Se la stazione non esiste più, rimuovila da Water Levels in Impostazioni, Dispositivi e servizi. Il problema si risolve da solo se la stazione torna a inviare dati."
     },
     "migration_failed": {
-      "title": "Impossibile spostare {station} sotto il suo paese",
-      "description": "Water Levels ora tiene le stazioni di ogni paese sotto un'unica voce. La stazione {station} non è stata spostata automaticamente, quindi funziona ancora come voce a sé. Per spostarla, rimuovila in Impostazioni, Dispositivi e servizi e aggiungila di nuovo. I log di Home Assistant indicano perché non è stato possibile spostarla."
+      "title": "Impossibile spostare {station} nella voce condivisa",
+      "description": "Water Levels ora tiene tutte le stazioni sotto un'unica voce. La stazione {station} non è stata spostata automaticamente, quindi funziona ancora come voce a sé. Per spostarla, rimuovila in Impostazioni, Dispositivi e servizi e aggiungila di nuovo. I log di Home Assistant indicano perché non è stato possibile spostarla."
     }
   },
   "exceptions": {
@@ -511,13 +485,35 @@
           "data_description": {
             "station": "La stazione idrometrica da aggiungere. Diventa un dispositivo a sé sotto la voce {country}."
           }
+        },
+        "map": {
+          "title": "Trova stazioni sulla mappa",
+          "description": "Scegli una posizione e un raggio di ricerca. Vengono cercati contemporaneamente tutti i paesi raggiunti dal cerchio, quindi un confine non è un problema. Parte dalla tua posizione di casa.",
+          "data": {
+            "location": "Posizione"
+          },
+          "data_description": {
+            "location": "Trascina il segnaposto o cambia il cerchio per cercare in un'altra zona."
+          }
+        },
+        "map_station": {
+          "title": "Scegli una stazione",
+          "description": "Stazioni idrometriche in quella zona, dalle più vicine, ciascuna con il suo paese. Le stazioni già aggiunte non sono elencate.",
+          "data": {
+            "station": "Stazione"
+          },
+          "data_description": {
+            "station": "La stazione idrometrica da aggiungere."
+          }
         }
       },
       "error": {
         "country_unreachable": "Impossibile raggiungere la fonte dei dati del paese. Controlla la connessione internet e riprova.",
         "no_nearby_stations": "In quella zona non sono state trovate stazioni che non hai già aggiunto. Sposta il segnaposto o prova con un raggio maggiore.",
         "nearest_station": "In quella zona non ci sono stazioni che non hai già aggiunto. La più vicina è {nearest}, a {distance} km dal segnaposto. La mappa si è spostata lì: seleziona Invia per cercare lì intorno, oppure sposta prima il segnaposto.",
-        "station_no_data": "Nessuna lettura recente trovata per quella stazione. Il suo idrometro potrebbe essere fuori servizio, quindi scegline un'altra."
+        "station_no_data": "Nessuna lettura recente trovata per quella stazione. Il suo idrometro potrebbe essere fuori servizio, quindi scegline un'altra.",
+        "too_many_stations": "Puoi avere fino a {limit} stazioni. Scegline meno o rimuovine una che non ti serve più.",
+        "service_full": "Il servizio Water Levels al momento non può accogliere altre case. Riprova tra qualche giorno."
       }
     }
   }

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Dodaj stację",
-        "description": "Znajdź stacje na mapie, w dowolnym kraju, albo najpierw wybierz kraj.",
+        "description": "Znajdź stacje na mapie, w dowolnym kraju, albo najpierw wybierz kraj.\n\nWiększość stacji jest odczytywana przez usługę Water Levels, która widzi twój adres internetowy i odczytywane stacje.",
         "menu_options": {
           "anywhere": "Znajdź stacje na mapie",
           "country": "Wybierz kraj"
@@ -14,28 +14,7 @@
         "description": "Jak chcesz znaleźć stację? Stacje irlandzkie pochodzą z waterlevel.ie (OPW).",
         "menu_options": {
           "country_location": "Znajdź stacje w pobliżu miejsca",
-          "river": "Przeglądaj według rzeki",
           "station_number": "Wpisz numer stacji"
-        }
-      },
-      "river": {
-        "title": "Wybierz rzekę",
-        "description": "Wybierz rzekę lub zlewnię, w której znajduje się wodowskaz.",
-        "data": {
-          "group": "Rzeka"
-        },
-        "data_description": {
-          "group": "Rzeka lub zlewnia, w której znajduje się wodowskaz, zgodnie z listą na waterlevel.ie."
-        }
-      },
-      "select_station": {
-        "title": "Wybierz stację",
-        "description": "Stacje wodowskazowe na rzece {river_name}. Stacje, które już dodałeś, nie są wyświetlane.",
-        "data": {
-          "station": "Stacja"
-        },
-        "data_description": {
-          "station": "Stacja wodowskazowa do dodania. Stanie się osobnym urządzeniem w pozycji swojego kraju."
         }
       },
       "station_number": {
@@ -48,13 +27,9 @@
           "station": "Numer widoczny na stronie stacji w waterlevel.ie lub adres tej strony."
         }
       },
-      "scotland": {
-        "title": "Szkocja: dzienny limit SEPA",
-        "description": "SEPA ogranicza ilość danych, które anonimowi użytkownicy mogą pobrać każdego dnia. Limit jest wspólny dla wszystkiego, co korzysta z Twojego adresu internetowego, a SEPA nie mówi, czy regularne odpytywanie jest mile widziane. Dlatego stacje szkockie aktualizują się co 30 minut, a nie co 15, i każda dodana stacja wlicza się do limitu. Po jego osiągnięciu stacje zachowują ostatnie odczyty i oznaczają je jako nieaktualne do czasu wyzerowania limitu."
-      },
       "anywhere": {
         "title": "Znajdź stacje na mapie",
-        "description": "![Mapa krajów, w których możesz szukać, ciemnych i podpisanych]({country_map})\n\nWybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.\n\n**Kraje, w których możesz szukać:** {countries}. Okrąg, który nie sięga żadnego z nich, niczego nie znajdzie.\n\nStacje szkockie aktualizują się co 30 minut, a nie co 15, ponieważ SEPA ogranicza ilość danych, które anonimowi użytkownicy mogą pobrać każdego dnia.",
+        "description": "![Mapa krajów, w których możesz szukać, ciemnych i podpisanych]({country_map})\n\nWybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.\n\n**Kraje, w których możesz szukać:** {countries}. Okrąg, który nie sięga żadnego z nich, niczego nie znajdzie.",
         "data": {
           "location": "Lokalizacja"
         },
@@ -64,17 +39,17 @@
       },
       "anywhere_station": {
         "title": "Wybierz stację",
-        "description": "Stacje wodowskazowe na tym obszarze, od najbliższych, każda z krajem. Stacje, które już dodałeś, nie są wyświetlane. Stacja trafia do pozycji swojego kraju, która zostanie utworzona, jeśli jeszcze jej nie masz.",
+        "description": "Stacje wodowskazowe na tym obszarze, od najbliższych, każda z krajem. Stacje, które już dodałeś, nie są wyświetlane.",
         "data": {
           "station": "Stacja"
         },
         "data_description": {
-          "station": "Stacja wodowskazowa do dodania. Stanie się osobnym urządzeniem w pozycji swojego kraju."
+          "station": "Stacja wodowskazowa do dodania."
         }
       },
       "country": {
         "title": "Wybierz kraj",
-        "description": "![Mapa krajów, które możesz wybrać, ciemnych i podpisanych]({country_map})\n\nKażdy kraj trzyma wszystkie swoje stacje w jednej pozycji, która korzysta z jednego połączenia ze źródłem danych.",
+        "description": "![Mapa krajów, które możesz wybrać, ciemnych i podpisanych]({country_map})\n\nMapa otwiera się w wybranym kraju. Stacje ze wszystkich krajów są razem w jednej pozycji.",
         "data": {
           "country": "Kraj"
         },
@@ -84,7 +59,7 @@
       },
       "country_intro": {
         "title": "{country}: informacje o danych",
-        "description": "Stacje w kraju {country} pochodzą od {publisher}. {attribution} Licencja: {licence}.\n\nWater Levels to nieoficjalna integracja społecznościowa. Nie jest tworzona ani zatwierdzona przez {publisher}. Odczyty służą wyłącznie informacji: nie polegaj na nich przy ostrzeżeniach powodziowych ani decyzjach dotyczących bezpieczeństwa.\n\nW następnym kroku wybierzesz obszar i dodasz jedną lub więcej stacji. Znajdą się razem w jednej pozycji dla kraju {country}."
+        "description": "Stacje w kraju {country} pochodzą od {publisher}. {attribution} Licencja: {licence}.\n\nWater Levels to nieoficjalna integracja społecznościowa. Nie jest tworzona ani zatwierdzona przez {publisher}. Odczyty służą wyłącznie informacji: nie polegaj na nich przy ostrzeżeniach powodziowych ani decyzjach dotyczących bezpieczeństwa.\n\nW następnym kroku wybierzesz obszar i dodasz jedną lub więcej stacji."
       },
       "country_location": {
         "title": "Znajdź stacje w kraju {country}",
@@ -98,12 +73,12 @@
       },
       "country_stations": {
         "title": "Wybierz stacje w kraju {country}",
-        "description": "Wodowskazy na tym obszarze, od najbliższych. Stacje, które już dodałeś, nie są wyświetlane. Każda stacja stanie się osobnym urządzeniem w pozycji dla kraju {country}.",
+        "description": "Wodowskazy na tym obszarze, od najbliższych. Stacje, które już dodałeś, nie są wyświetlane.",
         "data": {
           "stations": "Stacje"
         },
         "data_description": {
-          "stations": "Stacje wodowskazowe do dodania. Kolejne możesz dodać później z pozycji dla kraju {country}."
+          "stations": "Stacje wodowskazowe do dodania."
         }
       },
       "country_credentials": {
@@ -138,22 +113,21 @@
       }
     },
     "error": {
-      "cannot_connect": "Nie można połączyć się z waterlevel.ie. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "invalid_station": "To nie wygląda na numer stacji. Wpisz same cyfry lub wklej adres strony stacji.",
       "station_not_found": "Nie znaleziono danych czujników dla tej stacji. Sprawdź, czy istnieje w waterlevel.ie.",
-      "no_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tej rzece.",
       "no_nearby_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tym obszarze. Przesuń pinezkę lub spróbuj większego promienia.",
       "nearest_station": "Na tym obszarze nie ma stacji, których jeszcze nie dodałeś. Najbliższa to {nearest}, {distance} km od pinezki. Mapa została tam przesunięta, więc wybierz Zatwierdź, aby szukać wokół niej, albo najpierw przesuń pinezkę.",
       "anywhere_unreachable": "Nie można połączyć się z usługą żadnego kraju dla tego obszaru. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "country_unreachable": "Nie można połączyć się ze źródłem danych kraju. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "no_stations_selected": "Wybierz co najmniej jedną stację.",
       "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną.",
-      "invalid_auth": "Źródło danych nie przyjęło tego klucza API. Sprawdź, czy skopiowano go w całości."
+      "invalid_auth": "Źródło danych nie przyjęło tego klucza API. Sprawdź, czy skopiowano go w całości.",
+      "too_many_stations": "Możesz mieć do {limit} stacji. Wybierz mniej albo usuń tę, której już nie potrzebujesz.",
+      "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni."
     },
     "abort": {
       "already_configured": "Ta stacja jest już skonfigurowana.",
-      "cannot_load_rivers": "Nie udało się wczytać listy rzek z waterlevel.ie. Spróbuj później albo dodaj stację po numerze.",
-      "stations_added": "Stacje zostały dodane do istniejącej pozycji tego kraju.",
+      "stations_added": "Stacje zostały dodane do twojej pozycji Water Levels.",
       "reauth_successful": "Nowy klucz API działa. Stacje wkrótce znów będą się aktualizować.",
       "reconfigure_successful": "Nowy klucz API działa. Stacje wkrótce znów się zaktualizują.",
       "nothing_to_reconfigure": "Ten kraj nie ma klucza API do zmiany."
@@ -163,7 +137,7 @@
     "step": {
       "init": {
         "title": "Opcje stacji",
-        "description": "Stacje w Irlandii, Anglii, Niemczech i Polsce aktualizują się mniej więcej co 15 minut, a ich wydawcy proszą, aby nie odpytywać ich częściej. Stacje w Szkocji aktualizują się co 30 minut, aby zmieścić się w dziennym limicie SEPA.",
+        "description": "Te ustawienia dotyczą wszystkich twoich stacji. Stacja, której wydawca aktualizuje dane rzadziej, jest odczytywana tylko tak często, jak się aktualizuje.",
         "data": {
           "scan_interval": "Interwał aktualizacji",
           "stale_hours": "Oznacz dane jako nieaktualne po",
@@ -171,7 +145,7 @@
           "redetect_sensors": "Sprawdź stację pod kątem nowych czujników"
         },
         "data_description": {
-          "scan_interval": "Jak często odczytywać nowe dane ze źródła stacji. Najkrótszy dozwolony interwał to 15 minut, a dla stacji w Szkocji 30 minut.",
+          "scan_interval": "Jak często odczytywać nowe pomiary. Najkrótszy dozwolony interwał to 15 minut.",
           "stale_hours": "Gdy stacja nie wysłała odczytu przez tak długi czas, włącza się Dane nieaktualne. Pozostałe encje nadal pokazują ostatni odczyt z atrybutem stale.",
           "alert_stage": "Najniższy stan powodziowy, który włącza czujnik binarny Alarm powodziowy.",
           "redetect_sensors": "Sprawdza, jakie czujniki ma teraz stacja, i dodaje nowe."
@@ -179,8 +153,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Nie można połączyć się ze źródłem danych stacji. Sprawdź połączenie z internetem i spróbuj ponownie.",
-      "station_not_found": "Źródło danych stacji nie wymienia już żadnych danych czujników dla tej stacji."
+      "country_unreachable": "Nie można połączyć się ze źródłem danych kraju. Sprawdź połączenie z internetem i spróbuj ponownie.",
+      "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni."
     }
   },
   "entity": {
@@ -470,8 +444,8 @@
       "description": "Stacja {station} nie wysłała odczytu od {days} dni, więc najprawdopodobniej została wycofana lub przeniesiona. Jej czujniki nadal pokazują ostatni wysłany odczyt. Jeśli stacja zniknęła na stałe, usuń ją z Water Levels w Ustawieniach, w Urządzeniach i usługach. Ten problem sam zniknie, gdy stacja znów zacznie raportować."
     },
     "migration_failed": {
-      "title": "Nie udało się przenieść stacji {station} pod jej kraj",
-      "description": "Water Levels trzyma teraz stacje każdego kraju w jednej pozycji. Stacji {station} nie udało się przenieść automatycznie, więc nadal działa jako osobna pozycja. Aby ją przenieść, usuń ją w Ustawieniach, w Urządzeniach i usługach, i dodaj ponownie. Dzienniki Home Assistant podają, dlaczego nie udało się jej przenieść."
+      "title": "Nie udało się przenieść stacji {station} do wspólnej pozycji",
+      "description": "Water Levels trzyma teraz wszystkie stacje w jednej pozycji. Stacji {station} nie udało się przenieść automatycznie, więc nadal działa jako osobna pozycja. Aby ją przenieść, usuń ją w Ustawieniach, w Urządzeniach i usługach, i dodaj ponownie. Dzienniki Home Assistant podają, dlaczego nie udało się jej przenieść."
     }
   },
   "exceptions": {
@@ -511,13 +485,35 @@
           "data_description": {
             "station": "Stacja wodowskazowa do dodania. Stanie się osobnym urządzeniem w pozycji dla kraju {country}."
           }
+        },
+        "map": {
+          "title": "Znajdź stacje na mapie",
+          "description": "Wybierz miejsce i promień wyszukiwania. Przeszukiwane są jednocześnie wszystkie kraje, do których sięga okrąg, więc granica nie jest problemem. Wyszukiwanie zaczyna się w Twojej lokalizacji domowej.",
+          "data": {
+            "location": "Lokalizacja"
+          },
+          "data_description": {
+            "location": "Przeciągnij pinezkę lub zmień okrąg, aby przeszukać inny obszar."
+          }
+        },
+        "map_station": {
+          "title": "Wybierz stację",
+          "description": "Stacje wodowskazowe na tym obszarze, od najbliższych, każda z krajem. Stacje, które już dodałeś, nie są wyświetlane.",
+          "data": {
+            "station": "Stacja"
+          },
+          "data_description": {
+            "station": "Stacja wodowskazowa do dodania."
+          }
         }
       },
       "error": {
         "country_unreachable": "Nie można połączyć się ze źródłem danych kraju. Sprawdź połączenie z internetem i spróbuj ponownie.",
         "no_nearby_stations": "Nie znaleziono stacji, których jeszcze nie dodałeś, na tym obszarze. Przesuń pinezkę lub spróbuj większego promienia.",
         "nearest_station": "Na tym obszarze nie ma stacji, których jeszcze nie dodałeś. Najbliższa to {nearest}, {distance} km od pinezki. Mapa została tam przesunięta, więc wybierz Zatwierdź, aby szukać wokół niej, albo najpierw przesuń pinezkę.",
-        "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną."
+        "station_no_data": "Nie znaleziono ostatniego odczytu dla tej stacji. Jej wodowskaz może być nieczynny, wybierz inną.",
+        "too_many_stations": "Możesz mieć do {limit} stacji. Wybierz mniej albo usuń tę, której już nie potrzebujesz.",
+        "service_full": "Usługa Water Levels nie może teraz przyjąć kolejnych domów. Spróbuj ponownie za kilka dni."
       }
     }
   }

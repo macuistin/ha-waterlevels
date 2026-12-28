@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import timedelta
-import json
 from pathlib import Path
 from typing import Any
 
@@ -329,22 +328,11 @@ async def test_stations_update_every_30_minutes(
     assert station_coordinator(entry).update_interval == timedelta(minutes=30)
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    schema = {str(key): key for key in result["data_schema"].schema}
-    assert schema["scan_interval"].default() == 30
-    assert result["data_schema"].schema[schema["scan_interval"]].config["min"] == 30
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"scan_interval": 60, "stale_hours": 3, "alert_stage": "watch"}
     )
     await hass.async_block_till_done()
     assert station_coordinator(entry).update_interval == timedelta(minutes=60)
-
-
-def test_setup_steps_warn_about_the_daily_limit() -> None:
-    strings = json.loads((PKG / "strings.json").read_text(encoding="utf-8"))
-    for step in ("scotland", "anywhere"):
-        description = strings["config"]["step"][step]["description"]
-        assert "30 minutes" in description
-        assert "limit" in description
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")

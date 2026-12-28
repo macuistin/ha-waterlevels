@@ -9,7 +9,6 @@ GEOJSON_URL = "https://waterlevel.ie/geojson/"
 # Latest reading of every sensor on every station, in one file
 LATEST_GEOJSON_URL = "https://waterlevel.ie/geojson/latest/"
 GROUP_LIST_URL = "https://waterlevel.ie/group/list/"
-GROUP_URL = "https://waterlevel.ie/group/{group_id}/"
 HYDRO_DATA_URL = "https://waterlevel.ie/hydro-data/"
 # OPW Hydro-Data time series for a station. param: S (level) or Q (flow);
 # period: week (15-minute values) or year (daily values over the full record)

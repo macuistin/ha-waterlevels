@@ -38,14 +38,6 @@ from .test_sepa import LOCATION as SEPA_LOCATION, STATIONS as SEPA_STATIONS, _ur
 
 pytestmark = pytest.mark.usefixtures("mock_setup_entry")
 
-GROUP_LIST_HTML = """
-<a href="/group/7/">River Barrow - Water Levels</a>
-<a href="/group/3/">River Shannon</a>
-"""
-GROUP_7_HTML = """
-<a href="/0000014029/">Graiguenamanagh</a>
-<a href="/0000014019/">Levitstown</a>
-"""
 STATION_PAGE_HTML = """
 <h1>Sensors on Station 14029 Graiguenamanagh Upper</h1>
 <a href="/0000014029/0001/week/">Level</a>
@@ -163,10 +155,10 @@ async def test_ireland_offers_the_ways_to_find_a_station(hass: HomeAssistant) ->
     result = await _start(hass, "opw")
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "ireland"
-    assert result["menu_options"] == ["country_location", "river", "station_number"]
+    assert result["menu_options"] == ["country_location", "station_number"]
 
 
-async def test_station_number_creates_the_country_and_its_station(
+async def test_station_number_creates_the_shared_entry_and_its_station(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     _mock_station(aioclient_mock)
@@ -178,9 +170,9 @@ async def test_station_number_creates_the_country_and_its_station(
         result["flow_id"], {"station": "https://waterlevel.ie/0000014029/"}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Ireland"
-    assert result["data"] == {"entry_kind": "country", "source": "opw"}
-    assert result["result"].unique_id == "country_opw"
+    assert result["title"] == "Water Levels"
+    assert result["data"] == {"entry_kind": "shared"}
+    assert result["result"].unique_id == "shared_stations"
     station = _added(result)
     assert station.title == "Graiguenamanagh Upper"
     assert station.unique_id == "opw_14029"
@@ -196,11 +188,12 @@ async def test_station_number_creates_the_country_and_its_station(
         ],
         "latitude": 52.54,
         "longitude": -6.95,
+        "source": "opw",
         "sensors_version": 1,
     }
 
 
-async def test_a_second_irish_station_joins_the_ireland_entry(
+async def test_a_second_irish_station_joins_the_shared_entry(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     entry = _irish_entry(hass, "14019")
@@ -220,7 +213,7 @@ async def test_station_number_invalid_then_valid(
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"station": "graig"})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "station_number"
-    assert result["errors"] == {"station": "invalid_station"}
+    assert result["errors"] == {"base": "invalid_station"}
     assert result["description_placeholders"]["stations_url"]
 
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"station": "14029"})
@@ -237,7 +230,7 @@ async def test_station_number_not_found(
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"station": "99999"})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "station_number"
-    assert result["errors"] == {"station": "station_not_found"}
+    assert result["errors"] == {"base": "station_not_found"}
 
 
 async def test_station_number_already_configured(hass: HomeAssistant) -> None:
@@ -248,86 +241,6 @@ async def test_station_number_already_configured(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
-
-
-async def test_browse_by_river(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
-    aioclient_mock.get("https://waterlevel.ie/group/list/", text=GROUP_LIST_HTML)
-    aioclient_mock.get("https://waterlevel.ie/group/7/", text=GROUP_7_HTML)
-    _mock_station(aioclient_mock)
-    # Levitstown is already added, so it should not be offered
-    _irish_entry(hass, "14019")
-
-    result = await _start_ireland(hass, "river")
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "river"
-    options = result["data_schema"].schema["group"].config["options"]
-    assert options == [
-        {"value": "7", "label": "River Barrow"},
-        {"value": "3", "label": "River Shannon"},
-    ]
-
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"group": "7"})
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "select_station"
-    assert result["description_placeholders"] == {"river_name": "River Barrow"}
-    options = result["data_schema"].schema["station"].config["options"]
-    assert options == [{"value": "14029", "label": "Graiguenamanagh (14029)"}]
-
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"station": "14029"})
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "stations_added"
-    # The river picker's name wins over the station page title
-    entry = hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, "country_opw")
-    assert [sub.title for sub in entry.subentries.values()] == ["14019", "Graiguenamanagh"]
-
-
-async def test_river_list_unreachable_aborts(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    aioclient_mock.get("https://waterlevel.ie/group/list/", exc=aiohttp.ClientError())
-    result = await _start_ireland(hass, "river")
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "cannot_load_rivers"
-
-
-async def test_river_stations_unreachable_shows_error(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    aioclient_mock.get("https://waterlevel.ie/group/list/", text=GROUP_LIST_HTML)
-    aioclient_mock.get("https://waterlevel.ie/group/7/", exc=TimeoutError())
-    result = await _start_ireland(hass, "river")
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"group": "7"})
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "river"
-    assert result["errors"] == {"base": "cannot_connect"}
-
-
-async def test_river_with_no_new_stations(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    aioclient_mock.get("https://waterlevel.ie/group/list/", text=GROUP_LIST_HTML)
-    aioclient_mock.get("https://waterlevel.ie/group/3/", text="<p>nothing</p>")
-    result = await _start_ireland(hass, "river")
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"group": "3"})
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"group": "no_stations"}
-
-
-async def test_river_station_that_cannot_be_read_stays_on_the_step(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    aioclient_mock.get("https://waterlevel.ie/group/list/", text=GROUP_LIST_HTML)
-    aioclient_mock.get("https://waterlevel.ie/group/7/", text=GROUP_7_HTML)
-    aioclient_mock.get("https://waterlevel.ie/0000014029/", exc=aiohttp.ClientError())
-    for sensor in SENSOR_TYPES:
-        aioclient_mock.get(
-            f"https://waterlevel.ie/data/day/14029_{sensor}.csv", exc=aiohttp.ClientError()
-        )
-    result = await _start_ireland(hass, "river")
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"group": "7"})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"station": "14029"})
-    assert result["step_id"] == "select_station"
-    assert result["errors"] == {"base": "cannot_connect"}
 
 
 async def test_station_number_cannot_connect(
@@ -341,7 +254,7 @@ async def test_station_number_cannot_connect(
     result = await _start_ireland(hass, "station_number")
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"station": "14029"})
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"base": "cannot_connect"}
+    assert result["errors"] == {"base": "country_unreachable"}
 
 
 def _latest_station(station: str, name: str, lon: float, lat: float) -> dict:
@@ -445,8 +358,8 @@ async def test_england_flow_creates_the_country_and_its_station(
 
     result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "England"
-    assert result["data"] == {"entry_kind": "country", "source": "ea"}
+    assert result["title"] == "Water Levels"
+    assert result["data"] == {"entry_kind": "shared"}
     station = _added(result)
     assert station.title == "Kingston, River Thames"
     assert station.unique_id == "ea_3400TH"
@@ -478,11 +391,11 @@ async def test_england_flow_without_flow_or_catchment(
 async def test_england_flow_skips_a_station_from_before_country_entries(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    # An entry of its own, as every station was: starting the flow moves it under England
+    # An entry of its own, as every station was: starting the flow moves it to the shared one
     old = _entry(hass)
     aioclient_mock.get(EA_STATIONS_URL, json={"items": [station_json()]})
     flow_id = await _start_england(hass)
-    assert old.unique_id == "country_ea"
+    assert old.unique_id == "shared_stations"
     result = await hass.config_entries.flow.async_configure(flow_id, LOCATION)
     assert result["step_id"] == "country_location"
     assert result["errors"] == {"base": "no_nearby_stations"}
@@ -553,9 +466,6 @@ async def test_england_station_with_a_lone_measure_object_is_added(
 
 async def _start_scotland(hass: HomeAssistant) -> str:
     result = await _start(hass, "sepa")
-    # SEPA's daily limit gets a step of its own before the search
-    assert result["step_id"] == "scotland"
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["step_id"] == "country_location"
     return result["flow_id"]
 
@@ -577,8 +487,8 @@ async def test_scotland_flow_creates_the_country_and_its_station(
     )
     result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["234253"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Scotland"
-    assert result["data"] == {"entry_kind": "country", "source": "sepa"}
+    assert result["title"] == "Water Levels"
+    assert result["data"] == {"entry_kind": "shared"}
     station = _added(result)
     assert station.unique_id == "sepa_234253"
     assert station.data["station_name"] == "Kilphedir"
@@ -733,7 +643,7 @@ async def test_anywhere_creates_an_irish_entry(
     await hass.config_entries.flow.async_configure(flow_id, EVERYWHERE)
     result = await hass.config_entries.flow.async_configure(flow_id, {"station": "opw:14029"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Ireland"
+    assert result["title"] == "Water Levels"
     assert _added(result).unique_id == "opw_14029"
     # The map gave the station's name
     assert _added(result).title == "Graiguenamanagh"
@@ -749,7 +659,7 @@ async def test_anywhere_creates_an_english_entry(
     await hass.config_entries.flow.async_configure(flow_id, EVERYWHERE)
     result = await hass.config_entries.flow.async_configure(flow_id, {"station": "ea:3400TH"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["result"].unique_id == "country_ea"
+    assert result["result"].unique_id == "shared_stations"
     assert _added(result).unique_id == "ea_3400TH"
 
 
@@ -764,7 +674,7 @@ async def test_anywhere_creates_a_scottish_entry(
     )
     result = await hass.config_entries.flow.async_configure(flow_id, {"station": "sepa:234253"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["result"].unique_id == "country_sepa"
+    assert result["result"].unique_id == "shared_stations"
     assert _added(result).unique_id == "sepa_234253"
 
 
@@ -816,7 +726,7 @@ async def test_anywhere_station_errors_stay_on_the_step(
     assert result["errors"] == {"base": "station_no_data"}
 
 
-# --- Other countries: one entry per country, a subentry per station -----------------------
+# --- Any country: one entry, a subentry per station --------------------------------------
 
 # The first fake station is here, the second 13 km away, and the third is not in range
 FAKELAND = {CONF_LOCATION: {"latitude": 53.0, "longitude": -7.0, CONF_RADIUS: 50000}}
@@ -866,7 +776,7 @@ async def test_the_country_intro_names_the_publisher_and_the_licence(
 
 
 @pytest.mark.usefixtures("fake_country")
-async def test_a_country_entry_is_created_with_its_stations(hass: HomeAssistant) -> None:
+async def test_the_shared_entry_is_created_with_its_stations(hass: HomeAssistant) -> None:
     flow_id = await _start_fakeland_search(hass)
     result = await hass.config_entries.flow.async_configure(flow_id, FAKELAND)
     assert result["step_id"] == "country_stations"
@@ -877,10 +787,10 @@ async def test_a_country_entry_is_created_with_its_stations(hass: HomeAssistant)
 
     result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["A1", "B2"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Fakeland"
-    assert result["data"] == {"entry_kind": "country", "source": "fake"}
+    assert result["title"] == "Water Levels"
+    assert result["data"] == {"entry_kind": "shared"}
     entry = result["result"]
-    assert entry.unique_id == "country_fake"
+    assert entry.unique_id == "shared_stations"
     subentries = sorted(entry.subentries.values(), key=lambda sub: sub.unique_id)
     assert [sub.unique_id for sub in subentries] == ["fake_A1", "fake_B2"]
     assert subentries[0].subentry_type == "station"
@@ -1059,7 +969,7 @@ async def test_anywhere_includes_the_other_countries(
 
     result = await hass.config_entries.flow.async_configure(flow_id, {"station": "fake:B2"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["result"].unique_id == "country_fake"
+    assert result["result"].unique_id == "shared_stations"
     assert [sub.unique_id for sub in result["result"].subentries.values()] == ["fake_B2"]
 
 

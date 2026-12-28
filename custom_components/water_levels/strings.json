@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Add a station",
-        "description": "Find stations on the map, whatever country they are in, or choose a country first.",
+        "description": "Find stations on the map, whatever country they are in, or choose a country first.\n\nMost stations are read through the Water Levels service, which sees your internet address and the stations you read.",
         "menu_options": {
           "anywhere": "Find stations on the map",
           "country": "Choose a country"
@@ -14,28 +14,7 @@
         "description": "How would you like to find the station? Irish stations come from waterlevel.ie (OPW).",
         "menu_options": {
           "country_location": "Find stations near a location",
-          "river": "Browse by river",
           "station_number": "Enter a station number"
-        }
-      },
-      "river": {
-        "title": "Choose a river",
-        "description": "Pick the river or catchment the gauge is on.",
-        "data": {
-          "group": "River"
-        },
-        "data_description": {
-          "group": "The river or catchment the gauge is on, as listed on waterlevel.ie."
-        }
-      },
-      "select_station": {
-        "title": "Choose a station",
-        "description": "Gauge stations on the {river_name}. Stations you have already added are not listed.",
-        "data": {
-          "station": "Station"
-        },
-        "data_description": {
-          "station": "The gauge station to add. It becomes its own device under its country's entry."
         }
       },
       "station_number": {
@@ -48,13 +27,9 @@
           "station": "The number shown on the station's waterlevel.ie page, or the page's address."
         }
       },
-      "scotland": {
-        "title": "Scotland: SEPA's daily limit",
-        "description": "SEPA limits how much data anonymous users can read each day, shared by everything on your internet address, and doesn't say whether regular polling is welcome. Scottish stations therefore update every 30 minutes, not 15, and every station you add counts towards the limit. If the limit is reached, the stations keep their last readings and mark them stale until it resets."
-      },
       "anywhere": {
         "title": "Find stations on the map",
-        "description": "![Map of the countries you can search, dark and named]({country_map})\n\nChoose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.\n\n**Countries you can search:** {countries}. A circle that reaches none of them finds nothing.\n\nScottish stations update every 30 minutes, not 15, because SEPA limits how much data anonymous users can read each day.",
+        "description": "![Map of the countries you can search, dark and named]({country_map})\n\nChoose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.\n\n**Countries you can search:** {countries}. A circle that reaches none of them finds nothing.",
         "data": {
           "location": "Location"
         },
@@ -64,17 +39,17 @@
       },
       "anywhere_station": {
         "title": "Choose a station",
-        "description": "Gauge stations in that area, closest first, each with its country. Stations you have already added are not listed. A station joins its country's entry, which is created if you don't have one yet.",
+        "description": "Gauge stations in that area, closest first, each with its country. Stations you have already added are not listed.",
         "data": {
           "station": "Station"
         },
         "data_description": {
-          "station": "The gauge station to add. It becomes its own device under its country's entry."
+          "station": "The gauge station to add."
         }
       },
       "country": {
         "title": "Choose a country",
-        "description": "![Map of the countries you can choose, dark and named]({country_map})\n\nEach country keeps all its stations under one entry, which shares one connection to the data source.",
+        "description": "![Map of the countries you can choose, dark and named]({country_map})\n\nThe map opens inside the country you choose. Stations of every country sit together under one entry.",
         "data": {
           "country": "Country"
         },
@@ -84,7 +59,7 @@
       },
       "country_intro": {
         "title": "{country}: about the data",
-        "description": "Stations in {country} come from {publisher}. {attribution} Licence: {licence}.\n\nWater Levels is an unofficial community integration. It is not made or endorsed by {publisher}. The readings are for information only: do not rely on them for flood warnings or safety decisions.\n\nNext you choose an area and add one or more stations. They sit together under one {country} entry."
+        "description": "Stations in {country} come from {publisher}. {attribution} Licence: {licence}.\n\nWater Levels is an unofficial community integration. It is not made or endorsed by {publisher}. The readings are for information only: do not rely on them for flood warnings or safety decisions.\n\nNext you choose an area and add one or more stations."
       },
       "country_location": {
         "title": "Find stations in {country}",
@@ -98,12 +73,12 @@
       },
       "country_stations": {
         "title": "Choose stations in {country}",
-        "description": "River gauges in that area, closest first. Stations you have already added are not listed. Each station becomes its own device under the {country} entry.",
+        "description": "River gauges in that area, closest first. Stations you have already added are not listed.",
         "data": {
           "stations": "Stations"
         },
         "data_description": {
-          "stations": "The gauge stations to add. You can add more later from the {country} entry."
+          "stations": "The gauge stations to add."
         }
       },
       "country_credentials": {
@@ -138,22 +113,21 @@
       }
     },
     "error": {
-      "cannot_connect": "Could not reach waterlevel.ie. Check your internet connection and try again.",
       "invalid_station": "That doesn't look like a station number. Enter digits only, or paste the station's page address.",
       "station_not_found": "No sensor data found for that station. Check it exists on waterlevel.ie.",
-      "no_stations": "No stations that you haven't already added were found on this river.",
       "no_nearby_stations": "No stations that you haven't already added were found in that area. Move the pin or try a larger radius.",
       "nearest_station": "No stations that you haven't already added are in that area. The nearest is {nearest}, {distance} km from the pin. The map has moved there, so select Submit to search around it, or move the pin first.",
       "anywhere_unreachable": "Could not reach any country's service for that area. Check your internet connection and try again.",
       "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
       "no_stations_selected": "Choose at least one station.",
       "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another.",
-      "invalid_auth": "The data source didn't accept that API key. Check that you copied all of it."
+      "invalid_auth": "The data source didn't accept that API key. Check that you copied all of it.",
+      "too_many_stations": "You can have up to {limit} stations. Choose fewer, or remove one you no longer need.",
+      "service_full": "The Water Levels service can't take any more homes at the moment. Try again in a few days."
     },
     "abort": {
       "already_configured": "This station is already configured.",
-      "cannot_load_rivers": "Could not load the river list from waterlevel.ie. Try again later, or add the station by its number instead.",
-      "stations_added": "The stations were added to the existing entry for that country.",
+      "stations_added": "The stations were added to your Water Levels entry.",
       "reauth_successful": "The new API key works. The stations will update again shortly.",
       "reconfigure_successful": "The new API key works. The stations will update again shortly.",
       "nothing_to_reconfigure": "This country has no API key to change."
@@ -163,7 +137,7 @@
     "step": {
       "init": {
         "title": "Station options",
-        "description": "Stations in Ireland, England, Germany and Poland update about every 15 minutes, and their publishers ask that they aren't polled more often than that. Stations in Scotland update every 30 minutes, to stay within SEPA's daily limit.",
+        "description": "These settings are for all your stations. A station whose publisher updates more slowly is read only as often as it updates.",
         "data": {
           "scan_interval": "Update interval",
           "stale_hours": "Mark data as stale after",
@@ -171,7 +145,7 @@
           "redetect_sensors": "Check the station for new sensors"
         },
         "data_description": {
-          "scan_interval": "How often to read new data from the station's source. The shortest allowed is 15 minutes, or 30 minutes for a station in Scotland.",
+          "scan_interval": "How often to read new readings. The shortest allowed is 15 minutes.",
           "stale_hours": "When the station hasn't sent a reading for this long, Data Stale turns on. The other entities keep showing the last reading, with a stale attribute.",
           "alert_stage": "The lowest flood stage that turns the Flood Alert binary sensor on.",
           "redetect_sensors": "Looks up which sensors the station has now and adds any new ones."
@@ -179,8 +153,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Could not reach the station's data source. Check your internet connection and try again.",
-      "station_not_found": "The station's data source no longer lists any sensor data for this station."
+      "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
+      "service_full": "The Water Levels service can't take any more homes at the moment. Try again in a few days."
     }
   },
   "entity": {
@@ -470,8 +444,8 @@
       "description": "Station {station} has sent no reading for {days} days, so it has most likely been decommissioned or moved. Its sensors still show the last reading it sent. If the station is gone for good, remove it from Water Levels in Settings, Devices & services. This issue clears itself if the station reports again."
     },
     "migration_failed": {
-      "title": "{station} could not be moved under its country",
-      "description": "Water Levels now keeps each country's stations under one entry. The station {station} could not be moved automatically, so it still works as an entry of its own. To move it, remove it in Settings, Devices & services and add it again. The Home Assistant logs say why it could not be moved."
+      "title": "{station} could not be moved into the shared entry",
+      "description": "Water Levels now keeps all stations under one entry. The station {station} could not be moved automatically, so it still works as an entry of its own. To move it, remove it in Settings, Devices & services and add it again. The Home Assistant logs say why it could not be moved."
     }
   },
   "exceptions": {
@@ -511,13 +485,35 @@
           "data_description": {
             "station": "The gauge station to add. It becomes its own device under the {country} entry."
           }
+        },
+        "map": {
+          "title": "Find stations on the map",
+          "description": "Choose a location and search radius. Every country the circle reaches is searched at once, so a border isn't a problem. It starts at your home location.",
+          "data": {
+            "location": "Location"
+          },
+          "data_description": {
+            "location": "Drag the pin or change the circle to search a different area."
+          }
+        },
+        "map_station": {
+          "title": "Choose a station",
+          "description": "Gauge stations in that area, closest first, each with its country. Stations you have already added are not listed.",
+          "data": {
+            "station": "Station"
+          },
+          "data_description": {
+            "station": "The gauge station to add."
+          }
         }
       },
       "error": {
         "country_unreachable": "Could not reach the country's data source. Check your internet connection and try again.",
         "no_nearby_stations": "No stations that you haven't already added were found in that area. Move the pin or try a larger radius.",
         "nearest_station": "No stations that you haven't already added are in that area. The nearest is {nearest}, {distance} km from the pin. The map has moved there, so select Submit to search around it, or move the pin first.",
-        "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another."
+        "station_no_data": "No recent reading was found for that station. Its gauge may be out of service, so choose another.",
+        "too_many_stations": "You can have up to {limit} stations. Choose fewer, or remove one you no longer need.",
+        "service_full": "The Water Levels service can't take any more homes at the moment. Try again in a few days."
       }
     }
   }

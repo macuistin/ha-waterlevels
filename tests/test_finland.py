@@ -244,17 +244,18 @@ async def test_a_station_that_cannot_be_read_retries_setup(
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
 
-async def test_the_options_offer_the_stale_default_of_the_country(
+async def test_a_source_that_updates_once_a_day_keeps_its_own_pace(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
     aioclient_mock.get(LEVEL_URL, json=LEVELS)
     entry = _entry(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    defaults = {str(key): key.default() for key in result["data_schema"].schema}
-    assert defaults["stale_hours"] == 48
-    assert defaults["scan_interval"] == 180
+    hass.config_entries.async_update_entry(entry, options={"scan_interval": 15, "stale_hours": 3})
+    await hass.async_block_till_done()
+    coordinator = station_coordinators(entry)[0][1]
+    assert coordinator.stale_after == timedelta(hours=48)
+    assert coordinator.update_interval == timedelta(minutes=180)
 
 
 # --- Adding a Finnish station -------------------------------------------------------------

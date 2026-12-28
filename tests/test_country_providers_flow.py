@@ -66,8 +66,8 @@ async def test_germany_creates_the_country_and_its_station(
 
     result = await _add(hass, result, DE_NUMBER)
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Germany"
-    assert result["data"] == {"entry_kind": "country", "source": "pegelonline"}
+    assert result["title"] == "Water Levels"
+    assert result["data"] == {"entry_kind": "shared"}
     station = _added(result)
     assert station.title == "Köln, Rhein"
     assert station.unique_id == f"pegelonline_{DE_NUMBER}"
@@ -132,7 +132,7 @@ async def test_poland_creates_the_country_and_its_station(
 
     result = await _add(hass, result, PL_REF)
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Poland"
+    assert result["title"] == "Water Levels"
     station = _added(result)
     assert station.unique_id == f"imgw_{PL_REF}"
     assert station.data["station_name"] == "Przewoźniki"
@@ -189,7 +189,7 @@ async def test_canada_creates_the_country_and_its_station(
     aioclient_mock.get(ECCC_REALTIME_URL, json=CANADA_RECENT)
     result = await _add(hass, result, "05BH004")
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Canada"
+    assert result["title"] == "Water Levels"
     station = _added(result)
     assert station.unique_id == "eccc_05BH004"
     assert station.data["station_name"] == "Bow River At Calgary"

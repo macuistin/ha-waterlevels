@@ -1,0 +1,555 @@
+"""Stations found and read through the Water Levels service."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from http import HTTPStatus
+from typing import Any
+
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.config_entries import ConfigEntryState, ConfigSubentryData
+from homeassistant.const import CONF_LOCATION, CONF_RADIUS
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.test_util.aiohttp import (
+    AiohttpClientMocker,
+    AiohttpClientMockResponse,
+)
+
+from custom_components.water_levels.const import DOMAIN
+from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
+from custom_components.water_levels.service_api import DATA_CLIENT, PASS_URL
+from custom_components.water_levels.service_sensors import day_so_far, sensor_key
+
+from .common import coordinator, device, station
+from .fake_service import NOW, FakeService
+from .test_config_flow import _start
+from .test_init import LATEST, _mock_station
+
+pytestmark = pytest.mark.usefixtures("service_countries")
+
+KINGSTON = {
+    "id": "3400TH",
+    "name": "Kingston",
+    "lat": 51.415,
+    "lon": -0.309,
+    "sensors": ["level", "flow", "waterTemperature", "suspendedSediment"],
+    "river": "River Thames",
+    "page": "7267",
+}
+NEAR_KINGSTON = {CONF_LOCATION: {"latitude": 51.415, "longitude": -0.309, CONF_RADIUS: 5000}}
+GRAIGUE = {
+    "id": "14029",
+    "name": "Graiguenamanagh",
+    "lat": 52.54,
+    "lon": -6.95,
+    "sensors": ["level", "waterTemperature"],
+}
+
+
+def _shared(hass: HomeAssistant, *stations: dict[str, Any], **options: Any) -> MockConfigEntry:
+    """The shared entry with stations stored as the setup steps store them."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Water Levels",
+        unique_id="shared_stations",
+        data={"entry_kind": "shared"},
+        options=options,
+        subentries_data=[
+            ConfigSubentryData(
+                data=data,
+                subentry_type="station",
+                title=data["station_name"],
+                unique_id=f"{data['source']}_{data['station']}",
+            )
+            for data in stations
+        ],
+    )
+    entry.add_to_hass(hass)
+    return entry
+
+
+def _read(source: str, ref: str, name: str, **more: Any) -> dict[str, Any]:
+    """A station's data, already looked up in the service."""
+    return {
+        "source": source,
+        "station": ref,
+        "station_name": name,
+        "latitude": 51.4,
+        "longitude": -0.3,
+        "available_sensors": ["0001"],
+        "measurements": {"0001": "level"},
+        "read_by": "service",
+        "service_station": ref,
+        "sensors_version": 99,
+        **more,
+    }
+
+
+async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+# --- Adding ------------------------------------------------------------------------------
+
+
+async def test_a_station_is_found_and_added_through_the_service(
+    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+) -> None:
+    service.stations("ea", KINGSTON)
+    service.series("ea", "3400TH", "level", 1.5)
+    service.know("/v2/sources/ea/stations/3400TH/levels", {"watch": 4.0, "alert": 5.0})
+    result = await _start(hass, "ea")
+    flow_id = result["flow_id"]
+    result = await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
+    assert result["step_id"] == "country_stations"
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    (added,) = result["result"].subentries.values()
+    assert added.title == "Kingston, River Thames"
+    assert added.unique_id == "ea_3400TH"
+    assert added.data == {
+        "source": "ea",
+        "station": "3400TH",
+        "station_name": "Kingston",
+        "latitude": 51.415,
+        "longitude": -0.309,
+        "read_by": "service",
+        "service_station": "3400TH",
+        # What is listed is kept, also when it is silent today. Sediment has no sensor here
+        "available_sensors": ["0001", "discharge", "water_temperature"],
+        "measurements": {
+            "0001": "level",
+            "discharge": "flow",
+            "water_temperature": "waterTemperature",
+        },
+        "station_info": {
+            "details": {"river": "River Thames"},
+            "levels": {"watch": 4.0, "alert": 5.0},
+        },
+        "rloi_id": "7267",
+        "sensors_version": added.data["sensors_version"],
+    }
+
+
+@pytest.mark.parametrize(
+    ("series", "status", "error"),
+    [
+        ([], None, "station_no_data"),
+        ([1.5], HTTPStatus.BAD_GATEWAY, "country_unreachable"),
+    ],
+)
+async def test_a_station_that_gives_nothing_is_refused(
+    hass: HomeAssistant,
+    service: FakeService,
+    mock_setup_entry: Any,
+    series: list[float],
+    status: int | None,
+    error: str,
+) -> None:
+    service.stations("ea", {**KINGSTON, "sensors": ["level"]})
+    service.series("ea", "3400TH", "level", *series)
+    if status:
+        service.statuses["/v2/sources/ea/stations/3400TH/series?sensor=level"] = status
+    flow_id = (await _start(hass, "ea"))["flow_id"]
+    await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    assert result["errors"] == {"base": error}
+
+
+async def test_a_home_can_have_only_so_many_stations(
+    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+) -> None:
+    service.max_stations = 2
+    service.stations("ea", KINGSTON)
+    service.series("ea", "3400TH", "level", 1.5)
+    # A station read from its own publisher doesn't count
+    direct = _read("imgw", "1", "Warszawa") | {"read_by": "integration"}
+    entry = _shared(hass, _read("opw", "14029", "Graigue"), _read("opw", "14019", "Levi"), direct)
+    flow_id = (await _start(hass, "ea"))["flow_id"]
+    await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    assert result["errors"] == {"base": "too_many_stations"}
+    assert result["description_placeholders"]["limit"] == "2"
+
+    service.max_stations = 3
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["3400TH"]})
+    assert result["reason"] == "stations_added"
+    assert len(entry.subentries) == 4
+
+
+async def test_a_service_with_no_room_says_so(hass: HomeAssistant, service: FakeService) -> None:
+    service.pass_refusal = AiohttpClientMockResponse(
+        "post", PASS_URL, status=403, json={"error": "installations_full"}
+    )
+    flow_id = (await _start(hass, "ea"))["flow_id"]
+    result = await hass.config_entries.flow.async_configure(flow_id, NEAR_KINGSTON)
+    assert result["errors"] == {"base": "service_full"}
+
+
+async def test_an_irish_station_is_added_by_its_number(
+    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+) -> None:
+    service.stations("opw", GRAIGUE)
+    service.series("opw", "14029", "level", 1.5)
+    result = await _start(hass, "opw")
+    flow_id = result["flow_id"]
+    await hass.config_entries.flow.async_configure(flow_id, {"next_step_id": "station_number"})
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": "14030"})
+    assert result["errors"] == {"base": "station_not_found"}
+    result = await hass.config_entries.flow.async_configure(flow_id, {"station": "14029"})
+    (added,) = result["result"].subentries.values()
+    assert added.title == "Graiguenamanagh"
+    # The Irish sensors keep the codes they always had, and levels that fail are left out
+    assert added.data["measurements"] == {"0001": "level", "0002": "waterTemperature"}
+    assert added.data["station_info"] == {"details": {}}
+
+
+async def test_a_finnish_station_goes_by_the_place_that_measures(
+    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+) -> None:
+    service.stations(
+        "finland",
+        {
+            "id": "FI1",
+            "name": "Oulujoki",
+            "lat": 65.0,
+            "lon": 25.5,
+            "sensors": ["level"],
+            "level": 1234,
+            "flow": 5678,
+        },
+    )
+    service.series("finland", "FI1", "level", 1.5)
+    flow_id = (await _start(hass, "fi"))["flow_id"]
+    area = {CONF_LOCATION: {"latitude": 65.0, "longitude": 25.5, CONF_RADIUS: 5000}}
+    result = await hass.config_entries.flow.async_configure(flow_id, area)
+    result = await hass.config_entries.flow.async_configure(flow_id, {"stations": ["1234"]})
+    (added,) = result["result"].subentries.values()
+    assert added.data["station"] == "1234"
+    assert added.data["service_station"] == "FI1"
+
+
+# --- Adding to the shared entry -----------------------------------------------------------
+
+
+async def test_the_shared_entry_adds_a_station_of_any_country(
+    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+) -> None:
+    entry = _shared(hass)
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, "station"), context={"source": "user"}
+    )
+    flow_id = result["flow_id"]
+    assert result["step_id"] == "map"
+
+    # The service and every publisher are down, then nothing is near
+    result = await hass.config_entries.subentries.async_configure(flow_id, NEAR_KINGSTON)
+    assert result["errors"] == {"base": "country_unreachable"}
+    service.stations("ea")
+    result = await hass.config_entries.subentries.async_configure(flow_id, NEAR_KINGSTON)
+    assert result["errors"] == {"base": "no_nearby_stations"}
+
+    # Forget the empty list, as an hour does
+    hass.data[DATA_CLIENT]._stations.clear()
+    service.stations("ea", KINGSTON)
+    result = await hass.config_entries.subentries.async_configure(flow_id, NEAR_KINGSTON)
+    assert result["step_id"] == "map_station"
+    options = result["data_schema"].schema["station"].config["options"]
+    assert options[0]["label"].endswith("England")
+    result = await hass.config_entries.subentries.async_configure(flow_id, {"station": "ea:3400TH"})
+    assert result["errors"] == {"base": "country_unreachable"}
+    service.series("ea", "3400TH", "level", 1.5)
+    result = await hass.config_entries.subentries.async_configure(flow_id, {"station": "ea:3400TH"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert station(entry).unique_id == "ea_3400TH"
+
+
+# --- Reading ------------------------------------------------------------------------------
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_an_irish_station_is_read_through_the_service(
+    hass: HomeAssistant, service: FakeService, frozen_now: FrozenDateTimeFactory
+) -> None:
+    service.series("opw", "14029", "level", 1.0, 1.1, 1.2, 1.3, 1.4, every=60)
+    service.series("opw", "14029", "flow", 20.0)
+    service.know(
+        "/v2/sources/opw/stations/14029/series?sensor=level&span=week",
+        {"readings": [[int(NOW.timestamp()) - 400_000, 0.4]]},
+    )
+    entry = _shared(
+        hass,
+        _read(
+            "opw",
+            "14029",
+            "Graiguenamanagh",
+            available_sensors=["0001", "discharge", "0001_daily_min", "0001_daily_max"],
+            measurements={"0001": "level", "discharge": "flow"},
+            flow_percentiles={"Q5": 60.0, "Q50": 20.0, "Q95": 5.0},
+            suggested_thresholds={"watch": 1.5, "alert": 2.0, "serious": 2.5},
+        ),
+    )
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+
+    level = hass.states.get("sensor.graiguenamanagh_water_level")
+    assert level.state == "1.4"
+    assert level.attributes["trend"] == "rising"
+    assert (level.attributes["week_min"], level.attributes["week_max"]) == (0.4, 1.4)
+    assert hass.states.get("sensor.graiguenamanagh_daily_min_water_level").state == "1.0"
+    assert hass.states.get("sensor.graiguenamanagh_daily_max_water_level").state == "1.4"
+    assert float(hass.states.get("sensor.graiguenamanagh_flow_percentile").state) == 50
+    assert float(hass.states.get("number.graiguenamanagh_alert_level").state) == 2.0
+    # The same device as before the service
+    assert device(hass, "14029") is not None
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics["stations"]["14029"]["read_by"] == "service"
+
+    # The service goes down: the last reading stays, and is said to be old
+    service.statuses.update(dict.fromkeys(service.documents, HTTPStatus.SERVICE_UNAVAILABLE))
+    frozen_now.tick(timedelta(hours=7))
+    await coordinator(entry).async_refresh()
+    await hass.async_block_till_done()
+    level = hass.states.get("sensor.graiguenamanagh_water_level")
+    assert level.state == "1.4"
+    assert level.attributes["stale"] is True
+    assert level.attributes["week_min"] == 0.4
+
+
+async def test_a_station_never_read_is_tried_again(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    entry = _shared(hass, _read("ea", "3400TH", "Kingston"))
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_a_sensor_switched_off_is_not_read(hass: HomeAssistant, service: FakeService) -> None:
+    service.series("ea", "3400TH", "level", 1.5)
+    service.series("ea", "3400TH", "flow", 60)
+    data = _read(
+        "ea",
+        "3400TH",
+        "Kingston",
+        available_sensors=["0001", "discharge", "water_temperature"],
+        measurements={
+            "0001": "level",
+            "discharge": "flow",
+            "water_temperature": "waterTemperature",
+        },
+    )
+    entry = _shared(hass, data)
+    er.async_get(hass).async_get_or_create(
+        "sensor",
+        DOMAIN,
+        f"{DOMAIN}_ea_3400TH_water_temperature",
+        config_entry=entry,
+        config_subentry_id=station(entry).subentry_id,
+        disabled_by=er.RegistryEntryDisabler.USER,
+    )
+    await _setup(hass, entry)
+    assert {path.rpartition("=")[2] for path in service.asked()} == {"level", "flow"}
+
+
+async def test_conductivity_is_shown_in_our_unit(hass: HomeAssistant, service: FakeService) -> None:
+    service.series("pegelonline", "1", "level", 1.5)
+    service.series("pegelonline", "1", "conductivityInMillisiemens", 0.6)
+    measured = {"0001": "level", "conductivity": "conductivityInMillisiemens"}
+    data = _read("pegelonline", "1", "Köln", available_sensors=[*measured], measurements=measured)
+    entry = _shared(hass, data)
+    await _setup(hass, entry)
+    assert coordinator(entry).data["conductivity"] == 600
+
+
+async def test_the_levels_of_the_service_are_the_first_thresholds(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    service.series("czechia", "1", "level", 1.5)
+    service.series("united_states", "2", "level", 1.5)
+    entry = _shared(
+        hass,
+        _read("cz", "1", "Praha", station_info={"levels": {"spa1": 2.0, "spa2": 3.0, "spa3": 4.0}}),
+        _read("us", "2", "Creek", station_info={"levels": {"watch": 3.0, "alert": 4.0}}),
+    )
+    await _setup(hass, entry)
+    assert coordinator(entry, 1).default_thresholds() == (
+        {"watch": 3.0, "alert": 4.0, "serious": None},
+        "flood_stages",
+    )
+    # Czechia's flood degrees are shown as they are, and never become thresholds
+    assert coordinator(entry).default_thresholds()[1] == "flood_degrees"
+
+
+@pytest.mark.parametrize(
+    ("source", "origin"), [("opw", "alarm_levels"), ("pegelonline", "gauge_marks")]
+)
+async def test_a_country_that_published_no_levels_before_gets_those_of_the_service(
+    hass: HomeAssistant, service: FakeService, source: str, origin: str
+) -> None:
+    levels = {"watch": 2.0, "alert": 3.0, "serious": 4.0}
+    service.series(source, "2730010", "level", 1.5)
+    entry = _shared(hass, _read(source, "2730010", "Bridge", station_info={"levels": levels}))
+    await _setup(hass, entry)
+    assert coordinator(entry).default_thresholds() == (levels, origin)
+
+
+@pytest.mark.parametrize("has_history", [True, False])
+async def test_history_suggests_thresholds_where_no_levels_are_published(
+    hass: HomeAssistant, service: FakeService, has_history: bool
+) -> None:
+    service.series("sepa", "1", "level", 1.0)
+    if has_history:
+        path = "/v2/sources/sepa/stations/1/days"
+        days = [[day * 86400, 1 + (day % 50) / 25] for day in range(20000, 20800)]
+        service.know(path, {"readings": days})
+    entry = _shared(hass, _read("sepa", "1", "Kilphedir"))
+    await _setup(hass, entry)
+    thresholds, origin = coordinator(entry).default_thresholds()
+    assert origin == ("history" if has_history else "fallback")
+    assert (thresholds["watch"] is not None) is has_history
+    # What was worked out is stored, so it is asked for once
+    assert ("suggested_thresholds" in station(entry).data) is has_history
+
+
+# --- Stations from before the service -----------------------------------------------------
+
+
+def _before(ref: str, name: str, **more: Any) -> dict[str, Any]:
+    """An Irish station as versions before the service stored it."""
+    return {
+        "source": "opw",
+        "station": ref,
+        "station_name": name,
+        "latitude": 52.54,
+        "longitude": -6.95,
+        "available_sensors": ["0001", "0001_daily_min"],
+        "suggested_thresholds": {},
+        "station_info": {"details": {}, "levels": {}},
+        "flow_percentiles": {},
+        **more,
+    }
+
+
+async def test_a_station_from_before_is_looked_up_in_the_service_once(
+    hass: HomeAssistant, service: FakeService, aioclient_mock: AiohttpClientMocker
+) -> None:
+    service.stations("opw", GRAIGUE)
+    service.series("opw", "14029", "level", 1.5)
+    # The service doesn't have the second one, so its publisher is still asked for it
+    _mock_station(aioclient_mock, "14019")
+    aioclient_mock.get("https://waterlevel.ie/geojson/latest/", json=LATEST)
+    entry = _shared(hass, _before("14029", "Graigue"), _before("14019", "Levitstown"))
+    await _setup(hass, entry)
+
+    known, unknown = entry.subentries.values()
+    assert known.data["read_by"] == "service"
+    # It gained a sensor, and lost none
+    assert known.data["available_sensors"] == ["0001", "0001_daily_min", "0002"]
+    assert unknown.data["read_by"] == "integration"
+    assert hass.states.get("sensor.graigue_water_level").state == "1.5"
+    assert hass.states.get("sensor.levitstown_water_level").state != "unavailable"
+    assert not any("14019" in path for path in service.asked())
+
+
+async def test_a_station_from_before_is_read_as_it_was_while_the_service_is_down(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    _mock_station(aioclient_mock)
+    aioclient_mock.get("https://waterlevel.ie/geojson/latest/", json=LATEST)
+    entry = _shared(hass, _before("14029", "Graigue"))
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    assert "read_by" not in station(entry).data
+    assert hass.states.get("sensor.graigue_water_level").state == "1.42"
+
+
+async def test_a_silent_station_from_before_is_still_known(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    service.stations("opw", GRAIGUE)
+    service.series("opw", "14029", "level")
+    entry = _shared(hass, _before("14029", "Graigue"))
+    await _setup(hass, entry)
+    assert station(entry).data["measurements"] == {"0001": "level", "0002": "waterTemperature"}
+
+
+async def test_finnish_and_welsh_stations_from_before(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    finnish = {"id": "FI1", "name": "Oulu", "lat": 65, "lon": 25, "sensors": ["level", "flow"]}
+    service.stations("finland", {**finnish, "level": 1, "flow": 2})
+    service.series("finland", "FI1", "level", 1.5)
+    service.series("finland", "FI1", "flow", 60)
+    service.stations("nrw")
+    service.series("nrw", "4059", "level", 0.5)
+    place = _before("2", "Oulu", source="fi", available_sensors=["discharge"])
+    # The service has Wales's key, so a station it doesn't list is still asked of it
+    welsh = _before("4059", "Chepstow", source="nrw", available_sensors=["0001"])
+    entry = _shared(hass, place, welsh)
+    await _setup(hass, entry)
+    first, second = entry.subentries.values()
+    # The place that measures the flow has only the flow, as it always had
+    assert first.data["available_sensors"] == ["discharge"]
+    assert first.data["service_station"] == "FI1"
+    assert "read_by" not in second.data
+    assert hass.states.get("sensor.chepstow_water_level").state == "0.5"
+
+
+# --- Options ------------------------------------------------------------------------------
+
+
+async def _save_options(hass: HomeAssistant, entry: MockConfigEntry, **more: Any) -> Any:
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"scan_interval": 30, "stale_hours": 6, **more}
+    )
+    await hass.async_block_till_done()
+    return result
+
+
+async def test_looking_again_finds_new_sensors(hass: HomeAssistant, service: FakeService) -> None:
+    service.stations("ea", KINGSTON)
+    for sensor in ("level", "flow"):
+        service.series("ea", "3400TH", sensor, 1.5)
+    entry = _shared(hass, _read("ea", "3400TH", "Kingston", kept_options={"stale_hours": 9}))
+    await _setup(hass, entry)
+    assert coordinator(entry).stale_after == timedelta(hours=9)
+
+    result = await _save_options(hass, entry, redetect_sensors=True)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    data = station(entry).data
+    assert data["available_sensors"] == ["0001", "discharge", "water_temperature"]
+    # What is saved is for every station, also one that had kept its country's options
+    assert "kept_options" not in data
+    assert coordinator(entry).stale_after == timedelta(hours=6)
+    assert hass.states.get("sensor.kingston_discharge").state == "1.5"
+
+
+async def test_looking_again_while_the_service_is_down(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    service.series("ea", "3400TH", "level", 1.5)
+    direct = _read("imgw", "1", "Warszawa") | {"read_by": "integration"}
+    entry = _shared(hass, direct, _read("ea", "3400TH", "Kingston"))
+    await _setup(hass, entry)
+    result = await _save_options(hass, entry, redetect_sensors=True)
+    assert result["errors"] == {"base": "country_unreachable"}
+    assert entry.options == {}
+
+
+# --- What is worked out -------------------------------------------------------------------
+
+
+def test_the_names_of_measurements() -> None:
+    assert sensor_key("us", "temperature") == "water_temperature"
+    assert sensor_key("ea", "temperature") == "air_temperature"
+    assert sensor_key("ea", "suspendedSediment") is None
+
+
+def test_a_day_without_levels() -> None:
+    assert day_so_far([], NOW.tzinfo) == {}

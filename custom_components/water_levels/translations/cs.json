@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Přidat stanici",
-        "description": "Najděte stanice na mapě v libovolné zemi, nebo nejprve vyberte zemi.",
+        "description": "Najděte stanice na mapě v libovolné zemi, nebo nejprve vyberte zemi.\n\nVětšina stanic se čte prostřednictvím služby Water Levels, která vidí vaši internetovou adresu a stanice, které čtete.",
         "menu_options": {
           "anywhere": "Najít stanice na mapě",
           "country": "Vybrat zemi"
@@ -14,28 +14,7 @@
         "description": "Jak chcete stanici najít? Irské stanice pocházejí z waterlevel.ie (OPW).",
         "menu_options": {
           "country_location": "Najít stanice poblíž místa",
-          "river": "Procházet podle řeky",
           "station_number": "Zadat číslo stanice"
-        }
-      },
-      "river": {
-        "title": "Vybrat řeku",
-        "description": "Vyberte řeku nebo povodí, na kterém vodoměr stojí.",
-        "data": {
-          "group": "Řeka"
-        },
-        "data_description": {
-          "group": "Řeka nebo povodí, na kterém vodoměr stojí, jak je uvedeno na waterlevel.ie."
-        }
-      },
-      "select_station": {
-        "title": "Vybrat stanici",
-        "description": "Vodoměrné stanice na řece {river_name}. Stanice, které jste už přidali, se nezobrazují.",
-        "data": {
-          "station": "Stanice"
-        },
-        "data_description": {
-          "station": "Vodoměrná stanice, která se přidá. Stane se samostatným zařízením pod položkou své země."
         }
       },
       "station_number": {
@@ -48,13 +27,9 @@
           "station": "Číslo zobrazené na stránce stanice na waterlevel.ie nebo adresa této stránky."
         }
       },
-      "scotland": {
-        "title": "Skotsko: denní limit SEPA",
-        "description": "SEPA omezuje, kolik dat mohou anonymní uživatelé denně číst. Limit sdílí vše, co používá vaši internetovou adresu, a SEPA neříká, zda je pravidelné dotazování vítáno. Skotské stanice se proto aktualizují každých 30 minut, ne 15, a každá přidaná stanice se do limitu počítá. Pokud je limit dosažen, stanice si ponechají poslední hodnoty a označí je jako zastaralé, dokud se limit neobnoví."
-      },
       "anywhere": {
         "title": "Najít stanice na mapě",
-        "description": "![Mapa zemí, ve kterých lze hledat, tmavých a pojmenovaných]({country_map})\n\nVyberte místo a okruh hledání. Prohledají se najednou všechny země, kterých se kruh dotýká, takže hranice nevadí. Hledání začíná u vaší domovské polohy.\n\n**Země, ve kterých lze hledat:** {countries}. Kruh, který se žádné z nich nedotýká, nic nenajde.\n\nSkotské stanice se aktualizují každých 30 minut, ne 15, protože SEPA omezuje, kolik dat mohou anonymní uživatelé denně číst.",
+        "description": "![Mapa zemí, ve kterých lze hledat, tmavých a pojmenovaných]({country_map})\n\nVyberte místo a okruh hledání. Prohledají se najednou všechny země, kterých se kruh dotýká, takže hranice nevadí. Hledání začíná u vaší domovské polohy.\n\n**Země, ve kterých lze hledat:** {countries}. Kruh, který se žádné z nich nedotýká, nic nenajde.",
         "data": {
           "location": "Poloha"
         },
@@ -64,17 +39,17 @@
       },
       "anywhere_station": {
         "title": "Vybrat stanici",
-        "description": "Vodoměrné stanice v dané oblasti, nejbližší první, každá se svou zemí. Stanice, které jste už přidali, se nezobrazují. Stanice se přidá k položce své země, která se vytvoří, pokud ji ještě nemáte.",
+        "description": "Vodoměrné stanice v dané oblasti, nejbližší první, každá se svou zemí. Stanice, které jste už přidali, se nezobrazují.",
         "data": {
           "station": "Stanice"
         },
         "data_description": {
-          "station": "Vodoměrná stanice, která se přidá. Stane se samostatným zařízením pod položkou své země."
+          "station": "Vodoměrná stanice, která se přidá."
         }
       },
       "country": {
         "title": "Vybrat zemi",
-        "description": "![Mapa zemí, které lze vybrat, tmavých a pojmenovaných]({country_map})\n\nKaždá země drží všechny své stanice pod jednou položkou, která sdílí jedno připojení ke zdroji dat.",
+        "description": "![Mapa zemí, které lze vybrat, tmavých a pojmenovaných]({country_map})\n\nMapa se otevře ve vybrané zemi. Stanice ze všech zemí jsou pohromadě pod jednou položkou.",
         "data": {
           "country": "Země"
         },
@@ -84,7 +59,7 @@
       },
       "country_intro": {
         "title": "{country}: o datech",
-        "description": "Stanice v zemi {country} pocházejí od {publisher}. {attribution} Licence: {licence}.\n\nWater Levels je neoficiální komunitní integrace. Nevytvořil ji ani neschvaluje {publisher}. Hodnoty slouží jen pro informaci: nespoléhejte na ně při povodňových výstrahách ani při rozhodování o bezpečnosti.\n\nPotom vyberete oblast a přidáte jednu nebo více stanic. Budou pohromadě pod jednou položkou pro {country}."
+        "description": "Stanice v zemi {country} pocházejí od {publisher}. {attribution} Licence: {licence}.\n\nWater Levels je neoficiální komunitní integrace. Nevytvořil ji ani neschvaluje {publisher}. Hodnoty slouží jen pro informaci: nespoléhejte na ně při povodňových výstrahách ani při rozhodování o bezpečnosti.\n\nPotom vyberete oblast a přidáte jednu nebo více stanic."
       },
       "country_location": {
         "title": "Najít stanice v zemi {country}",
@@ -98,12 +73,12 @@
       },
       "country_stations": {
         "title": "Vybrat stanice v zemi {country}",
-        "description": "Říční vodoměry v dané oblasti, nejbližší první. Stanice, které jste už přidali, se nezobrazují. Každá stanice se stane samostatným zařízením pod položkou pro {country}.",
+        "description": "Říční vodoměry v dané oblasti, nejbližší první. Stanice, které jste už přidali, se nezobrazují.",
         "data": {
           "stations": "Stanice"
         },
         "data_description": {
-          "stations": "Vodoměrné stanice, které se přidají. Další můžete přidat později z položky pro {country}."
+          "stations": "Vodoměrné stanice, které se přidají."
         }
       },
       "country_credentials": {
@@ -138,22 +113,21 @@
       }
     },
     "error": {
-      "cannot_connect": "Server waterlevel.ie není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
       "invalid_station": "To nevypadá jako číslo stanice. Zadejte jen číslice nebo vložte adresu stránky stanice.",
       "station_not_found": "Pro tuto stanici nebyla nalezena žádná data senzorů. Zkontrolujte, zda existuje na waterlevel.ie.",
-      "no_stations": "Na této řece nebyly nalezeny žádné stanice, které byste už nepřidali.",
       "no_nearby_stations": "V dané oblasti nebyly nalezeny žádné stanice, které byste už nepřidali. Posuňte špendlík nebo zkuste větší okruh.",
       "nearest_station": "V dané oblasti nejsou žádné stanice, které byste už nepřidali. Nejbližší je {nearest}, {distance} km od špendlíku. Mapa se tam přesunula, takže zvolte Odeslat a hledejte kolem ní, nebo nejprve posuňte špendlík.",
       "anywhere_unreachable": "Služba žádné země pro danou oblast není dostupná. Zkontrolujte připojení k internetu a zkuste to znovu.",
       "country_unreachable": "Zdroj dat země není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
       "no_stations_selected": "Vyberte alespoň jednu stanici.",
       "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou.",
-      "invalid_auth": "Zdroj dat tento klíč API nepřijal. Zkontrolujte, zda jste ho zkopírovali celý."
+      "invalid_auth": "Zdroj dat tento klíč API nepřijal. Zkontrolujte, zda jste ho zkopírovali celý.",
+      "too_many_stations": "Můžete mít nejvýše {limit} stanic. Vyberte jich méně, nebo odeberte tu, kterou už nepotřebujete.",
+      "service_full": "Služba Water Levels teď nemůže přijmout další domácnosti. Zkuste to znovu za několik dní."
     },
     "abort": {
       "already_configured": "Tato stanice je už nastavená.",
-      "cannot_load_rivers": "Seznam řek z waterlevel.ie se nepodařilo načíst. Zkuste to později nebo stanici přidejte podle jejího čísla.",
-      "stations_added": "Stanice byly přidány k existující položce této země.",
+      "stations_added": "Stanice byly přidány k vaší položce Water Levels.",
       "reauth_successful": "Nový klíč API funguje. Stanice se brzy zase aktualizují.",
       "reconfigure_successful": "Nový klíč API funguje. Stanice se brzy znovu aktualizují.",
       "nothing_to_reconfigure": "Tato země nemá žádný klíč API, který by šel změnit."
@@ -163,7 +137,7 @@
     "step": {
       "init": {
         "title": "Možnosti stanice",
-        "description": "Stanice v Irsku, Anglii, Německu a Polsku se aktualizují zhruba každých 15 minut a jejich vydavatelé žádají, aby se nedotazovaly častěji. Stanice ve Skotsku se aktualizují každých 30 minut, aby se vešly do denního limitu SEPA.",
+        "description": "Tato nastavení platí pro všechny vaše stanice. Stanice, jejíž vydavatel aktualizuje data méně často, se čte jen tak často, jak se aktualizuje.",
         "data": {
           "scan_interval": "Interval aktualizace",
           "stale_hours": "Označit data jako zastaralá po",
@@ -171,7 +145,7 @@
           "redetect_sensors": "Zkontrolovat, zda stanice nemá nové senzory"
         },
         "data_description": {
-          "scan_interval": "Jak často číst nová data ze zdroje stanice. Nejkratší povolený interval je 15 minut, u stanice ve Skotsku 30 minut.",
+          "scan_interval": "Jak často číst nová měření. Nejkratší povolený interval je 15 minut.",
           "stale_hours": "Když stanice neposlala měření tak dlouho, zapne se Zastaralá data. Ostatní entity dál ukazují poslední měření s atributem stale.",
           "alert_stage": "Nejnižší povodňový stupeň, který zapne binární senzor Povodňová výstraha.",
           "redetect_sensors": "Zjistí, jaké senzory stanice nyní má, a přidá nové."
@@ -179,8 +153,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Zdroj dat stanice není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
-      "station_not_found": "Zdroj dat stanice už pro tuto stanici neuvádí žádná data senzorů."
+      "country_unreachable": "Zdroj dat země není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
+      "service_full": "Služba Water Levels teď nemůže přijmout další domácnosti. Zkuste to znovu za několik dní."
     }
   },
   "entity": {
@@ -470,8 +444,8 @@
       "description": "Stanice {station} neposlala žádné měření {days} dní, takže byla nejspíš vyřazena z provozu nebo přemístěna. Její senzory dál ukazují poslední odeslané měření. Pokud stanice zmizela natrvalo, odeberte ji z Water Levels v Nastavení, Zařízení a služby. Tento problém zmizí sám, pokud stanice začne znovu hlásit."
     },
     "migration_failed": {
-      "title": "Stanici {station} se nepodařilo přesunout pod její zemi",
-      "description": "Water Levels nyní drží stanice každé země pod jednou položkou. Stanici {station} se nepodařilo přesunout automaticky, takže dál funguje jako samostatná položka. Pro přesun ji odeberte v Nastavení, Zařízení a služby a přidejte znovu. Protokoly Home Assistantu uvádějí, proč se ji nepodařilo přesunout."
+      "title": "Stanici {station} se nepodařilo přesunout do společné položky",
+      "description": "Water Levels nyní drží všechny stanice pod jednou položkou. Stanici {station} se nepodařilo přesunout automaticky, takže dál funguje jako samostatná položka. Pro přesun ji odeberte v Nastavení, Zařízení a služby a přidejte znovu. Protokoly Home Assistantu uvádějí, proč se ji nepodařilo přesunout."
     }
   },
   "exceptions": {
@@ -511,13 +485,35 @@
           "data_description": {
             "station": "Vodoměrná stanice, která se přidá. Stane se samostatným zařízením pod položkou pro {country}."
           }
+        },
+        "map": {
+          "title": "Najít stanice na mapě",
+          "description": "Vyberte místo a okruh hledání. Prohledají se najednou všechny země, kterých se kruh dotýká, takže hranice nevadí. Hledání začíná u vaší domovské polohy.",
+          "data": {
+            "location": "Poloha"
+          },
+          "data_description": {
+            "location": "Přetáhněte špendlík nebo změňte kruh, abyste hledali v jiné oblasti."
+          }
+        },
+        "map_station": {
+          "title": "Vybrat stanici",
+          "description": "Vodoměrné stanice v dané oblasti, nejbližší první, každá se svou zemí. Stanice, které jste už přidali, se nezobrazují.",
+          "data": {
+            "station": "Stanice"
+          },
+          "data_description": {
+            "station": "Vodoměrná stanice, která se přidá."
+          }
         }
       },
       "error": {
         "country_unreachable": "Zdroj dat země není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.",
         "no_nearby_stations": "V dané oblasti nebyly nalezeny žádné stanice, které byste už nepřidali. Posuňte špendlík nebo zkuste větší okruh.",
         "nearest_station": "V dané oblasti nejsou žádné stanice, které byste už nepřidali. Nejbližší je {nearest}, {distance} km od špendlíku. Mapa se tam přesunula, takže zvolte Odeslat a hledejte kolem ní, nebo nejprve posuňte špendlík.",
-        "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou."
+        "station_no_data": "Pro tuto stanici nebylo nalezeno žádné nedávné měření. Její vodoměr může být mimo provoz, vyberte proto jinou.",
+        "too_many_stations": "Můžete mít nejvýše {limit} stanic. Vyberte jich méně, nebo odeberte tu, kterou už nepotřebujete.",
+        "service_full": "Služba Water Levels teď nemůže přijmout další domácnosti. Zkuste to znovu za několik dní."
       }
     }
   }

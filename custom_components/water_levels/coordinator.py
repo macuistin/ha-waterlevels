@@ -20,7 +20,9 @@ from .api import Reading, StationNotFound, WaterlevelApi, WaterlevelError
 from .const import (
     CONF_ALERT_STAGE,
     CONF_AVAILABLE_SENSORS,
+    CONF_ENTRY_KIND,
     CONF_FLOW_PERCENTILES,
+    CONF_KEPT_OPTIONS,
     CONF_LATITUDE,
     CONF_LONGITUDE,
     CONF_SCAN_INTERVAL,
@@ -33,6 +35,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STALE_HOURS,
     DOMAIN,
+    ENTRY_KIND_SHARED,
     FLOOD_STAGES,
     FLOW_PERCENTILE,
     HYDRO_SENSOR_TYPES,
@@ -81,6 +84,20 @@ def trend_rate(readings: list[Reading]) -> float | None:
     mean_v = sum(r.value for r in recent) / len(recent)
     slope = sum((h - mean_h) * (r.value - mean_v) for h, r in zip(hours, recent, strict=True))
     return round(slope / sum((h - mean_h) ** 2 for h in hours), 3)
+
+
+def trend_word(current: Reading | None, levels: list[Reading]) -> str | None:
+    """Rising, falling or steady: the current level against one about TREND_LOOKBACK earlier."""
+    if current is None or not levels:
+        return None
+    target = current.time - TREND_LOOKBACK
+    earlier = min(levels, key=lambda r: abs(r.time - target))
+    if abs(earlier.time - target) > TREND_LOOKBACK_TOLERANCE:
+        return None
+    change = current.value - earlier.value
+    if abs(change) <= TREND_THRESHOLD:
+        return "steady"
+    return "rising" if change > 0 else "falling"
 
 
 class LatestReadings:
@@ -190,7 +207,8 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._low_water: float | None = self.default_low_water()
         self._low_water_set = False
         # Lowest flood stage that turns Flood Alert on
-        self.alert_stage: str = entry.options.get(CONF_ALERT_STAGE, DEFAULT_ALERT_STAGE)
+        options = self._station_options(entry, data)
+        self.alert_stage: str = options.get(CONF_ALERT_STAGE, DEFAULT_ALERT_STAGE)
         # Extra per-sensor metadata (e.g. last_reported, week_min/max, trend)
         self.sensor_attrs: dict[str, dict[str, Any]] = {}
         # Last good reading per sensor, kept across updates so a short outage doesn't
@@ -198,18 +216,33 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._readings: dict[str, Reading] = {}
         # A station counts as stale (likely offline) after this long without a reading.
         # Readings are kept through any outage; stale ones are flagged, not hidden.
-        self.stale_after = timedelta(
-            hours=entry.options.get(CONF_STALE_HOURS, self.default_stale_hours)
-        )
+        self.stale_after = timedelta(hours=options.get(CONF_STALE_HOURS, self.default_stale_hours))
         super().__init__(
             hass,
             _LOGGER,
             config_entry=entry,
             name=f"{DOMAIN}_{self.device_key}",
             update_interval=timedelta(
-                minutes=entry.options.get(CONF_SCAN_INTERVAL, self.default_scan_interval)
+                minutes=options.get(CONF_SCAN_INTERVAL, self.default_scan_interval)
             ),
         )
+
+    def _station_options(self, entry: ConfigEntry[Any], data: Mapping[str, Any]) -> dict[str, Any]:
+        """The entry's options as they apply to this station.
+
+        One entry holds the stations of every country, and some publishers are slow: a station
+        is never read more often, or called stale sooner, than its publisher makes sense of. What
+        a station kept from its country's own options wins, until the options are saved again.
+        """
+        options = dict(entry.options)
+        if entry.data.get(CONF_ENTRY_KIND) == ENTRY_KIND_SHARED:
+            if CONF_SCAN_INTERVAL in options:
+                options[CONF_SCAN_INTERVAL] = max(
+                    options[CONF_SCAN_INTERVAL], self.default_scan_interval
+                )
+            if CONF_STALE_HOURS in options and self.default_stale_hours > DEFAULT_STALE_HOURS:
+                options[CONF_STALE_HOURS] = max(options[CONF_STALE_HOURS], self.default_stale_hours)
+        return {**options, **data.get(CONF_KEPT_OPTIONS, {})}
 
     def _async_store(self, **changes: Any) -> None:
         """Keep what was looked up about the station, in its subentry or its own entry."""
@@ -341,6 +374,18 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if level >= threshold:
                 stage = key
         return stage
+
+    def no_reading(self) -> UpdateFailed:
+        """The error for a station nothing has ever been read from.
+
+        Entities go unavailable and setup retries. Once there is a reading it is kept
+        through any outage, and Data Stale reports its age.
+        """
+        return UpdateFailed(
+            translation_domain=DOMAIN,
+            translation_key="update_failed",
+            translation_placeholders={"station": self.station, "error": "no reading available"},
+        )
 
     def _keep_reading(self, key: str, reading: Reading | None) -> float | None:
         """Record a sensor's reading and return its value.
@@ -565,18 +610,8 @@ class WaterlevelCoordinator(StationCoordinator):
             data[key] = self._summaries.get(cfg["summary_source"], {}).get(cfg["summary_col"])
 
         # Compare the water level with a reading from about TREND_LOOKBACK earlier
-        if (current := self._readings.get(WATER_LEVEL)) and (week := self._week.get(WATER_LEVEL)):
-            target = current.time - TREND_LOOKBACK
-            earlier = min(week, key=lambda r: abs(r.time - target))
-            if abs(earlier.time - target) <= TREND_LOOKBACK_TOLERANCE:
-                delta = current.value - earlier.value
-                if delta > TREND_THRESHOLD:
-                    trend = "rising"
-                elif delta < -TREND_THRESHOLD:
-                    trend = "falling"
-                else:
-                    trend = "steady"
-                self.sensor_attrs.setdefault(WATER_LEVEL, {})["trend"] = trend
+        if trend := trend_word(self._readings.get(WATER_LEVEL), self._week.get(WATER_LEVEL, [])):
+            self.sensor_attrs.setdefault(WATER_LEVEL, {})["trend"] = trend
 
         return data
 

@@ -13,9 +13,28 @@ from .age_coordinator import LuxembourgProvider
 from .arpal_coordinator import LombardyProvider
 from .arso_coordinator import SloveniaProvider
 from .chmi_coordinator import CzechiaProvider
-from .const import SOURCE_EA, SOURCE_OPW, SOURCE_SEPA
+from .const import (
+    SOURCE_CH,
+    SOURCE_CO,
+    SOURCE_CZ,
+    SOURCE_DK,
+    SOURCE_EA,
+    SOURCE_ECCC,
+    SOURCE_FI,
+    SOURCE_FR,
+    SOURCE_LB,
+    SOURCE_LT,
+    SOURCE_LU,
+    SOURCE_NL,
+    SOURCE_NRW,
+    SOURCE_OPW,
+    SOURCE_PEGELONLINE,
+    SOURCE_SEPA,
+    SOURCE_SI,
+    SOURCE_US,
+)
 from .coordinator import StationCoordinator, WaterlevelCoordinator
-from .country import COUNTRY_PROVIDERS
+from .country import COUNTRY_PROVIDERS, CountryProvider
 from .ea_coordinator import EnvironmentAgencyCoordinator
 from .eccc_coordinator import CanadaProvider
 from .existenz_coordinator import SwitzerlandProvider
@@ -29,6 +48,7 @@ from .nve_coordinator import NorwayProvider
 from .pegelonline_coordinator import GermanyProvider
 from .rws_coordinator import NetherlandsProvider
 from .sepa_coordinator import SepaCoordinator
+from .service_country import ServiceCountry, through_service
 from .smhi_coordinator import SwedenProvider
 from .spw_coordinator import WalloniaProvider
 from .syke_coordinator import FinlandProvider
@@ -44,30 +64,67 @@ PROVIDERS: dict[str, type[StationCoordinator]] = {
     SOURCE_SEPA: SepaCoordinator,
 }
 
-# Every country, one entry and one shared client each
-COUNTRY_PROVIDERS[IrelandProvider.source] = IrelandProvider
-COUNTRY_PROVIDERS[EnglandProvider.source] = EnglandProvider
-COUNTRY_PROVIDERS[ScotlandProvider.source] = ScotlandProvider
-COUNTRY_PROVIDERS[GermanyProvider.source] = GermanyProvider
-COUNTRY_PROVIDERS[PolandProvider.source] = PolandProvider
-COUNTRY_PROVIDERS[CanadaProvider.source] = CanadaProvider
-COUNTRY_PROVIDERS[FranceProvider.source] = FranceProvider
-COUNTRY_PROVIDERS[UsaProvider.source] = UsaProvider
-COUNTRY_PROVIDERS[CzechiaProvider.source] = CzechiaProvider
-COUNTRY_PROVIDERS[LuxembourgProvider.source] = LuxembourgProvider
-COUNTRY_PROVIDERS[LithuaniaProvider.source] = LithuaniaProvider
-COUNTRY_PROVIDERS[FinlandProvider.source] = FinlandProvider
-COUNTRY_PROVIDERS[NetherlandsProvider.source] = NetherlandsProvider
-COUNTRY_PROVIDERS[SwedenProvider.source] = SwedenProvider
-COUNTRY_PROVIDERS[SwitzerlandProvider.source] = SwitzerlandProvider
-COUNTRY_PROVIDERS[DenmarkProvider.source] = DenmarkProvider
-COUNTRY_PROVIDERS[NorwayProvider.source] = NorwayProvider
-COUNTRY_PROVIDERS[WalesProvider.source] = WalesProvider
-COUNTRY_PROVIDERS[FlandersProvider.source] = FlandersProvider
-COUNTRY_PROVIDERS[WalloniaProvider.source] = WalloniaProvider
-COUNTRY_PROVIDERS[SloveniaProvider.source] = SloveniaProvider
-COUNTRY_PROVIDERS[LombardyProvider.source] = LombardyProvider
-COUNTRY_PROVIDERS[ColombiaProvider.source] = ColombiaProvider
+# Every country read by the integration itself, by its source
+OWN_PROVIDERS: dict[str, type[CountryProvider]] = {
+    provider.source: provider
+    for provider in (
+        IrelandProvider,
+        EnglandProvider,
+        ScotlandProvider,
+        GermanyProvider,
+        PolandProvider,
+        CanadaProvider,
+        FranceProvider,
+        UsaProvider,
+        CzechiaProvider,
+        LuxembourgProvider,
+        LithuaniaProvider,
+        FinlandProvider,
+        NetherlandsProvider,
+        SwedenProvider,
+        SwitzerlandProvider,
+        DenmarkProvider,
+        NorwayProvider,
+        WalesProvider,
+        FlandersProvider,
+        WalloniaProvider,
+        SloveniaProvider,
+        LombardyProvider,
+        ColombiaProvider,
+    )
+}
+
+# The countries the service reads, by the source each has here, and what it offers of each.
+# Poland, Flanders and Wallonia are not among them: their publishers' terms let a user read the
+# data, not a service pass it on. Sweden publishes no levels, and Norway needs a key.
+SERVICE_COUNTRIES = {
+    SOURCE_OPW: ServiceCountry("opw", has_levels=True, has_days=True),
+    SOURCE_EA: ServiceCountry("ea", has_levels=True),
+    SOURCE_SEPA: ServiceCountry("sepa", has_days=True),
+    SOURCE_NRW: ServiceCountry("nrw"),
+    SOURCE_PEGELONLINE: ServiceCountry("pegelonline", has_levels=True),
+    SOURCE_ECCC: ServiceCountry("environment_canada", has_days=True),
+    SOURCE_FR: ServiceCountry("hubeau", has_days=True),
+    SOURCE_US: ServiceCountry("united_states", has_levels=True, has_days=True),
+    SOURCE_CZ: ServiceCountry("czechia", has_levels=True),
+    SOURCE_LU: ServiceCountry("luxembourg"),
+    SOURCE_LT: ServiceCountry("lithuania"),
+    SOURCE_FI: ServiceCountry("finland"),
+    SOURCE_NL: ServiceCountry("netherlands"),
+    SOURCE_CH: ServiceCountry("foen"),
+    SOURCE_DK: ServiceCountry("denmark"),
+    SOURCE_SI: ServiceCountry("slovenia", has_levels=True),
+    SOURCE_LB: ServiceCountry("lombardy"),
+    SOURCE_CO: ServiceCountry("colombia"),
+}
+
+COUNTRY_PROVIDERS.update(OWN_PROVIDERS)
+COUNTRY_PROVIDERS.update(
+    {
+        source: through_service(OWN_PROVIDERS[source], country)
+        for source, country in SERVICE_COUNTRIES.items()
+    }
+)
 
 
 def provider_for(source: str | None) -> type[StationCoordinator]:

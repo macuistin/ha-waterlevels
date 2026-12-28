@@ -342,15 +342,3 @@ async def test_keeps_last_reading_and_flags_stale_through_an_outage(
     assert level.attributes["stale"] is True
     assert hass.states.get("sensor.bow_river_at_calgary_discharge").state == "75.0"
     assert hass.states.get("binary_sensor.bow_river_at_calgary_data_stale").state == "on"
-
-
-async def test_options_default_to_15_minutes(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    _mock_api(aioclient_mock)
-    entry = _entry(hass)
-    await _setup(hass, entry)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    schema = {str(key): key for key in result["data_schema"].schema}
-    assert schema["scan_interval"].default() == 15
-    assert "redetect_sensors" not in schema

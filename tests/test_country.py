@@ -19,7 +19,7 @@ from custom_components.water_levels.const import (
 from custom_components.water_levels.country import (
     CountryRuntime,
     country_device_key,
-    is_country_entry,
+    is_shared_entry,
     station_coordinators,
 )
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
@@ -54,7 +54,7 @@ async def test_a_country_entry_sets_up_every_station(hass: HomeAssistant) -> Non
     entry = await _setup(hass, "A1", "B2")
 
     assert entry.state is ConfigEntryState.LOADED
-    assert is_country_entry(entry)
+    assert is_shared_entry(entry)
     runtime = entry.runtime_data
     assert isinstance(runtime, CountryRuntime)
     assert {c.device_key for c in runtime.coordinators.values()} == {"fake_A1", "fake_B2"}
@@ -66,10 +66,10 @@ async def test_stations_share_one_provider(hass: HomeAssistant) -> None:
     entry = await _setup(hass, "A1", "B2")
     runtime = entry.runtime_data
     coordinators = list(runtime.coordinators.values())
-    assert all(c.provider is runtime.provider for c in coordinators)
-    assert isinstance(runtime.provider, FakeProvider)
+    assert all(c.provider is runtime.providers["fake"] for c in coordinators)
+    assert isinstance(runtime.providers["fake"], FakeProvider)
     # One first refresh per station, all through the one provider
-    assert runtime.provider.fetches == 2
+    assert runtime.providers["fake"].fetches == 2
 
 
 async def test_setup_logs_no_deprecated_device_info(
@@ -179,7 +179,7 @@ async def test_adding_a_station_adds_its_device_and_entities(hass: HomeAssistant
     hass.config_entries.async_add_subentry(
         entry,
         ConfigSubentry(
-            data=station_data(STATIONS["B2"]),
+            data={**station_data(STATIONS["B2"]), "source": "fake"},
             subentry_type=SUBENTRY_STATION,
             title="Lower Bridge",
             unique_id="fake_B2",
@@ -206,7 +206,17 @@ async def test_removing_a_station_removes_its_device_and_entities(hass: HomeAssi
     assert _device(hass, entry, {(DOMAIN, "country_fake")}) is not None
 
 
-async def test_options_are_the_countrys_and_apply_to_every_station(hass: HomeAssistant) -> None:
+async def test_removing_a_countrys_last_station_removes_the_country(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, "A1")
+    (station,) = entry.subentries
+    hass.config_entries.async_remove_subentry(entry, station)
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert _device(hass, entry, {(DOMAIN, "country_fake")}) is None
+
+
+async def test_the_options_apply_to_every_station(hass: HomeAssistant) -> None:
     entry = country_entry(hass, "A1", "B2")
     hass.config_entries.async_update_entry(entry, options={CONF_SCAN_INTERVAL: 45})
     await hass.config_entries.async_setup(entry.entry_id)
@@ -239,7 +249,7 @@ async def test_diagnostics_hold_each_station(hass: HomeAssistant) -> None:
     entry = await _setup(hass, "A1", "B2")
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
 
-    assert diagnostics["entry"]["data"]["source"] == "fake"
+    assert diagnostics["entry"]["data"] == {"entry_kind": "shared"}
     assert set(diagnostics["stations"]) == {"fake_A1", "fake_B2"}
     assert diagnostics["stations"]["fake_A1"]["data"]["0001"] == 1.25
 
