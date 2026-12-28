@@ -14,6 +14,7 @@ What each release changed, newest first.
 - Adding or removing a station no longer reads all the others again. Only the new one is read, and the rest when they are next due.
 
 **Fixes**
+- Removing several stations quickly, one after another, no longer leaves some of their devices behind.
 - The top bar of the full gauge no longer sits under the phone's status bar in the companion app, so its close, **All stations** and ⓘ buttons are in the clear.
 - On a narrow phone, or with large text, the level and its words in the full gauge no longer cover the names of your levels.
 - The picture on a river card fills the whole card. It sometimes left a flat strip at the bottom.
