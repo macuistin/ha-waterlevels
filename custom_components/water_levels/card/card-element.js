@@ -1,0 +1,64 @@
+/** What every card of ours does: it draws again when its rivers, its size or the time change. */
+
+/** The light and "12 minutes ago" move on even where no reading comes. */
+const REDRAW_EVERY = 5 * 60_000;
+
+export class CardElement extends HTMLElement {
+  #hass;
+  #shown = [];
+  #timer;
+  #size = { width: 0, height: 0 };
+  #sizes = new ResizeObserver(([entry]) => this.#resized(entry.contentRect));
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+  }
+
+  get hass() {
+    return this.#hass;
+  }
+
+  /** Home Assistant sets this at every change of any state, most of them not ours. */
+  set hass(hass) {
+    this.#hass = hass;
+    const shown = [hass.locale, hass.language, hass.devices, hass.entities, ...this.statesShown(hass)];
+    const same = shown.length === this.#shown.length && shown.every((s, i) => s === this.#shown[i]);
+    if (same) return;
+    this.#shown = shown;
+    this.redraw();
+  }
+
+  get size() {
+    return this.#size;
+  }
+
+  connectedCallback() {
+    this.#sizes.observe(this);
+    this.#timer = setInterval(() => this.redraw(), REDRAW_EVERY);
+    this.redraw();
+  }
+
+  disconnectedCallback() {
+    this.#sizes.disconnect();
+    clearInterval(this.#timer);
+  }
+
+  #resized({ width, height }) {
+    const size = { width: Math.round(width), height: Math.round(height) };
+    if (size.width === this.#size.width && size.height === this.#size.height) return;
+    this.#size = size;
+    this.redraw();
+  }
+
+  /** Draw the card, once it has all it needs. */
+  redraw() {
+    if (this.#hass && this.isConnected && this.isReady()) this.draw();
+  }
+}
+
+/** Ask Home Assistant for the dialog about one entity. */
+export function showMoreInfo(element, entityId) {
+  const detail = { entityId };
+  element.dispatchEvent(new CustomEvent('hass-more-info', { detail, bubbles: true, composed: true }));
+}

@@ -1,0 +1,15 @@
+export default {
+  rising: 'Stijgend',
+  falling: 'Dalend',
+  steady: 'Stabiel',
+  old_reading: 'Oude meting',
+  no_reading: 'Geen meting',
+  low: 'Laagwater',
+  normal: 'Normaal',
+  watch: 'Waakzaam',
+  alert: 'Alarm',
+  serious: 'Ernstig',
+  no_station: 'Dit station staat niet meer in Water Levels. Bewerk de kaart om een ander te kiezen.',
+  station: 'Station',
+  own_name: 'Getoonde naam (optioneel)',
+};

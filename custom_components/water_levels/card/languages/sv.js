@@ -1,0 +1,15 @@
+export default {
+  rising: 'Stigande',
+  falling: 'Sjunkande',
+  steady: 'Stabil',
+  old_reading: 'Gammal avläsning',
+  no_reading: 'Ingen avläsning',
+  low: 'Lågvatten',
+  normal: 'Normal',
+  watch: 'Bevakning',
+  alert: 'Varning',
+  serious: 'Allvarlig',
+  no_station: 'Stationen finns inte längre i Water Levels. Redigera kortet för att välja en annan.',
+  station: 'Station',
+  own_name: 'Namn som visas (valfritt)',
+};

@@ -1,0 +1,15 @@
+export default {
+  rising: 'Ag ardú',
+  falling: 'Ag titim',
+  steady: 'Seasta',
+  old_reading: 'Seanléamh',
+  no_reading: 'Gan léamh',
+  low: 'Uisce íseal',
+  normal: 'Gnáth',
+  watch: 'Faire',
+  alert: 'Rabhadh',
+  serious: 'Tromchúiseach',
+  no_station: 'Níl an stáisiún seo in Water Levels a thuilleadh. Cuir an cárta in eagar chun ceann eile a roghnú.',
+  station: 'Stáisiún',
+  own_name: 'Ainm le taispeáint (roghnach)',
+};

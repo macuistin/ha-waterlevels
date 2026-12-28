@@ -1,0 +1,15 @@
+export default {
+  rising: 'Stoupá',
+  falling: 'Klesá',
+  steady: 'Ustálený',
+  old_reading: 'Staré měření',
+  no_reading: 'Žádné měření',
+  low: 'Nízký stav',
+  normal: 'Normální',
+  watch: 'Pozor',
+  alert: 'Výstraha',
+  serious: 'Vážný',
+  no_station: 'Tato stanice už není ve Water Levels. Upravte kartu a vyberte jinou.',
+  station: 'Stanice',
+  own_name: 'Zobrazený název (nepovinné)',
+};
