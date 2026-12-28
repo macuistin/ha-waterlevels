@@ -19,7 +19,7 @@ async function classesOfStrip({ needed, room }) {
   card.setConfig({ device: DEVICE });
   card.hass = hass;
   await wait();
-  return { added, drawn: partNamed('button').innerHTML };
+  return { added, drawn: String(partNamed('button').innerHTML) };
 }
 
 test('a strip leaves the trend out where the level, trend and stage do not fit', async () => {
