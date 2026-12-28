@@ -32,4 +32,7 @@ export default {
   unofficial:
     'Neamhoifigiúil: níl an cárta seo ná an comhtháthú déanta ná formhuinithe ag an bhfoilsitheoir. Ní rabhaidh tuile iad do leibhéil.',
   no_history: 'Níl aon rud taifeadta don tréimhse seo fós.',
+  title: 'Teideal (roghnach)',
+  stations: 'Stáisiúin (gach ceann mura roghnaítear aon cheann)',
+  no_stations: 'Níl aon stáisiún in Water Levels fós.',
 };

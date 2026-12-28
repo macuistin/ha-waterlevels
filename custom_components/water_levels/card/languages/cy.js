@@ -32,4 +32,7 @@ export default {
   unofficial:
     'Answyddogol: nid yw’r cerdyn hwn na’r integreiddiad wedi’u gwneud na’u cymeradwyo gan y cyhoeddwr. Nid rhybuddion llifogydd yw eich lefelau.',
   no_history: 'Nid oes dim wedi’i gofnodi ar gyfer y cyfnod hwn eto.',
+  title: 'Teitl (dewisol)',
+  stations: 'Gorsafoedd (pob un os na ddewisir yr un)',
+  no_stations: 'Nid oes gorsaf yn Water Levels eto.',
 };

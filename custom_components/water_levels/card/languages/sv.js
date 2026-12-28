@@ -32,4 +32,7 @@ export default {
   unofficial:
     'Inofficiellt: varken kortet eller integrationen är gjord eller godkänd av utgivaren. Dina nivåer är inga översvämningsvarningar.',
   no_history: 'Inget är registrerat för den här tiden än.',
+  title: 'Rubrik (valfri)',
+  stations: 'Stationer (alla om ingen väljs)',
+  no_stations: 'Det finns ingen station i Water Levels än.',
 };

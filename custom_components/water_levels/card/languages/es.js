@@ -32,4 +32,7 @@ export default {
   unofficial:
     'No oficial: ni esta tarjeta ni la integración están hechas o respaldadas por quien publica los datos. Tus niveles no son avisos de inundación.',
   no_history: 'Aún no hay nada registrado de este periodo.',
+  title: 'Título (opcional)',
+  stations: 'Estaciones (todas si no eliges ninguna)',
+  no_stations: 'Todavía no hay ninguna estación en Water Levels.',
 };

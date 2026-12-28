@@ -32,4 +32,7 @@ export default {
   unofficial:
     'Onofficieel: deze kaart en de integratie zijn niet gemaakt of goedgekeurd door de uitgever. Jouw peilen zijn geen overstromingswaarschuwingen.',
   no_history: 'Voor deze periode is nog niets vastgelegd.',
+  title: 'Titel (optioneel)',
+  stations: 'Stations (alle als er geen is gekozen)',
+  no_stations: 'Er is nog geen station in Water Levels.',
 };

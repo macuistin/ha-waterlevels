@@ -6,6 +6,7 @@
 
 import { loadFonts } from './fonts.js';
 import { GAUGE, Gauge } from './gauge.js';
+import { LIST_CARD, ListCard } from './list-card.js';
 import { RIVER_CARD, RiverCard, riverCardFor } from './river-card.js';
 
 const DOCUMENTATION =
@@ -18,6 +19,12 @@ const CARDS = [
     name: 'Water Levels: river',
     description: 'One river station as a picture, with its staff gauge and flood levels.',
     getEntitySuggestion: riverCardFor,
+  },
+  {
+    type: LIST_CARD,
+    element: ListCard,
+    name: 'Water Levels: list of rivers',
+    description: 'Your river stations, a line each, with the last 24 hours of every one.',
   },
 ];
 

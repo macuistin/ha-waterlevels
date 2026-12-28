@@ -32,4 +32,7 @@ export default {
   unofficial:
     'Non ufficiale: né questa scheda né l’integrazione sono realizzate o approvate da chi pubblica i dati. I tuoi livelli non sono allerte di piena.',
   no_history: 'Per questo periodo non è ancora registrato nulla.',
+  title: 'Titolo (facoltativo)',
+  stations: 'Stazioni (tutte se non ne scegli nessuna)',
+  no_stations: 'Non c’è ancora nessuna stazione in Water Levels.',
 };

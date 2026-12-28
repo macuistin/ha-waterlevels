@@ -32,4 +32,7 @@ export default {
   unofficial:
     'Unofficial: neither this card nor the integration is made or endorsed by the publisher. Your levels are not flood warnings.',
   no_history: 'Nothing is recorded for this time yet.',
+  title: 'Title (optional)',
+  stations: 'Stations (all of them if none is chosen)',
+  no_stations: 'There is no station in Water Levels yet.',
 };
