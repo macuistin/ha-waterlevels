@@ -409,12 +409,26 @@ def country_device_key(source: str) -> str:
 
 def async_register_country_device(
     hass: HomeAssistant, entry: CountryConfigEntry, provider: CountryProvider
-) -> None:
+) -> dr.DeviceEntry:
     """Create the country's device, so its stations' devices can sit under it."""
-    dr.async_get(hass).async_get_or_create(
+    return dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
         identifiers={(DOMAIN, country_device_key(provider.source))},
         entry_type=dr.DeviceEntryType.SERVICE,
         name=provider.country_name,
         manufacturer=provider.publisher,
     )
+
+
+def async_link_station_devices(
+    hass: HomeAssistant, entry: CountryConfigEntry, country_device: dr.DeviceEntry
+) -> None:
+    """Put the stations' devices under the country's, once the platforms have made them.
+
+    Set here and not in the entities' device info: `via_device` stops working in Home
+    Assistant 2027.8, and the oldest version supported doesn't know its replacement there.
+    """
+    registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+        if device.id != country_device.id:
+            registry.async_update_device(device.id, via_device_id=country_device.id)
