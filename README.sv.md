@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-En anpassad Home Assistant-integration som läser vattenståndsdata i realtid från floder via de offentliga tjänsterna i 23 länder och regioner, från Irland och Storbritannien till Colombia. [Stöd för stationer](docs/countries.md) visar vem som publicerar varje lands data.
+En anpassad Home Assistant-integration som läser vattenståndsdata i realtid från floder via de offentliga tjänsterna i mer än 30 länder, från Irland och Storbritannien till Japan och Nya Zeeland. [Stöd för stationer](docs/countries.md) visar vem som publicerar varje lands data.
 
 > **Inofficiell.** Det här är en integration byggd av communityn. Den är inte gjord, godkänd eller stödd av waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; den läser bara de öppna data de publicerar. Rapportera problem med integrationen i det här förrådets [ärendehantering](https://github.com/macuistin/ha-waterlevels/issues), inte till dem.
 
@@ -39,7 +39,7 @@ Varje mätstation blir en **enhet** i Home Assistant, med alla sina sensorer, ö
 
 ## Funktioner
 
-- Lägg till mätstationer från 23 länder och regioner: Irland, England, Skottland, Wales, Tyskland, Polen, Kanada, Frankrike, USA, Tjeckien, Luxemburg, Litauen, Finland, Nederländerna, Sverige, Schweiz, Danmark, Norge, Flandern, Vallonien, Slovenien, Lombardiet, Colombia. Norge kräver din egen kostnadsfria API-nyckel
+- Lägg till mätstationer från mer än 30 länder, från Irland och Storbritannien till Japan, Brasilien och Nya Zeeland. Nya länder dyker upp på kartan utan uppdatering. Norge kräver din egen kostnadsfria API-nyckel
 - Hitta stationer på kartan, nära ditt hem eller var som helst, eller ange ett irländskt stationsnummer direkt
 - Identifierar automatiskt vilka sensorer som finns för varje station
 - Sensorerna uppdateras var 15:e minut där källan tillåter det, och en delad fil eller förfrågan läses för alla dina stationer där källan erbjuder det, för att hålla nere antalet anrop
@@ -87,8 +87,8 @@ Använd detta om integrationen inte visas i HACS-sökningen.
 ## Konfiguration
 
 1. Gå till **Inställningar → Enheter och tjänster → Lägg till integration** och sök efter **Water Levels**.
-2. Välj **Hitta stationer på kartan** (dra nålen eller ändra radien; alla länder som cirkeln når genomsöks) eller **Välj ett land**.
-3. Kryssa i de stationer du vill ha. Norge frågar först efter din egen kostnadsfria API-nyckel.
+2. Dra nålen eller ändra radien. Alla länder som cirkeln når genomsöks.
+3. Kryssa i de stationer du vill ha. Stationerna i Norge kräver din egen kostnadsfria API-nyckel, som installationen frågar efter.
 4. Integrationen identifierar varje stations sensorer och skapar en enhet för den.
 
 För att lägga till fler stationer senare, använd **Lägg till station** på posten Water Levels. Trösklarna ställer du in på varje enhets sida. [Konfiguration](docs/configuration.md) har varje inställningsfält och alternativ.

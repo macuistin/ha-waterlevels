@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Eine Home-Assistant-Integration, die Echtzeit-Pegeldaten von Flüssen aus den öffentlichen Diensten von 23 Ländern und Regionen liest, von Irland und dem Vereinigten Königreich bis Kolumbien. [Unterstützte Stationen](docs/countries.md) nennt, wer die Daten jedes Landes veröffentlicht.
+Eine Home-Assistant-Integration, die Echtzeit-Pegeldaten von Flüssen aus den öffentlichen Diensten von mehr als 30 Ländern liest, von Irland und dem Vereinigten Königreich bis Japan und Neuseeland. [Unterstützte Stationen](docs/countries.md) nennt, wer die Daten jedes Landes veröffentlicht.
 
 > **Inoffiziell.** Dies ist eine von der Community entwickelte Integration. Sie wird nicht erstellt, unterstützt oder empfohlen von waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; sie liest nur die offenen Daten, die diese Stellen veröffentlichen. Melden Sie Probleme mit der Integration im [Issue-Tracker](https://github.com/macuistin/ha-waterlevels/issues) dieses Repositorys, nicht bei ihnen.
 
@@ -39,7 +39,7 @@ Jede Pegelstation wird in Home Assistant zu einem **Gerät**, dem alle Sensoren,
 
 ## Funktionen
 
-- Flusspegel aus 23 Ländern und Regionen hinzufügen: Irland, England, Schottland, Wales, Deutschland, Polen, Kanada, Frankreich, USA, Tschechien, Luxemburg, Litauen, Finnland, Niederlande, Schweden, Schweiz, Dänemark, Norwegen, Flandern, Wallonien, Slowenien, Lombardei, Kolumbien. Norwegen benötigt Ihren eigenen kostenlosen API-Schlüssel
+- Flusspegel in mehr als 30 Ländern hinzufügen, von Irland und dem Vereinigten Königreich bis Japan, Brasilien und Neuseeland. Neue Länder erscheinen ohne Update auf der Karte. Norwegen benötigt Ihren eigenen kostenlosen API-Schlüssel
 - Stationen auf der Karte finden, in der Nähe Ihres Zuhauses oder eines beliebigen Ortes, oder eine irische Stationsnummer direkt eingeben
 - Erkennt automatisch, welche Sensoren für jede Station verfügbar sind
 - Die Sensoren werden alle 15 Minuten abgefragt, wo die Quelle es erlaubt; wo möglich wird eine gemeinsame Datei oder Anfrage für alle Ihre Stationen gelesen, damit die Zahl der Anfragen niedrig bleibt
@@ -87,8 +87,8 @@ Verwenden Sie dies, wenn die Integration nicht in der HACS-Suche erscheint.
 ## Konfiguration
 
 1. Gehen Sie zu **Einstellungen → Geräte & Dienste → Integration hinzufügen** und suchen Sie nach **Water Levels**.
-2. Wählen Sie **Stationen auf der Karte finden** (Pin ziehen oder Radius ändern; es werden alle Länder durchsucht, die der Kreis berührt) oder **Land wählen**.
-3. Haken Sie die gewünschten Stationen an. Norwegen fragt zuerst nach Ihrem eigenen kostenlosen API-Schlüssel.
+2. Ziehen Sie den Pin oder ändern Sie den Radius. Es werden alle Länder durchsucht, die der Kreis berührt.
+3. Haken Sie die gewünschten Stationen an. Die Stationen in Norwegen brauchen Ihren eigenen kostenlosen API-Schlüssel, nach dem die Einrichtung fragt.
 4. Die Integration erkennt die Sensoren jeder Station und legt dafür ein Gerät an.
 
 Um später weitere Stationen hinzuzufügen, nutzen Sie **Station hinzufügen** im Eintrag Water Levels. Die Schwellenwerte stellen Sie auf der Seite jedes Geräts ein. [Konfiguration](docs/configuration.md) listet jedes Einrichtungsfeld und jede Option auf.

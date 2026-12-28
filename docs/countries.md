@@ -6,7 +6,7 @@ This integration reads real-time river gauge data from [waterlevel.ie](https://w
 
 Licences, credit lines and limits are on the [Data & Attribution](attribution.md) page.
 
-Most countries are read through the [Water Levels service](service.md), and the sections below say how it or Home Assistant reads each publisher. Poland, Flanders, Wallonia, Sweden and Norway are read by Home Assistant itself.
+Most countries are read through the [Water Levels service](service.md), which also reads [more countries](#more-countries) than those in this table. The sections below say how it or Home Assistant reads each publisher. Poland, Flanders, Wallonia, Sweden and Norway are read by Home Assistant itself.
 
 | Country | Source | Stations | Updates | Default thresholds from | Official flood warnings |
 | --- | --- | --- | --- | --- | --- |
@@ -35,6 +35,15 @@ Most countries are read through the [Water Levels service](service.md), and the 
 | <img src="flags/si.svg" alt="" height="14"> [Slovenia](#slovenia) | [ARSO](https://www.arso.gov.si/en/), latest river data | About 190 gauges with a level or flow | 30 min | Flood levels where published | [ARSO](https://www.arso.gov.si/en/) |
 
 Every station is a device of type River gauge station (manufacturer: its source) with Water Level, Water Level Trend, Flood Stage, Flood Alert, Low Water, the three threshold numbers plus Low Water Level, Station Information, Last Reading, Data Age and Data Stale, plus Discharge where the gauge measures flow. Irish stations also have the extra sensors in the [sensor table](entities.md#sensors). Levels are in metres on each gauge's own datum unless a country says otherwise. Where the station's record gives no default thresholds, Flood Stage and Flood Alert show unknown until you set your own. Low Water Level starts empty at every station except German gauges that publish a mean low water (see [Germany](#germany)): set your own level and Low Water follows it. Czech stations have no Flood Stage, Flood Alert, Low Water or threshold numbers (see [Czechia](#czechia)). Outages and stale readings behave as in [How the data is updated](troubleshooting.md#how-the-data-is-updated).
+
+## More countries
+
+The [Water Levels service](service.md) reads more countries than this page describes, and gains new ones without an update of the integration. Among them are Argentina, Austria, Brazil, Bulgaria, Estonia, Iceland, Latvia, Niger and Taiwan, and parts of Australia, Canada, Germany, Italy, Japan, New Zealand and Spain. The picture shown when you add the integration has every area it covers today.
+
+- **Stations:** gauges with a level, and with Discharge and other sensors where the publisher gives them. Each station's device names its publisher and links to the publisher's site.
+- **Updates:** at the publisher's own pace, between every 15 minutes and every 3 hours.
+- **Thresholds:** the publisher's flood levels where it has them, else suggestions from the station's record where there is one, else none.
+- **Limits:** levels count from the gauge's own zero or from the sea, as the publisher gives them. The credit each publisher asks for is on every entity.
 
 ## Ireland
 
