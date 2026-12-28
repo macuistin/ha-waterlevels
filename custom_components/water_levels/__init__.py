@@ -19,6 +19,7 @@ from .country import (
     AnyConfigEntry,
     CountryConfigEntry,
     CountryRuntime,
+    async_link_station_devices,
     async_refresh_sensors,
     async_register_country_device,
     is_country_entry,
@@ -113,8 +114,9 @@ async def _async_setup_country(hass: HomeAssistant, entry: CountryConfigEntry) -
     if runtime.coordinators and all(errors):
         raise next(err for err in errors if err is not None)
     entry.runtime_data = runtime
-    async_register_country_device(hass, entry, provider)
+    country_device = async_register_country_device(hass, entry, provider)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    async_link_station_devices(hass, entry, country_device)
     _async_listen_for_changes(entry)
     for coordinator in runtime.coordinators.values():
         _async_watch_station(hass, entry, coordinator)

@@ -7,6 +7,9 @@ What each release changed, newest first.
 **Changed**
 - A new logo and icon: a white water drop over wave lines on a teal tile, with gauge marks down the left edge, and the name set in Barlow Condensed. It replaces the gauge staff and rising arrow. It shows wherever Home Assistant and HACS show the integration, and at the top of the README and its translations. The picture is original artwork and is not made by or endorsed by any data provider.
 
+**Fixes**
+- Recent Home Assistant versions no longer log that Water Levels uses a deprecated `via_device` parameter, which stops working in Home Assistant 2027.8. Stations still sit under their country's device.
+
 ## v1.1.0b6
 
 A sixth beta. It adds a Low Water alert level beside Watch, Alert and Serious, with German gauges getting their mean low water as the default.

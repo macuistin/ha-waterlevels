@@ -72,6 +72,14 @@ async def test_stations_share_one_provider(hass: HomeAssistant) -> None:
     assert runtime.provider.fetches == 2
 
 
+async def test_setup_logs_no_deprecated_device_info(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    await _setup(hass, "A1", "B2")
+
+    assert "via_device" not in caplog.text
+
+
 async def test_each_station_is_a_device_under_the_country(hass: HomeAssistant) -> None:
     entry = await _setup(hass, "A1", "B2")
 

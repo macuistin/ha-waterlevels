@@ -202,7 +202,8 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   goes into every translation in the same PR; mark a machine-drafted one for review by a
   fluent speaker.
 - One device per station. A country entry also has one device for the country, and its
-  stations' devices sit under it (`via_device`) and belong to their subentry. Diagnostics hold
+  stations' devices sit under it (`async_link_station_devices`, as `via_device` in a device info is
+  deprecated) and belong to their subentry. Diagnostics hold
   only public station data; anything else added to them must be redacted.
 - Two repair issues exist. `migration.py` raises "migration failed" for a station it could not
   move under its country [`tests/test_migration.py`]. `issues.py` raises "station not reporting" when a station's
