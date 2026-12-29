@@ -54,6 +54,7 @@ Elk peilstation wordt een **apparaat** in Home Assistant, met al zijn sensoren, 
 | [Entiteiten](docs/entities.md) | Elke sensor, overstromingsmelding en drempelwaarde, en hoe standaarddrempels worden gekozen |
 | [Ondersteunde stations](docs/countries.md) | De stations, updatefrequentie, drempels en beperkingen van elk land |
 | [Configuratie](docs/configuration.md) | Elk installatieveld en elke optie |
+| [Dashboardkaarten](docs/dashboard-cards.md) | De rivierkaart of de lijst met rivieren toevoegen en de volledige peilweergave gebruiken (in het Engels) |
 | [Dashboards en automatiseringen](docs/automations.md) | Een dashboardkaart, de blueprint voor overstromingswaarschuwingen en voorbeelden van automatiseringen |
 | [Updates, beperkingen en probleemoplossing](docs/troubleshooting.md) | Hoe gegevens worden bijgewerkt, bekende beperkingen en oplossingen voor veelvoorkomende problemen |
 | [Gegevens en bronvermelding](docs/attribution.md) | De licentie, bronvermelding en verzoeklimieten van elke aanbieder |
@@ -102,6 +103,19 @@ Elk station heeft Waterstand, Waterstandtrend, Overstromingsniveau, Overstroming
 De landen en regio's hieronder leiden naar de pagina [Ondersteunde stations](docs/countries.md), met per land de stations, updatefrequentie, drempels, beperkingen en de officiële overstromingswaarschuwingsdienst.
 
 <img src="docs/flags/ie.svg" alt="" height="14"> [Ierland](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [Engeland](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Schotland](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Wales](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Duitsland](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Polen](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Canada](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [Frankrijk](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [Verenigde Staten](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Tsjechië](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Luxemburg](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Litouwen](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finland](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Nederland](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Zweden](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Zwitserland](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Denemarken](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Noorwegen](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Vlaanderen](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Wallonië](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Slovenië](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardije](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Colombia](docs/countries.md#colombia)
+
+## Dashboardkaarten
+
+![Vier rivierkaarten in verschillende formaten, met verzonnen rivieren](docs/images/river-card.png)
+
+De integratie brengt twee kaarten mee: **Water Levels: river** tekent één station en **Water Levels: list of rivers** toont een regel per station. Zo voegt u er een toe:
+
+1. Open een dashboard en selecteer het potlood om het te bewerken.
+2. Selecteer **+** en kies op kaart in plaats van op entiteit.
+3. Zoek naar "Water Levels" en kies een kaart.
+4. Kies uw station en sla op.
+
+Tik op een kaart om de volledige peilweergave te openen, met de lijst van al uw stations. Alle instellingen staan op [Dashboardkaarten](docs/dashboard-cards.md) (in het Engels).
 
 ## Dashboards en automatiseringen
 

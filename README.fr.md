@@ -54,6 +54,7 @@ Chaque station hydrométrique devient un **appareil** dans Home Assistant, avec 
 | [Entités](docs/entities.md) | Chaque capteur, alerte de crue et nombre de seuil, et comment les seuils par défaut sont choisis |
 | [Stations prises en charge](docs/countries.md) | Les stations, la fréquence de mise à jour, les seuils et les limites de chaque pays |
 | [Configuration](docs/configuration.md) | Chaque champ et option de configuration |
+| [Cartes de tableau de bord](docs/dashboard-cards.md) | Ajouter la carte d'une rivière ou la liste des rivières, et utiliser la jauge complète (en anglais) |
 | [Tableaux de bord et automatisations](docs/automations.md) | Une carte de tableau de bord, le blueprint d'alerte de crue et des exemples d'automatisations |
 | [Mises à jour, limites et dépannage](docs/troubleshooting.md) | Comment les données sont mises à jour, limites connues et solutions aux problèmes courants |
 | [Données et attribution](docs/attribution.md) | La licence, la mention de crédit et les limites de requêtes de chaque fournisseur |
@@ -102,6 +103,19 @@ Chaque station a Niveau d'eau, Tendance du niveau d'eau, Niveau de crue, Alerte 
 Les pays et régions ci-dessous mènent à la page [Stations prises en charge](docs/countries.md), qui donne les stations, la fréquence de mise à jour, les seuils, les limites et le service officiel d'alerte de crue de chaque pays.
 
 <img src="docs/flags/ie.svg" alt="" height="14"> [Irlande](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [Angleterre](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Écosse](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Pays de Galles](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Allemagne](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Pologne](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Canada](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [France](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [États-Unis](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Tchéquie](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Luxembourg](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Lituanie](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finlande](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Pays-Bas](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Suède](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Suisse](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Danemark](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Norvège](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Flandre](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Wallonie](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Slovénie](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardie](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Colombie](docs/countries.md#colombia)
+
+## Cartes de tableau de bord
+
+![Quatre cartes de rivière de tailles différentes, avec des rivières fictives](docs/images/river-card.png)
+
+L'intégration apporte deux cartes : **Water Levels: river** dessine une station, et **Water Levels: list of rivers** affiche une ligne par station. Pour en ajouter une :
+
+1. Ouvrez un tableau de bord et sélectionnez le crayon pour le modifier.
+2. Sélectionnez **+**, puis le choix par carte plutôt que par entité.
+3. Cherchez « Water Levels » et choisissez une carte.
+4. Choisissez votre station et enregistrez.
+
+Touchez une carte pour ouvrir la jauge complète, avec la liste de toutes vos stations. Tous les réglages sont sur la page [Cartes de tableau de bord](docs/dashboard-cards.md) (en anglais).
 
 ## Tableaux de bord et automatisations
 

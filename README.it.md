@@ -54,6 +54,7 @@ Ogni stazione idrometrica diventa un **dispositivo** in Home Assistant, con tutt
 | [Entità](docs/entities.md) | Ogni sensore, avviso di piena e numero di soglia, e come vengono scelte le soglie predefinite |
 | [Stazioni supportate](docs/countries.md) | Le stazioni, la frequenza di aggiornamento, le soglie e i limiti di ogni paese |
 | [Configurazione](docs/configuration.md) | Ogni campo e opzione di configurazione |
+| [Schede per la dashboard](docs/dashboard-cards.md) | Aggiungere la scheda di un fiume o l'elenco dei fiumi e usare la vista completa (in inglese) |
 | [Dashboard e automazioni](docs/automations.md) | Una scheda per la dashboard, il blueprint di allerta piena ed esempi di automazioni |
 | [Aggiornamenti, limitazioni e risoluzione dei problemi](docs/troubleshooting.md) | Come vengono aggiornati i dati, limitazioni note e rimedi ai problemi più comuni |
 | [Dati e attribuzione](docs/attribution.md) | Licenza, credito e limiti di richieste di ogni fornitore |
@@ -102,6 +103,19 @@ Ogni stazione ha Livello dell'acqua, Tendenza del livello dell'acqua, Livello di
 I paesi e le regioni qui sotto portano alla pagina [Stazioni supportate](docs/countries.md), che indica per ogni paese le stazioni, la frequenza di aggiornamento, le soglie, i limiti e il servizio ufficiale di allerta alluvioni.
 
 <img src="docs/flags/ie.svg" alt="" height="14"> [Irlanda](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [Inghilterra](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Scozia](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Galles](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Germania](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Polonia](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Canada](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [Francia](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [Stati Uniti](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Cechia](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Lussemburgo](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Lituania](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finlandia](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Paesi Bassi](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Svezia](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Svizzera](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Danimarca](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Norvegia](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Fiandre](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Vallonia](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Slovenia](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardia](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Colombia](docs/countries.md#colombia)
+
+## Schede per la dashboard
+
+![Quattro schede di fiumi di dimensioni diverse, con fiumi inventati](docs/images/river-card.png)
+
+L'integrazione include due schede: **Water Levels: river** disegna una stazione e **Water Levels: list of rivers** mostra una riga per stazione. Per aggiungerne una:
+
+1. Apri una dashboard e seleziona la matita per modificarla.
+2. Seleziona **+** e scegli per scheda, non per entità.
+3. Cerca "Water Levels" e scegli una scheda.
+4. Scegli la tua stazione e salva.
+
+Tocca una scheda per aprire la vista completa, con l'elenco di tutte le tue stazioni. Tutte le impostazioni sono in [Schede per la dashboard](docs/dashboard-cards.md) (in inglese).
 
 ## Dashboard e automazioni
 

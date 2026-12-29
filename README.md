@@ -57,7 +57,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 | [Supported stations](docs/countries.md) | Each country's stations, update rate, thresholds and limits |
 | [Configuration](docs/configuration.md) | Every setup field and option |
 | [The Water Levels service](docs/service.md) | What the service does, what it sees of your home, and its limits |
-| [Dashboard cards](docs/dashboard-cards.md) | The river card, the list of rivers and the full gauge that come with the integration |
+| [Dashboard cards](docs/dashboard-cards.md) | How to add the river card and the list of rivers, what they show, and the full gauge a tap opens |
 | [Dashboards and automations](docs/automations.md) | A dashboard card, the flood warning blueprint and automation examples |
 | [Updates, limitations and troubleshooting](docs/troubleshooting.md) | How data is updated, known limitations and fixes for common problems |
 | [Data & Attribution](docs/attribution.md) | Each provider's licence, credit line and request limits |
@@ -107,11 +107,20 @@ Each station has a Water Level, Water Level Trend, Flood Stage, Flood Alert, thr
 
 <img src="docs/flags/ie.svg" alt="" height="14"> [Ireland](docs/countries.md#ireland) · <img src="docs/flags/gb-eng.svg" alt="" height="14"> [England](docs/countries.md#england) · <img src="docs/flags/gb-sct.svg" alt="" height="14"> [Scotland](docs/countries.md#scotland) · <img src="docs/flags/gb-wls.svg" alt="" height="14"> [Wales](docs/countries.md#wales) · <img src="docs/flags/de.svg" alt="" height="14"> [Germany](docs/countries.md#germany) · <img src="docs/flags/pl.svg" alt="" height="14"> [Poland](docs/countries.md#poland) · <img src="docs/flags/ca.svg" alt="" height="14"> [Canada](docs/countries.md#canada) · <img src="docs/flags/fr.svg" alt="" height="14"> [France](docs/countries.md#france) · <img src="docs/flags/us.svg" alt="" height="14"> [United States](docs/countries.md#united-states) · <img src="docs/flags/cz.svg" alt="" height="14"> [Czechia](docs/countries.md#czechia) · <img src="docs/flags/lu.svg" alt="" height="14"> [Luxembourg](docs/countries.md#luxembourg) · <img src="docs/flags/lt.svg" alt="" height="14"> [Lithuania](docs/countries.md#lithuania) · <img src="docs/flags/fi.svg" alt="" height="14"> [Finland](docs/countries.md#finland) · <img src="docs/flags/nl.svg" alt="" height="14"> [Netherlands](docs/countries.md#netherlands) · <img src="docs/flags/se.svg" alt="" height="14"> [Sweden](docs/countries.md#sweden) · <img src="docs/flags/ch.svg" alt="" height="14"> [Switzerland](docs/countries.md#switzerland) · <img src="docs/flags/dk.svg" alt="" height="14"> [Denmark](docs/countries.md#denmark) · <img src="docs/flags/no.svg" alt="" height="14"> [Norway](docs/countries.md#norway) · <img src="docs/flags/be.svg" alt="" height="14"> [Flanders](docs/countries.md#flanders) · <img src="docs/flags/be.svg" alt="" height="14"> [Wallonia](docs/countries.md#wallonia) · <img src="docs/flags/si.svg" alt="" height="14"> [Slovenia](docs/countries.md#slovenia) · <img src="docs/flags/it.svg" alt="" height="14"> [Lombardy](docs/countries.md#lombardy) · <img src="docs/flags/co.svg" alt="" height="14"> [Colombia](docs/countries.md#colombia) · [and more](docs/countries.md#more-countries)
 
+## Dashboard cards
+
+![Four river cards in different sizes, with made-up rivers](docs/images/river-card.png)
+
+The integration brings two cards, with nothing else to install: **Water Levels: river** draws one station, and **Water Levels: list of rivers** has a line for each. To add one:
+
+1. Open a dashboard and select the pencil to edit it.
+2. Select **+** (**Add card**), then the **By card** tab.
+3. Search for "Water Levels" and pick a card.
+4. Choose your station and select **Save**.
+
+Tap a card to open the full gauge, with a replay of the last 24 hours, a chart of up to 30 days, your levels, and a list of all your stations. [Dashboard cards](docs/dashboard-cards.md) explains what the pictures show, the sizes and every setting.
+
 ## Dashboards and automations
-
-![A river card with a made-up river](docs/images/river-card.png)
-
-The integration comes with its own [dashboard cards](docs/dashboard-cards.md). Select **Add card** on a dashboard and search for "Water Levels".
 
 A history graph card, a ready-made blueprint that notifies you when a river rises, and examples for alerts, rising rivers and offline gauges are in [Dashboards and automations](docs/automations.md).
 
