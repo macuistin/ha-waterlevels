@@ -40,6 +40,7 @@ from .issues import (
     async_report_unlisted_station,
     async_update_station_issue,
 )
+from .kept_readings import async_get_kept_readings
 from .migration import async_migrate_entries
 from .providers import NAMED_PROVIDERS
 from .service_api import async_get_service
@@ -68,6 +69,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: CountryConfigEntry) -> bool:
     await async_add_card_resource(hass)
     if holds_stations(entry):
+        await async_get_kept_readings(hass).async_load()
         return await _async_setup_stations(hass, entry)
     # Only a station that could not be moved under its country is still its own entry
     raise ConfigEntryError(translation_domain=DOMAIN, translation_key="station_not_moved")
@@ -180,6 +182,8 @@ async def _async_make_coordinators(
 async def _async_setup_stations(hass: HomeAssistant, entry: CountryConfigEntry) -> bool:
     """Set up an entry that holds stations: a provider per country, a coordinator per station."""
     set_up_stations = stations_of(entry)
+    keys = {key for each in set_up_stations if (key := device_key(each))}
+    async_get_kept_readings(hass).async_keep_only(keys)
     async_note_kept_stations(hass, entry, [s.data[CONF_SOURCE] for s in stations_of(entry)])
     runtime = CountryRuntime(await _async_make_providers(hass, entry))
     await _async_make_coordinators(hass, entry, runtime)
@@ -269,4 +273,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: CountryConfigEntry) -> 
     """Take the cards off the dashboards, and forget the service's pass, with the last entry."""
     if not hass.config_entries.async_entries(DOMAIN):
         await async_get_service(hass).async_forget_pass()
+        await async_get_kept_readings(hass).async_forget()
         await async_remove_card_resource(hass)

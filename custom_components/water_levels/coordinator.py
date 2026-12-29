@@ -39,6 +39,7 @@ from .const import (
     THRESHOLD_ENTITIES,
     WATER_LEVEL,
 )
+from .kept_readings import async_get_kept_readings
 from .stations import Station, async_store_in_station, station_of
 
 if TYPE_CHECKING:
@@ -159,9 +160,10 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.alert_stage: str = options.get(CONF_ALERT_STAGE, DEFAULT_ALERT_STAGE)
         # Extra per-sensor metadata (e.g. last_reported, week_min/max, trend)
         self.sensor_attrs: dict[str, dict[str, Any]] = {}
-        # Last good reading per sensor, kept across updates so a short outage doesn't
+        # Last good reading per sensor, kept across updates and restarts so an outage doesn't
         # blank the sensors
-        self._readings: dict[str, Reading] = {}
+        self._kept_readings = async_get_kept_readings(hass)
+        self._readings = self._kept_readings.of(self.device_key)
         # A station counts as stale (likely offline) after this long without a reading.
         # Readings are kept through any outage; stale ones are flagged, not hidden.
         self.stale_after = timedelta(hours=options.get(CONF_STALE_HOURS, self.default_stale_hours))
@@ -349,7 +351,9 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             reading = previous
         if reading is None:
             return None
-        self._readings[key] = reading
+        if reading != previous:
+            self._readings[key] = reading
+            self._kept_readings.async_save()
         attrs = self.sensor_attrs.setdefault(key, {})
         attrs["last_reported"] = reading.time.isoformat()
         # True once this reading is older than stale_after, so automations can tell
