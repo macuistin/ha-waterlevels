@@ -106,14 +106,14 @@ Poniższe kraje i regiony prowadzą do strony [Obsługiwane stacje](docs/countri
 
 ## Karty pulpitu
 
-![Cztery karty rzek w różnych rozmiarach, ze zmyślonymi rzekami](docs/images/river-card.png)
+![Karty rzek od miniaturowej po ścienną, ze zmyślonymi rzekami](docs/images/river-card-sizes.png)
 
 Integracja zawiera dwie karty: **Water Levels: river** rysuje jedną stację, a **Water Levels: list of rivers** pokazuje po jednym wierszu na stację. Aby dodać kartę:
 
 1. Otwórz pulpit i wybierz ołówek, aby go edytować.
 2. Wybierz **+**, a następnie wybór według karty, a nie encji.
 3. Wyszukaj „Water Levels” i wybierz kartę.
-4. Wybierz swoją stację i zapisz.
+4. Wybierz swoją stację i rozmiar, od małego kafelka po tablet na ścianie, i zapisz.
 
 Dotknij karty, aby otworzyć pełny widok z listą wszystkich stacji. Wszystkie ustawienia opisuje strona [Karty pulpitu](docs/dashboard-cards.md) (po angielsku).
 

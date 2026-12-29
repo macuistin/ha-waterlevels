@@ -106,14 +106,14 @@ Les pays et régions ci-dessous mènent à la page [Stations prises en charge](d
 
 ## Cartes de tableau de bord
 
-![Quatre cartes de rivière de tailles différentes, avec des rivières fictives](docs/images/river-card.png)
+![Cartes de rivière, de la mini à la murale, avec des rivières fictives](docs/images/river-card-sizes.png)
 
 L'intégration apporte deux cartes : **Water Levels: river** dessine une station, et **Water Levels: list of rivers** affiche une ligne par station. Pour en ajouter une :
 
 1. Ouvrez un tableau de bord et sélectionnez le crayon pour le modifier.
 2. Sélectionnez **+**, puis le choix par carte plutôt que par entité.
 3. Cherchez « Water Levels » et choisissez une carte.
-4. Choisissez votre station et enregistrez.
+4. Choisissez votre station et une taille, de la mini-carte à celle d'une tablette murale, et enregistrez.
 
 Touchez une carte pour ouvrir la jauge complète, avec la liste de toutes vos stations. Tous les réglages sont sur la page [Cartes de tableau de bord](docs/dashboard-cards.md) (en anglais).
 

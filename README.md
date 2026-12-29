@@ -109,14 +109,14 @@ Each station has a Water Level, Water Level Trend, Flood Stage, Flood Alert, thr
 
 ## Dashboard cards
 
-![Four river cards in different sizes, with made-up rivers](docs/images/river-card.png)
+![River cards from a mini tile to a wall, with made-up rivers](docs/images/river-card-sizes.png)
 
 The integration brings two cards, with nothing else to install: **Water Levels: river** draws one station, and **Water Levels: list of rivers** has a line for each. To add one:
 
 1. Open a dashboard and select the pencil to edit it.
 2. Select **+** (**Add card**), then the **By card** tab.
 3. Search for "Water Levels" and pick a card.
-4. Choose your station and select **Save**.
+4. Choose your station and a **Size**, from a mini tile to one for a tablet on the wall, and select **Save**.
 
 Tap a card to open the full gauge, with a replay of the last 24 hours, a chart of up to 30 days, your levels, and a list of all your stations. [Dashboard cards](docs/dashboard-cards.md) explains what the pictures show, the sizes and every setting.
 

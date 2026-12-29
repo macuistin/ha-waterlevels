@@ -106,14 +106,14 @@ Níže uvedené země a regiony vedou na stránku [Podporované stanice](docs/co
 
 ## Karty dashboardu
 
-![Čtyři karty řek v různých velikostech, s vymyšlenými řekami](docs/images/river-card.png)
+![Karty řek od malé dlaždice po nástěnnou, s vymyšlenými řekami](docs/images/river-card-sizes.png)
 
 Integrace přináší dvě karty: **Water Levels: river** kreslí jednu stanici a **Water Levels: list of rivers** ukazuje řádek pro každou stanici. Kartu přidáte takto:
 
 1. Otevřete dashboard a vyberte tužku, abyste ho mohli upravit.
 2. Vyberte **+** a pak výběr podle karty, ne podle entity.
 3. Vyhledejte „Water Levels“ a vyberte kartu.
-4. Vyberte svou stanici a uložte.
+4. Vyberte svou stanici a velikost, od malé dlaždice po tablet na zdi, a uložte.
 
 Klepnutím na kartu otevřete úplné zobrazení se seznamem všech stanic. Všechna nastavení popisuje stránka [Karty dashboardu](docs/dashboard-cards.md) (anglicky).
 

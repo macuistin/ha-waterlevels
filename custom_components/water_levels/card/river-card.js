@@ -1,13 +1,14 @@
 /** The river card: one station as a picture, at whatever size the dashboard gives it. */
 
 import { CardElement } from './card-element.js';
-import { riverForm } from './card-form.js';
 import { readHistory } from './data/history.js';
 import { deviceOfEntity, readStation, stationDevices, stationStates } from './data/station.js';
+import { newRiverEditor } from './river-editor.js';
 import { openGauge } from './gauge.js';
 import { markup, trusted } from './markup.js';
 import { spokenStation } from './station-words.js';
 import { layoutFor } from './tile/layouts.js';
+import { DEFAULT_SIZE, LEAST_SIZE, heightOfRows } from './tile/sizes.js';
 import { TILE_STYLES } from './tile/styles.js';
 import { HOURS, newTile } from './tile/tile.js';
 import { word } from './words.js';
@@ -20,8 +21,8 @@ export class RiverCard extends CardElement {
   #points;
   #gauge;
 
-  static getConfigForm() {
-    return riverForm();
+  static getConfigElement() {
+    return newRiverEditor();
   }
 
   static getStubConfig(hass) {
@@ -32,20 +33,28 @@ export class RiverCard extends CardElement {
     if (!config.device) throw new Error('Choose a station (device)');
     if (config.device !== this.#config?.device) this.#points = undefined;
     this.#config = config;
+    this.#takeHeight(config.grid_options?.rows);
     this.redraw();
   }
 
-  /** The sections view says how tall a card is. Elsewhere it has a height of its own. */
+  /** The sections view says how tall a card is. Elsewhere it has the height of its chosen rows. */
   set layout(layout) {
     this.toggleAttribute('fills', layout === 'grid');
   }
 
+  #takeHeight(rows) {
+    const height = heightOfRows(rows);
+    if (height) this.style.setProperty('--tile-height', `${height}px`);
+    else this.style.removeProperty('--tile-height');
+  }
+
+  /** In units of 50 pixels, for a view that spreads its cards over columns. */
   getCardSize() {
-    return 4;
+    return Math.ceil((heightOfRows(this.#config?.grid_options?.rows) ?? 200) / 50);
   }
 
   getGridOptions() {
-    return { columns: 12, rows: 4, min_columns: 3, min_rows: 1 };
+    return { ...DEFAULT_SIZE, ...LEAST_SIZE };
   }
 
   statesShown(hass) {
