@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.0.0b6
+
+The sixth beta of version 2. One station, one country or an outage no longer disturbs your other stations, and Home Assistant's database, processor and memory have less to do.
 
 **Added**
 - A notice in **Settings → System → Repairs** when the Water Levels service has no room for your home, so you know why nothing is read. Its text is machine-drafted in every language except English and needs review by a fluent speaker.
