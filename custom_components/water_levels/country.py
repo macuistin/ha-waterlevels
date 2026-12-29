@@ -12,12 +12,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
-import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 
-from .api import StationNotFound, WaterlevelError
 from .const import (
     CONF_ENTRY_KIND,
     CONF_LATITUDE,
@@ -31,25 +29,6 @@ from .const import (
 from .coordinator import StationCoordinator
 from .outlines import Box
 from .stations import Station, async_forget_station
-
-TIMEOUT = aiohttp.ClientTimeout(total=30)
-
-
-async def get_json(
-    session: aiohttp.ClientSession,
-    url: str,
-    params: dict[str, str | int] | None = None,
-    headers: dict[str, str] | None = None,
-) -> Any:
-    """Read a JSON document. Raises StationNotFound for a 404 and WaterlevelError otherwise."""
-    try:
-        async with session.get(url, params=params, headers=headers, timeout=TIMEOUT) as resp:
-            if resp.status == 404:
-                raise StationNotFound(f"Not found: {url}")
-            resp.raise_for_status()
-            return await resp.json(content_type=None)
-    except (aiohttp.ClientError, TimeoutError, ValueError) as err:
-        raise WaterlevelError(f"Error fetching {url}: {err}") from err
 
 
 @dataclass(frozen=True)

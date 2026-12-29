@@ -16,7 +16,7 @@ import aiohttp
 
 from .api import Reading, StationNotFound, parse_time
 from .const import WATERINFO_URL
-from .country import get_json
+from .publisher_client import get_json
 
 # Every KiWIS request names the service, so they share these
 BASE_PARAMS: dict[str, str | int] = {
