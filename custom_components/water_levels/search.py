@@ -1,9 +1,8 @@
 """The map search every country shares.
 
-A country supplies one function, `CountryProvider.async_search`, which lists its stations
-near a point. Everything else is here: the location form, sorting by distance, hiding the
-stations the user already has and labelling the results, so every country searches the same
-way.
+A country supplies one function, `CountryProvider.async_stations`, which lists its stations.
+Everything else is here: the location form, sorting by distance, hiding the stations the user
+already has and labelling the results, so every country searches the same way.
 """
 
 from __future__ import annotations
@@ -112,23 +111,13 @@ async def search_country_or_nearest(
     """A country's stations near a location and, when there are none, the nearest one.
 
     The nearest station tells the user how far off the search was, and where to look. It
-    is None when even the wider look finds nothing. Raises WaterlevelError if the
+    is None when every station is added already. Raises WaterlevelError if the
     country's source can't be read.
     """
-    latitude, longitude = location[CONF_LATITUDE], location[CONF_LONGITUDE]
-    stations = await provider.async_search(latitude, longitude, location[CONF_RADIUS])
+    stations = await provider.async_stations()
     if found := found_nearby(location, configured, stations)[:MAX_RESULTS]:
         return found, None
-    anywhere = {**location, CONF_RADIUS: math.inf}
-    # A source that lists all its stations has already given the nearest
-    nearest = found_nearby(anywhere, configured, stations)
-    if not nearest and location[CONF_RADIUS] < provider.nearest_reach:
-        try:
-            wider = await provider.async_search(latitude, longitude, provider.nearest_reach)
-        except WaterlevelError:
-            # The search itself worked, so the hint is only left out
-            wider = []
-        nearest = found_nearby(anywhere, configured, wider)
+    nearest = found_nearby({**location, CONF_RADIUS: math.inf}, configured, stations)
     return [], nearest[0] if nearest else None
 
 

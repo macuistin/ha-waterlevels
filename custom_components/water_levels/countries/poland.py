@@ -180,7 +180,7 @@ class PolandProvider(CountryProvider):
         super().__init__(hass)
         self.api = ImgwApi(async_get_clientsession(hass))
 
-    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
+    async def async_stations(self) -> list[Found]:
         return [_found(item) for item in await self.api.stations()]
 
     async def async_station_data(self, found: Found) -> dict[str, Any]:

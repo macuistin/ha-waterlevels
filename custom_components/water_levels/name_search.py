@@ -26,8 +26,6 @@ from .search import (
 _LOGGER = logging.getLogger(__name__)
 # A list longer than this is no easier to read than the map
 MAX_NAME_RESULTS = 50
-# Far enough for a source that searches by radius to give every station it has
-WHOLE_COUNTRY = 20_000_000  # metres
 
 
 def plain(text: str) -> str:
@@ -77,7 +75,7 @@ async def _async_named(hass: HomeAssistant, provider: CountryProvider, query: st
         CONF_LONGITUDE: hass.config.longitude,
         CONF_RADIUS: math.inf,
     }
-    stations = await provider.async_search(home[CONF_LATITUDE], home[CONF_LONGITUDE], WHOLE_COUNTRY)
+    stations = await provider.async_stations()
     named = (station for station in stations if matches(query, station))
     return found_nearby(home, async_configured_ids(hass), named)
 

@@ -85,7 +85,7 @@ class FakeProvider(CountryProvider):
         super().__init__(hass)
         self.fetches = 0
 
-    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
+    async def async_stations(self) -> list[Found]:
         if self.down:
             raise WaterlevelError("Fakeland is down")
         return list(STATIONS.values())

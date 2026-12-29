@@ -83,7 +83,7 @@ class KiwisProvider(CountryProvider):
 
     api: KiwisApi
 
-    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
+    async def async_stations(self) -> list[Found]:
         return [
             Found(
                 self.source,

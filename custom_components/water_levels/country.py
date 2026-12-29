@@ -51,7 +51,7 @@ class CountryProvider:
 
     One instance lives for as long as the entry is loaded. It holds whatever the
     stations share (a client, one cached latest-readings feed) and builds each station's
-    coordinator. The config flow's map search calls `async_search`.
+    coordinator. A search calls `async_stations`.
     """
 
     # The source's key: the entry's `source` and the prefix of every device key
@@ -70,20 +70,16 @@ class CountryProvider:
     # Loose boxes around the country's stations, one for each part that stands apart. A search
     # skips a country the search circle can't reach. None is always searched.
     bounds: ClassVar[Sequence[Box] | None] = None
-    # How far, in metres, an empty search looks for the nearest station to suggest
-    nearest_reach: ClassVar[int] = 300_000
     # Raise this by one in any change that lets the country's stations have a sensor they
     # didn't. Each station is looked up again once at the next setup, so existing stations
     # get the sensor without being removed and added again (see `look_up.py`).
     sensors_version: ClassVar[int] = 1
-    # How far, in metres, from its stored position a station is looked for again
-    redetect_radius: ClassVar[int] = 2000
 
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
 
-    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
-        """The country's stations within `radius` metres of a point, with any distance unset.
+    async def async_stations(self) -> list[Found]:
+        """Every station of the country, with any distance unset.
 
         Raises WaterlevelError if the source can't be read.
         """
@@ -114,7 +110,7 @@ class CountryProvider:
         latitude, longitude = data.get(CONF_LATITUDE), data.get(CONF_LONGITUDE)
         if latitude is None or longitude is None:
             return None
-        for found in await self.async_search(latitude, longitude, self.redetect_radius):
+        for found in await self.async_stations():
             if found.ref == data[CONF_STATION]:
                 return await self.async_station_data(found)
         return None
