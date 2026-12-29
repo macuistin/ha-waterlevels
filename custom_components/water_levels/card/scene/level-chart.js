@@ -11,7 +11,10 @@ const RIGHT = 10;
 const TOP = 6;
 const BELOW = 28;
 const GRID_SPACING = 34;
-const TIMES = 4;
+const MOST_TIMES = 4;
+/** The room of one letter of a time where a phone enlarges the text, and between two times. */
+const TIME_LETTER = 8;
+const BETWEEN_TIMES = 12;
 const TAG = { fontSize: 12.5, gap: 22 };
 
 function gridDecimals(step) {
@@ -30,13 +33,17 @@ function grid(scale, { width, numberText }) {
   });
 }
 
-function levelLines(levels, scale, { width, nameOf }) {
+function levelLines(levels, scale, width) {
+  return levels.map(
+    ({ name, value }) => markup`<path d="M${LEFT} ${scale.y(value)}H${width - RIGHT}" stroke="${STAGE_COLOURS[name].fill}" stroke-width="2"/>`,
+  );
+}
+
+function levelNames(levels, scale, nameOf) {
   const heights = levels.map((level) => scale.y(level.value));
   const places = spreadOut(heights, TAG.gap, { top: TOP + TAG.gap / 2, bottom: scale.bottom - TAG.gap / 2 });
-  return levels.map(
-    ({ name }, i) => markup`<path d="M${LEFT} ${heights[i]}H${width - RIGHT}" stroke="${STAGE_COLOURS[name].fill}" stroke-width="2"/>
-      ${nameTag({ x: LEFT + 6, y: places[i], text: nameOf(name), name, fontSize: TAG.fontSize })}`,
-  );
+  return levels.map(({ name }, i) =>
+    nameTag({ x: LEFT + 6, y: places[i], text: nameOf(name), name, fontSize: TAG.fontSize }));
 }
 
 /** Its name goes on the side of the line that the river is not on. */
@@ -47,12 +54,18 @@ function typicalLine(typical, scale, { width, typicalWord, latest }) {
     <text x="${width - RIGHT}" y="${latest < typical ? y - 7 : y + 15}" text-anchor="end">${typicalWord}</text>`;
 }
 
-const ANCHORS = ['start', 'middle', 'middle', 'end'];
+function anchorOf(i, count) {
+  if (i === 0) return 'start';
+  return i === count - 1 ? 'end' : 'middle';
+}
 
-function times({ from, to }, { height, x, timeLabel }) {
-  return Array.from({ length: TIMES }, (_, i) => {
-    const time = from + ((to - from) * i) / (TIMES - 1);
-    return markup`<text x="${x(time)}" y="${height - 6}" text-anchor="${ANCHORS[i]}">${timeLabel(time)}</text>`;
+/** As many times as there is room for, the first and the last always among them. */
+function times({ from, to }, { width, height, x, timeLabel }) {
+  const needed = timeLabel(to).length * TIME_LETTER + BETWEEN_TIMES;
+  const count = Math.max(2, Math.min(MOST_TIMES, Math.floor((width - LEFT - RIGHT) / needed)));
+  return Array.from({ length: count }, (_, i) => {
+    const time = from + ((to - from) * i) / (count - 1);
+    return markup`<text x="${x(time)}" y="${height - 6}" text-anchor="${anchorOf(i, count)}">${timeLabel(time)}</text>`;
   });
 }
 
@@ -73,9 +86,10 @@ export function levelChart({ size, station, points, span, marked, text }) {
       role="img" aria-label="${text.label}">
     ${grid(scale, { width, numberText: text.number })}
     ${typicalLine(typical, scale, { width, typicalWord: text.typical, latest: points.at(-1).value })}
-    ${levelLines(levels, scale, { width, nameOf: text.nameOf })}
+    ${levelLines(levels, scale, width)}
     <path class="curve" d="${line}"/>
+    ${levelNames(levels, scale, text.nameOf)}
     <circle class="marker" cx="${x(marked.time)}" cy="${scale.y(marked.value)}" r="5"/>
-    ${times(span, { height, x, timeLabel: text.time })}
+    ${times(span, { width, height, x, timeLabel: text.time })}
   </svg>`;
 }

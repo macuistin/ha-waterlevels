@@ -3,15 +3,16 @@
 import { markup } from '../markup.js';
 
 const STARS = 26;
+/** Shares of the picture from one star to the next. They never fall into lines, at any size. */
+const STAR_STEP = { x: 0.7549, y: 0.5698 };
 /** The sun's height, in degrees, at which it is drawn at its highest. */
 const HIGH_SUN = 30;
 
 function stars({ width, height }, clearness) {
   if (!clearness) return '';
-  // Spread by two steps that share no factor with the size, so they look scattered
   return Array.from({ length: STARS }, (_, i) => {
-    const x = (i * 97.3) % width;
-    const y = (i * 41.7) % (height * 0.5);
+    const x = ((i * STAR_STEP.x) % 1) * width;
+    const y = ((i * STAR_STEP.y) % 1) * height * 0.5;
     const opacity = clearness * (0.4 + (i % 4) * 0.15);
     return markup`<circle cx="${x}" cy="${y}" r="${i % 3 ? 0.8 : 1.3}" fill="#fff" opacity="${opacity}"/>`;
   });
