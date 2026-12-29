@@ -12,9 +12,12 @@ import {
   levelNumbers,
   otherSensors,
   sourceOf,
+  textThen,
 } from '../../custom_components/water_levels/card/data/station-details.js';
+import { stationThen, valueThen } from '../../custom_components/water_levels/card/data/station-then.js';
 import {
   about,
+  factFrame,
   facts,
   wordsNow,
   wordsThen,
@@ -126,9 +129,11 @@ test('every level can be set, those with no value too, by the name it has on the
   assert.match(String(yourLevels(hass, station)), /data-entity="number.mill_low"/);
 });
 
+const factText = (known) => known.map(({ title, detail }) => `${title} ${detail} `).join('');
+
 function factsAt(options) {
   const hass = fakeHass(options);
-  return textOf(facts(hass, readStation(hass, DEVICE)));
+  return factText(facts(hass, readStation(hass, DEVICE)));
 }
 
 test('the facts say how far it is to the next level, and how that compares with typical', () => {
@@ -146,13 +151,39 @@ test('nothing is compared with an old or missing reading', () => {
   assert.equal(factsAt({ level: 'unavailable' }), '');
 });
 
-test('the words over a replay are of that time only', () => {
-  const hass = fakeHass({ extra: [sensor('water_temperature', 11.2, '°C')] });
+test('the words over a replay are of that time only, with the other sensors as they were', () => {
+  const hass = fakeHass({ extra: [sensor('water_temperature', 11.2, '°C'), sensor('discharge', 4, 'm³/s')] });
   const station = readStation(hass, DEVICE);
-  assert.match(textOf(wordsNow(hass, station)), /0\.86.m Rising, .* Normal 11\.20.°C/);
-  const then = textOf(wordsThen(hass, station, { value: 1.45, stage: 'watch', time: NOON }));
-  assert.match(then, /1\.45.m .* Watch/);
-  assert.doesNotMatch(then, /Rising|°C/);
+  assert.match(textOf(wordsNow(hass, station)), /0\.86.m Rising, .* Normal 11\.20.°C 4\.00.m³\/s/);
+  const recorded = {
+    'sensor.mill_water_temperature': [{ time: NOON - HOUR, value: 9.5 }, { time: NOON + HOUR, value: 10 }],
+  };
+  const moment = { value: 1.45, stage: 'watch', time: NOON };
+  const then = stationThen(station, moment, recorded);
+  const words = textOf(wordsThen(hass, then, NOON));
+  assert.match(words, /1\.45.m .* Watch 9\.50.°C/);
+  // No flow was recorded, and the one of now would mislead
+  assert.doesNotMatch(words, /Rising|m³/);
+  const known = factText(facts(hass, then, textThen(recorded, NOON)));
+  assert.match(known, /0\.35.m below Alert/);
+  assert.match(known, /9\.5 °C water_temperature/);
+  assert.match(known, /– discharge/);
+});
+
+test('a sensor has the value it was last recorded with, and none before the first', () => {
+  const points = [{ time: 10, value: 1 }, { time: 20, value: 2 }];
+  assert.deepEqual([5, 10, 19, 20, 99].map((time) => valueThen(points, time)), [undefined, 1, 1, 2, 2]);
+  assert.equal(valueThen(undefined, 5), undefined);
+});
+
+test('the frame of a fact stays the same while its title changes, so a button in use is kept', () => {
+  const at = (level) => {
+    const hass = fakeHass({ level });
+    return facts(hass, readStation(hass, DEVICE));
+  };
+  const [before, after] = [at('0.862'), at('0.9')];
+  assert.notEqual(before[0].title, after[0].title);
+  assert.equal(before.map(factFrame).join(), after.map(factFrame).join());
 });
 
 test('the source is named, and only a secure address is linked', () => {

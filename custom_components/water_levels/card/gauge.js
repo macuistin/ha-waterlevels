@@ -4,9 +4,11 @@ import { BackButton } from './back-button.js';
 import { CardElement, showMoreInfo } from './card-element.js';
 import { evenlySpaced, readHistory, readHourlyMeans, recentSeries, valueAt } from './data/history.js';
 import { agoText, dateText, numberText, spanText, timeText } from './data/number-text.js';
+import { otherSensors, textThen } from './data/station-details.js';
+import { stationThen } from './data/station-then.js';
 import { readStation, stageOf, stationDevices, stationStates } from './data/station.js';
 import { GAUGE_STYLES } from './gauge-styles.js';
-import { about, facts, wordsNow, wordsThen, yourLevels } from './gauge-words.js';
+import { about, factFrame, facts, wordsNow, wordsThen, yourLevels } from './gauge-words.js';
 import { ICONS } from './icons.js';
 import { fill, markup, trusted } from './markup.js';
 import { Replay } from './replay.js';
@@ -40,6 +42,8 @@ export class Gauge extends CardElement {
   #period = PERIODS[0];
   /** The recorded points of each period that has been asked for. */
   #points = new Map();
+  /** The last day of the station's other sensors, by entity id. */
+  #sensorPoints = {};
   #replay = new Replay(() => this.#drawMoment());
   #backButton = new BackButton((open) => (open ? this.#showStation() : this.#dialog.close()));
   #wordsRoom = new WordsRoom();
@@ -102,13 +106,13 @@ export class Gauge extends CardElement {
 
   #drawStation() {
     fill(this.#part('.about'), about(this.hass, this.#station));
-    fill(this.#part('.rows'), facts(this.hass, this.#station));
     fill(this.#part('.numbers'), yourLevels(this.hass, this.#station));
     fill(this.#part('.start'), markup`${agoText(this.hass, Date.now() - DAY_HOURS * HOUR)}`);
     this.#drawPeriods();
     this.#drawMoment();
     this.#load(PERIODS[0]);
     this.#load(this.#period);
+    this.#loadSensors();
   }
 
   get #dialog() {
@@ -192,6 +196,7 @@ export class Gauge extends CardElement {
     if (device !== this.#device) {
       this.#device = device;
       this.#points = new Map();
+      this.#sensorPoints = {};
       this.#period = PERIODS[0];
       this.#wordsRoom = new WordsRoom();
       this.#replay = new Replay(() => this.#drawMoment());
@@ -265,6 +270,17 @@ export class Gauge extends CardElement {
     this.#drawMoment();
   }
 
+  /** What the other sensors read during the last day, for the replay. */
+  async #loadSensors() {
+    const { id } = this.#station;
+    const entityIds = otherSensors(this.hass, this.#station).map(({ entityId }) => entityId);
+    if (!entityIds.length) return;
+    const points = await readHistory(this.hass, entityIds, DAY_HOURS).catch(() => undefined);
+    if (!points || id !== this.#station.id || points === this.#sensorPoints) return;
+    this.#sensorPoints = points;
+    this.#drawMoment();
+  }
+
   async #ask({ hours, isHourlyMeans }, entityId) {
     if (isHourlyMeans) return readHourlyMeans(this.hass, entityId, hours);
     return (await readHistory(this.hass, [entityId], hours))[entityId];
@@ -290,6 +306,7 @@ export class Gauge extends CardElement {
     if (!this.#station || this.#isListing) return;
     const moment = this.#moment;
     this.#drawHero(moment);
+    this.#drawFacts(moment);
     this.#drawReplay(moment);
     this.#drawChart(moment);
   }
@@ -316,9 +333,22 @@ export class Gauge extends CardElement {
       light: lightAt(station, moment.time, { faded: unread }),
       numberText: (value, decimals) => numberText(hass, value, decimals),
     });
-    const words = this.#replay.isNow ? wordsNow(hass, station) : wordsThen(hass, station, moment);
+    const words = this.#replay.isNow ? wordsNow(hass, station) : wordsThen(hass, this.#stationAt(moment), moment.time);
     fill(hero, markup`${picture}${words}`);
     this.#wordsRoom.fit(hero, roomForWords(inPicture));
+  }
+
+  /** The station as it is now, or as it was at the moment of a replay. */
+  #stationAt(moment) {
+    return this.#replay.isNow ? this.#station : stationThen(this.#station, moment, this.#sensorPoints);
+  }
+
+  #drawFacts(moment) {
+    const textOf = this.#replay.isNow ? undefined : textThen(this.#sensorPoints, moment.time);
+    const known = facts(this.hass, this.#stationAt(moment), textOf);
+    const rows = this.#part('.rows');
+    fill(rows, known.map(factFrame));
+    rows.querySelectorAll('b').forEach((title, i) => fill(title, markup`${known[i].title}`));
   }
 
   #drawReplay({ value, time }) {

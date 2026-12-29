@@ -2,6 +2,11 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Fixes**
+- A replay in the full gauge now shows the temperature, flow and other sensors as they were at that time, and how far the river then was from your levels. The temperature and flow disappeared from the picture, and the rest stayed at the values of now.
+
 ## v2.0.0b4
 
 The fourth beta of version 2. River tiles come in nine sizes that you pick in their settings, there is a badge for the top of a dashboard, and an open dashboard shows new cards by itself after an update.

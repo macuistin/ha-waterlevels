@@ -35,14 +35,16 @@ export function wordsNow(hass, station) {
     ${badges(hass, station)}`;
 }
 
-/** Over the picture during a replay: the level at that time. Nothing in it is of now. */
-export function wordsThen(hass, station, { value, stage, time }) {
-  return markup`<div class="words"><span class="level">${valueText(hass, { ...station.water, value })}</span>
-    <span class="moment">${ICONS.clock}${timeText(hass, time)}</span>${stageWords(hass, station, stage)}</div>`;
+/** Over the picture during a replay: the station as it was at `time`. Nothing in it is of now. */
+export function wordsThen(hass, station, time) {
+  return markup`<div class="words"><span class="level">${valueText(hass, station.water)}</span>
+      <span class="moment">${ICONS.clock}${timeText(hass, time)}</span>${stageWords(hass, station, station.stage)}</div>
+    ${badges(hass, station)}`;
 }
 
-function fact({ icon, title, detail, entityId }) {
-  const words = markup`${icon}<span><b>${title}</b>${detail ? markup`<small>${detail}</small>` : ''}</span>`;
+/** One fact, but for its title: a replay changes that alone, so a button in use stays. */
+export function factFrame({ icon, detail, entityId }) {
+  const words = markup`${icon}<span><b></b>${detail ? markup`<small>${detail}</small>` : ''}</span>`;
   if (!entityId) return markup`<div class="fact">${words}</div>`;
   return markup`<button class="fact" type="button" data-entity="${entityId}">${words}${ICONS.more}</button>`;
 }
@@ -51,24 +53,27 @@ function nextLevelFact(hass, station) {
   const next = nextLevel(hass, station);
   if (!next) return '';
   const { text, entityId } = next;
-  return fact({ icon: ICONS.measure, title: text, detail: word(hass, 'change_level'), entityId });
+  return { icon: ICONS.measure, title: text, detail: word(hass, 'change_level'), entityId };
 }
 
 function typicalFact(hass, station) {
   const beside = besideTypical(hass, station);
   if (!beside) return '';
   const typical = valueText(hass, { ...station.water, value: station.typical });
-  return fact({ icon: ICONS.typical, title: beside.text, detail: word(hass, 'typical_is', { amount: typical }) });
+  return { icon: ICONS.typical, title: beside.text, detail: word(hass, 'typical_is', { amount: typical }) };
 }
 
 const SENSOR_ICONS = { temperature: 'temperature', water_temperature: 'temperature', discharge: 'flow' };
 
-/** What there is to know of the river now, and its other sensors. */
-export function facts(hass, station) {
+/** What there is to know of the river, and its other sensors, whose words `textOf` gives. */
+export function facts(hass, station, textOf) {
   const known = station.water.value !== undefined && !station.water.stale;
-  const sensors = otherSensors(hass, station).map(({ entityId, key, name, text }) =>
-    fact({ icon: ICONS[SENSOR_ICONS[key] ?? 'measure'], title: entityId === station.flow?.entityId ? valueText(hass, station.flow) : text, detail: name, entityId }),
-  );
+  const sensors = otherSensors(hass, station, textOf).map(({ entityId, key, name, text }) => ({
+    icon: ICONS[SENSOR_ICONS[key] ?? 'measure'],
+    title: entityId === station.flow?.entityId ? valueText(hass, station.flow) : text,
+    detail: name,
+    entityId,
+  }));
   return [known && nextLevelFact(hass, station), known && typicalFact(hass, station), ...sensors].filter(Boolean);
 }
 
