@@ -25,6 +25,7 @@ export default {
   below_typical: '{amount} pod obvyklou hladinou',
   above_typical: '{amount} nad obvyklou hladinou',
   at_typical: 'Na obvyklé hladině',
+  in_a_day: '{amount} za 24 hodin',
   typical_is: 'Obvyklá hladina je zde {amount}',
   change_level: 'Klepnutím tuto hladinu změníte',
   your_levels: 'Vaše hladiny',

@@ -14,8 +14,10 @@ import { water, waterBehind, waterGradient } from './water.js';
 export const WAVE_LENGTH = 92;
 const WAVE_HEIGHT = 5;
 const STAFF = { width: 50, margin: 20 };
+/** On a picture narrower than `below`, so that the names of the levels have room. */
+const NARROW_STAFF = { below: 260, width: 42, margin: 12 };
 const TICK_SPACING = 22;
-const TAG = { fontSize: 14, gap: 27, reach: 10 };
+const TAG = { fontSize: 14, gap: 27, reach: 10, clearance: 6 };
 /** The words stand at the top left. A tag lower than `reach` is under them. */
 const WORDS = { margin: 20, gap: 10, reach: 170 };
 /** Below this width the words reach as far as the sun and the moon. */
@@ -31,12 +33,12 @@ function wave(width, y) {
   return `M${-WAVE_LENGTH} ${y}${crests.join('')}`;
 }
 
-function levelTag(board, level, y, text) {
+function levelTag(board, level, y, { text, fontSize }) {
   const { fill } = STAGE_COLOURS[level.name];
   const end = board.x - TAG.reach;
   const at = board.scale.y(level.value);
   return markup`<path d="M${end} ${y}L${board.x} ${at}h${board.width}" fill="none" stroke="${fill}" stroke-width="4"/>
-    ${nameTag({ x: end - tagWidth(text, TAG.fontSize), y, text, name: level.name, fontSize: TAG.fontSize })}`;
+    ${nameTag({ x: end - tagWidth(text, fontSize), y, text, name: level.name, fontSize })}`;
 }
 
 function tagPlaces(scale, levels, height) {
@@ -46,47 +48,53 @@ function tagPlaces(scale, levels, height) {
 
 function levelTags(board, levels, { height, nameOf }) {
   const places = tagPlaces(board.scale, levels, height);
-  return levels.map((level, i) => levelTag(board, level, places[i], nameOf(level.name)));
+  const names = levels.map((level) => nameOf(level.name));
+  // A long name on a narrow picture is written smaller, and all of them alike
+  const widest = Math.max(...names.map((name) => tagWidth(name, 1)));
+  const fontSize = Math.min(TAG.fontSize, (board.x - TAG.reach - TAG.clearance) / widest);
+  return levels.map((level, i) => levelTag(board, level, places[i], { text: names[i], fontSize }));
 }
 
 function standingHeron({ width, height }, { surface, stage, light }) {
+  if (width < NARROW_STAFF.below) return '';
   const size = (height * HERON_SHARE) / HERON_HEIGHT;
   if (stage !== 'normal' || surface - height * HERON_SHARE < height * 0.34) return '';
   return heron({ x: width * 0.44, feet: surface + 6, size, opacity: light.stars ? 0.6 : 1 });
 }
 
-const staffStart = (width) => width - STAFF.width - STAFF.margin;
+const staffOf = (width) => (width < NARROW_STAFF.below ? NARROW_STAFF : STAFF);
+const staffStart = (width) => width - staffOf(width).width - staffOf(width).margin;
 
-function staffScale({ height }, { levels, leastSpan }, values) {
+function staffScale({ height }, { levels, leastSpan }, values, top = height * 0.14) {
   return levelScale([...values, ...levels.map((level) => level.value)], {
-    top: height * 0.14,
+    top,
     bottom: height,
     least: leastSpan,
   });
 }
 
 /** How wide the words over the picture can be, without covering the name of a level. */
-export function roomForWords({ size, station, values, nameOf }) {
+export function roomForWords({ size, station, values, nameOf, reach = WORDS.reach }) {
   const { width, height } = size;
   const { levels } = station;
   if (!station.isLevel) return width - 2 * WORDS.margin;
   const places = tagPlaces(staffScale(size, station, values), levels, height);
-  const beside = levels.filter((_, i) => places[i] - TAG.gap / 2 < WORDS.reach);
+  const beside = levels.filter((_, i) => places[i] - TAG.gap / 2 < reach);
   const tags = beside.map((level) => TAG.reach + tagWidth(nameOf(level.name), TAG.fontSize));
   return Math.floor(staffStart(width) - Math.max(0, ...tags) - WORDS.gap - WORDS.margin);
 }
 
 /**
  * The river standing at `value`. `values` are all the readings of the replay, so that the
- * staff stands still while the water moves.
+ * staff stands still while the water moves. `top` is where the staff starts, for words over it.
  */
-export function gaugeScene({ size, station, value, stage, values, light, numberText, nameOf }) {
+export function gaugeScene({ size, station, value, stage, values, light, numberText, nameOf, top }) {
   const { width, height } = size;
   const id = newSceneId();
   const staffX = staffStart(width);
   const { levels } = station;
-  const scale = staffScale(size, station, values);
-  const board = { x: staffX, width: STAFF.width, scale, levels, numberText };
+  const scale = staffScale(size, station, values, top);
+  const board = { x: staffX, width: staffOf(width).width, scale, levels, numberText };
   const surface = scale.y(value);
   const surfaceAt = (depth) => wave(width, surface + depth * 1.4);
   const outline = `${surfaceAt(0)}V${height}H${-WAVE_LENGTH}Z`;

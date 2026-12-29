@@ -1,5 +1,6 @@
 /** The full gauge's looks: Home Assistant's own colours around the picture of the river. */
 
+import { CHART_STYLES } from './chart-styles.js';
 import { WAVE_LENGTH } from './scene/gauge-scene.js';
 import { LINE_STYLES } from './station-lines.js';
 import { BASE_STYLES } from './styles.js';
@@ -72,12 +73,7 @@ export const GAUGE_STYLES = `
   .periods [aria-pressed=true] { background: color-mix(in srgb, var(--river) 22%, transparent); font-weight: 600; }
   .history { min-height: 230px; }
   .history .message { padding: 24px 4px; color: var(--secondary-text-color); }
-  .chart { display: block; max-width: 100%; }
-  .chart text:not(.tag) { font: 13px var(--river-body); fill: var(--secondary-text-color); }
-  .grid { stroke: var(--divider-color); }
-  .typical { stroke: var(--secondary-text-color); stroke-width: 1.5; stroke-dasharray: 2 4; }
-  .curve { fill: none; stroke: var(--river); stroke-width: 3; stroke-linejoin: round; }
-  .marker { fill: var(--river); stroke: var(--card-background-color); stroke-width: 2; }
+  ${CHART_STYLES}
   .fact { display: grid; grid-template-columns: 28px 1fr 18px; align-items: center; gap: 4px; width: 100%; min-height: 52px; }
   .fact > .icon:first-child { color: var(--river); }
   .fact > .icon:last-child, .fact small { color: var(--secondary-text-color); }

@@ -28,7 +28,7 @@ To change a card later, edit the dashboard and select the card's own pencil or *
 
 One station as a picture. The river's surface is its level over the last 24 hours, up to a staff gauge with your Watch, Alert, Serious and Low Water levels on it.
 
-![Four river cards in different sizes, with made-up rivers](images/river-card.png)
+![River cards in all their sizes, with made-up rivers](images/river-card-sizes.png)
 
 What the picture tells you:
 
@@ -49,11 +49,28 @@ device: 0123456789abcdef0123456789abcdef
 name: River at the bridge
 ```
 
-- **Size.** In a sections view, edit the card and set its width and height on the **Layout** tab. A half-width card shows less beside the staff, and one of two rows is a strip, which leaves out the trend where there is no room for it.
 - **Light.** The sky follows the sun at the gauge, so it is dark there when it is night there.
 - **Old readings.** When a gauge has stopped reporting, the card keeps the last level, loses its colours and says "Old reading", with the time of that reading.
 - **Flow.** A station that publishes only its flow shows the flow, with no staff gauge. Water temperature and flow are shown beside the level where the station has those sensors and they are enabled.
 - **Units and language.** Values are in the unit you chose for the Water Level sensor, and the words are in your Home Assistant language where the integration has it, or else in English.
+
+### Sizes
+
+The card shows what fits in the room you give it. In a sections view, edit the card and set its width and height on the **Layout** tab. Each size suits something else:
+
+| Size | Columns × rows | What it shows | Good for |
+| --- | --- | --- | --- |
+| Mini | 3 × 1 | Name, level, trend and the stage's colour | Four rivers side by side on a phone |
+| Square | 3 × 2 | The same, over the water of the last 24 hours | A row of rivers at a glance |
+| Line | 12 × 1 | Name, stage or trend, the last 24 hours and the level | A river among your other cards |
+| Strip | 12 × 2 | A low picture with the staff | A header above other cards |
+| Small | 6 × 4 | The river and its staff | Two rivers side by side |
+| Standard | 12 × 4 | The same, with water temperature and flow | One river |
+| Tall | 6 × 7 | The staff with your levels by name | Comparing two rivers |
+| Large | 12 × 8 | The picture, how far your next level is, and a chart | The river you watch most |
+| Wall | Full × 10 | Large figures that you can read across a room | A tablet on the wall |
+
+Anything between works too: the card picks the nearest of these. Where text is wider than its place, as with your phone's large text setting, the card makes it smaller.
 
 ## List of rivers
 

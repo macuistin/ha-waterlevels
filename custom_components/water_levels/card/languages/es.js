@@ -25,6 +25,7 @@ export default {
   below_typical: '{amount} por debajo de lo habitual',
   above_typical: '{amount} por encima de lo habitual',
   at_typical: 'En su nivel habitual',
+  in_a_day: '{amount} en 24 horas',
   typical_is: 'El nivel habitual aquí es {amount}',
   change_level: 'Toca para cambiar este nivel',
   your_levels: 'Tus niveles',
