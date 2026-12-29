@@ -55,7 +55,7 @@ class WalloniaProvider(KiwisProvider):
     publisher = "Service public de Wallonie"
     attribution = SPW_ATTRIBUTION
     licence = "SPW terms of use"
-    bounds = (49.49, 2.84, 50.82, 6.41)
+    bounds = ((49.49, 2.84, 50.82, 6.41),)
     coordinator_class = WalloniaCoordinator
     # 2: water temperature and battery voltage
     sensors_version = 2

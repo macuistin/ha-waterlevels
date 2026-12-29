@@ -36,5 +36,5 @@ class NetherlandsProvider(CountryProvider):
     publisher = "Rijkswaterstaat"
     attribution = "Source: Rijkswaterstaat (waterinfo.rws.nl)."
     licence = "Public domain"
-    bounds = (50.7, 3.3, 53.6, 7.3)
+    bounds = ((50.7, 3.3, 53.6, 7.3),)
     coordinator_class = NetherlandsCoordinator

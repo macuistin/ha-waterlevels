@@ -57,7 +57,7 @@ class GermanyProvider(CountryProvider):
         " des Bundes (WSV)."
     )
     licence = "Data licence Germany, Zero, version 2.0"
-    bounds = (47.2, 5.8, 55.1, 15.1)
+    bounds = ((47.2, 5.8, 55.1, 15.1),)
     coordinator_class = PegelonlineCoordinator
     # 2: stations already added get their mean low water (the default Low Water Level)
     sensors_version = 2

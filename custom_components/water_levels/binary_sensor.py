@@ -56,9 +56,9 @@ class FloodAlertBinarySensor(WaterlevelEntity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return when the water level was reported and whether it is stale, and the location."""
+        """Return whether the water level is old, how it moves, and the location."""
         return {
-            **self.coordinator.sensor_attrs.get(WATER_LEVEL, {}),
+            **self._level_attributes(),
             **self._location_attributes(),
         }
 
@@ -82,9 +82,9 @@ class LowWaterBinarySensor(WaterlevelEntity, BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Return when the water level was reported and whether it is stale, and the location."""
+        """Return whether the water level is old, how it moves, and the location."""
         return {
-            **self.coordinator.sensor_attrs.get(WATER_LEVEL, {}),
+            **self._level_attributes(),
             **self._location_attributes(),
         }
 
@@ -109,8 +109,3 @@ class DataStaleBinarySensor(WaterlevelEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         return self.coordinator.is_stale()
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        last = self.coordinator.last_reading_time
-        return {"last_reading": last.isoformat() if last else None}

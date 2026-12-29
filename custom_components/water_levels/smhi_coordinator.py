@@ -30,5 +30,5 @@ class SwedenProvider(CountryProvider):
     publisher = "SMHI"
     attribution = SMHI_ATTRIBUTION
     licence = "CC BY 4.0"
-    bounds = (55.0, 10.9, 69.1, 24.2)
+    bounds = ((55.0, 10.9, 69.1, 24.2),)
     coordinator_class = SwedenCoordinator

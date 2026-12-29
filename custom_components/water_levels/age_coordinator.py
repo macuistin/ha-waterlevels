@@ -21,7 +21,7 @@ class LuxembourgCoordinator(StationCoordinator):
 class LuxembourgProvider(CountryProvider):
     """Luxembourg, from the AGE's levels file."""
 
-    bounds = (49.4, 5.7, 50.2, 6.6)
+    bounds = ((49.4, 5.7, 50.2, 6.6),)
     source = SOURCE_LU
     country_name = "Luxembourg"
     country_code = "LU"

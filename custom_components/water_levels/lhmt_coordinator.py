@@ -31,5 +31,5 @@ class LithuaniaProvider(CountryProvider):
     publisher = "Lietuvos hidrometeorologijos tarnyba"
     attribution = "Source: Lithuanian Hydrometeorological Service (LHMT), meteo.lt."
     licence = "CC BY-SA 4.0"
-    bounds = (53.8, 20.9, 56.5, 26.9)
+    bounds = ((53.8, 20.9, 56.5, 26.9),)
     coordinator_class = LithuaniaCoordinator

@@ -37,5 +37,5 @@ class FinlandProvider(CountryProvider):
     publisher = "Suomen ympäristökeskus"
     attribution = "Source: Finnish Environment Institute (SYKE), hydrological data."
     licence = "CC BY 4.0"
-    bounds = (59.7, 19.0, 70.2, 31.7)
+    bounds = ((59.7, 19.0, 70.2, 31.7),)
     coordinator_class = FinlandCoordinator

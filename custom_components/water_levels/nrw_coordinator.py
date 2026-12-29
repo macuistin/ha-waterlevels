@@ -35,5 +35,5 @@ class WalesProvider(CountryProvider):
     publisher = "Natural Resources Wales"
     attribution = NRW_ATTRIBUTION
     licence = "Open Government Licence v3.0"
-    bounds = (51.3, -5.4, 53.5, -2.6)
+    bounds = ((51.3, -5.4, 53.5, -2.6),)
     coordinator_class = WalesCoordinator

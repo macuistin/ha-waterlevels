@@ -44,5 +44,5 @@ class ColombiaProvider(CountryProvider):
     publisher = "IDEAM"
     attribution = IDEAM_ATTRIBUTION
     licence = "Creative Commons Attribution-ShareAlike 4.0"
-    bounds = (-4.3, -79.1, 13.5, -66.8)
+    bounds = ((-4.3, -79.1, 13.5, -66.8),)
     coordinator_class = ColombiaCoordinator

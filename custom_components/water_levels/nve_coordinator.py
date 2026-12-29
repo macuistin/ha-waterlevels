@@ -39,5 +39,5 @@ class NorwayProvider(CountryProvider):
     publisher = "Norwegian Water Resources and Energy Directorate (NVE)"
     attribution = NVE_ATTRIBUTION
     licence = "NLOD"
-    bounds = (57.9, 4.4, 71.3, 31.2)
+    bounds = ((57.9, 4.4, 71.3, 31.2),)
     coordinator_class = NorwayCoordinator

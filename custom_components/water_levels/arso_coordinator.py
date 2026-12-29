@@ -52,5 +52,5 @@ class SloveniaProvider(CountryProvider):
     publisher = "Slovenian Environment Agency (ARSO)"
     attribution = ARSO_ATTRIBUTION
     licence = "Slovenian public sector information re-use rules"
-    bounds = (45.4, 13.3, 46.9, 16.6)
+    bounds = ((45.4, 13.3, 46.9, 16.6),)
     coordinator_class = SloveniaCoordinator

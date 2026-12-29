@@ -57,7 +57,7 @@ class IrelandProvider(CountryProvider):
         " Office of Public Works.)"
     )
     licence = "Creative Commons Attribution 4.0"
-    bounds = (51.3, -10.8, 55.5, -5.9)
+    bounds = ((51.3, -10.8, 55.5, -5.9),)
     coordinator_class = IrelandCoordinator
 
 
@@ -96,7 +96,7 @@ class EnglandProvider(CountryProvider):
         " (Beta)."
     )
     licence = "Open Government Licence v3.0"
-    bounds = (49.8, -6.5, 55.9, 1.9)
+    bounds = ((49.8, -6.5, 55.9, 1.9),)
     coordinator_class = EnglandCoordinator
 
 
@@ -125,5 +125,5 @@ class ScotlandProvider(CountryProvider):
     publisher = "SEPA"
     attribution = "Contains SEPA data © Scottish Environment Protection Agency and database right."
     licence = "Open Government Licence v3.0"
-    bounds = (54.5, -8.8, 61.0, -0.6)
+    bounds = ((54.5, -8.8, 61.0, -0.6),)
     coordinator_class = ScotlandCoordinator

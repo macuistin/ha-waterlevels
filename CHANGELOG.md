@@ -7,6 +7,12 @@ What each release changed, newest first.
 **Added**
 - A notice in **Settings → System → Repairs** when the Water Levels service has no room for your home, so you know why nothing is read. Its text is machine-drafted in every language except English and needs review by a fluent speaker.
 
+**Changed**
+- Home Assistant's database grows less. Flood Stage, Flood Alert, Low Water, Flow Percentile and Data Stale write a row only when they change, not at every reading, and the attributes of all entities stay out of the history.
+- The dashboard cards do much less work in a home with thousands of entities.
+- A search on the map asks only the countries near it. It asked the United States and France wherever it was, and any country with far-off islands across a whole ocean.
+- The lists of stations that a search reads are freed from memory after an hour.
+
 **Fixes**
 - One station of a country the service no longer has stopped every other station. Now only that station is left out, and a notice names it.
 - A station that could not be looked up after an update made all the others unavailable for a moment every 10 minutes. The others now go on undisturbed while it is looked for in the background.
@@ -18,6 +24,7 @@ What each release changed, newest first.
 - Wind Direction is averaged as an angle in long-term statistics, so 350° and 10° make north. Home Assistant releases that can't do that keep no average of it.
 
 **Upgrading**
+- Flood Stage, Flood Alert, Low Water and Flow Percentile no longer have the `last_reported` attribute, and Data Stale no longer has `last_reading`. If a template or automation reads one of them, use the Last Reading sensor, or `last_reported` of Water Level or Discharge. Their `stale` attribute stays.
 - If you switched on Wind Direction, Home Assistant may ask what to do with its old averages, which were wrong around north. It is safe to delete them.
 
 ## v2.0.0b5

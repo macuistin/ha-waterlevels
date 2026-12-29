@@ -7,7 +7,7 @@ from http import HTTPStatus
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, EntityCategory
+from homeassistant.const import MATCH_ALL, STATE_UNAVAILABLE, STATE_UNKNOWN, EntityCategory
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 import pytest
@@ -207,6 +207,43 @@ async def test_short_outage_keeps_last_readings(hass: HomeAssistant, service: Fa
     assert hass.states.get("binary_sensor.graiguenamanagh_data_stale").state == "off"
 
 
+async def test_a_reading_that_changes_nothing_writes_only_what_it_changes(
+    hass: HomeAssistant, service: FakeService, frozen_now: FrozenDateTimeFactory
+) -> None:
+    """Each write is a row in the recorder's database, for a changed attribute as for a state."""
+    _mock_readings(service)
+    entry = await _setup(hass)
+    quiet = (
+        "sensor.graiguenamanagh_flood_stage",
+        "sensor.graiguenamanagh_station_information",
+        "binary_sensor.graiguenamanagh_flood_alert",
+        "binary_sensor.graiguenamanagh_low_water",
+        "binary_sensor.graiguenamanagh_data_stale",
+    )
+    level = hass.states.get("sensor.graiguenamanagh_water_level")
+    before = {entity_id: hass.states.get(entity_id).last_updated for entity_id in quiet}
+
+    _mock_readings(service, time="2026-10-19T18:30:00+00:00")
+    frozen_now.tick(timedelta(minutes=15))
+    await station_coordinator(entry).async_refresh()
+    await hass.async_block_till_done()
+
+    assert {entity_id: hass.states.get(entity_id).last_updated for entity_id in quiet} == before
+    newer = hass.states.get("sensor.graiguenamanagh_water_level")
+    assert newer.state == level.state
+    assert newer.attributes["last_reported"] == "2026-10-19T18:30:00+00:00"
+
+
+async def test_attributes_stay_out_of_the_recorder(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    _mock_readings(service)
+    await _setup(hass)
+
+    for state in hass.states.async_all(("sensor", "binary_sensor", "number")):
+        assert MATCH_ALL in state.state_info["unrecorded_attributes"], state.entity_id
+
+
 async def test_long_outage_keeps_last_values_and_flags_them_stale(
     hass: HomeAssistant, service: FakeService, frozen_now: FrozenDateTimeFactory
 ) -> None:
@@ -230,7 +267,6 @@ async def test_long_outage_keeps_last_values_and_flags_them_stale(
     ):
         state = hass.states.get(entity_id)
         assert state.state != STATE_UNAVAILABLE, entity_id
-        assert state.attributes["last_reported"] == "2026-10-19T18:00:00+00:00"
         assert state.attributes["stale"] is True
     assert hass.states.get("number.graiguenamanagh_watch_level").state == "1.5"
     # The freshness entities say how old it is

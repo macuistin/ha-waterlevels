@@ -87,7 +87,7 @@ class StationFinder:
         """The gauges nearest to the home, looking further until there are some."""
         search = MapSearch()
         for reach in NEARBY_REACHES:
-            home = {**start_location(self.hass, None), CONF_RADIUS: reach}
+            home = {**start_location(self.hass), CONF_RADIUS: reach}
             search = await async_search_map(self.hass, self._every_provider(), home)
             if search.found:
                 nearest = list(search.found.values())[:NEAREST_OFFERED]

@@ -165,7 +165,7 @@ class FlandersProvider(KiwisProvider):
     publisher = "Waterinfo.be"
     attribution = WATERINFO_ATTRIBUTION
     licence = "Model licence for free reuse (Flanders) v1.0"
-    bounds = (50.67, 2.54, 51.51, 5.92)
+    bounds = ((50.67, 2.54, 51.51, 5.92),)
     coordinator_class = FlandersCoordinator
 
     def __init__(self, hass: HomeAssistant) -> None:

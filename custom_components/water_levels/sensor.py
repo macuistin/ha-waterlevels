@@ -40,7 +40,7 @@ from .const import (
 )
 from .coordinator import StationCoordinator
 from .country import CountryConfigEntry, station_coordinators
-from .entity import WaterlevelEntity
+from .entity import LAST_REPORTED, WaterlevelEntity
 
 # Entities only read the coordinator's data, so updates need no limit
 PARALLEL_UPDATES = 0
@@ -451,6 +451,7 @@ class FlowPercentileSensor(WaterlevelSensor):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Add the flows the percentile is read from, in m³/s."""
         attrs = super().extra_state_attributes
+        attrs.pop(LAST_REPORTED, None)
         flows = self.coordinator.flow_percentiles or {}
         for name, label in (
             ("p50", "median_flow_m3s"),
@@ -476,8 +477,7 @@ class FloodStageSensor(WaterlevelEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        # When the level this stage comes from was reported, and whether it is old
-        attrs: dict[str, Any] = dict(self.coordinator.sensor_attrs.get(WATER_LEVEL, {}))
+        attrs = self._level_attributes()
         attrs.update(
             {
                 f"{key}_level_m": value

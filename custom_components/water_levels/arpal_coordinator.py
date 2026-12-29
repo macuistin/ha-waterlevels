@@ -38,5 +38,5 @@ class LombardyProvider(CountryProvider):
     publisher = "ARPA Lombardia"
     attribution = ARPAL_ATTRIBUTION
     licence = "Creative Commons CC0 1.0"
-    bounds = (44.6, 8.4, 46.7, 11.5)
+    bounds = ((44.6, 8.4, 46.7, 11.5),)
     coordinator_class = LombardyCoordinator
