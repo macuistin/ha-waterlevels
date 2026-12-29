@@ -26,7 +26,7 @@ If the service or a publisher can't be reached, or a gauge stops reporting, the 
 
 **"You can have up to 20 stations".** That is the most a home can add. Remove one first, in the same way.
 
-**"You've changed stations as often as the Water Levels service allows for today".** The service reads up to 20 different stations in an hour, in two hours of a day, and 10 in any other. Remove a station and try again in an hour, or try again the next day.
+**"You've changed stations as often as the Water Levels service allows for today".** The service limits how often a home changes its stations. Remove a station and try again in an hour, or try again the next day.
 
 **"The Water Levels service can't take any more homes at the moment".** The service has a limit on how many homes it reads for. Try again in a few days. A home that already has stations gets a notice instead, "The Water Levels service is full". Home Assistant keeps asking by itself, and the notice goes once there is room.
 
