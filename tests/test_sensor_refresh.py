@@ -104,10 +104,10 @@ async def test_a_source_that_cannot_be_read_is_tried_again_next_time(
 async def test_a_station_the_source_no_longer_lists_is_left_alone(
     hass: HomeAssistant, new_sensor: list[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    async def search(self: FakeProvider, latitude: float, longitude: float, radius: float) -> list:
+    async def stations(self: FakeProvider) -> list:
         return [STATIONS["B2"]]
 
-    monkeypatch.setattr(FakeProvider, "async_search", search)
+    monkeypatch.setattr(FakeProvider, "async_stations", stations)
     entry = country_entry(hass, "A1")
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()

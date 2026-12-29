@@ -5,9 +5,9 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import SOURCE_WL, SPW_WEB_URL, WATER_LEVEL
-from .spw_api import SpwApi
-from .waterinfo_coordinator import KiwisCoordinator, KiwisProvider
+from ..const import SOURCE_WL, SPW_WEB_URL, WATER_LEVEL
+from .kiwis import KiwisCoordinator, KiwisProvider
+from .wallonia_api import SpwApi
 
 SPW_ATTRIBUTION = "Sources des données : Service public de Wallonie (SPW), hydrometrie.wallonie.be"
 

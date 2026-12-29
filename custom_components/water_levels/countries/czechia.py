@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     SOURCE_CZ,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 # The files change every 10 minutes at most and CHMI asks for no excessive downloading,
 # so a station is read every 30 minutes

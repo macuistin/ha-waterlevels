@@ -17,10 +17,9 @@ from typing import Any
 
 import aiohttp
 
-from .api import Reading, StationNotFound, WaterlevelError, parse_time
-from .const import IMGW_BASE_URL, IMGW_STATION_URL
-
-TIMEOUT = aiohttp.ClientTimeout(total=30)
+from ..api import Reading, StationNotFound, parse_time
+from ..const import IMGW_BASE_URL, IMGW_STATION_URL
+from ..publisher_client import get_json
 
 
 def _float(raw: object) -> float | None:
@@ -136,23 +135,13 @@ class ImgwApi:
     def __init__(self, session: aiohttp.ClientSession) -> None:
         self._session = session
 
-    async def _get_json(self, url: str) -> Any:
-        try:
-            async with self._session.get(url, timeout=TIMEOUT) as resp:
-                if resp.status == 404:
-                    raise StationNotFound(f"Not found: {url}")
-                resp.raise_for_status()
-                return await resp.json(content_type=None)
-        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
-            raise WaterlevelError(f"Error fetching {url}: {err}") from err
-
     async def stations(self) -> list[dict[str, Any]]:
         """Every station that reports a water level. IMGW has no search, so this is the lot."""
-        return parse_stations(await self._get_json(IMGW_BASE_URL))
+        return parse_stations(await get_json(self._session, IMGW_BASE_URL))
 
     async def station(self, ref: str) -> dict[str, Any]:
         """One station by its id. Raises StationNotFound if IMGW has no such station."""
-        payload = await self._get_json(IMGW_STATION_URL.format(station=ref))
+        payload = await get_json(self._session, IMGW_STATION_URL.format(station=ref))
         # IMGW answers with a list of one station, and with an empty one for an unknown id
         if (
             station := parse_station(payload[0] if isinstance(payload, list) and payload else None)

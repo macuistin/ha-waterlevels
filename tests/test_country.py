@@ -287,7 +287,7 @@ async def test_the_base_provider_leaves_search_to_each_country(hass: HomeAssista
 
     provider = CountryProvider(hass)
     with pytest.raises(NotImplementedError):
-        await provider.async_search(0, 0, 1)
+        await provider.async_stations()
     with pytest.raises(NotImplementedError):
         await provider.async_station_data(STATIONS["A1"])
 

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from .const import NRW_WEB_URL, SOURCE_NRW
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..const import NRW_WEB_URL, SOURCE_NRW
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 NRW_ATTRIBUTION = (
     "Contains Natural Resources Wales information © Natural Resources Wales and Database Right. "

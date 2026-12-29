@@ -160,7 +160,7 @@ async def test_more_changes_than_the_service_allows_are_refused_with_the_reason(
     )
     service.series("ea", "S10", "level", 11.0)
     provider = COUNTRY_PROVIDERS["ea"](hass)
-    found = next(item for item in await provider.async_search(1, 1, 1) if item.ref == "S10")
+    found = next(item for item in await provider.async_stations() if item.ref == "S10")
     with pytest.raises(StationRefused) as refused:
         await async_read_stations(hass, {"ea": provider}, [found])
     assert refused.value.reason == "too_many_changes"

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from http import HTTPStatus
 from typing import Any
-from unittest.mock import patch
 from xml.etree import ElementTree
 
 from homeassistant import config_entries
@@ -15,14 +14,13 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.water_levels.api import WaterlevelError
 from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.country_map import COUNTRY_MAP_URL
 from custom_components.water_levels.migration import async_migrate_entries
 from custom_components.water_levels.service_catalogue import async_get_catalogue
 from custom_components.water_levels.stations import Station, stations_of
 
-from .fake_country import STATIONS, FakeProvider, country_entry
+from .fake_country import FakeProvider, country_entry
 from .fake_service import FakeService
 from .flows import choose, configure, listed, options, pick, start, start_map
 from .service_stations import shared_entry, stored_station
@@ -312,30 +310,6 @@ async def test_a_country_with_every_station_added_has_no_nearest_to_offer(
     assert result["errors"] == {"base": "no_nearby_stations"}
     # The map stays where the user put it
     assert _map_default(result) == FAKELAND[CONF_LOCATION]
-
-
-@pytest.mark.usefixtures("fake_country")
-@pytest.mark.parametrize(
-    ("wider_fails", "error"), [(False, "nearest_station"), (True, "no_nearby_stations")]
-)
-async def test_a_source_that_searches_by_radius_is_asked_again_for_the_nearest(
-    hass: HomeAssistant, wider_fails: bool, error: str
-) -> None:
-    searches: list[float] = []
-
-    async def search(self: FakeProvider, latitude: float, longitude: float, radius: float) -> Any:
-        searches.append(radius)
-        if len(searches) > 1 and wider_fails:
-            raise WaterlevelError("down")
-        # Like a source that filters by distance itself: only the wide search reaches
-        return list(STATIONS.values()) if radius > 100_000 else []
-
-    flow_id = await start(hass, "fake")
-    near = {CONF_LOCATION: {"latitude": 53.5, "longitude": -7.0, CONF_RADIUS: 10000}}
-    with patch.object(FakeProvider, "async_search", search):
-        result = await configure(hass, flow_id, near)
-    assert searches == [10000, FakeProvider.nearest_reach]
-    assert result["errors"] == {"base": error}
 
 
 @pytest.mark.usefixtures("fake_country")

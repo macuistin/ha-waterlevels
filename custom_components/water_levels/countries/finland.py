@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     SOURCE_FI,
     WATER_LEVEL,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 # SYKE publishes one value a day, so a station is read every three hours (the longest
 # interval the options allow) and a day-old value is not stale

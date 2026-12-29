@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -59,14 +58,9 @@ _FLOW_DEVICE_CLASS = (
 _ANGLE_STATE_CLASS: SensorStateClass | None = getattr(SensorStateClass, "MEASUREMENT_ANGLE", None)
 
 
-@dataclass(frozen=True, kw_only=True)
-class WaterlevelSensorEntityDescription(SensorEntityDescription):
-    """Describes a sensor; key is the OPW sensor code or summary key it reads."""
-
-
-def _percent(key: str, *, enabled: bool = False) -> WaterlevelSensorEntityDescription:
+def _percent(key: str, *, enabled: bool = False) -> SensorEntityDescription:
     """A cover or share in per cent that a source reports now and then."""
-    return WaterlevelSensorEntityDescription(
+    return SensorEntityDescription(
         key=key,
         translation_key=key,
         native_unit_of_measurement=PERCENTAGE,
@@ -76,10 +70,8 @@ def _percent(key: str, *, enabled: bool = False) -> WaterlevelSensorEntityDescri
     )
 
 
-def _level(
-    key: str, translation_key: str, *, enabled: bool = True
-) -> WaterlevelSensorEntityDescription:
-    return WaterlevelSensorEntityDescription(
+def _level(key: str, translation_key: str, *, enabled: bool = True) -> SensorEntityDescription:
+    return SensorEntityDescription(
         key=key,
         translation_key=translation_key,
         native_unit_of_measurement=UnitOfLength.METERS,
@@ -90,13 +82,14 @@ def _level(
     )
 
 
-SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
+# By the OPW sensor code or the summary key each reads
+SENSOR_DESCRIPTIONS: dict[str, SensorEntityDescription] = {
     description.key: description
     for description in (
         _level("0001", "water_level"),
         _level("0011", "backup_water_level"),
         _level("OD", "water_level_od"),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="0002",
             translation_key="temperature",
             native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -105,7 +98,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             # The gauge housing's temperature, not the water's
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="0003",
             translation_key="battery_voltage",
             native_unit_of_measurement=UnitOfElectricPotential.VOLT,
@@ -114,7 +107,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             entity_category=EntityCategory.DIAGNOSTIC,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="0014",
             translation_key="signal_strength",
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
@@ -125,7 +118,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
         ),
         # Extra measurements some German and Polish gauges have. A gauge only gets the ones
         # it reports, and the rarely wanted ones are disabled by default
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="water_temperature",
             translation_key="water_temperature",
             native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -133,7 +126,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             state_class=SensorStateClass.MEASUREMENT,
             suggested_display_precision=1,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="air_temperature",
             translation_key="air_temperature",
             native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -142,21 +135,21 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             suggested_display_precision=1,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="oxygen",
             translation_key="oxygen",
             native_unit_of_measurement="mg/L",
             state_class=SensorStateClass.MEASUREMENT,
             suggested_display_precision=1,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="ph",
             translation_key="ph",
             device_class=SensorDeviceClass.PH,
             state_class=SensorStateClass.MEASUREMENT,
             suggested_display_precision=1,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="water_speed",
             translation_key="water_speed",
             native_unit_of_measurement=UnitOfSpeed.METERS_PER_SECOND,
@@ -165,7 +158,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             suggested_display_precision=2,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="clearance_height",
             translation_key="clearance_height",
             native_unit_of_measurement=UnitOfLength.METERS,
@@ -176,7 +169,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
         ),
         _level("downstream_water_level", "downstream_water_level"),
         _level("groundwater_level", "groundwater_level", enabled=False),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="conductivity",
             translation_key="conductivity",
             native_unit_of_measurement=UnitOfConductivity.MICROSIEMENS_PER_CM,
@@ -185,7 +178,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             suggested_display_precision=0,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="turbidity",
             translation_key="turbidity",
             native_unit_of_measurement="FNU",
@@ -193,7 +186,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             suggested_display_precision=1,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="wind_speed",
             translation_key="wind_speed",
             native_unit_of_measurement=UnitOfSpeed.METERS_PER_SECOND,
@@ -202,7 +195,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             suggested_display_precision=1,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="wind_bearing",
             translation_key="wind_bearing",
             native_unit_of_measurement=DEGREE,
@@ -211,7 +204,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             suggested_display_precision=0,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="humidity",
             translation_key="humidity",
             native_unit_of_measurement=PERCENTAGE,
@@ -220,7 +213,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             suggested_display_precision=0,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="rainfall",
             translation_key="rainfall",
             native_unit_of_measurement="mm",
@@ -229,7 +222,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             suggested_display_precision=1,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="visibility",
             translation_key="visibility",
             native_unit_of_measurement=UnitOfLength.METERS,
@@ -238,7 +231,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             suggested_display_precision=0,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="stored_volume",
             translation_key="stored_volume",
             native_unit_of_measurement=UnitOfVolume.CUBIC_METERS,
@@ -249,7 +242,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
         ),
         _level("significant_wave_height", "significant_wave_height", enabled=False),
         _level("max_wave_height", "max_wave_height", enabled=False),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="wave_period",
             translation_key="wave_period",
             native_unit_of_measurement=UnitOfTime.SECONDS,
@@ -262,7 +255,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
         _percent("submerged_vegetation_cover"),
         _percent("floating_vegetation_cover"),
         _percent("emergent_vegetation_cover"),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="0012",
             translation_key="backup_temperature",
             native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -270,7 +263,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             state_class=SensorStateClass.MEASUREMENT,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="0013",
             translation_key="backup_battery_voltage",
             native_unit_of_measurement=UnitOfElectricPotential.VOLT,
@@ -279,7 +272,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
             entity_category=EntityCategory.DIAGNOSTIC,
             entity_registry_enabled_default=False,
         ),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="0015",
             translation_key="salinity",
             native_unit_of_measurement="psu",
@@ -289,7 +282,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
         _level("0001_daily_mean", "daily_mean_water_level"),
         _level("0001_daily_min", "daily_min_water_level"),
         _level("0001_daily_max", "daily_max_water_level"),
-        WaterlevelSensorEntityDescription(
+        SensorEntityDescription(
             key="discharge",
             translation_key="discharge",
             native_unit_of_measurement=CUBIC_METERS_PER_SECOND,
@@ -300,7 +293,7 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
     )
 }
 
-TREND_RATE_DESCRIPTION = WaterlevelSensorEntityDescription(
+TREND_RATE_DESCRIPTION = SensorEntityDescription(
     key=TREND_RATE,
     translation_key="water_level_trend",
     native_unit_of_measurement="m/h",
@@ -308,7 +301,7 @@ TREND_RATE_DESCRIPTION = WaterlevelSensorEntityDescription(
     suggested_display_precision=3,
 )
 
-FLOW_PERCENTILE_DESCRIPTION = WaterlevelSensorEntityDescription(
+FLOW_PERCENTILE_DESCRIPTION = SensorEntityDescription(
     key=FLOW_PERCENTILE,
     translation_key="flow_percentile",
     native_unit_of_measurement=PERCENTAGE,
@@ -419,12 +412,12 @@ def _station_entities(coordinator: StationCoordinator) -> list[SensorEntity]:
 class WaterlevelSensor(WaterlevelEntity, SensorEntity):
     """A reading from the station's live or daily summary data."""
 
-    entity_description: WaterlevelSensorEntityDescription
+    entity_description: SensorEntityDescription
 
     def __init__(
         self,
         coordinator: StationCoordinator,
-        description: WaterlevelSensorEntityDescription,
+        description: SensorEntityDescription,
     ) -> None:
         super().__init__(coordinator, description.key)
         self.entity_description = description

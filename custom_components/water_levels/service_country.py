@@ -70,7 +70,7 @@ class ServiceCountryProvider(CountryProvider):
         self.client = async_get_service(hass)
         self.readings = SharedReadings(self.client)
 
-    async def async_search(self, latitude: float, longitude: float, radius: float) -> list[Found]:
+    async def async_stations(self) -> list[Found]:
         return [self._found(station) for station in await self.client.stations(self.service_code)]
 
     def _found(self, station: dict[str, Any]) -> Found:
