@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.0.0b7
+
+The seventh beta of version 2. Going back from a reading opened from the full gauge returns to the gauge.
 
 **Fixes**
 - Opening a reading or a level from the full gauge and going back now returns to the gauge, where you had scrolled to and with the same chart. It took you to the dashboard.
