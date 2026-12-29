@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.0.0b4
+
+The fourth beta of version 2. River tiles come in nine sizes that you pick in their settings, there is a badge for the top of a dashboard, and an open dashboard shows new cards by itself after an update.
 
 **Added**
 - **River tiles in more sizes.** The river card now draws itself for the room you give it, down to a quarter of a section's width and one row high: a mini tile with the level and trend, a square, and a line with the last 24 hours. A tall tile names your levels on the staff, and the large and wall tiles add a chart. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
@@ -17,7 +19,7 @@ What each release changed, newest first.
 - On a narrow river card two rows high, the level, trend and stage no longer run over each other. The trend is left out where there is no room for it.
 
 **Upgrading**
-- The cards of 2.0.0b3 and earlier can't do this yet, so close the companion app fully and open it again once after this update.
+- The cards of 2.0.0b3 and earlier can't load the page again by themselves, so close the companion app fully and open it again once after this update.
 
 ## v2.0.0b3
 
