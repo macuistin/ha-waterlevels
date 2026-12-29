@@ -13,7 +13,6 @@ from custom_components.water_levels.card_resource import (
     CARD_FILE,
     CARD_FOLDER,
     CARD_URL_BASE,
-    LATEST_CARD_URL,
 )
 from custom_components.water_levels.const import DOMAIN
 
@@ -94,7 +93,8 @@ async def test_resources_in_yaml_are_left_alone(hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_remove(entry.entry_id)
 
 
-@pytest.mark.parametrize("url", [CARD_URL, LATEST_CARD_URL])
+# The second is for a resource written in YAML, so it never changes
+@pytest.mark.parametrize("url", [CARD_URL, "/water_levels/card/latest/water-levels-cards.js"])
 async def test_the_cards_are_served(
     hass: HomeAssistant, hass_client_no_auth: ClientSessionGenerator, url: str
 ) -> None:

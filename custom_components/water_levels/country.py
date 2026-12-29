@@ -68,9 +68,9 @@ class Found:
 
 
 class CountryProvider:
-    """A country's source, shared by every station of its country entry.
+    """A country's source, shared by every one of its stations.
 
-    One instance lives for as long as the country entry is loaded. It holds whatever the
+    One instance lives for as long as the entry is loaded. It holds whatever the
     stations share (a client, one cached latest-readings feed) and builds each station's
     coordinator. The config flow's map search calls `async_search`.
     """
@@ -168,7 +168,7 @@ class CountryRuntime:
 
 type CountryConfigEntry = ConfigEntry[CountryRuntime]
 
-# The countries with a country entry, by source
+# The countries there are, by source
 COUNTRY_PROVIDERS: dict[str, type[CountryProvider]] = {}
 
 

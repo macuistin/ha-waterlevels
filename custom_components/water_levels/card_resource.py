@@ -27,9 +27,6 @@ _LOGGER = logging.getLogger(__name__)
 CARD_FOLDER = Path(__file__).parent / "card"
 CARD_FILE = "water-levels-cards.js"
 CARD_URL_BASE = f"/{DOMAIN}/card"
-# Every address of the cards file, whatever its version, for a resource added by an
-# earlier version or by hand
-LATEST_CARD_URL = f"{CARD_URL_BASE}/latest/{CARD_FILE}"
 _LOVELACE = "lovelace"
 _LOCK: HassKey[asyncio.Lock] = HassKey(f"{DOMAIN}_card_lock")
 
