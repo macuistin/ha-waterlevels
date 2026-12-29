@@ -434,6 +434,10 @@
     "too_many_stations": {
       "title": "More stations than the service reads",
       "description": "The Water Levels service keeps {limit} stations of a home up to date. These are past that number and are read at most twice a day: {stations}. To have every station up to date, remove those you no longer need: open a station's **⋮** menu on the integration's page and choose **Remove device**."
+    },
+    "service_full": {
+      "title": "The Water Levels service is full",
+      "description": "The Water Levels service takes no more homes for now, so it gives this Home Assistant no readings. Stations read through the service show their last reading, or are unavailable if they have none. Nothing is wrong with your setup, and there is nothing to change. Home Assistant keeps asking, and this notice goes away once there is room."
     }
   },
   "exceptions": {
@@ -448,6 +452,9 @@
     },
     "not_looked_up": {
       "message": "The Water Levels service could not be asked about any of your stations. Home Assistant will try again."
+    },
+    "service_full": {
+      "message": "The Water Levels service takes no more homes for now. Home Assistant will try again."
     }
   }
 }

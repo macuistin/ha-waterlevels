@@ -8,9 +8,7 @@ versions, one for each country or station, into that one entry.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass, field
-import logging
 from typing import Any, ClassVar
 
 import aiohttp
@@ -20,25 +18,18 @@ from homeassistant.helpers import device_registry as dr
 
 from .api import StationNotFound, WaterlevelError
 from .const import (
-    CONF_AVAILABLE_SENSORS,
     CONF_ENTRY_KIND,
     CONF_LATITUDE,
     CONF_LONGITUDE,
-    CONF_MEASUREMENTS,
-    CONF_SENSORS_VERSION,
-    CONF_SERIES,
-    CONF_SERVICE_STATION,
     CONF_SOURCE,
     CONF_STATION,
-    CONF_STATION_INFO,
     DOMAIN,
     ENTRY_KIND_COUNTRY,
     ENTRY_KIND_SHARED,
 )
 from .coordinator import StationCoordinator
-from .stations import Station, async_forget_station, async_store_in_station, stations_of
+from .stations import Station, async_forget_station
 
-_LOGGER = logging.getLogger(__name__)
 TIMEOUT = aiohttp.ClientTimeout(total=30)
 
 
@@ -102,7 +93,7 @@ class CountryProvider:
     nearest_reach: ClassVar[int] = 300_000
     # Raise this by one in any change that lets the country's stations have a sensor they
     # didn't. Each station is looked up again once at the next setup, so existing stations
-    # get the sensor without being removed and added again (see `async_refresh_sensors`).
+    # get the sensor without being removed and added again (see `look_up.py`).
     sensors_version: ClassVar[int] = 1
     # How far, in metres, from its stored position a station is looked for again
     redetect_radius: ClassVar[int] = 2000
@@ -125,6 +116,12 @@ class CountryProvider:
         source can't be read.
         """
         raise NotImplementedError
+
+    async def async_know_stations(self) -> None:
+        """Ask for what looking up any of the country's stations needs, once for all of them.
+
+        Raises WaterlevelError if the source can't be read.
+        """
 
     async def async_redetect(self, station: Station) -> dict[str, Any] | None:
         """What `async_station_data` gives now for a station already added.
@@ -152,72 +149,6 @@ class CountryProvider:
         station: Station,
     ) -> StationCoordinator:
         return self.coordinator_class(hass, entry, station, self)
-
-
-# Published levels that merge_sensors adds to a station already stored
-LOW_LEVEL_KEYS = frozenset({"mnw"})
-
-
-def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[str, Any]:
-    """A station's stored data with the sensors a new look found added to it.
-
-    Sensors and series are only ever added, so a gauge that is quiet today keeps what it
-    had. Everything else the station stored, such as its name and thresholds, is kept.
-    """
-    sensors = list(stored.get(CONF_AVAILABLE_SENSORS, []))
-    sensors += [key for key in fresh.get(CONF_AVAILABLE_SENSORS, []) if key not in sensors]
-    merged = {**stored, CONF_AVAILABLE_SENSORS: sensors}
-    # A low-water level the station didn't have before is added too. Every other published
-    # level is kept as stored, because it feeds the flood thresholds the user may rely on.
-    new_low = {
-        key: value
-        for key, value in (fresh.get(CONF_STATION_INFO) or {}).get("levels", {}).items()
-        if key in LOW_LEVEL_KEYS
-        and key not in (stored.get(CONF_STATION_INFO) or {}).get("levels", {})
-    }
-    if CONF_SERVICE_STATION in fresh:
-        merged[CONF_SERVICE_STATION] = fresh[CONF_SERVICE_STATION]
-    if new_low:
-        info = dict(stored.get(CONF_STATION_INFO) or {})
-        info["levels"] = {**info.get("levels", {}), **new_low}
-        merged[CONF_STATION_INFO] = info
-    for names in (CONF_SERIES, CONF_MEASUREMENTS):
-        if names in fresh:
-            merged[names] = {**fresh[names], **stored.get(names, {})}
-    return merged
-
-
-async def async_refresh_sensors(
-    hass: HomeAssistant, entry: ConfigEntry[Any], provider: CountryProvider
-) -> list[Station]:
-    """Look again for the sensors of every station added before the provider's last change.
-
-    A station stores its sensors when it is added, so without this a new sensor would reach
-    only stations added afterwards. A station that can't be looked up now is tried again at
-    the next setup, and the others are not held up. Returns the stations the provider's source
-    doesn't have.
-    """
-    missing = []
-    for station in stations_of(entry):
-        if station.data[CONF_SOURCE] != provider.source:
-            continue
-        is_current = station.data.get(CONF_SENSORS_VERSION, 1) >= provider.sensors_version
-        if is_current and provider.can_read(station):
-            continue
-        try:
-            fresh = await provider.async_redetect(station)
-        except WaterlevelError as err:
-            _LOGGER.debug("Could not look again at %s station: %s", provider.source, err)
-            continue
-        if fresh is None:
-            missing.append(station)
-            continue
-        data = {
-            **merge_sensors(station.data, fresh),
-            CONF_SENSORS_VERSION: provider.sensors_version,
-        }
-        async_store_in_station(hass, entry, station.station_id, data)
-    return missing
 
 
 def make_provider(hass: HomeAssistant, source: str) -> CountryProvider:
@@ -259,11 +190,12 @@ def station_coordinators(entry: CountryConfigEntry) -> list[tuple[str, StationCo
     return list(entry.runtime_data.coordinators.items())
 
 
-def device_key(station: Station) -> str | None:
-    """The key of a station's device, None for a country nobody knows here any more."""
+def device_key(station: Station) -> str:
+    """The key of a station's device."""
     provider = COUNTRY_PROVIDERS.get(station.data[CONF_SOURCE])
     if provider is None:
-        return None
+        # Only a country the service described can go, and those have the usual key
+        return f"{station.data[CONF_SOURCE]}_{station.data[CONF_STATION]}"
     return provider.coordinator_class.device_key_of(station.data[CONF_STATION])
 
 

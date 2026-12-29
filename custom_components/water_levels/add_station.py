@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Mapping
 import logging
 from typing import Any
@@ -18,6 +19,7 @@ from .const import (
     SHARED_ENTRY_UNIQUE_ID,
 )
 from .country import CountryProvider, Found
+from .look_up import AT_ONCE
 from .search import failure_reason, station_unique_id
 from .station_limit import async_most_stations, count_read_by_service
 from .stations import Station, stations_of
@@ -70,7 +72,7 @@ async def async_read_stations(
     """
     try:
         await _async_check_room(hass, [item.country for item in found])
-        return [await _async_read_station(providers[item.country], item) for item in found]
+        return await _async_read_together(providers, found)
     except StationNotFound as err:
         raise StationRefused("station_no_data") from err
     except TooManyChanges as err:
@@ -78,6 +80,25 @@ async def async_read_stations(
     except WaterlevelError as err:
         _LOGGER.warning("Failed to add a station: %s", err)
         raise StationRefused(failure_reason(err)) from err
+
+
+async def _async_read_together(
+    providers: Mapping[str, CountryProvider], found: list[Found]
+) -> list[Station]:
+    """Read the stations a few at a time. Raises the error of the first that can't be read."""
+    turns = asyncio.Semaphore(AT_ONCE)
+
+    async def _read(item: Found) -> Station:
+        async with turns:
+            return await _async_read_station(providers[item.country], item)
+
+    results = await asyncio.gather(*(_read(item) for item in found), return_exceptions=True)
+    stations = []
+    for result in results:
+        if isinstance(result, BaseException):
+            raise result
+        stations.append(result)
+    return stations
 
 
 async def _async_read_station(provider: CountryProvider, found: Found) -> Station:

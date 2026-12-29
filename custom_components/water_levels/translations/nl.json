@@ -434,6 +434,10 @@
     "too_many_stations": {
       "title": "Meer stations dan de dienst leest",
       "description": "De Water Levels-dienst houdt {limit} stations per huis actueel. Deze vallen daarbuiten en worden hoogstens twee keer per dag gelezen: {stations}. Verwijder de stations die je niet meer nodig hebt om ze allemaal actueel te houden: open het menu **⋮** van het station op de pagina van de integratie en kies **Apparaat verwijderen**."
+    },
+    "service_full": {
+      "title": "De dienst Water Levels is vol",
+      "description": "De dienst Water Levels neemt voorlopig geen nieuwe huizen meer aan en geeft deze Home Assistant daarom geen metingen. Stations die via de dienst worden gelezen tonen hun laatste meting, of zijn niet beschikbaar als ze er geen hebben. Er is niets mis met je instellingen en je hoeft niets te wijzigen. Home Assistant blijft het vragen, en deze melding verdwijnt zodra er plaats is."
     }
   },
   "exceptions": {
@@ -448,6 +452,9 @@
     },
     "not_looked_up": {
       "message": "De dienst van Water Levels kon over geen van je stations worden bevraagd. Home Assistant probeert het opnieuw."
+    },
+    "service_full": {
+      "message": "De dienst Water Levels neemt voorlopig geen nieuwe huizen meer aan. Home Assistant probeert het opnieuw."
     }
   }
 }

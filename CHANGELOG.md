@@ -2,6 +2,24 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Added**
+- A notice in **Settings → System → Repairs** when the Water Levels service has no room for your home, so you know why nothing is read. Its text is machine-drafted in every language except English and needs review by a fluent speaker.
+
+**Fixes**
+- One station of a country the service no longer has stopped every other station. Now only that station is left out, and a notice names it.
+- A station that could not be looked up after an update made all the others unavailable for a moment every 10 minutes. The others now go on undisturbed while it is looked for in the background.
+- After a restart during an outage the sensors show their last reading, marked as old. They were unavailable until the service answered.
+- An answer of the service in an unexpected form no longer stops the integration until you reload it.
+- A country that is read every few hours is tried again after 15 minutes when a read fails, not hours later.
+- Updating from version 1 with many stations is faster, also while the service is slow to answer. Adding several stations at once is faster too.
+- Sensors no longer lose their `last_reported`, `stale` and `trend` attributes for a moment when you change a threshold during an update.
+- Wind Direction is averaged as an angle in long-term statistics, so 350° and 10° make north. Home Assistant releases that can't do that keep no average of it.
+
+**Upgrading**
+- If you switched on Wind Direction, Home Assistant may ask what to do with its old averages, which were wrong around north. It is safe to delete them.
+
 ## v2.0.0b5
 
 The fifth beta of version 2. It fixes the replay in the full gauge of the dashboard cards.

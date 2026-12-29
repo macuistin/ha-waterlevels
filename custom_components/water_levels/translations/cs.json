@@ -434,6 +434,10 @@
     "too_many_stations": {
       "title": "Více stanic, než služba čte",
       "description": "Služba Water Levels udržuje aktuální údaje {limit} stanic na domácnost. Tyto stanice jsou nad tento počet a čtou se nejvýše dvakrát denně: {stations}. Aby byly aktuální všechny, odeberte ty, které už nepotřebujete: otevřete nabídku **⋮** stanice na stránce integrace a zvolte **Odebrat zařízení**."
+    },
+    "service_full": {
+      "title": "Služba Water Levels je plná",
+      "description": "Služba Water Levels zatím nepřijímá další domácnosti, a proto tomuto Home Assistantu nedává žádná měření. Stanice čtené přes službu ukazují poslední měření, nebo jsou nedostupné, pokud žádné nemají. Vaše nastavení je v pořádku a není co měnit. Home Assistant se ptá dál a toto upozornění zmizí, jakmile se uvolní místo."
     }
   },
   "exceptions": {
@@ -448,6 +452,9 @@
     },
     "not_looked_up": {
       "message": "Služby Water Levels se nepodařilo zeptat na žádnou z vašich stanic. Home Assistant to zkusí znovu."
+    },
+    "service_full": {
+      "message": "Služba Water Levels zatím nepřijímá další domácnosti. Home Assistant to zkusí znovu."
     }
   }
 }

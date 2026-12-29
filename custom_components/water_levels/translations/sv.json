@@ -434,6 +434,10 @@
     "too_many_stations": {
       "title": "Fler stationer än tjänsten läser",
       "description": "Tjänsten Water Levels håller {limit} stationer per hem aktuella. Dessa är fler än så och läses högst två gånger om dagen: {stations}. Ta bort dem du inte längre behöver för att hålla alla aktuella: öppna stationens meny **⋮** på integrationens sida och välj **Ta bort enhet**."
+    },
+    "service_full": {
+      "title": "Tjänsten Water Levels är full",
+      "description": "Tjänsten Water Levels tar just nu inte emot fler hem och ger därför inga mätvärden till denna Home Assistant. Stationer som läses via tjänsten visar sitt senaste mätvärde, eller är otillgängliga om de inte har något. Det är inget fel på din konfiguration och inget behöver ändras. Home Assistant fortsätter att fråga, och meddelandet försvinner när det finns plats."
     }
   },
   "exceptions": {
@@ -448,6 +452,9 @@
     },
     "not_looked_up": {
       "message": "Water Levels tjänst kunde inte tillfrågas om någon av dina stationer. Home Assistant försöker igen."
+    },
+    "service_full": {
+      "message": "Tjänsten Water Levels tar just nu inte emot fler hem. Home Assistant försöker igen."
     }
   }
 }

@@ -13,11 +13,13 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .coordinator import StationCoordinator
 from .repairs import CONF_ENTRY_ID, CONF_STATION_ID
+from .service_api import async_get_service
 from .stations import Station
 
 # A gauge that has reported nothing for this long has most likely been decommissioned.
 # Shorter outages are shown by Data Stale and Last Reading, which need no action.
 DEAD_AFTER = timedelta(days=30)
+SERVICE_FULL_ISSUE = "service_full"
 
 
 def issue_id(coordinator: StationCoordinator) -> str:
@@ -95,3 +97,19 @@ def async_report_too_many_stations(
         translation_placeholders={"limit": str(limit), "stations": "; ".join(late)},
     )
     entry.async_on_unload(lambda: ir.async_delete_issue(hass, DOMAIN, too_many_id))
+
+
+@callback
+def async_update_full_issue(hass: HomeAssistant) -> None:
+    """Say that the service takes no more homes for as long as it refuses this one."""
+    if not async_get_service(hass).is_full:
+        ir.async_delete_issue(hass, DOMAIN, SERVICE_FULL_ISSUE)
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        SERVICE_FULL_ISSUE,
+        is_fixable=False,
+        severity=ir.IssueSeverity.ERROR,
+        translation_key=SERVICE_FULL_ISSUE,
+    )

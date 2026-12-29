@@ -107,6 +107,9 @@ class ServiceCountryProvider(CountryProvider):
             **self._page(station),
         }
 
+    async def async_know_stations(self) -> None:
+        await self.client.stations(self.service_code)
+
     async def async_redetect(self, saved: Station) -> dict[str, Any] | None:
         """Look a station up in the service: how it is read, and any sensor it has gained."""
         ref = saved.data[CONF_STATION]

@@ -8,8 +8,15 @@ from http import HTTPStatus
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 import pytest
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMockResponse
 
-from custom_components.water_levels.service_api import READINGS_URL, Series, ServiceClient, Span
+from custom_components.water_levels.service_api import (
+    PASS_URL,
+    READINGS_URL,
+    Series,
+    ServiceClient,
+    Span,
+)
 from custom_components.water_levels.service_readings import SharedReadings
 
 from .fake_service import FakeService
@@ -159,3 +166,23 @@ async def test_the_service_is_told_how_many_stations_the_home_had(
     shared._client.kept_stations = 2
     assert await _values(shared, OTHER) == [2.0]
     assert service.questions[0]["keeps"] == 2
+
+
+async def test_a_slow_country_is_tried_again_soon_after_a_failure(
+    shared: SharedReadings, service: FakeService, frozen_now: FrozenDateTimeFactory
+) -> None:
+    oulu = Series("finland", "FI1", "level")
+    shared.want([oulu], timedelta(hours=3))
+    service.pass_refusal = AiohttpClientMockResponse("post", PASS_URL, status=503)
+    assert await _values(shared, oulu) == []
+    assert shared.next_try(oulu) == timedelta(minutes=15)
+    frozen_now.tick(timedelta(minutes=15))
+    assert await _values(shared, oulu) == []
+    # Twice as long each time, and never longer than usual
+    assert shared.next_try(oulu) == timedelta(minutes=30)
+
+    service.pass_refusal = None
+    service.series("finland", "FI1", "level", 1.5)
+    frozen_now.tick(timedelta(minutes=30))
+    assert await _values(shared, oulu) == [1.5]
+    assert shared.next_try(oulu) == timedelta(hours=3)

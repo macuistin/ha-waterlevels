@@ -434,6 +434,10 @@
     "too_many_stations": {
       "title": "Więcej stacji, niż odczytuje usługa",
       "description": "Usługa Water Levels utrzymuje aktualne dane {limit} stacji na dom. Te stacje przekraczają tę liczbę i są odczytywane najwyżej dwa razy dziennie: {stations}. Aby wszystkie były aktualne, usuń te, których już nie potrzebujesz: otwórz menu **⋮** stacji na stronie integracji i wybierz **Usuń urządzenie**."
+    },
+    "service_full": {
+      "title": "Usługa Water Levels jest pełna",
+      "description": "Usługa Water Levels na razie nie przyjmuje kolejnych domów, więc nie podaje odczytów temu Home Assistantowi. Stacje odczytywane przez usługę pokazują ostatni odczyt albo są niedostępne, jeśli go nie mają. Twoja konfiguracja jest poprawna i nie trzeba niczego zmieniać. Home Assistant nadal pyta, a to powiadomienie zniknie, gdy zwolni się miejsce."
     }
   },
   "exceptions": {
@@ -448,6 +452,9 @@
     },
     "not_looked_up": {
       "message": "Nie udało się zapytać usługi Water Levels o żadną z twoich stacji. Home Assistant spróbuje ponownie."
+    },
+    "service_full": {
+      "message": "Usługa Water Levels na razie nie przyjmuje kolejnych domów. Home Assistant spróbuje ponownie."
     }
   }
 }

@@ -25,7 +25,7 @@ It isn't sent your name, an account, your location, the name of your home, your 
 - The service reads 10 different stations for a home in an hour. In two hours of a day it reads up to 20, so you can replace every station you have, one by one and in any order. After that a new station has to wait: remove one and try again in an hour, or try again the next day.
 - You can have up to 20 stations for a while. The ones past 10 show the reading they were added with and are then read at most twice a day, and a notice in **Settings → System → Repairs** names them.
 - Stations you had before the limit are all kept, up to 40.
-- The service takes a limited number of homes. When it is full, adding a station says so. Stations you already have can't be read either, until your home has a pass. Home Assistant tries again by itself.
+- The service takes a limited number of homes. When it is full, adding a station says so. Stations you already have can't be read either, until your home has a pass, and a notice in **Settings → System → Repairs** says why. Home Assistant tries again by itself.
 - Home Assistant asks for all its stations in one request, about every 15 minutes, and leaves out sensors you have disabled. When you add a station only the new one is read, and removing one reads nothing. The service answers 300 of these a day.
 
 ## Stations read directly from the publisher
@@ -40,7 +40,7 @@ Every other country is read only through the service.
 
 ## Stations the service doesn't have
 
-The service lists most gauges of each country, not every one. If you had a station it doesn't list, its sensors are unavailable and a notice in **Settings → System → Repairs** names it. The publisher may have closed the gauge or given it a new number. Remove the station (its **⋮** menu, **Remove device**, or the repair), or add another one close to it. Home Assistant looks for it again each time it starts, and the notice goes by itself once the service has it.
+The service lists most gauges of each country, not every one. If you had a station it doesn't list, its sensors are unavailable and a notice in **Settings → System → Repairs** names it. The publisher may have closed the gauge or given it a new number. Remove the station (its **⋮** menu, **Remove device**, or the repair), or add another one close to it. A station of a country the service no longer has gets the same notice. Home Assistant looks for it again each time it starts, and the notice goes by itself once the service has it.
 
 ## When the service is down
 

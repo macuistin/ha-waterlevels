@@ -43,9 +43,9 @@ from .country import (
     COUNTRY_PROVIDERS,
     is_shared_entry,
     make_provider,
-    merge_sensors,
 )
 from .find_station import WAYS_TO_FIND, Form, StationFinder
+from .look_up import async_ask_about, merge_sensors
 from .search import failure_reason
 from .service_country import ServiceCountryProvider
 from .stations import async_add_stations, async_store_in_station, stations_of
@@ -122,22 +122,27 @@ class WaterlevelOptionsFlow(config_entries.OptionsFlow):
 
     async def _async_redetect(self) -> str | None:
         """Look for sensors again on every station the service reads. Returns any error."""
-        for station in stations_of(self.config_entry):
-            provider = make_provider(self.hass, station.data[CONF_SOURCE])
-            if not isinstance(provider, ServiceCountryProvider):
-                continue
-            try:
-                fresh = await provider.async_redetect(station)
-            except WaterlevelError as err:
-                _LOGGER.warning("Failed to look again at %s: %s", station.title, err)
-                return failure_reason(err)
+        stations = stations_of(self.config_entry)
+        sources = {station.data[CONF_SOURCE] for station in stations} & COUNTRY_PROVIDERS.keys()
+        providers = {
+            source: provider
+            for source in sources
+            if isinstance(provider := make_provider(self.hass, source), ServiceCountryProvider)
+        }
+        mine = [station for station in stations if station.data[CONF_SOURCE] in providers]
+        found: dict[str, Mapping[str, Any]] = {}
+        for station, fresh in await async_ask_about(providers, mine):
+            if isinstance(fresh, WaterlevelError):
+                _LOGGER.warning("Failed to look again at %s: %s", station.title, fresh)
+                return failure_reason(fresh)
+            found[station.station_id] = fresh or {}
+        if len(found) < len(mine):
+            # Some gave no answer in time
+            return "country_unreachable"
+        for station in mine:
             # Saving the options reloads the entry, which picks up any new sensors
-            async_store_in_station(
-                self.hass,
-                self.config_entry,
-                station.station_id,
-                merge_sensors(station.data, fresh or {}),
-            )
+            merged = merge_sensors(station.data, found[station.station_id])
+            async_store_in_station(self.hass, self.config_entry, station.station_id, merged)
         return None
 
     def _forget_kept_options(self) -> None:

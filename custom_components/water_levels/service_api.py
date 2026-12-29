@@ -8,7 +8,7 @@ account and says nothing about who asks.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
@@ -44,6 +44,8 @@ STORAGE_KEY = f"{DOMAIN}.service_pass"
 DATA_CLIENT = f"{DOMAIN}_service_client"
 # How long a country's list of stations is good for: the setup steps ask for it several times
 STATIONS_TTL = timedelta(hours=1)
+# Adding or removing a station loads the entry again, which needs no new look at the limits
+LIMITS_TTL = timedelta(hours=1)
 # The service's word for "no more homes for now"
 INSTALLATIONS_FULL = "installations_full"
 
@@ -118,6 +120,32 @@ def parse_readings(document: Any) -> list[Reading]:
         raise WaterlevelError(f"The service's readings have another form: {err}") from err
 
 
+def _entries(document: Mapping[str, Any], name: str) -> list[dict[str, Any]]:
+    """A list the service gives under a name, without what can't be one of its entries."""
+    entries = document.get(name, [])
+    if not isinstance(entries, list):
+        raise WaterlevelError(f"The service's {name} have another form")
+    return [entry for entry in entries if isinstance(entry, dict)]
+
+
+def _is_station(entry: dict[str, Any]) -> bool:
+    """Whether a listed station has all that is needed to show and read it."""
+    return (
+        all(isinstance(entry.get(name), str) for name in ("id", "name"))
+        and all(isinstance(entry.get(name), int | float) for name in ("lat", "lon"))
+        and isinstance(entry.get("sensors"), list)
+        and isinstance(entry.get("alsoMeasured", []), list)
+    )
+
+
+def _parse_numbers(named: Any) -> dict[str, float]:
+    """Numbers by name, as the service gives a station's levels and its flows."""
+    try:
+        return {str(name): float(value) for name, value in named.items()}
+    except (AttributeError, TypeError, ValueError) as err:
+        raise WaterlevelError(f"The service's figures have another form: {err}") from err
+
+
 def _questions(wanted: Iterable[Series]) -> list[dict[str, Any]]:
     """Each station once, in the order given, with the sensors wanted of it."""
     stations: dict[tuple[str, str], dict[str, Any]] = {}
@@ -142,7 +170,7 @@ def _parse_newest(wanted: list[Series], document: dict[str, Any]) -> NewestReadi
         if (station := stations[series.country, series.station]) is None:
             refused.append(series)
             continue
-        if (given := station.get(series.span.value, {}).get(series.sensor)) is None:
+        if (given := _answer_for(series, station)) is None:
             missing.append(series)
             continue
         try:
@@ -150,6 +178,25 @@ def _parse_newest(wanted: list[Series], document: dict[str, Any]) -> NewestReadi
         except WaterlevelError as err:
             _LOGGER.debug("The answer for %s can't be read: %s", series, err)
     return NewestReadings(readings, missing if document.get("askAgain") else [], refused)
+
+
+def _parse_limits(document: dict[str, Any]) -> StationLimits:
+    """The part of the service's settings that is about a home's stations."""
+    try:
+        home = document["account"]["homeAssistant"]
+        return StationLimits(
+            int(home["maxStations"]),
+            int(home["maxStationsWhileChanging"]),
+            int(home["maxStationsKept"]),
+        )
+    except (KeyError, TypeError, ValueError) as err:
+        raise WaterlevelError(f"The service's limits have another form: {err}") from err
+
+
+def _answer_for(series: Series, station: Any) -> Any:
+    """What the service gave for one series of a station, None where it gave nothing."""
+    span = station.get(series.span.value) if isinstance(station, dict) else None
+    return span.get(series.sensor) if isinstance(span, dict) else None
 
 
 class ServiceClient:
@@ -161,6 +208,9 @@ class ServiceClient:
         self._pass: ServicePass | None = None
         self._pass_lock = asyncio.Lock()
         self._pass_failure: tuple[datetime, WaterlevelError] | None = None
+        # Whether the service last refused this home because it takes no more of them
+        self.is_full = False
+        self._limits: tuple[datetime, StationLimits] | None = None
         self._stations: dict[str, tuple[datetime, list[dict[str, Any]]]] = {}
         # Kept here as the client outlives a reload of the entry, which adding a station causes
         self.copies: dict[Series, Copy] = {}
@@ -174,17 +224,20 @@ class ServiceClient:
         if held is not None and now - held[0] < STATIONS_TTL:
             return held[1]
         document = await self._get(f"/sources/{country}/stations")
-        stations: list[dict[str, Any]] = document.get("stations", [])
+        # One odd station must not take the country's others with it
+        stations = [entry for entry in _entries(document, "stations") if _is_station(entry)]
         self._stations[country] = (now, stations)
         return stations
 
     async def described(self) -> dict[str, Any]:
         """What the service says of every country it reads."""
-        return await self._get("/sources")
+        document = await self._get("/sources")
+        return {"sources": _entries(document, "sources")}
 
     async def coverage(self) -> dict[str, Any]:
         """The outline of what each country's stations cover."""
-        return await self._get("/coverage")
+        document = await self._get("/coverage")
+        return {"areas": _entries(document, "areas")}
 
     async def series(self, path: str) -> list[Reading]:
         """The readings at one address of a station."""
@@ -193,13 +246,16 @@ class ServiceClient:
     async def levels(self, country: str, station: str) -> dict[str, float]:
         """The watch, alert and serious levels of a station, each only where there is one."""
         levels = await self._get(f"/sources/{country}/stations/{station}/levels")
-        return {stage: float(level) for stage, level in levels.items()}
+        return _parse_numbers(levels)
 
     async def flow_percentiles(self, country: str, station: str) -> dict[str, float]:
         """The flow exceeded each percent of the time ({"p05": m³/s, ...}), or {} with none."""
         record = await self._get(f"/sources/{country}/stations/{station}/record")
-        exceeded = record.get("flowExceeded", {})
-        return {f"p{int(percent):02d}": float(flow) for percent, flow in exceeded.items()}
+        exceeded = _parse_numbers(record.get("flowExceeded") or {})
+        try:
+            return {f"p{int(percent):02d}": flow for percent, flow in exceeded.items()}
+        except ValueError as err:
+            raise WaterlevelError(f"The service's figures have another form: {err}") from err
 
     async def days(self, country: str, station: str) -> list[Reading]:
         """A level for each day of the last ten years."""
@@ -207,16 +263,12 @@ class ServiceClient:
 
     async def station_limits(self) -> StationLimits:
         """How many stations the service reads for one home."""
-        limits = await self._request("GET", LIMITS_URL, {})
-        try:
-            home = limits["account"]["homeAssistant"]
-            return StationLimits(
-                int(home["maxStations"]),
-                int(home["maxStationsWhileChanging"]),
-                int(home["maxStationsKept"]),
-            )
-        except (KeyError, TypeError, ValueError) as err:
-            raise WaterlevelError(f"The service's limits have another form: {err}") from err
+        now = dt_util.utcnow()
+        if self._limits is not None and now - self._limits[0] < LIMITS_TTL:
+            return self._limits[1]
+        limits = _parse_limits(await self._request("GET", LIMITS_URL, {}))
+        self._limits = (now, limits)
+        return limits
 
     async def newest(self, wanted: list[Series]) -> NewestReadings:
         """The newest readings of every series, whatever its station, in one request."""
@@ -230,6 +282,7 @@ class ServiceClient:
     async def async_forget_pass(self) -> None:
         """Forget the pass, once Home Assistant has no station left."""
         self._pass = None
+        self.is_full = False
         self.copies.clear()
         await self._store.async_remove()
 
@@ -287,11 +340,13 @@ class ServiceClient:
             raise
         except WaterlevelError as err:
             self._pass_failure = (now, err)
+            self.is_full = isinstance(err, ServiceFull)
             raise
         new = _parse_pass(given)
         if new is None:
             raise WaterlevelError("The service's pass has another form")
         self._pass = new
+        self.is_full = False
         await self._store.async_save({"pass": given["pass"], "expiresAt": given["expiresAt"]})
         return new
 

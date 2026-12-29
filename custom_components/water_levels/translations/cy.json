@@ -434,6 +434,10 @@
     "too_many_stations": {
       "title": "Mwy o orsafoedd nag y mae'r gwasanaeth yn eu darllen",
       "description": "Mae gwasanaeth Water Levels yn cadw {limit} gorsaf fesul cartref yn gyfredol. Mae'r rhain dros y nifer hwnnw ac yn cael eu darllen ddwywaith y dydd ar y mwyaf: {stations}. I gadw pob gorsaf yn gyfredol, tynnwch y rhai nad oes eu hangen arnoch mwyach: agorwch ddewislen **⋮** yr orsaf ar dudalen yr integreiddiad a dewiswch **Tynnu'r ddyfais**."
+    },
+    "service_full": {
+      "title": "Mae gwasanaeth Water Levels yn llawn",
+      "description": "Nid yw gwasanaeth Water Levels yn derbyn rhagor o gartrefi am y tro, felly nid yw'n rhoi darlleniadau i'r Home Assistant hwn. Mae gorsafoedd a ddarllenir drwy'r gwasanaeth yn dangos eu darlleniad diwethaf, neu nid ydynt ar gael os nad oes ganddynt un. Does dim o'i le ar eich gosodiad, ac nid oes dim i'w newid. Mae Home Assistant yn dal i ofyn, a bydd yr hysbysiad hwn yn diflannu pan fydd lle."
     }
   },
   "exceptions": {
@@ -448,6 +452,9 @@
     },
     "not_looked_up": {
       "message": "Methwyd holi gwasanaeth Water Levels am unrhyw un o'ch gorsafoedd. Bydd Home Assistant yn ceisio eto."
+    },
+    "service_full": {
+      "message": "Nid yw gwasanaeth Water Levels yn derbyn rhagor o gartrefi am y tro. Bydd Home Assistant yn rhoi cynnig arall arni."
     }
   }
 }

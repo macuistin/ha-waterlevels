@@ -434,6 +434,10 @@
     "too_many_stations": {
       "title": "Níos mó stáisiún ná mar a léann an tseirbhís",
       "description": "Coinníonn seirbhís Water Levels {limit} stáisiún de chuid baile cothrom le dáta. Tá siad seo thar an líon sin agus ní léitear iad ach dhá uair sa lá ar a mhéad: {stations}. Chun gach stáisiún a choinneáil cothrom le dáta, bain na cinn nach bhfuil uait a thuilleadh: oscail roghchlár **⋮** an stáisiúin ar leathanach an chomhtháthaithe agus roghnaigh **Bain an gléas**."
+    },
+    "service_full": {
+      "title": "Tá seirbhís Water Levels lán",
+      "description": "Ní ghlacann seirbhís Water Levels le níos mó tithe faoi láthair, mar sin ní thugann sí aon léamh don Home Assistant seo. Taispeánann stáisiúin a léitear tríd an tseirbhís a léamh deireanach, nó níl siad ar fáil mura bhfuil ceann acu. Níl aon rud cearr le do shocrú, agus níl aon rud le hathrú. Leanann Home Assistant ag fiafraí, agus imíonn an fógra seo nuair a bhíonn áit ann."
     }
   },
   "exceptions": {
@@ -448,6 +452,9 @@
     },
     "not_looked_up": {
       "message": "Níorbh fhéidir ceist a chur ar sheirbhís Water Levels faoi aon cheann de do stáisiúin. Bainfidh Home Assistant triail eile as."
+    },
+    "service_full": {
+      "message": "Ní ghlacann seirbhís Water Levels le níos mó tithe faoi láthair. Bainfidh Home Assistant triail eile as."
     }
   }
 }

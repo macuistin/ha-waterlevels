@@ -77,7 +77,6 @@ class KiwisCoordinator(StationCoordinator):
         return super().default_thresholds()
 
     async def _async_update_data(self) -> dict[str, Any]:
-        self.sensor_attrs = {}
         series = {
             key: ts_id
             for key, ts_id in self.entry_data.get(CONF_SERIES, {}).items()
@@ -88,6 +87,8 @@ class KiwisCoordinator(StationCoordinator):
         except WaterlevelError as err:
             _LOGGER.debug("Failed to fetch station %s: %s", self.station, err)
             recent = {}
+        # Not before the fetch, as the entities may write their states while it waits
+        self.sensor_attrs = {}
         data: dict[str, Any] = {}
         for key in series:
             readings: list[Reading] = recent.get(key, [])
