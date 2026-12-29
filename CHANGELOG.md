@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.0.0b5
+
+The fifth beta of version 2. It fixes the replay in the full gauge of the dashboard cards.
 
 **Fixes**
 - A replay in the full gauge now shows the temperature, flow and other sensors as they were at that time, and how far the river then was from your levels. The temperature and flow disappeared from the picture, and the rest stayed at the values of now.
