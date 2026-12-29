@@ -28,4 +28,6 @@ function form(schema) {
   return { schema, computeLabel: (field) => labelOf(page, field) };
 }
 
+/** One station and a name for it: the badge has no other settings. */
+export const badgeForm = () => form(RIVER);
 export const listForm = () => form(LIST);

@@ -111,7 +111,7 @@ Each station has a Water Level, Water Level Trend, Flood Stage, Flood Alert, thr
 
 ![River cards from a mini tile to a wall, with made-up rivers](docs/images/river-card-sizes.png)
 
-The integration brings two cards, with nothing else to install: **Water Levels: river** draws one station, and **Water Levels: list of rivers** has a line for each. To add one:
+The integration brings two cards, with nothing else to install: **Water Levels: river** draws one station, and **Water Levels: list of rivers** has a line for each. There is also a badge for the top of a dashboard. To add a card:
 
 1. Open a dashboard and select the pencil to edit it.
 2. Select **+** (**Add card**), then the **By card** tab.

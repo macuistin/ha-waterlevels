@@ -4,6 +4,7 @@
  * Unofficial: not made or endorsed by any of the bodies that publish the readings.
  */
 
+import { BADGE, RiverBadge } from './badge.js';
 import { loadFonts } from './fonts.js';
 import { GAUGE, Gauge } from './gauge.js';
 import { LIST_CARD, ListCard } from './list-card.js';
@@ -29,6 +30,15 @@ const CARDS = [
   },
 ];
 
+const BADGES = [
+  {
+    type: BADGE,
+    element: RiverBadge,
+    name: 'Water Levels: river',
+    description: 'The level of one river station. A tap opens its full gauge.',
+  },
+];
+
 /** A dashboard may list this file twice, by hand and by the integration. */
 function define(name, element) {
   if (customElements.get(name)) return false;
@@ -48,4 +58,5 @@ function offer(ours, offered) {
 define(GAUGE, Gauge);
 define(RIVER_EDITOR, RiverEditor);
 offer(CARDS, (window.customCards ??= []));
+offer(BADGES, (window.customBadges ??= []));
 loadFonts();

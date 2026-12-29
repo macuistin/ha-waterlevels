@@ -8,6 +8,7 @@ The integration brings its own dashboard cards. There is nothing else to install
 | --- | --- |
 | **Water Levels: river** | One station as a picture |
 | **Water Levels: list of rivers** | Several stations, a line each |
+| **Water Levels: river** badge | One station's level in the row at the top of a dashboard |
 
 ## Add a card
 
@@ -112,9 +113,26 @@ devices:
   - fedcba9876543210fedcba9876543210
 ```
 
+## Badge
+
+The smallest of all, for the row at the top of a dashboard: a river's name and level, with its trend in the colour of its stage. A clock instead of an arrow means an old reading.
+
+![Six badges with made-up rivers](images/badges.png)
+
+1. Open the dashboard and select the pencil to edit it.
+2. Select **+ Add badge** at the top of the view.
+3. Select the **By badge** tab, search for "Water Levels" and pick the badge.
+4. Choose the station and select **Save**.
+
+```yaml
+type: custom:water-levels-badge
+device: 0123456789abcdef0123456789abcdef
+name: River at the bridge
+```
+
 ## The full gauge
 
-Tap a river card or a line of the list, and the full gauge opens over the dashboard. Close it with the cross, the Escape key or your phone's back button.
+Tap a river card, a badge or a line of the list, and the full gauge opens over the dashboard. Close it with the cross, the Escape key or your phone's back button.
 
 ![The full gauge of a made-up river, with its staff, chart, facts and levels](images/full-gauge.png)
 
