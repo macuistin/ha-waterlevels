@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pridėti upių matavimo stotis",
+        "description": "![Teritorijų, kuriose yra stočių, žemėlapis, jos pažymėtos tamsiai]({country_map})\n\nDauguma stočių nuskaitoma per „Water Levels“ paslaugą. Ji mato jūsų interneto adresą ir stotis, kurias skaitote.\n\n„Water Levels“ yra neoficiali bendruomenės integracija. Matavimų skelbėjai jos nesukūrė ir nepatvirtino. Nesikliaukite ja, kai reikia potvynių įspėjimų ar priimate su sauga susijusius sprendimus.\n\nKaip norite rasti stotį?",
+        "menu_options": {
+          "nearby": "Arčiausiai mano namų",
+          "name": "Ieškoti pagal upės ar vietovės pavadinimą",
+          "map": "Pasirinkti žemėlapyje"
+        }
+      },
+      "name": {
+        "title": "Paieška pagal pavadinimą",
+        "description": "Įrašykite upės ar vietovės pavadinimą. Bus išvardytos visos stotys, kurių ar kurių upės pavadinime yra šie žodžiai, pradedant arčiausiai jūsų namų.",
+        "data": {
+          "name": "Upė arba vietovė",
+          "country": "Šalys"
+        },
+        "data_description": {
+          "name": "Pavyzdžiui, upė, miestas ar tiltas. Diakritiniai ženklai ir didžiosios raidės nesvarbu.",
+          "country": "Kur ieškoti. Iš pradžių pasirinktos jūsų namų vietos šalys, galite pridėti bet kurią kitą."
+        }
+      },
+      "map": {
+        "title": "Pasirinkimas žemėlapyje",
+        "description": "Pasirinkite vietą ir paieškos spindulį. Iškart ieškoma visose šalyse, kurias siekia apskritimas, todėl siena nekliudo. Pradedama nuo jūsų namų vietos.",
+        "data": {
+          "location": "Vieta"
+        },
+        "data_description": {
+          "location": "Kad ieškotumėte kitur, nutempkite smeigtuką arba pakeiskite apskritimą."
+        }
+      },
+      "stations": {
+        "title": "Pasirinkite stotis",
+        "description": "Rastos matavimo stotys: pirmiausia upių, tada lietaus matuokliai, požeminio vandens gręžiniai ir meteorologijos stotys. Pirma rodomos artimiausios, prie kiekvienos nurodytas atstumas ir šalis. Pažymėkite norimas. Jau pridėtos stotys nerodomos.",
+        "data": {
+          "stations": "Stotys"
+        },
+        "data_description": {
+          "stations": "Matavimo stotys, kurias norite pridėti."
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "Šioje teritorijoje nerasta stočių, kurių dar nepridėjote. Perkelkite smeigtuką arba padidinkite spindulį.",
+      "nearest_station": "Šioje teritorijoje nėra stočių, kurių dar nepridėjote. Artimiausia yra {nearest}, {distance} km nuo smeigtuko. Žemėlapis perkeltas ten: spustelėkite „Pateikti“, kad ieškotumėte aplink ją, arba pirmiau perkelkite smeigtuką.",
+      "country_unreachable": "Nepavyko pasiekti šalies duomenų šaltinio. Patikrinkite interneto ryšį ir bandykite dar kartą.",
+      "no_stations_selected": "Pasirinkite bent vieną stotį.",
+      "station_no_data": "Naujų šios stoties matavimų nerasta. Galbūt ji neveikia, todėl pasirinkite kitą.",
+      "too_many_stations": "Didžiausias leidžiamas stočių skaičius: {limit}. Pasirinkite mažiau arba pašalinkite nebereikalingą.",
+      "too_many_changes": "Šiandien stotis jau keitėte tiek kartų, kiek leidžia „Water Levels“ paslauga. Pašalinkite stotį ir bandykite po valandos arba bandykite rytoj.",
+      "service_full": "„Water Levels“ paslauga šiuo metu nebegali priimti daugiau namų. Bandykite dar kartą po kelių dienų.",
+      "no_station_named": "Tose šalyse nerasta stoties, kurios ar kurios upės pavadinime būtų „{name}“. Patikrinkite rašybą, pridėkite šalį arba grįžkite ir pasirinkite žemėlapyje.",
+      "name_needed": "Įrašykite pavadinimą ir pasirinkite bent vieną šalį."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "Pasirinkite, kaip rasti stotį, kurią norite pridėti, arba keiskite visų savo stočių nustatymus. Norėdami pašalinti stotį, pašalinkite jos įrenginį.",
+        "menu_options": {
+          "nearby": "Arčiausiai mano namų",
+          "name": "Ieškoti pagal upės ar vietovės pavadinimą",
+          "map": "Pasirinkti žemėlapyje",
+          "settings": "Stočių parinktys"
+        }
+      },
+      "name": {
+        "title": "Paieška pagal pavadinimą",
+        "description": "Įrašykite upės ar vietovės pavadinimą. Bus išvardytos visos stotys, kurių ar kurių upės pavadinime yra šie žodžiai, pradedant arčiausiai jūsų namų.",
+        "data": {
+          "name": "Upė arba vietovė",
+          "country": "Šalys"
+        },
+        "data_description": {
+          "name": "Pavyzdžiui, upė, miestas ar tiltas. Diakritiniai ženklai ir didžiosios raidės nesvarbu.",
+          "country": "Kur ieškoti. Iš pradžių pasirinktos jūsų namų vietos šalys, galite pridėti bet kurią kitą."
+        }
+      },
+      "map": {
+        "title": "Pasirinkimas žemėlapyje",
+        "description": "Pasirinkite vietą ir paieškos spindulį. Iškart ieškoma visose šalyse, kurias siekia apskritimas, todėl siena nekliudo. Pradedama nuo jūsų namų vietos.",
+        "data": {
+          "location": "Vieta"
+        },
+        "data_description": {
+          "location": "Kad ieškotumėte kitur, nutempkite smeigtuką arba pakeiskite apskritimą."
+        }
+      },
+      "stations": {
+        "title": "Pasirinkite stotis",
+        "description": "Rastos matavimo stotys: pirmiausia upių, tada lietaus matuokliai, požeminio vandens gręžiniai ir meteorologijos stotys. Pirma rodomos artimiausios, prie kiekvienos nurodytas atstumas ir šalis. Pažymėkite norimas. Jau pridėtos stotys nerodomos.",
+        "data": {
+          "stations": "Stotys"
+        },
+        "data_description": {
+          "stations": "Matavimo stotys, kurias norite pridėti."
+        }
+      },
+      "settings": {
+        "title": "Stočių parinktys",
+        "description": "Šie nustatymai taikomi visoms jūsų stotims. Jei skelbėjas stoties duomenis atnaujina rečiau, ji nuskaitoma tik tada, kai jie atnaujinami.",
+        "data": {
+          "scan_interval": "Atnaujinimo intervalas",
+          "stale_hours": "Laikyti duomenis pasenusiais po",
+          "alert_stage": "Įjungti „Pranešimas apie potvynį“ nuo būsenos",
+          "redetect_sensors": "Patikrinti, ar stotis turi naujų jutiklių"
+        },
+        "data_description": {
+          "scan_interval": "Kaip dažnai nuskaityti naujus matavimus. Trumpiausias leidžiamas intervalas yra 15 minučių.",
+          "stale_hours": "Kai stotis tiek laiko neatsiunčia matavimo, įsijungia „Pasenę duomenys“. Kiti subjektai toliau rodo paskutinį matavimą su atributu „stale“.",
+          "alert_stage": "Žemiausia potvynio būsena, kuriai esant įsijungia dvejetainis jutiklis „Pranešimas apie potvynį“.",
+          "redetect_sensors": "Patikrina, kokius jutiklius stotis turi dabar, ir prideda naujus."
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "Nepavyko pasiekti šalies duomenų šaltinio. Patikrinkite interneto ryšį ir bandykite dar kartą.",
+      "no_nearby_stations": "Šioje teritorijoje nerasta stočių, kurių dar nepridėjote. Perkelkite smeigtuką arba padidinkite spindulį.",
+      "nearest_station": "Šioje teritorijoje nėra stočių, kurių dar nepridėjote. Artimiausia yra {nearest}, {distance} km nuo smeigtuko. Žemėlapis perkeltas ten: spustelėkite „Pateikti“, kad ieškotumėte aplink ją, arba pirmiau perkelkite smeigtuką.",
+      "station_no_data": "Naujų šios stoties matavimų nerasta. Galbūt ji neveikia, todėl pasirinkite kitą.",
+      "too_many_stations": "Didžiausias leidžiamas stočių skaičius: {limit}. Pasirinkite mažiau arba pašalinkite nebereikalingą.",
+      "too_many_changes": "Šiandien stotis jau keitėte tiek kartų, kiek leidžia „Water Levels“ paslauga. Pašalinkite stotį ir bandykite po valandos arba bandykite rytoj.",
+      "service_full": "„Water Levels“ paslauga šiuo metu nebegali priimti daugiau namų. Bandykite dar kartą po kelių dienų.",
+      "no_station_named": "Tose šalyse nerasta stoties, kurios ar kurios upės pavadinime būtų „{name}“. Patikrinkite rašybą, pridėkite šalį arba grįžkite ir pasirinkite žemėlapyje.",
+      "name_needed": "Įrašykite pavadinimą ir pasirinkite bent vieną šalį.",
+      "no_stations_selected": "Pasirinkite bent vieną stotį."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Vandens lygis"
+      },
+      "backup_water_level": {
+        "name": "Atsarginis vandens lygis"
+      },
+      "water_level_od": {
+        "name": "Lygis virš nulinio aukščio"
+      },
+      "temperature": {
+        "name": "Temperatūra"
+      },
+      "battery_voltage": {
+        "name": "Akumuliatoriaus įtampa"
+      },
+      "signal_strength": {
+        "name": "Signalo stiprumas"
+      },
+      "daily_mean_water_level": {
+        "name": "Vidutinis paros vandens lygis"
+      },
+      "daily_min_water_level": {
+        "name": "Mažiausias paros vandens lygis"
+      },
+      "daily_max_water_level": {
+        "name": "Didžiausias paros vandens lygis"
+      },
+      "water_level_trend": {
+        "name": "Vandens lygio kitimas"
+      },
+      "discharge": {
+        "name": "Debitas"
+      },
+      "water_temperature": {
+        "name": "Vandens temperatūra"
+      },
+      "air_temperature": {
+        "name": "Oro temperatūra"
+      },
+      "oxygen": {
+        "name": "Ištirpęs deguonis"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Tėkmės greitis"
+      },
+      "clearance_height": {
+        "name": "Laisvas aukštis virš vandens"
+      },
+      "ice_cover": {
+        "name": "Ledo danga"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Povandeninių augalų danga"
+      },
+      "floating_vegetation_cover": {
+        "name": "Plūduriuojančių augalų danga"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Virš vandens iškilusių augalų danga"
+      },
+      "downstream_water_level": {
+        "name": "Lygis žemiau užtvankos"
+      },
+      "groundwater_level": {
+        "name": "Požeminio vandens lygis"
+      },
+      "conductivity": {
+        "name": "Laidumas"
+      },
+      "turbidity": {
+        "name": "Drumstumas"
+      },
+      "wind_speed": {
+        "name": "Vėjo greitis"
+      },
+      "wind_bearing": {
+        "name": "Vėjo kryptis"
+      },
+      "humidity": {
+        "name": "Oro drėgmė"
+      },
+      "rainfall": {
+        "name": "Lietaus kiekis"
+      },
+      "visibility": {
+        "name": "Matomumas"
+      },
+      "stored_volume": {
+        "name": "Sukaupto vandens tūris"
+      },
+      "significant_wave_height": {
+        "name": "Reikšmingas bangų aukštis"
+      },
+      "max_wave_height": {
+        "name": "Didžiausias bangų aukštis"
+      },
+      "wave_period": {
+        "name": "Bangų periodas"
+      },
+      "backup_temperature": {
+        "name": "Atsarginė temperatūra"
+      },
+      "backup_battery_voltage": {
+        "name": "Atsarginio akumuliatoriaus įtampa"
+      },
+      "salinity": {
+        "name": "Druskingumas"
+      },
+      "flow_percentile": {
+        "name": "Debito procentilis"
+      },
+      "flood_stage": {
+        "name": "Potvynio būsena",
+        "state": {
+          "normal": "Įprastas",
+          "watch": "Stebėjimas",
+          "alert": "Aukštas",
+          "serious": "Kritinis"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Riba „Stebėjimas“"
+          },
+          "alert_level_m": {
+            "name": "Riba „Aukštas“"
+          },
+          "serious_level_m": {
+            "name": "Riba „Kritinis“"
+          },
+          "typical_level_m": {
+            "name": "Tipinis lygis"
+          },
+          "record_daily_mean_m": {
+            "name": "Didžiausias užfiksuotas paros vidurkis"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Paskutinis matavimas"
+      },
+      "data_age": {
+        "name": "Duomenų amžius"
+      },
+      "station_info": {
+        "name": "Stoties informacija",
+        "state": {
+          "alarm_levels": "Pavojaus lygiai",
+          "history": "Stoties istorija",
+          "fallback": "Atsarginės reikšmės",
+          "stage_scale": "Vandens lygio skalė",
+          "flood_stages": "Potvynio lygiai",
+          "gauge_marks": "Stoties žymos",
+          "flood_degrees": "Potvynio laipsniai"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Lygis, viršijamas 1 % laiko"
+          },
+          "median_annual_maximum_m": {
+            "name": "Metinių maksimumų mediana"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Didžiausias metinis maksimumas"
+          },
+          "default_watch_level_m": {
+            "name": "Numatytoji riba „Stebėjimas“"
+          },
+          "default_alert_level_m": {
+            "name": "Numatytoji riba „Aukštas“"
+          },
+          "default_serious_level_m": {
+            "name": "Numatytoji riba „Kritinis“"
+          },
+          "action_stage_m": {
+            "name": "Pasirengimo lygis"
+          },
+          "minor_stage_m": {
+            "name": "Nedidelio potvynio lygis"
+          },
+          "moderate_stage_m": {
+            "name": "Vidutinio potvynio lygis"
+          },
+          "major_stage_m": {
+            "name": "Didelio potvynio lygis"
+          },
+          "flood_degree_1_level_m": {
+            "name": "1 laipsnio potvynio lygis"
+          },
+          "flood_degree_2_level_m": {
+            "name": "2 laipsnio potvynio lygis"
+          },
+          "flood_degree_3_level_m": {
+            "name": "3 laipsnio potvynio lygis"
+          },
+          "warning_level_m": {
+            "name": "Įspėjimo lygis"
+          },
+          "alarm_level_m": {
+            "name": "Pavojaus lygis"
+          },
+          "mean_high_water_level_m": {
+            "name": "Vidutinis aukštas vandens lygis"
+          },
+          "mark_i_level_m": {
+            "name": "I žymos lygis"
+          },
+          "mark_ii_level_m": {
+            "name": "II žymos lygis"
+          },
+          "highest_navigable_level_m": {
+            "name": "Aukščiausias laivybai tinkamas lygis"
+          },
+          "highest_recorded_level_m": {
+            "name": "Didžiausias užfiksuotas lygis"
+          },
+          "mean_low_water_level_m": {
+            "name": "Vidutinis žemas vandens lygis"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "Antroji vandens temperatūra"
+      },
+      "oxygen_saturation": {
+        "name": "Deguonies prisotinimas"
+      },
+      "ammonium": {
+        "name": "Amonis"
+      },
+      "nitrate": {
+        "name": "Nitratai"
+      },
+      "total_nitrogen": {
+        "name": "Bendrasis azotas"
+      },
+      "phosphorus": {
+        "name": "Fosforas"
+      },
+      "phosphate": {
+        "name": "Fosfatai"
+      },
+      "chloride": {
+        "name": "Chloridai"
+      },
+      "chlorophyll": {
+        "name": "Chlorofilas"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Chlorofilo fluorescencija"
+      },
+      "phycocyanin": {
+        "name": "Melsvadumbliai"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Melsvadumblių fluorescencija"
+      },
+      "dissolved_organic_matter": {
+        "name": "Ištirpusios organinės medžiagos"
+      },
+      "organic_matter": {
+        "name": "Organinės medžiagos"
+      },
+      "e_coli": {
+        "name": "E. coli bakterijos"
+      },
+      "dissolved_gas": {
+        "name": "Ištirpusios dujos"
+      },
+      "water_density": {
+        "name": "Vandens tankis"
+      },
+      "suspended_sediment": {
+        "name": "Skendinčios nuosėdos"
+      },
+      "backscatter_turbidity": {
+        "name": "Drumstumas (atgalinė sklaida)"
+      },
+      "flow_without_tide": {
+        "name": "Debitas be jūros potvynių ir atoslūgių"
+      },
+      "gate_opening": {
+        "name": "Užtvankos vartų atidarymas"
+      },
+      "ice_thickness": {
+        "name": "Ledo storis"
+      },
+      "snow_depth": {
+        "name": "Sniego storis"
+      },
+      "air_pressure": {
+        "name": "Oro slėgis"
+      },
+      "wind_gust": {
+        "name": "Vėjo gūsiai"
+      },
+      "solar_radiation": {
+        "name": "Saulės spinduliuotė"
+      },
+      "gauge_temperature": {
+        "name": "Matavimo įrangos temperatūra"
+      },
+      "rain_intensity": {
+        "name": "Lietaus intensyvumas"
+      },
+      "swell_height": {
+        "name": "Siūbos aukštis"
+      },
+      "swell_direction": {
+        "name": "Siūbos kryptis"
+      },
+      "wave_direction": {
+        "name": "Bangų kryptis"
+      },
+      "water_direction": {
+        "name": "Tėkmės kryptis"
+      },
+      "official_warning_grade": {
+        "name": "Oficialaus įspėjimo laipsnis",
+        "state": {
+          "none": "Nėra",
+          "lowest": "Žemiausias",
+          "middle": "Vidutinis",
+          "highest": "Aukščiausias"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Paskelbė"
+          },
+          "watches": {
+            "name": "Apie ką įspėjama",
+            "state": {
+              "rivers": "Upės",
+              "larger_rivers": "Tik didesnės upės",
+              "rain": "Lietus, ne upių potvyniai"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Pranešimas apie potvynį",
+        "state": {
+          "on": "Pasiektas",
+          "off": "Nepasiektas"
+        }
+      },
+      "data_stale": {
+        "name": "Pasenę duomenys",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Paskutinis matavimas"
+          }
+        }
+      },
+      "low_water": {
+        "name": "Žemas lygis"
+      },
+      "official_warning": {
+        "name": "Oficialus įspėjimas",
+        "state": {
+          "on": "Galioja",
+          "off": "Nėra"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Antraštė"
+          },
+          "issued_by": {
+            "name": "Paskelbė"
+          },
+          "watches": {
+            "name": "Apie ką įspėjama",
+            "state": {
+              "rivers": "Upės",
+              "larger_rivers": "Tik didesnės upės",
+              "rain": "Lietus, ne upių potvyniai"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Riba „Stebėjimas“",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Siūloma reikšmė"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Riba „Aukštas“",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Siūloma reikšmė"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Riba „Kritinis“",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Siūloma reikšmė"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "Riba „Žemas lygis“"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Stebėjimas",
+        "alert": "Aukštas",
+        "serious": "Kritinis"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} nebesiunčia matavimų",
+      "description": "Stotis {station} jau {days} d. neatsiuntė matavimo, todėl greičiausiai yra uždaryta arba perkelta. Jos jutikliai vis dar rodo paskutinį atsiųstą matavimą. Jei stotis panaikinta visam laikui, pašalinkite ją iš „Water Levels“: „Nustatymai“, „Prietaisai ir paslaugos“. Jei stotis vėl pradės siųsti matavimus, šis pranešimas dings savaime."
+    },
+    "migration_failed": {
+      "title": "{station}: nepavyko perkelti į bendrą įrašą",
+      "description": "Dabar „Water Levels“ visas stotis laiko viename įraše. Stoties {station} nepavyko perkelti automatiškai, todėl ji nebenuskaitoma. Norėdami ją susigrąžinti, pašalinkite ją skiltyje „Nustatymai“, „Prietaisai ir paslaugos“ ir pridėkite iš naujo. Kodėl nepavyko perkelti, nurodyta „Home Assistant“ žurnaluose."
+    },
+    "station_not_in_service": {
+      "title": "{station}: stoties nėra „Water Levels“ paslaugoje",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station}: stoties nėra „Water Levels“ paslaugoje",
+            "description": "„Water Levels“ paslauga neturi stoties {station}, todėl jos jutikliai nepasiekiami. Galbūt skelbėjas stotį uždarė arba suteikė jai naują numerį. Spustelėkite „Pateikti“, kad pašalintumėte ją iš „Home Assistant“ kartu su jos subjektais ir istorija, arba uždarykite šį langą ir pirmiau pridėkite kitą netoliese esančią stotį. „Water Levels“ jos ieško iš naujo kaskart, kai paleidžiama „Home Assistant“."
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "Stočių daugiau, nei nuskaito paslauga",
+      "description": "Vienuose namuose „Water Levels“ paslauga nuolat atnaujina tik tiek stočių: {limit}. Šios stotys viršija šį skaičių ir nuskaitomos ne dažniau kaip du kartus per dieną: {stations}. Kad būtų atnaujinamos visos stotys, pašalinkite nebereikalingas: integracijos puslapyje atidarykite stoties meniu **⋮** ir pasirinkite **Pašalinti įrenginį**."
+    },
+    "service_full": {
+      "title": "„Water Levels“ paslauga pilna",
+      "description": "„Water Levels“ paslauga kol kas nebepriima daugiau namų, todėl šiai „Home Assistant“ matavimų neteikia. Per paslaugą nuskaitomos stotys rodo paskutinį matavimą arba yra nepasiekiamos, jei jo neturi. Jūsų sąranka tvarkinga, nieko keisti nereikia. „Home Assistant“ bando toliau, o šis pranešimas dings, kai atsiras vietos."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Iš duomenų šaltinio nepavyko nuskaityti naujų stoties {station} duomenų: {error}"
+    },
+    "unknown_country": {
+      "message": "„Water Levels“ neturi šaltinio šiai šaliai: {country}. Įdiekite integraciją iš naujo arba atnaujinkite."
+    },
+    "station_not_moved": {
+      "message": "Įrašo nepavyko perkelti į bendrą „Water Levels“ įrašą. Pašalinkite jį ir pridėkite stotį iš naujo."
+    },
+    "not_looked_up": {
+      "message": "Iš „Water Levels“ paslaugos nepavyko gauti duomenų nė apie vieną jūsų stotį. „Home Assistant“ bandys dar kartą."
+    },
+    "service_full": {
+      "message": "„Water Levels“ paslauga kol kas nebepriima daugiau namų. „Home Assistant“ bandys dar kartą."
+    }
+  }
+}

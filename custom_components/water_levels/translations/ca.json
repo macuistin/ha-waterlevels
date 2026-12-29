@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Afegeix estacions de rius",
+        "description": "![Mapa de les zones amb estacions, en color fosc]({country_map})\n\nLa majoria de les estacions es llegeixen a través del servei de Water Levels, que veu la teva adreça d'internet i les estacions que llegeixes.\n\nWater Levels és una integració no oficial feta per la comunitat. Els organismes que publiquen les lectures no l'han creada ni l'avalen. No te'n refiïs per a alertes d'inundació ni per a decisions de seguretat.\n\nCom vols buscar una estació?",
+        "menu_options": {
+          "nearby": "Les més properes a casa",
+          "name": "Cerca pel nom del riu o del lloc",
+          "map": "Tria al mapa"
+        }
+      },
+      "name": {
+        "title": "Cerca per nom",
+        "description": "Escriu el nom d'un riu o d'un lloc. Es mostren totes les estacions que tenen aquestes paraules al nom o al nom del riu, primer les més properes a casa.",
+        "data": {
+          "name": "Riu o lloc",
+          "country": "Països"
+        },
+        "data_description": {
+          "name": "Per exemple, un riu, una població o un pont. Tant és si hi poses accents o majúscules.",
+          "country": "On s'ha de buscar. D'entrada hi ha els països de la ubicació de casa, i pots afegir-ne qualsevol altre."
+        }
+      },
+      "map": {
+        "title": "Tria al mapa",
+        "description": "Tria una ubicació i un radi de cerca. Es busca alhora a tots els països on arriba el cercle, i per això una frontera no és cap problema. Comença a la ubicació de casa.",
+        "data": {
+          "location": "Ubicació"
+        },
+        "data_description": {
+          "location": "Arrossega el marcador o canvia el cercle per buscar en una altra zona."
+        }
+      },
+      "stations": {
+        "title": "Tria estacions",
+        "description": "Les estacions que s'han trobat: primer les dels rius i després els pluviòmetres, els pous de mesura i les estacions meteorològiques, de més a prop a més lluny, amb la distància i el país. Marca les que vulguis. Les estacions que ja has afegit no hi surten.",
+        "data": {
+          "stations": "Estacions"
+        },
+        "data_description": {
+          "stations": "Les estacions que s'afegiran."
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "No s'ha trobat en aquesta zona cap estació que no hagis afegit ja. Mou el marcador o prova amb un radi més gran.",
+      "nearest_station": "En aquesta zona no hi ha cap estació que no hagis afegit ja. La més propera és {nearest}, a {distance} km del marcador. El mapa s'hi ha desplaçat: selecciona Envia per buscar al seu voltant, o mou abans el marcador.",
+      "country_unreachable": "No s'ha pogut connectar amb la font de dades del país. Comprova la connexió a internet i torna-ho a provar.",
+      "no_stations_selected": "Tria almenys una estació.",
+      "station_no_data": "No s'ha trobat cap lectura recent d'aquesta estació. Pot ser que estigui fora de servei: tria'n una altra.",
+      "too_many_stations": "Pots tenir fins a {limit} estacions. Tria'n menys o elimina'n una que ja no necessitis.",
+      "too_many_changes": "Avui ja has fet tants canvis a les teves estacions com permet el servei de Water Levels. Elimina una estació i torna-ho a provar d'aquí a una hora, o torna-ho a provar demà.",
+      "service_full": "Ara mateix el servei de Water Levels no pot admetre més llars. Torna-ho a provar d'aquí a uns dies.",
+      "no_station_named": "No s'ha trobat en aquests països cap estació amb «{name}» al nom o al nom del riu. Comprova com està escrit, afegeix un país, o torna enrere i tria al mapa.",
+      "name_needed": "Escriu un nom i tria almenys un país."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "Tria com vols buscar una estació per afegir-la, o canvia la configuració de totes les teves estacions. Per treure una estació, elimina'n el dispositiu.",
+        "menu_options": {
+          "nearby": "Les més properes a casa",
+          "name": "Cerca pel nom del riu o del lloc",
+          "map": "Tria al mapa",
+          "settings": "Opcions de les estacions"
+        }
+      },
+      "name": {
+        "title": "Cerca per nom",
+        "description": "Escriu el nom d'un riu o d'un lloc. Es mostren totes les estacions que tenen aquestes paraules al nom o al nom del riu, primer les més properes a casa.",
+        "data": {
+          "name": "Riu o lloc",
+          "country": "Països"
+        },
+        "data_description": {
+          "name": "Per exemple, un riu, una població o un pont. Tant és si hi poses accents o majúscules.",
+          "country": "On s'ha de buscar. D'entrada hi ha els països de la ubicació de casa, i pots afegir-ne qualsevol altre."
+        }
+      },
+      "map": {
+        "title": "Tria al mapa",
+        "description": "Tria una ubicació i un radi de cerca. Es busca alhora a tots els països on arriba el cercle, i per això una frontera no és cap problema. Comença a la ubicació de casa.",
+        "data": {
+          "location": "Ubicació"
+        },
+        "data_description": {
+          "location": "Arrossega el marcador o canvia el cercle per buscar en una altra zona."
+        }
+      },
+      "stations": {
+        "title": "Tria estacions",
+        "description": "Les estacions que s'han trobat: primer les dels rius i després els pluviòmetres, els pous de mesura i les estacions meteorològiques, de més a prop a més lluny, amb la distància i el país. Marca les que vulguis. Les estacions que ja has afegit no hi surten.",
+        "data": {
+          "stations": "Estacions"
+        },
+        "data_description": {
+          "stations": "Les estacions que s'afegiran."
+        }
+      },
+      "settings": {
+        "title": "Opcions de les estacions",
+        "description": "Aquestes opcions són per a totes les teves estacions. Si l'organisme d'una estació actualitza les dades més a poc a poc, l'estació només es llegeix quan s'actualitza.",
+        "data": {
+          "scan_interval": "Interval d'actualització",
+          "stale_hours": "Marca les dades com a antigues després de",
+          "alert_stage": "Activa «Avís de crescuda» a partir de",
+          "redetect_sensors": "Busca sensors nous a l'estació"
+        },
+        "data_description": {
+          "scan_interval": "Cada quant es llegeixen lectures noves. El mínim permès són 15 minuts.",
+          "stale_hours": "Quan fa aquest temps que l'estació no envia cap lectura, s'activa «Dades antigues». Les altres entitats continuen mostrant l'última lectura, amb l'atribut stale.",
+          "alert_stage": "L'estat de crescuda més baix que activa el sensor binari «Avís de crescuda».",
+          "redetect_sensors": "Mira quins sensors té ara l'estació i afegeix els que siguin nous."
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "No s'ha pogut connectar amb la font de dades del país. Comprova la connexió a internet i torna-ho a provar.",
+      "no_nearby_stations": "No s'ha trobat en aquesta zona cap estació que no hagis afegit ja. Mou el marcador o prova amb un radi més gran.",
+      "nearest_station": "En aquesta zona no hi ha cap estació que no hagis afegit ja. La més propera és {nearest}, a {distance} km del marcador. El mapa s'hi ha desplaçat: selecciona Envia per buscar al seu voltant, o mou abans el marcador.",
+      "station_no_data": "No s'ha trobat cap lectura recent d'aquesta estació. Pot ser que estigui fora de servei: tria'n una altra.",
+      "too_many_stations": "Pots tenir fins a {limit} estacions. Tria'n menys o elimina'n una que ja no necessitis.",
+      "too_many_changes": "Avui ja has fet tants canvis a les teves estacions com permet el servei de Water Levels. Elimina una estació i torna-ho a provar d'aquí a una hora, o torna-ho a provar demà.",
+      "service_full": "Ara mateix el servei de Water Levels no pot admetre més llars. Torna-ho a provar d'aquí a uns dies.",
+      "no_station_named": "No s'ha trobat en aquests països cap estació amb «{name}» al nom o al nom del riu. Comprova com està escrit, afegeix un país, o torna enrere i tria al mapa.",
+      "name_needed": "Escriu un nom i tria almenys un país.",
+      "no_stations_selected": "Tria almenys una estació."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Nivell de l'aigua"
+      },
+      "backup_water_level": {
+        "name": "Nivell de l'aigua (sensor de reserva)"
+      },
+      "water_level_od": {
+        "name": "Nivell sobre el dàtum"
+      },
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "battery_voltage": {
+        "name": "Tensió de la bateria"
+      },
+      "signal_strength": {
+        "name": "Potència del senyal"
+      },
+      "daily_mean_water_level": {
+        "name": "Nivell mitjà diari de l'aigua"
+      },
+      "daily_min_water_level": {
+        "name": "Nivell mínim diari de l'aigua"
+      },
+      "daily_max_water_level": {
+        "name": "Nivell màxim diari de l'aigua"
+      },
+      "water_level_trend": {
+        "name": "Tendència del nivell de l'aigua"
+      },
+      "discharge": {
+        "name": "Cabal"
+      },
+      "water_temperature": {
+        "name": "Temperatura de l'aigua"
+      },
+      "air_temperature": {
+        "name": "Temperatura de l'aire"
+      },
+      "oxygen": {
+        "name": "Oxigen dissolt"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Velocitat de l'aigua"
+      },
+      "clearance_height": {
+        "name": "Alçària lliure"
+      },
+      "ice_cover": {
+        "name": "Cobertura de gel"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Cobertura de vegetació submergida"
+      },
+      "floating_vegetation_cover": {
+        "name": "Cobertura de vegetació flotant"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Cobertura de vegetació emergent"
+      },
+      "downstream_water_level": {
+        "name": "Nivell de l'aigua aigües avall"
+      },
+      "groundwater_level": {
+        "name": "Nivell de l'aigua subterrània"
+      },
+      "conductivity": {
+        "name": "Conductivitat"
+      },
+      "turbidity": {
+        "name": "Terbolesa"
+      },
+      "wind_speed": {
+        "name": "Velocitat del vent"
+      },
+      "wind_bearing": {
+        "name": "Direcció del vent"
+      },
+      "humidity": {
+        "name": "Humitat"
+      },
+      "rainfall": {
+        "name": "Pluja"
+      },
+      "visibility": {
+        "name": "Visibilitat"
+      },
+      "stored_volume": {
+        "name": "Volum emmagatzemat"
+      },
+      "significant_wave_height": {
+        "name": "Alçària significativa de les onades"
+      },
+      "max_wave_height": {
+        "name": "Alçària màxima de les onades"
+      },
+      "wave_period": {
+        "name": "Període de les onades"
+      },
+      "backup_temperature": {
+        "name": "Temperatura (sensor de reserva)"
+      },
+      "backup_battery_voltage": {
+        "name": "Tensió de la bateria de reserva"
+      },
+      "salinity": {
+        "name": "Salinitat"
+      },
+      "flow_percentile": {
+        "name": "Percentil del cabal"
+      },
+      "flood_stage": {
+        "name": "Estat de crescuda",
+        "state": {
+          "normal": "Normal",
+          "watch": "A vigilar",
+          "alert": "Elevat",
+          "serious": "Crític"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Nivell «A vigilar»"
+          },
+          "alert_level_m": {
+            "name": "Nivell «Elevat»"
+          },
+          "serious_level_m": {
+            "name": "Nivell «Crític»"
+          },
+          "typical_level_m": {
+            "name": "Nivell habitual"
+          },
+          "record_daily_mean_m": {
+            "name": "Mitjana diària més alta registrada"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Última lectura"
+      },
+      "data_age": {
+        "name": "Antiguitat de les dades"
+      },
+      "station_info": {
+        "name": "Informació de l'estació",
+        "state": {
+          "alarm_levels": "Nivells d'alarma",
+          "history": "Historial de l'estació",
+          "fallback": "Valors de reserva",
+          "stage_scale": "Escala de nivells",
+          "flood_stages": "Nivells d'inundació",
+          "gauge_marks": "Marques de l'estació",
+          "flood_degrees": "Graus d'inundació"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Nivell superat l'1 % del temps"
+          },
+          "median_annual_maximum_m": {
+            "name": "Mediana dels màxims anuals"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Màxim anual més alt"
+          },
+          "default_watch_level_m": {
+            "name": "Nivell «A vigilar» per defecte"
+          },
+          "default_alert_level_m": {
+            "name": "Nivell «Elevat» per defecte"
+          },
+          "default_serious_level_m": {
+            "name": "Nivell «Crític» per defecte"
+          },
+          "action_stage_m": {
+            "name": "Nivell d'actuació"
+          },
+          "minor_stage_m": {
+            "name": "Nivell d'inundació lleu"
+          },
+          "moderate_stage_m": {
+            "name": "Nivell d'inundació moderada"
+          },
+          "major_stage_m": {
+            "name": "Nivell d'inundació greu"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Nivell del grau d'inundació 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Nivell del grau d'inundació 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Nivell del grau d'inundació 3"
+          },
+          "warning_level_m": {
+            "name": "Nivell d'advertència"
+          },
+          "alarm_level_m": {
+            "name": "Nivell d'alarma"
+          },
+          "mean_high_water_level_m": {
+            "name": "Nivell mitjà d'aigües altes"
+          },
+          "mark_i_level_m": {
+            "name": "Nivell de la marca I"
+          },
+          "mark_ii_level_m": {
+            "name": "Nivell de la marca II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Nivell navegable més alt"
+          },
+          "highest_recorded_level_m": {
+            "name": "Nivell màxim registrat"
+          },
+          "mean_low_water_level_m": {
+            "name": "Nivell mitjà d'aigües baixes"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "Segona temperatura de l'aigua"
+      },
+      "oxygen_saturation": {
+        "name": "Saturació d'oxigen"
+      },
+      "ammonium": {
+        "name": "Amoni"
+      },
+      "nitrate": {
+        "name": "Nitrats"
+      },
+      "total_nitrogen": {
+        "name": "Nitrogen total"
+      },
+      "phosphorus": {
+        "name": "Fòsfor"
+      },
+      "phosphate": {
+        "name": "Fosfats"
+      },
+      "chloride": {
+        "name": "Clorurs"
+      },
+      "chlorophyll": {
+        "name": "Clorofil·la"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Clorofil·la (fluorescència)"
+      },
+      "phycocyanin": {
+        "name": "Algues blaves"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Algues blaves (fluorescència)"
+      },
+      "dissolved_organic_matter": {
+        "name": "Matèria orgànica dissolta"
+      },
+      "organic_matter": {
+        "name": "Matèria orgànica"
+      },
+      "e_coli": {
+        "name": "Bacteris E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Gas dissolt"
+      },
+      "water_density": {
+        "name": "Densitat de l'aigua"
+      },
+      "suspended_sediment": {
+        "name": "Sediment en suspensió"
+      },
+      "backscatter_turbidity": {
+        "name": "Terbolesa (retrodispersió)"
+      },
+      "flow_without_tide": {
+        "name": "Cabal sense la marea"
+      },
+      "gate_opening": {
+        "name": "Obertura de la comporta"
+      },
+      "ice_thickness": {
+        "name": "Gruix del gel"
+      },
+      "snow_depth": {
+        "name": "Gruix de la neu"
+      },
+      "air_pressure": {
+        "name": "Pressió atmosfèrica"
+      },
+      "wind_gust": {
+        "name": "Ràfega de vent"
+      },
+      "solar_radiation": {
+        "name": "Radiació solar"
+      },
+      "gauge_temperature": {
+        "name": "Temperatura de l'equip"
+      },
+      "rain_intensity": {
+        "name": "Intensitat de la pluja"
+      },
+      "swell_height": {
+        "name": "Alçària del mar de fons"
+      },
+      "swell_direction": {
+        "name": "Direcció del mar de fons"
+      },
+      "wave_direction": {
+        "name": "Direcció de les onades"
+      },
+      "water_direction": {
+        "name": "Direcció del corrent"
+      },
+      "official_warning_grade": {
+        "name": "Grau de l'alerta oficial",
+        "state": {
+          "none": "Cap",
+          "lowest": "El més baix",
+          "middle": "Mitjà",
+          "highest": "El més alt"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Emesa per"
+          },
+          "watches": {
+            "name": "Alerta sobre",
+            "state": {
+              "rivers": "Rius",
+              "larger_rivers": "Només els rius més grans",
+              "rain": "Pluja, no crescudes dels rius"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Avís de crescuda",
+        "state": {
+          "on": "Assolit",
+          "off": "No assolit"
+        }
+      },
+      "data_stale": {
+        "name": "Dades antigues",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Última lectura"
+          }
+        }
+      },
+      "low_water": {
+        "name": "Aigües baixes"
+      },
+      "official_warning": {
+        "name": "Alerta oficial",
+        "state": {
+          "on": "En vigor",
+          "off": "Cap"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Titular"
+          },
+          "issued_by": {
+            "name": "Emesa per"
+          },
+          "watches": {
+            "name": "Alerta sobre",
+            "state": {
+              "rivers": "Rius",
+              "larger_rivers": "Només els rius més grans",
+              "rain": "Pluja, no crescudes dels rius"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Nivell «A vigilar»",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Valor suggerit"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Nivell «Elevat»",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Valor suggerit"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Nivell «Crític»",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Valor suggerit"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "Nivell «Aigües baixes»"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "A vigilar",
+        "alert": "Elevat",
+        "serious": "Crític"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} ha deixat d'enviar dades",
+      "description": "L'estació {station} fa {days} dies que no envia cap lectura, i per això el més probable és que l'hagin retirada o traslladada. Els seus sensors encara mostren l'última lectura que va enviar. Si l'estació ja no ha de tornar, elimina-la de Water Levels a Configuració, Dispositius i serveis. Aquest problema desapareix tot sol si l'estació torna a enviar dades."
+    },
+    "migration_failed": {
+      "title": "No s'ha pogut moure {station} a l'entrada compartida",
+      "description": "Ara Water Levels té totes les estacions en una sola entrada. L'estació {station} no s'ha pogut moure automàticament, i per això ja no es llegeix. Per recuperar-la, elimina-la a Configuració, Dispositius i serveis i torna-la a afegir. Els registres de Home Assistant diuen per què no s'ha pogut moure."
+    },
+    "station_not_in_service": {
+      "title": "{station} no és al servei de Water Levels",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} no és al servei de Water Levels",
+            "description": "El servei de Water Levels no té l'estació {station}, i per això els seus sensors no estan disponibles. Pot ser que l'organisme l'hagi tancada o li hagi donat un número nou. Selecciona Envia per eliminar-la de Home Assistant, amb les seves entitats i el seu historial, o tanca això i afegeix abans una altra estació propera. Water Levels la torna a buscar cada vegada que s'inicia Home Assistant."
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "Més estacions de les que llegeix el servei",
+      "description": "El servei de Water Levels manté al dia {limit} estacions per llar. Aquestes passen d'aquest nombre i es llegeixen com a màxim dues vegades al dia: {stations}. Per tenir-les totes al dia, elimina les que ja no necessitis: obre el menú **⋮** d'una estació a la pàgina de la integració i tria **Elimina dispositiu**."
+    },
+    "service_full": {
+      "title": "El servei de Water Levels és ple",
+      "description": "De moment el servei de Water Levels no admet més llars, i per això no dona lectures a aquest Home Assistant. Les estacions que es llegeixen a través del servei mostren l'última lectura, o no estan disponibles si no en tenen cap. La teva configuració no té cap problema i no hi has de canviar res. Home Assistant ho continua demanant, i aquest missatge desapareixerà quan hi hagi lloc."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "No s'han pogut llegir dades recents de l'estació {station} des de la seva font de dades: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels no té cap font per a aquest país: {country}. Reinstal·la o actualitza la integració."
+    },
+    "station_not_moved": {
+      "message": "No s'ha pogut moure l'entrada a l'entrada compartida de Water Levels. Elimina-la i torna a afegir-ne l'estació."
+    },
+    "not_looked_up": {
+      "message": "No s'ha pogut consultar cap de les teves estacions al servei de Water Levels. Home Assistant ho tornarà a provar."
+    },
+    "service_full": {
+      "message": "De moment el servei de Water Levels no admet més llars. Home Assistant ho tornarà a provar."
+    }
+  }
+}

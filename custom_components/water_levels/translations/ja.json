@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "川の観測所を追加",
+        "description": "![観測所のある地域を濃い色で示した地図]({country_map})\n\nほとんどの観測所はWater Levelsサービスを通じて読み込みます。このサービスには、お使いのIPアドレスと、読み込む観測所がわかります。\n\nWater Levelsは非公式のコミュニティ統合です。観測値の提供元が作成・推奨したものではありません。洪水の警報・注意報や安全に関する判断をこの統合に頼らないでください。\n\n観測所をどのように探しますか？",
+        "menu_options": {
+          "nearby": "自宅から近い順",
+          "name": "川や場所の名前で検索",
+          "map": "地図で選択"
+        }
+      },
+      "name": {
+        "title": "名前で検索",
+        "description": "川または場所の名前を入力してください。観測所名か川の名前にその語を含むすべての観測所を、自宅に近い順に表示します。",
+        "data": {
+          "name": "川または場所",
+          "country": "国"
+        },
+        "data_description": {
+          "name": "川、町、橋の名前など。アクセント記号や大文字・小文字の違いは区別しません。",
+          "country": "検索する国です。最初は自宅の位置に対応する国が選ばれていて、ほかの国も追加できます。"
+        }
+      },
+      "map": {
+        "title": "地図で選択",
+        "description": "位置と検索半径を選択してください。円がかかるすべての国を一度に検索するため、国境をまたいでも問題ありません。最初は自宅の位置が選ばれています。",
+        "data": {
+          "location": "位置"
+        },
+        "data_description": {
+          "location": "ピンをドラッグするか円の大きさを変えると、別の範囲を検索できます。"
+        }
+      },
+      "stations": {
+        "title": "観測所を選択",
+        "description": "見つかった観測所の一覧です。川の観測所に続いて、雨量観測所、観測井、気象観測所を、それぞれ近い順に距離と国名を付けて表示します。追加する観測所にチェックを入れてください。追加済みの観測所は表示されません。",
+        "data": {
+          "stations": "観測所"
+        },
+        "data_description": {
+          "stations": "追加する観測所です。"
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "この範囲には、まだ追加していない観測所が見つかりませんでした。ピンを動かすか、半径を広げてください。",
+      "nearest_station": "この範囲には、まだ追加していない観測所がありません。最も近いのは「{nearest}」で、ピンから{distance} kmです。地図をそこへ移動しました。その周辺を検索するには［送信］を選択してください。先にピンを動かすこともできます。",
+      "country_unreachable": "その国のデータ提供元に接続できませんでした。インターネット接続を確認して、もう一度お試しください。",
+      "no_stations_selected": "観測所を1か所以上選択してください。",
+      "station_no_data": "この観測所の最近の観測値が見つかりませんでした。観測が休止している可能性があるため、別の観測所を選択してください。",
+      "too_many_stations": "追加できる観測所は{limit}か所までです。選択を減らすか、不要な観測所を削除してください。",
+      "too_many_changes": "Water Levelsサービスで1日に変更できる回数の上限に達しました。観測所を1か所削除して1時間後にもう一度試すか、明日もう一度お試しください。",
+      "service_full": "Water Levelsサービスは現在、新しい利用を受け付けていません。数日後にもう一度お試しください。",
+      "no_station_named": "選択した国には、観測所名か川の名前に「{name}」を含む観測所が見つかりませんでした。つづりを確認するか、国を追加するか、戻って地図で選択してください。",
+      "name_needed": "名前を入力し、国を1つ以上選択してください。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "追加する観測所の探し方を選ぶか、すべての観測所の設定を変更してください。観測所を削除するには、そのデバイスを削除してください。",
+        "menu_options": {
+          "nearby": "自宅から近い順",
+          "name": "川や場所の名前で検索",
+          "map": "地図で選択",
+          "settings": "観測所のオプション"
+        }
+      },
+      "name": {
+        "title": "名前で検索",
+        "description": "川または場所の名前を入力してください。観測所名か川の名前にその語を含むすべての観測所を、自宅に近い順に表示します。",
+        "data": {
+          "name": "川または場所",
+          "country": "国"
+        },
+        "data_description": {
+          "name": "川、町、橋の名前など。アクセント記号や大文字・小文字の違いは区別しません。",
+          "country": "検索する国です。最初は自宅の位置に対応する国が選ばれていて、ほかの国も追加できます。"
+        }
+      },
+      "map": {
+        "title": "地図で選択",
+        "description": "位置と検索半径を選択してください。円がかかるすべての国を一度に検索するため、国境をまたいでも問題ありません。最初は自宅の位置が選ばれています。",
+        "data": {
+          "location": "位置"
+        },
+        "data_description": {
+          "location": "ピンをドラッグするか円の大きさを変えると、別の範囲を検索できます。"
+        }
+      },
+      "stations": {
+        "title": "観測所を選択",
+        "description": "見つかった観測所の一覧です。川の観測所に続いて、雨量観測所、観測井、気象観測所を、それぞれ近い順に距離と国名を付けて表示します。追加する観測所にチェックを入れてください。追加済みの観測所は表示されません。",
+        "data": {
+          "stations": "観測所"
+        },
+        "data_description": {
+          "stations": "追加する観測所です。"
+        }
+      },
+      "settings": {
+        "title": "観測所のオプション",
+        "description": "この設定はすべての観測所に適用されます。提供元の更新間隔がこれより長い観測所は、提供元の更新に合わせて読み込みます。",
+        "data": {
+          "scan_interval": "更新間隔",
+          "stale_hours": "データを古いとみなすまでの時間",
+          "alert_stage": "「増水検知」をオンにする段階",
+          "redetect_sensors": "観測所の新しいセンサーを確認"
+        },
+        "data_description": {
+          "scan_interval": "新しい観測値を読み込む間隔です。最短は15分です。",
+          "stale_hours": "観測所からこの時間、観測値が届かないと「データが古い」がオンになります。ほかのエンティティは、stale属性を付けて最後の観測値を表示し続けます。",
+          "alert_stage": "バイナリセンサー「増水検知」をオンにする最も低い段階です。",
+          "redetect_sensors": "観測所に現在あるセンサーを調べ、新しいものを追加します。"
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "その国のデータ提供元に接続できませんでした。インターネット接続を確認して、もう一度お試しください。",
+      "no_nearby_stations": "この範囲には、まだ追加していない観測所が見つかりませんでした。ピンを動かすか、半径を広げてください。",
+      "nearest_station": "この範囲には、まだ追加していない観測所がありません。最も近いのは「{nearest}」で、ピンから{distance} kmです。地図をそこへ移動しました。その周辺を検索するには［送信］を選択してください。先にピンを動かすこともできます。",
+      "station_no_data": "この観測所の最近の観測値が見つかりませんでした。観測が休止している可能性があるため、別の観測所を選択してください。",
+      "too_many_stations": "追加できる観測所は{limit}か所までです。選択を減らすか、不要な観測所を削除してください。",
+      "too_many_changes": "Water Levelsサービスで1日に変更できる回数の上限に達しました。観測所を1か所削除して1時間後にもう一度試すか、明日もう一度お試しください。",
+      "service_full": "Water Levelsサービスは現在、新しい利用を受け付けていません。数日後にもう一度お試しください。",
+      "no_station_named": "選択した国には、観測所名か川の名前に「{name}」を含む観測所が見つかりませんでした。つづりを確認するか、国を追加するか、戻って地図で選択してください。",
+      "name_needed": "名前を入力し、国を1つ以上選択してください。",
+      "no_stations_selected": "観測所を1か所以上選択してください。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "水位"
+      },
+      "backup_water_level": {
+        "name": "水位（予備）"
+      },
+      "water_level_od": {
+        "name": "水位（OD基準）"
+      },
+      "temperature": {
+        "name": "温度"
+      },
+      "battery_voltage": {
+        "name": "電池電圧"
+      },
+      "signal_strength": {
+        "name": "信号強度"
+      },
+      "daily_mean_water_level": {
+        "name": "日平均水位"
+      },
+      "daily_min_water_level": {
+        "name": "日最低水位"
+      },
+      "daily_max_water_level": {
+        "name": "日最高水位"
+      },
+      "water_level_trend": {
+        "name": "水位の傾向"
+      },
+      "discharge": {
+        "name": "流量"
+      },
+      "water_temperature": {
+        "name": "水温"
+      },
+      "air_temperature": {
+        "name": "気温"
+      },
+      "oxygen": {
+        "name": "酸素"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "流速"
+      },
+      "clearance_height": {
+        "name": "桁下高"
+      },
+      "ice_cover": {
+        "name": "氷の被覆率"
+      },
+      "submerged_vegetation_cover": {
+        "name": "沈水植物の被覆率"
+      },
+      "floating_vegetation_cover": {
+        "name": "浮葉植物の被覆率"
+      },
+      "emergent_vegetation_cover": {
+        "name": "抽水植物の被覆率"
+      },
+      "downstream_water_level": {
+        "name": "下流側水位"
+      },
+      "groundwater_level": {
+        "name": "地下水位"
+      },
+      "conductivity": {
+        "name": "電気伝導率"
+      },
+      "turbidity": {
+        "name": "濁度"
+      },
+      "wind_speed": {
+        "name": "風速"
+      },
+      "wind_bearing": {
+        "name": "風向"
+      },
+      "humidity": {
+        "name": "湿度"
+      },
+      "rainfall": {
+        "name": "雨量"
+      },
+      "visibility": {
+        "name": "視程"
+      },
+      "stored_volume": {
+        "name": "貯水量"
+      },
+      "significant_wave_height": {
+        "name": "有義波高"
+      },
+      "max_wave_height": {
+        "name": "最大波高"
+      },
+      "wave_period": {
+        "name": "波の周期"
+      },
+      "backup_temperature": {
+        "name": "温度（予備）"
+      },
+      "backup_battery_voltage": {
+        "name": "電池電圧（予備）"
+      },
+      "salinity": {
+        "name": "塩分"
+      },
+      "flow_percentile": {
+        "name": "流量パーセンタイル"
+      },
+      "flood_stage": {
+        "name": "水位の段階",
+        "state": {
+          "normal": "通常",
+          "watch": "やや高い",
+          "alert": "高い",
+          "serious": "非常に高い"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "「やや高い」の水位"
+          },
+          "alert_level_m": {
+            "name": "「高い」の水位"
+          },
+          "serious_level_m": {
+            "name": "「非常に高い」の水位"
+          },
+          "typical_level_m": {
+            "name": "いつもの水位"
+          },
+          "record_daily_mean_m": {
+            "name": "観測史上最高の日平均水位"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "最終観測"
+      },
+      "data_age": {
+        "name": "データの経過時間"
+      },
+      "station_info": {
+        "name": "観測所情報",
+        "state": {
+          "alarm_levels": "提供元の警報水位",
+          "history": "観測所の過去の記録",
+          "fallback": "代替値",
+          "stage_scale": "水位の目盛り範囲",
+          "flood_stages": "洪水の段階",
+          "gauge_marks": "観測所の標識水位",
+          "flood_degrees": "洪水度"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "全期間の1%で超えた水位"
+          },
+          "median_annual_maximum_m": {
+            "name": "年最高水位の中央値"
+          },
+          "highest_annual_maximum_m": {
+            "name": "年最高水位の最大値"
+          },
+          "default_watch_level_m": {
+            "name": "「やや高い」の初期値"
+          },
+          "default_alert_level_m": {
+            "name": "「高い」の初期値"
+          },
+          "default_serious_level_m": {
+            "name": "「非常に高い」の初期値"
+          },
+          "action_stage_m": {
+            "name": "対応開始水位"
+          },
+          "minor_stage_m": {
+            "name": "小規模洪水の水位"
+          },
+          "moderate_stage_m": {
+            "name": "中規模洪水の水位"
+          },
+          "major_stage_m": {
+            "name": "大規模洪水の水位"
+          },
+          "flood_degree_1_level_m": {
+            "name": "洪水度1の水位"
+          },
+          "flood_degree_2_level_m": {
+            "name": "洪水度2の水位"
+          },
+          "flood_degree_3_level_m": {
+            "name": "洪水度3の水位"
+          },
+          "warning_level_m": {
+            "name": "提供元の警告水位"
+          },
+          "alarm_level_m": {
+            "name": "提供元の警報水位"
+          },
+          "mean_high_water_level_m": {
+            "name": "平均高水位"
+          },
+          "mark_i_level_m": {
+            "name": "標識Iの水位"
+          },
+          "mark_ii_level_m": {
+            "name": "標識IIの水位"
+          },
+          "highest_navigable_level_m": {
+            "name": "最高航行可能水位"
+          },
+          "highest_recorded_level_m": {
+            "name": "観測史上最高水位"
+          },
+          "mean_low_water_level_m": {
+            "name": "平均低水位"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "水温（2つ目）"
+      },
+      "oxygen_saturation": {
+        "name": "酸素飽和度"
+      },
+      "ammonium": {
+        "name": "アンモニウム"
+      },
+      "nitrate": {
+        "name": "硝酸態窒素"
+      },
+      "total_nitrogen": {
+        "name": "全窒素"
+      },
+      "phosphorus": {
+        "name": "全リン"
+      },
+      "phosphate": {
+        "name": "リン酸態リン"
+      },
+      "chloride": {
+        "name": "塩化物イオン"
+      },
+      "chlorophyll": {
+        "name": "クロロフィル"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "クロロフィル蛍光"
+      },
+      "phycocyanin": {
+        "name": "藍藻"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "藍藻の蛍光"
+      },
+      "dissolved_organic_matter": {
+        "name": "溶存有機物"
+      },
+      "organic_matter": {
+        "name": "有機物"
+      },
+      "e_coli": {
+        "name": "大腸菌"
+      },
+      "dissolved_gas": {
+        "name": "溶存ガス"
+      },
+      "water_density": {
+        "name": "水の密度"
+      },
+      "suspended_sediment": {
+        "name": "浮遊土砂"
+      },
+      "backscatter_turbidity": {
+        "name": "濁度（後方散乱）"
+      },
+      "flow_without_tide": {
+        "name": "潮の影響を除いた流量"
+      },
+      "gate_opening": {
+        "name": "ゲート開度"
+      },
+      "ice_thickness": {
+        "name": "氷の厚さ"
+      },
+      "snow_depth": {
+        "name": "積雪深"
+      },
+      "air_pressure": {
+        "name": "気圧"
+      },
+      "wind_gust": {
+        "name": "最大瞬間風速"
+      },
+      "solar_radiation": {
+        "name": "日射量"
+      },
+      "gauge_temperature": {
+        "name": "観測機器の温度"
+      },
+      "rain_intensity": {
+        "name": "降雨強度"
+      },
+      "swell_height": {
+        "name": "うねりの高さ"
+      },
+      "swell_direction": {
+        "name": "うねりの向き"
+      },
+      "wave_direction": {
+        "name": "波向"
+      },
+      "water_direction": {
+        "name": "流向"
+      },
+      "official_warning_grade": {
+        "name": "公式の警報・注意報の程度",
+        "state": {
+          "none": "なし",
+          "lowest": "最も低い",
+          "middle": "中程度",
+          "highest": "最も高い"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "発表機関"
+          },
+          "watches": {
+            "name": "警報・注意報の対象",
+            "state": {
+              "rivers": "川",
+              "larger_rivers": "大きな川のみ",
+              "rain": "雨（川の洪水は対象外）"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "増水検知",
+        "state": {
+          "on": "到達",
+          "off": "未到達"
+        }
+      },
+      "data_stale": {
+        "name": "データが古い",
+        "state_attributes": {
+          "last_reading": {
+            "name": "最終観測"
+          }
+        }
+      },
+      "low_water": {
+        "name": "低い水位"
+      },
+      "official_warning": {
+        "name": "公式の警報・注意報",
+        "state": {
+          "on": "発表中",
+          "off": "なし"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "見出し"
+          },
+          "issued_by": {
+            "name": "発表機関"
+          },
+          "watches": {
+            "name": "警報・注意報の対象",
+            "state": {
+              "rivers": "川",
+              "larger_rivers": "大きな川のみ",
+              "rain": "雨（川の洪水は対象外）"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "「やや高い」の水位",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "推奨値"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "「高い」の水位",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "推奨値"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "「非常に高い」の水位",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "推奨値"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "「低い」の水位"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "やや高い",
+        "alert": "高い",
+        "serious": "非常に高い"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station}からのデータが途絶えています",
+      "description": "観測所「{station}」から{days}日間、観測値が届いていません。廃止または移設された可能性が高いと考えられます。センサーには最後に届いた観測値が表示されています。観測所がなくなった場合は、［設定］の［デバイスとサービス］でWater Levelsから削除してください。観測値が再び届くと、この問題は自動的に解消されます。"
+    },
+    "migration_failed": {
+      "title": "{station}を共有エントリに移動できませんでした",
+      "description": "Water Levelsは、すべての観測所を1つのエントリにまとめるようになりました。観測所「{station}」は自動的に移動できなかったため、読み込まれなくなっています。元に戻すには、［設定］の［デバイスとサービス］で削除し、もう一度追加してください。移動できなかった理由はHome Assistantのログに記録されています。"
+    },
+    "station_not_in_service": {
+      "title": "{station}はWater Levelsサービスにありません",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station}はWater Levelsサービスにありません",
+            "description": "Water Levelsサービスには観測所「{station}」がないため、そのセンサーは利用できません。提供元が観測所を廃止したか、番号を変更した可能性があります。エンティティと履歴も含めてHome Assistantから削除するには、［送信］を選択してください。先に近くの別の観測所を追加する場合は、この画面を閉じてください。Water Levelsは、Home Assistantが起動するたびにこの観測所をもう一度探します。"
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "サービスが読み込む数を超える観測所があります",
+      "description": "Water Levelsサービスが最新の状態に保つのは、1つの家庭につき{limit}か所までです。次の観測所はこの数を超えているため、読み込みは最大でも1日2回です：{stations}。すべての観測所を最新に保つには、不要なものを削除してください。統合のページで観測所の**⋮**メニューを開き、**デバイスを削除**を選択します。"
+    },
+    "service_full": {
+      "title": "Water Levelsサービスが満員です",
+      "description": "Water Levelsサービスは現在、新しい利用を受け付けていないため、このHome Assistantには観測値が届きません。サービスを通じて読み込む観測所には最後の観測値が表示され、観測値がない場合は利用不可になります。設定に問題はなく、変更の必要もありません。Home Assistantは確認を続け、空きが出るとこのお知らせは消えます。"
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "観測所「{station}」の最近のデータをデータ提供元から読み込めませんでした：{error}"
+    },
+    "unknown_country": {
+      "message": "Water Levelsには、国「{country}」のデータ提供元がありません。統合を再インストールするか更新してください。"
+    },
+    "station_not_moved": {
+      "message": "このエントリをWater Levelsの共有エントリに移動できませんでした。削除してから、観測所をもう一度追加してください。"
+    },
+    "not_looked_up": {
+      "message": "どの観測所についても、Water Levelsサービスに問い合わせできませんでした。Home Assistantが再試行します。"
+    },
+    "service_full": {
+      "message": "Water Levelsサービスは現在、新しい利用を受け付けていません。Home Assistantが再試行します。"
+    }
+  }
+}

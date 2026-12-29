@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "新增河川水位站",
+        "description": "![設有測站的地區地圖，以深色標示]({country_map})\n\n大多數測站的資料是透過 Water Levels 服務讀取，該服務會看到你的網際網路位址，以及你讀取的測站。\n\nWater Levels 是非官方的社群整合，並非由發布讀數的機構製作或認可。請勿依賴它取得洪水警報，或據此做出攸關安全的決定。\n\n你想如何尋找水位站？",
+        "menu_options": {
+          "nearby": "離我家最近",
+          "name": "以河川或地點名稱搜尋",
+          "map": "在地圖上選擇"
+        }
+      },
+      "name": {
+        "title": "以名稱搜尋",
+        "description": "輸入河川或地點的名稱。名稱或所在河川含有這些字詞的測站都會列出，離你家最近的排在最前面。",
+        "data": {
+          "name": "河川或地點",
+          "country": "國家／地區"
+        },
+        "data_description": {
+          "name": "例如河川、城鎮或橋梁。不必理會重音符號和大小寫。",
+          "country": "要搜尋的範圍。一開始是你家所在位置的國家／地區，你也可以加入其他任何一個。"
+        }
+      },
+      "map": {
+        "title": "在地圖上選擇",
+        "description": "選擇位置和搜尋半徑。圓圈涵蓋的所有國家／地區會一次搜尋，因此跨越邊界也沒問題。一開始會顯示你家的位置。",
+        "data": {
+          "location": "位置"
+        },
+        "data_description": {
+          "location": "拖曳圖釘或調整圓圈，即可搜尋其他區域。"
+        }
+      },
+      "stations": {
+        "title": "選擇測站",
+        "description": "以下是找到的測站，先列出河川測站，再列出雨量站、地下水觀測井和氣象站，各由近到遠排列，並附上距離和國家／地區。請勾選你想要的測站。已新增的測站不會列出。",
+        "data": {
+          "stations": "測站"
+        },
+        "data_description": {
+          "stations": "要新增的測站。"
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "這個區域內找不到你尚未新增的測站。請移動圖釘，或試試較大的半徑。",
+      "nearest_station": "這個區域內沒有你尚未新增的測站。最近的是 {nearest}，距離圖釘 {distance} 公里。地圖已移到那裡，請選擇「傳送」在它周圍搜尋，或先移動圖釘。",
+      "country_unreachable": "無法連上這個國家／地區的資料來源。請檢查網際網路連線，然後再試一次。",
+      "no_stations_selected": "請至少選擇一個測站。",
+      "station_no_data": "找不到該測站的近期讀數。水位站可能已停用，請選擇其他測站。",
+      "too_many_stations": "你最多可以有 {limit} 個測站。請少選幾個，或移除不再需要的測站。",
+      "too_many_changes": "你今天變更測站的次數已達 Water Levels 服務的上限。請移除一個測站，一小時後再試一次，或明天再試。",
+      "service_full": "Water Levels 服務目前無法再接受更多住家。請過幾天再試一次。",
+      "no_station_named": "在這些國家／地區中，找不到名稱或所在河川含有「{name}」的測站。請檢查拼寫、加入其他國家／地區，或返回並在地圖上選擇。",
+      "name_needed": "請輸入名稱，並至少選擇一個國家／地區。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "選擇如何尋找要新增的測站，或變更所有測站的設定。如要移除測站，請移除它的裝置。",
+        "menu_options": {
+          "nearby": "離我家最近",
+          "name": "以河川或地點名稱搜尋",
+          "map": "在地圖上選擇",
+          "settings": "測站選項"
+        }
+      },
+      "name": {
+        "title": "以名稱搜尋",
+        "description": "輸入河川或地點的名稱。名稱或所在河川含有這些字詞的測站都會列出，離你家最近的排在最前面。",
+        "data": {
+          "name": "河川或地點",
+          "country": "國家／地區"
+        },
+        "data_description": {
+          "name": "例如河川、城鎮或橋梁。不必理會重音符號和大小寫。",
+          "country": "要搜尋的範圍。一開始是你家所在位置的國家／地區，你也可以加入其他任何一個。"
+        }
+      },
+      "map": {
+        "title": "在地圖上選擇",
+        "description": "選擇位置和搜尋半徑。圓圈涵蓋的所有國家／地區會一次搜尋，因此跨越邊界也沒問題。一開始會顯示你家的位置。",
+        "data": {
+          "location": "位置"
+        },
+        "data_description": {
+          "location": "拖曳圖釘或調整圓圈，即可搜尋其他區域。"
+        }
+      },
+      "stations": {
+        "title": "選擇測站",
+        "description": "以下是找到的測站，先列出河川測站，再列出雨量站、地下水觀測井和氣象站，各由近到遠排列，並附上距離和國家／地區。請勾選你想要的測站。已新增的測站不會列出。",
+        "data": {
+          "stations": "測站"
+        },
+        "data_description": {
+          "stations": "要新增的測站。"
+        }
+      },
+      "settings": {
+        "title": "測站選項",
+        "description": "這些設定適用於你的所有測站。如果測站的發布者更新得較慢，就只會依其更新頻率讀取。",
+        "data": {
+          "scan_interval": "更新間隔",
+          "stale_hours": "超過多久將資料標示為過舊",
+          "alert_stage": "從哪個級別起開啟「洪水提醒」",
+          "redetect_sensors": "檢查測站是否有新的感測器"
+        },
+        "data_description": {
+          "scan_interval": "多久讀取一次新讀數。最短為 15 分鐘。",
+          "stale_hours": "測站超過這段時間沒有傳送讀數時，「資料過舊」會開啟。其他實體會繼續顯示最後讀數，並帶有 stale 屬性。",
+          "alert_stage": "會開啟「洪水提醒」二進位感測器的最低洪水級別。",
+          "redetect_sensors": "查詢測站目前有哪些感測器，並加入新的感測器。"
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "無法連上這個國家／地區的資料來源。請檢查網際網路連線，然後再試一次。",
+      "no_nearby_stations": "這個區域內找不到你尚未新增的測站。請移動圖釘，或試試較大的半徑。",
+      "nearest_station": "這個區域內沒有你尚未新增的測站。最近的是 {nearest}，距離圖釘 {distance} 公里。地圖已移到那裡，請選擇「傳送」在它周圍搜尋，或先移動圖釘。",
+      "station_no_data": "找不到該測站的近期讀數。水位站可能已停用，請選擇其他測站。",
+      "too_many_stations": "你最多可以有 {limit} 個測站。請少選幾個，或移除不再需要的測站。",
+      "too_many_changes": "你今天變更測站的次數已達 Water Levels 服務的上限。請移除一個測站，一小時後再試一次，或明天再試。",
+      "service_full": "Water Levels 服務目前無法再接受更多住家。請過幾天再試一次。",
+      "no_station_named": "在這些國家／地區中，找不到名稱或所在河川含有「{name}」的測站。請檢查拼寫、加入其他國家／地區，或返回並在地圖上選擇。",
+      "name_needed": "請輸入名稱，並至少選擇一個國家／地區。",
+      "no_stations_selected": "請至少選擇一個測站。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "水位"
+      },
+      "backup_water_level": {
+        "name": "備用感測器水位"
+      },
+      "water_level_od": {
+        "name": "基準面以上水位"
+      },
+      "temperature": {
+        "name": "溫度"
+      },
+      "battery_voltage": {
+        "name": "電池電壓"
+      },
+      "signal_strength": {
+        "name": "訊號強度"
+      },
+      "daily_mean_water_level": {
+        "name": "每日平均水位"
+      },
+      "daily_min_water_level": {
+        "name": "每日最低水位"
+      },
+      "daily_max_water_level": {
+        "name": "每日最高水位"
+      },
+      "water_level_trend": {
+        "name": "水位趨勢"
+      },
+      "discharge": {
+        "name": "流量"
+      },
+      "water_temperature": {
+        "name": "水溫"
+      },
+      "air_temperature": {
+        "name": "氣溫"
+      },
+      "oxygen": {
+        "name": "溶氧"
+      },
+      "ph": {
+        "name": "pH 值"
+      },
+      "water_speed": {
+        "name": "流速"
+      },
+      "clearance_height": {
+        "name": "淨空高度"
+      },
+      "ice_cover": {
+        "name": "冰層覆蓋率"
+      },
+      "submerged_vegetation_cover": {
+        "name": "沉水植物覆蓋率"
+      },
+      "floating_vegetation_cover": {
+        "name": "浮水植物覆蓋率"
+      },
+      "emergent_vegetation_cover": {
+        "name": "挺水植物覆蓋率"
+      },
+      "downstream_water_level": {
+        "name": "下游水位"
+      },
+      "groundwater_level": {
+        "name": "地下水位"
+      },
+      "conductivity": {
+        "name": "導電度"
+      },
+      "turbidity": {
+        "name": "濁度"
+      },
+      "wind_speed": {
+        "name": "風速"
+      },
+      "wind_bearing": {
+        "name": "風向"
+      },
+      "humidity": {
+        "name": "濕度"
+      },
+      "rainfall": {
+        "name": "降雨量"
+      },
+      "visibility": {
+        "name": "能見度"
+      },
+      "stored_volume": {
+        "name": "蓄水量"
+      },
+      "significant_wave_height": {
+        "name": "示性波高"
+      },
+      "max_wave_height": {
+        "name": "最大波高"
+      },
+      "wave_period": {
+        "name": "波浪週期"
+      },
+      "backup_temperature": {
+        "name": "備用感測器溫度"
+      },
+      "backup_battery_voltage": {
+        "name": "備用電池電壓"
+      },
+      "salinity": {
+        "name": "鹽度"
+      },
+      "flow_percentile": {
+        "name": "流量百分位數"
+      },
+      "flood_stage": {
+        "name": "洪水級別",
+        "state": {
+          "normal": "正常",
+          "watch": "留意",
+          "alert": "偏高",
+          "serious": "極高"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "「留意」門檻"
+          },
+          "alert_level_m": {
+            "name": "「偏高」門檻"
+          },
+          "serious_level_m": {
+            "name": "「極高」門檻"
+          },
+          "typical_level_m": {
+            "name": "平常水位"
+          },
+          "record_daily_mean_m": {
+            "name": "日平均水位最高紀錄"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "最後讀數"
+      },
+      "data_age": {
+        "name": "距最後讀數的時間"
+      },
+      "station_info": {
+        "name": "測站資訊",
+        "state": {
+          "alarm_levels": "警報水位",
+          "history": "測站歷史紀錄",
+          "fallback": "備用數值",
+          "stage_scale": "水位尺度",
+          "flood_stages": "洪水水位",
+          "gauge_marks": "水位站標記",
+          "flood_degrees": "洪水等級"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "1% 的時間會超過的水位"
+          },
+          "median_annual_maximum_m": {
+            "name": "年最高水位的中位數"
+          },
+          "highest_annual_maximum_m": {
+            "name": "年最高水位的最大值"
+          },
+          "default_watch_level_m": {
+            "name": "預設「留意」門檻"
+          },
+          "default_alert_level_m": {
+            "name": "預設「偏高」門檻"
+          },
+          "default_serious_level_m": {
+            "name": "預設「極高」門檻"
+          },
+          "action_stage_m": {
+            "name": "行動水位"
+          },
+          "minor_stage_m": {
+            "name": "輕度洪水水位"
+          },
+          "moderate_stage_m": {
+            "name": "中度洪水水位"
+          },
+          "major_stage_m": {
+            "name": "重大洪水水位"
+          },
+          "flood_degree_1_level_m": {
+            "name": "洪水等級 1 水位"
+          },
+          "flood_degree_2_level_m": {
+            "name": "洪水等級 2 水位"
+          },
+          "flood_degree_3_level_m": {
+            "name": "洪水等級 3 水位"
+          },
+          "warning_level_m": {
+            "name": "警戒水位"
+          },
+          "alarm_level_m": {
+            "name": "警報水位"
+          },
+          "mean_high_water_level_m": {
+            "name": "平均高水位"
+          },
+          "mark_i_level_m": {
+            "name": "標記 I 水位"
+          },
+          "mark_ii_level_m": {
+            "name": "標記 II 水位"
+          },
+          "highest_navigable_level_m": {
+            "name": "最高通航水位"
+          },
+          "highest_recorded_level_m": {
+            "name": "有紀錄以來的最高水位"
+          },
+          "mean_low_water_level_m": {
+            "name": "平均低水位"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "第二水溫"
+      },
+      "oxygen_saturation": {
+        "name": "溶氧飽和度"
+      },
+      "ammonium": {
+        "name": "銨"
+      },
+      "nitrate": {
+        "name": "硝酸鹽"
+      },
+      "total_nitrogen": {
+        "name": "總氮"
+      },
+      "phosphorus": {
+        "name": "磷"
+      },
+      "phosphate": {
+        "name": "磷酸鹽"
+      },
+      "chloride": {
+        "name": "氯化物"
+      },
+      "chlorophyll": {
+        "name": "葉綠素"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "葉綠素（螢光）"
+      },
+      "phycocyanin": {
+        "name": "藍綠藻"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "藍綠藻（螢光）"
+      },
+      "dissolved_organic_matter": {
+        "name": "溶解有機物"
+      },
+      "organic_matter": {
+        "name": "有機物"
+      },
+      "e_coli": {
+        "name": "大腸桿菌"
+      },
+      "dissolved_gas": {
+        "name": "溶解氣體"
+      },
+      "water_density": {
+        "name": "水的密度"
+      },
+      "suspended_sediment": {
+        "name": "懸浮泥沙"
+      },
+      "backscatter_turbidity": {
+        "name": "濁度（反向散射）"
+      },
+      "flow_without_tide": {
+        "name": "不含潮汐的流量"
+      },
+      "gate_opening": {
+        "name": "閘門開度"
+      },
+      "ice_thickness": {
+        "name": "冰層厚度"
+      },
+      "snow_depth": {
+        "name": "積雪深度"
+      },
+      "air_pressure": {
+        "name": "氣壓"
+      },
+      "wind_gust": {
+        "name": "陣風"
+      },
+      "solar_radiation": {
+        "name": "太陽輻射"
+      },
+      "gauge_temperature": {
+        "name": "測站設備溫度"
+      },
+      "rain_intensity": {
+        "name": "降雨強度"
+      },
+      "swell_height": {
+        "name": "湧浪高度"
+      },
+      "swell_direction": {
+        "name": "湧浪方向"
+      },
+      "wave_direction": {
+        "name": "波浪方向"
+      },
+      "water_direction": {
+        "name": "水流方向"
+      },
+      "official_warning_grade": {
+        "name": "官方警報等級",
+        "state": {
+          "none": "無",
+          "lowest": "最低",
+          "middle": "中等",
+          "highest": "最高"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "發布機關"
+          },
+          "watches": {
+            "name": "警報範圍",
+            "state": {
+              "rivers": "河川",
+              "larger_rivers": "僅較大的河川",
+              "rain": "降雨，不含河川洪水"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "洪水提醒",
+        "state": {
+          "on": "已達到",
+          "off": "未達到"
+        }
+      },
+      "data_stale": {
+        "name": "資料過舊",
+        "state_attributes": {
+          "last_reading": {
+            "name": "最後讀數"
+          }
+        }
+      },
+      "low_water": {
+        "name": "低水位"
+      },
+      "official_warning": {
+        "name": "官方警報",
+        "state": {
+          "on": "生效中",
+          "off": "無"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "警報標題"
+          },
+          "issued_by": {
+            "name": "發布機關"
+          },
+          "watches": {
+            "name": "警報範圍",
+            "state": {
+              "rivers": "河川",
+              "larger_rivers": "僅較大的河川",
+              "rain": "降雨，不含河川洪水"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "「留意」門檻",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "建議值"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "「偏高」門檻",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "建議值"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "「極高」門檻",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "建議值"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "「低水位」門檻"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "留意",
+        "alert": "偏高",
+        "serious": "極高"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} 已停止回報",
+      "description": "測站 {station} 已有 {days} 天沒有傳送讀數，很可能已停用或遷移。它的感測器仍顯示最後傳送的讀數。如果這個測站不會再恢復，請到「設定」的「裝置與服務」，將它從 Water Levels 移除。如果測站恢復回報，這個問題會自動消失。"
+    },
+    "migration_failed": {
+      "title": "無法將 {station} 移到共用條目",
+      "description": "Water Levels 現在將所有測站放在同一個條目下。測站 {station} 無法自動移動，因此不再讀取。如要恢復，請到「設定」的「裝置與服務」將它移除，然後重新新增。無法移動的原因記錄在 Home Assistant 日誌中。"
+    },
+    "station_not_in_service": {
+      "title": "{station} 不在 Water Levels 服務中",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} 不在 Water Levels 服務中",
+            "description": "Water Levels 服務沒有測站 {station}，因此它的感測器不可用。發布者可能已關閉這個水位站，或給了它新的編號。選擇「傳送」即可將它連同實體和歷史紀錄從 Home Assistant 移除，也可以先關閉這個視窗，新增附近的另一個測站。每次 Home Assistant 啟動時，Water Levels 都會再次尋找它。"
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "測站數量超過服務讀取的上限",
+      "description": "Water Levels 服務會讓每個住家的 {limit} 個測站保持最新。以下測站超出這個數量，每天最多讀取兩次：{stations}。如要讓所有測站保持最新，請移除不再需要的測站：在整合頁面上開啟測站的 **⋮** 選單，然後選擇 **移除裝置**。"
+    },
+    "service_full": {
+      "title": "Water Levels 服務已額滿",
+      "description": "Water Levels 服務暫時不再接受更多住家，因此不會提供讀數給這個 Home Assistant。透過該服務讀取的測站會顯示最後讀數，若沒有任何讀數則不可用。你的設定沒有問題，也不需要變更任何內容。Home Assistant 會持續詢問，有名額後這則通知就會消失。"
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "無法從資料來源讀取測站 {station} 的近期資料：{error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels 沒有這個國家／地區的資料來源：{country}。請重新安裝或更新整合。"
+    },
+    "station_not_moved": {
+      "message": "無法將這個條目移到共用的 Water Levels 條目。請將它移除，然後重新新增它的測站。"
+    },
+    "not_looked_up": {
+      "message": "無法向 Water Levels 服務查詢你的任何測站。Home Assistant 會再試一次。"
+    },
+    "service_full": {
+      "message": "Water Levels 服務暫時不再接受更多住家。Home Assistant 會再試一次。"
+    }
+  }
+}

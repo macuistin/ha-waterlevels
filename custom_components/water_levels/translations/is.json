@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bæta við vatnshæðarmælum",
+        "description": "![Kort af svæðum með mælum, í dökkum lit]({country_map})\n\nFlestar stöðvar eru lesnar gegnum þjónustu Water Levels, sem sér IP-töluna þína og hvaða stöðvar þú lest.\n\nWater Levels er óopinber samþætting úr samfélagi notenda. Útgefendur mælinganna gerðu hana ekki og mæla ekki með henni. Ekki treysta á hana til að fá flóðaviðvaranir eða þegar öryggi er í húfi.\n\nHvernig viltu finna mæli?",
+        "menu_options": {
+          "nearby": "Næst heimili mínu",
+          "name": "Leita að heiti ár eða staðar",
+          "map": "Velja á korti"
+        }
+      },
+      "name": {
+        "title": "Leita eftir heiti",
+        "description": "Sláðu inn heiti ár eða staðar. Allar stöðvar þar sem þessi orð eru í heiti stöðvarinnar eða árinnar birtast, þær sem eru næst heimili þínu fyrst.",
+        "data": {
+          "name": "Á eða staður",
+          "country": "Lönd"
+        },
+        "data_description": {
+          "name": "Til dæmis á, bær eða brú. Kommur yfir stöfum og hástafir skipta ekki máli.",
+          "country": "Hvar á að leita. Fyrst eru valin löndin þar sem heimili þitt er, og þú getur bætt öðrum við."
+        }
+      },
+      "map": {
+        "title": "Velja á korti",
+        "description": "Veldu stað og leitarradíus. Leitað er í einu í öllum löndum sem hringurinn nær til, svo landamæri skipta ekki máli. Byrjað er á heimili þínu.",
+        "data": {
+          "location": "Staðsetning"
+        },
+        "data_description": {
+          "location": "Dragðu pinnann eða breyttu hringnum til að leita á öðru svæði."
+        }
+      },
+      "stations": {
+        "title": "Velja stöðvar",
+        "description": "Mælistöðvarnar sem fundust, fyrst í ám og síðan úrkomumælar, borholur og veðurstöðvar. Þær næstu eru fremst, hver með fjarlægð og landi. Hakaðu við þær sem þú vilt. Stöðvar sem þú hefur þegar bætt við eru ekki á listanum.",
+        "data": {
+          "stations": "Stöðvar"
+        },
+        "data_description": {
+          "stations": "Mælistöðvarnar sem á að bæta við."
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "Engar stöðvar fundust á þessu svæði sem þú hefur ekki þegar bætt við. Færðu pinnann eða prófaðu stærri radíus.",
+      "nearest_station": "Á þessu svæði eru engar stöðvar sem þú hefur ekki þegar bætt við. Sú næsta er {nearest}, {distance} km frá pinnanum. Kortið hefur færst þangað. Veldu Senda til að leita í kringum hana, eða færðu pinnann fyrst.",
+      "country_unreachable": "Ekki náðist samband við gagnaveitu landsins. Athugaðu nettenginguna og reyndu aftur.",
+      "no_stations_selected": "Veldu að minnsta kosti eina stöð.",
+      "station_no_data": "Engin nýleg mæling fannst fyrir þessa stöð. Mælirinn gæti verið úr notkun, svo veldu aðra.",
+      "too_many_stations": "Hámarksfjöldi stöðva er {limit}. Veldu færri eða fjarlægðu stöð sem þú þarft ekki lengur.",
+      "too_many_changes": "Þú hefur breytt stöðvum eins oft og þjónusta Water Levels leyfir í dag. Fjarlægðu stöð og reyndu aftur eftir klukkustund, eða reyndu aftur á morgun.",
+      "service_full": "Þjónusta Water Levels getur ekki tekið við fleiri heimilum í bili. Reyndu aftur eftir nokkra daga.",
+      "no_station_named": "Engin stöð fannst í þessum löndum með „{name}“ í heiti sínu eða árinnar. Athugaðu stafsetninguna, bættu við landi, eða farðu til baka og veldu á kortinu.",
+      "name_needed": "Sláðu inn heiti og veldu að minnsta kosti eitt land."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "Veldu hvernig þú vilt finna stöð til að bæta við, eða breyttu stillingum allra stöðvanna þinna. Til að fjarlægja stöð fjarlægirðu tæki hennar.",
+        "menu_options": {
+          "nearby": "Næst heimili mínu",
+          "name": "Leita að heiti ár eða staðar",
+          "map": "Velja á korti",
+          "settings": "Valkostir stöðva"
+        }
+      },
+      "name": {
+        "title": "Leita eftir heiti",
+        "description": "Sláðu inn heiti ár eða staðar. Allar stöðvar þar sem þessi orð eru í heiti stöðvarinnar eða árinnar birtast, þær sem eru næst heimili þínu fyrst.",
+        "data": {
+          "name": "Á eða staður",
+          "country": "Lönd"
+        },
+        "data_description": {
+          "name": "Til dæmis á, bær eða brú. Kommur yfir stöfum og hástafir skipta ekki máli.",
+          "country": "Hvar á að leita. Fyrst eru valin löndin þar sem heimili þitt er, og þú getur bætt öðrum við."
+        }
+      },
+      "map": {
+        "title": "Velja á korti",
+        "description": "Veldu stað og leitarradíus. Leitað er í einu í öllum löndum sem hringurinn nær til, svo landamæri skipta ekki máli. Byrjað er á heimili þínu.",
+        "data": {
+          "location": "Staðsetning"
+        },
+        "data_description": {
+          "location": "Dragðu pinnann eða breyttu hringnum til að leita á öðru svæði."
+        }
+      },
+      "stations": {
+        "title": "Velja stöðvar",
+        "description": "Mælistöðvarnar sem fundust, fyrst í ám og síðan úrkomumælar, borholur og veðurstöðvar. Þær næstu eru fremst, hver með fjarlægð og landi. Hakaðu við þær sem þú vilt. Stöðvar sem þú hefur þegar bætt við eru ekki á listanum.",
+        "data": {
+          "stations": "Stöðvar"
+        },
+        "data_description": {
+          "stations": "Mælistöðvarnar sem á að bæta við."
+        }
+      },
+      "settings": {
+        "title": "Valkostir stöðva",
+        "description": "Þessar stillingar gilda um allar stöðvarnar þínar. Stöð er aldrei lesin oftar en útgefandi hennar uppfærir hana.",
+        "data": {
+          "scan_interval": "Tími milli uppfærslna",
+          "stale_hours": "Merkja gögn sem úrelt eftir",
+          "alert_stage": "Kveikja á „Há vatnsstaða“ frá þrepinu",
+          "redetect_sensors": "Athuga hvort stöðin er með nýja skynjara"
+        },
+        "data_description": {
+          "scan_interval": "Hve oft nýjar mælingar eru sóttar. Stysti leyfilegi tími er 15 mínútur.",
+          "stale_hours": "Þegar stöðin hefur ekki sent mælingu í svona langan tíma kviknar á „Úrelt gögn“. Hinar einingarnar sýna áfram síðustu mælingu, með eigindinu stale.",
+          "alert_stage": "Lægsta vatnsþrep sem kveikir á tvíundarskynjaranum „Há vatnsstaða“.",
+          "redetect_sensors": "Kannar hvaða skynjara stöðin er með núna og bætir þeim nýju við."
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "Ekki náðist samband við gagnaveitu landsins. Athugaðu nettenginguna og reyndu aftur.",
+      "no_nearby_stations": "Engar stöðvar fundust á þessu svæði sem þú hefur ekki þegar bætt við. Færðu pinnann eða prófaðu stærri radíus.",
+      "nearest_station": "Á þessu svæði eru engar stöðvar sem þú hefur ekki þegar bætt við. Sú næsta er {nearest}, {distance} km frá pinnanum. Kortið hefur færst þangað. Veldu Senda til að leita í kringum hana, eða færðu pinnann fyrst.",
+      "station_no_data": "Engin nýleg mæling fannst fyrir þessa stöð. Mælirinn gæti verið úr notkun, svo veldu aðra.",
+      "too_many_stations": "Hámarksfjöldi stöðva er {limit}. Veldu færri eða fjarlægðu stöð sem þú þarft ekki lengur.",
+      "too_many_changes": "Þú hefur breytt stöðvum eins oft og þjónusta Water Levels leyfir í dag. Fjarlægðu stöð og reyndu aftur eftir klukkustund, eða reyndu aftur á morgun.",
+      "service_full": "Þjónusta Water Levels getur ekki tekið við fleiri heimilum í bili. Reyndu aftur eftir nokkra daga.",
+      "no_station_named": "Engin stöð fannst í þessum löndum með „{name}“ í heiti sínu eða árinnar. Athugaðu stafsetninguna, bættu við landi, eða farðu til baka og veldu á kortinu.",
+      "name_needed": "Sláðu inn heiti og veldu að minnsta kosti eitt land.",
+      "no_stations_selected": "Veldu að minnsta kosti eina stöð."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Vatnshæð"
+      },
+      "backup_water_level": {
+        "name": "Vatnshæð, varamælir"
+      },
+      "water_level_od": {
+        "name": "Vatnshæð yfir hæðarviðmiði (OD)"
+      },
+      "temperature": {
+        "name": "Hitastig"
+      },
+      "battery_voltage": {
+        "name": "Rafhlöðuspenna"
+      },
+      "signal_strength": {
+        "name": "Sendistyrkur"
+      },
+      "daily_mean_water_level": {
+        "name": "Meðalvatnshæð dagsins"
+      },
+      "daily_min_water_level": {
+        "name": "Lægsta vatnshæð dagsins"
+      },
+      "daily_max_water_level": {
+        "name": "Hæsta vatnshæð dagsins"
+      },
+      "water_level_trend": {
+        "name": "Þróun vatnshæðar"
+      },
+      "discharge": {
+        "name": "Rennsli"
+      },
+      "water_temperature": {
+        "name": "Vatnshiti"
+      },
+      "air_temperature": {
+        "name": "Lofthiti"
+      },
+      "oxygen": {
+        "name": "Súrefni"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Straumhraði"
+      },
+      "clearance_height": {
+        "name": "Fríhæð"
+      },
+      "ice_cover": {
+        "name": "Ísþekja"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Þekja kafgróðurs"
+      },
+      "floating_vegetation_cover": {
+        "name": "Þekja flotgróðurs"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Þekja gróðurs upp úr vatni"
+      },
+      "downstream_water_level": {
+        "name": "Vatnshæð neðan yfirfalls"
+      },
+      "groundwater_level": {
+        "name": "Grunnvatnshæð"
+      },
+      "conductivity": {
+        "name": "Rafleiðni"
+      },
+      "turbidity": {
+        "name": "Grugg"
+      },
+      "wind_speed": {
+        "name": "Vindhraði"
+      },
+      "wind_bearing": {
+        "name": "Vindátt"
+      },
+      "humidity": {
+        "name": "Raki"
+      },
+      "rainfall": {
+        "name": "Úrkoma"
+      },
+      "visibility": {
+        "name": "Skyggni"
+      },
+      "stored_volume": {
+        "name": "Vatnsforði"
+      },
+      "significant_wave_height": {
+        "name": "Kennialda"
+      },
+      "max_wave_height": {
+        "name": "Hæsta ölduhæð"
+      },
+      "wave_period": {
+        "name": "Sveiflutími öldu"
+      },
+      "backup_temperature": {
+        "name": "Hitastig, varamælir"
+      },
+      "backup_battery_voltage": {
+        "name": "Spenna vararafhlöðu"
+      },
+      "salinity": {
+        "name": "Selta"
+      },
+      "flow_percentile": {
+        "name": "Hundraðsmark rennslis"
+      },
+      "flood_stage": {
+        "name": "Vatnsþrep",
+        "state": {
+          "normal": "Eðlilegt",
+          "watch": "Fremur hátt",
+          "alert": "Hátt",
+          "serious": "Mjög hátt"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Mörk: Fremur hátt"
+          },
+          "alert_level_m": {
+            "name": "Mörk: Hátt"
+          },
+          "serious_level_m": {
+            "name": "Mörk: Mjög hátt"
+          },
+          "typical_level_m": {
+            "name": "Dæmigerð vatnshæð"
+          },
+          "record_daily_mean_m": {
+            "name": "Hæsta dagsmeðaltal frá upphafi"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Síðasta mæling"
+      },
+      "data_age": {
+        "name": "Aldur gagna"
+      },
+      "station_info": {
+        "name": "Upplýsingar um stöð",
+        "state": {
+          "alarm_levels": "Viðvörunarmörk",
+          "history": "Saga stöðvarinnar",
+          "fallback": "Varagildi",
+          "stage_scale": "Þrepakvarði",
+          "flood_stages": "Flóðastig",
+          "gauge_marks": "Merki á mæli",
+          "flood_degrees": "Flóðagráður"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Vatnshæð sem farið er yfir 1% tímans"
+          },
+          "median_annual_maximum_m": {
+            "name": "Miðgildi árlegra hágilda"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Hæsta árlega hágildi"
+          },
+          "default_watch_level_m": {
+            "name": "Sjálfgefin mörk: Fremur hátt"
+          },
+          "default_alert_level_m": {
+            "name": "Sjálfgefin mörk: Hátt"
+          },
+          "default_serious_level_m": {
+            "name": "Sjálfgefin mörk: Mjög hátt"
+          },
+          "action_stage_m": {
+            "name": "Aðgerðastig"
+          },
+          "minor_stage_m": {
+            "name": "Stig minni háttar flóðs"
+          },
+          "moderate_stage_m": {
+            "name": "Stig meðalflóðs"
+          },
+          "major_stage_m": {
+            "name": "Stig meiri háttar flóðs"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Vatnshæð við flóðagráðu 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Vatnshæð við flóðagráðu 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Vatnshæð við flóðagráðu 3"
+          },
+          "warning_level_m": {
+            "name": "Viðvörunarhæð"
+          },
+          "alarm_level_m": {
+            "name": "Hættuhæð"
+          },
+          "mean_high_water_level_m": {
+            "name": "Meðalhávatn"
+          },
+          "mark_i_level_m": {
+            "name": "Vatnshæð við merki I"
+          },
+          "mark_ii_level_m": {
+            "name": "Vatnshæð við merki II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Hæsta skipgenga vatnshæð"
+          },
+          "highest_recorded_level_m": {
+            "name": "Hæsta skráða vatnshæð"
+          },
+          "mean_low_water_level_m": {
+            "name": "Meðallágvatn"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "Vatnshiti, annar mælir"
+      },
+      "oxygen_saturation": {
+        "name": "Súrefnismettun"
+      },
+      "ammonium": {
+        "name": "Ammóníum"
+      },
+      "nitrate": {
+        "name": "Nítrat"
+      },
+      "total_nitrogen": {
+        "name": "Heildarköfnunarefni"
+      },
+      "phosphorus": {
+        "name": "Fosfór"
+      },
+      "phosphate": {
+        "name": "Fosfat"
+      },
+      "chloride": {
+        "name": "Klóríð"
+      },
+      "chlorophyll": {
+        "name": "Blaðgræna"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Flúrljómun blaðgrænu"
+      },
+      "phycocyanin": {
+        "name": "Blágrænþörungar"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Flúrljómun blágrænþörunga"
+      },
+      "dissolved_organic_matter": {
+        "name": "Uppleyst lífrænt efni"
+      },
+      "organic_matter": {
+        "name": "Lífrænt efni"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Uppleyst loft"
+      },
+      "water_density": {
+        "name": "Eðlismassi vatns"
+      },
+      "suspended_sediment": {
+        "name": "Svifaur"
+      },
+      "backscatter_turbidity": {
+        "name": "Grugg (endurvarp)"
+      },
+      "flow_without_tide": {
+        "name": "Rennsli án sjávarfalla"
+      },
+      "gate_opening": {
+        "name": "Opnun loku"
+      },
+      "ice_thickness": {
+        "name": "Ísþykkt"
+      },
+      "snow_depth": {
+        "name": "Snjódýpt"
+      },
+      "air_pressure": {
+        "name": "Loftþrýstingur"
+      },
+      "wind_gust": {
+        "name": "Vindhviða"
+      },
+      "solar_radiation": {
+        "name": "Sólgeislun"
+      },
+      "gauge_temperature": {
+        "name": "Hitastig mælis"
+      },
+      "rain_intensity": {
+        "name": "Úrkomuákefð"
+      },
+      "swell_height": {
+        "name": "Hæð undiröldu"
+      },
+      "swell_direction": {
+        "name": "Stefna undiröldu"
+      },
+      "wave_direction": {
+        "name": "Öldustefna"
+      },
+      "water_direction": {
+        "name": "Straumstefna"
+      },
+      "official_warning_grade": {
+        "name": "Stig opinberrar viðvörunar",
+        "state": {
+          "none": "Engin viðvörun",
+          "lowest": "Lægsta stig",
+          "middle": "Miðstig",
+          "highest": "Hæsta stig"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Gefin út af"
+          },
+          "watches": {
+            "name": "Varar við",
+            "state": {
+              "rivers": "Flóðum í ám",
+              "larger_rivers": "Flóðum, aðeins í stærri ám",
+              "rain": "Rigningu, ekki flóðum í ám"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Há vatnsstaða",
+        "state": {
+          "on": "Náð",
+          "off": "Ekki náð"
+        }
+      },
+      "data_stale": {
+        "name": "Úrelt gögn",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Síðasta mæling"
+          }
+        }
+      },
+      "low_water": {
+        "name": "Lág vatnsstaða"
+      },
+      "official_warning": {
+        "name": "Opinber viðvörun",
+        "state": {
+          "on": "Í gildi",
+          "off": "Engin"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Fyrirsögn"
+          },
+          "issued_by": {
+            "name": "Gefin út af"
+          },
+          "watches": {
+            "name": "Varar við",
+            "state": {
+              "rivers": "Flóðum í ám",
+              "larger_rivers": "Flóðum, aðeins í stærri ám",
+              "rain": "Rigningu, ekki flóðum í ám"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Mörk: Fremur hátt",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Tillaga að gildi"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Mörk: Hátt",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Tillaga að gildi"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Mörk: Mjög hátt",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Tillaga að gildi"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "Mörk: Lágt"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Fremur hátt",
+        "alert": "Hátt",
+        "serious": "Mjög hátt"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "Hætt að senda mælingar: {station}",
+      "description": "Engin mæling hefur borist frá stöðinni {station} í svona marga daga: {days}. Líklega hefur hún verið lögð niður eða flutt. Skynjarar hennar sýna enn síðustu mælinguna sem hún sendi. Ef stöðin er endanlega horfin skaltu fjarlægja hana úr Water Levels í Stillingar, Tæki og þjónustur. Þessi ábending hverfur af sjálfu sér ef stöðin fer aftur að senda."
+    },
+    "migration_failed": {
+      "title": "Ekki tókst að flytja stöðina {station} í sameiginlegu færsluna",
+      "description": "Water Levels geymir nú allar stöðvar undir einni færslu. Ekki tókst að flytja stöðina {station} sjálfkrafa, svo hún er ekki lesin lengur. Til að fá hana aftur skaltu fjarlægja hana í Stillingar, Tæki og þjónustur og bæta henni svo við á ný. Í atvikaskrám Home Assistant sést hvers vegna ekki var hægt að flytja hana."
+    },
+    "station_not_in_service": {
+      "title": "Stöðin {station} er ekki í þjónustu Water Levels",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Stöðin {station} er ekki í þjónustu Water Levels",
+            "description": "Þjónusta Water Levels er ekki með stöðina {station}, svo skynjarar hennar eru ekki tiltækir. Útgefandinn gæti hafa lokað mælinum eða gefið honum nýtt númer. Veldu Senda til að fjarlægja hana úr Home Assistant, ásamt einingum hennar og sögu, eða lokaðu þessu og bættu fyrst við annarri stöð nálægt henni. Water Levels leitar að henni aftur í hvert sinn sem Home Assistant ræsist."
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "Fleiri stöðvar en þjónustan les",
+      "description": "Fjöldi stöðva sem þjónusta Water Levels heldur uppfærðum fyrir hvert heimili er {limit}. Þessar eru umfram þann fjölda og eru lesnar í mesta lagi tvisvar á dag: {stations}. Til að halda öllum stöðvum uppfærðum skaltu fjarlægja þær sem þú þarft ekki lengur: opnaðu valmyndina **⋮** við stöð á síðu samþættingarinnar og veldu **Fjarlægja tæki** (Remove device)."
+    },
+    "service_full": {
+      "title": "Þjónusta Water Levels er full",
+      "description": "Þjónusta Water Levels tekur ekki við fleiri heimilum í bili og sendir því engar mælingar til þessa Home Assistant. Stöðvar sem lesnar eru gegnum þjónustuna sýna síðustu mælingu, eða eru ekki tiltækar ef engin er til. Ekkert er að uppsetningunni hjá þér og engu þarf að breyta. Home Assistant heldur áfram að spyrja og þessi ábending hverfur þegar pláss losnar."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Ekki tókst að lesa nein nýleg gögn fyrir stöðina {station} úr gagnaveitu hennar: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels er ekki með neina gagnaveitu fyrir landið {country}. Settu samþættinguna upp aftur eða uppfærðu hana."
+    },
+    "station_not_moved": {
+      "message": "Ekki tókst að flytja færsluna í sameiginlegu Water Levels-færsluna. Fjarlægðu hana og bættu stöð hennar við aftur."
+    },
+    "not_looked_up": {
+      "message": "Ekki var hægt að spyrja þjónustu Water Levels um neina af stöðvunum þínum. Home Assistant reynir aftur."
+    },
+    "service_full": {
+      "message": "Þjónusta Water Levels tekur ekki við fleiri heimilum í bili. Home Assistant reynir aftur."
+    }
+  }
+}

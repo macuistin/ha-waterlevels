@@ -201,9 +201,11 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   `translation_key` that has a message under `exceptions` in `strings.json`
   [`test_raised_exceptions_are_translated`].
 - `translations/en.json` is a byte copy of `strings.json`, and every other translation
-  (`ga.json`, `cy.json`, `de.json`, `es.json`, `fr.json`, `it.json`, `nl.json`, `pl.json`, `cs.json`, `sv.json`) has the same keys and placeholders [`tests/test_metadata.py`]. A new string
+  in `translations/` has the same keys and placeholders [`tests/test_metadata.py`]. There is one for
+  each language of a country covered. `es-419.json` is a byte copy of `es.json`: Home Assistant
+  gives Latin America its own code, and shows English without it. A new string
   goes into every translation in the same PR; mark a machine-drafted one for review by a
-  fluent speaker.
+  fluent speaker. The word for our own alert and stages is never the one for an official warning.
 - One device per station, which belongs to the entry and names its publisher as manufacturer. Removing the device removes the station (`async_remove_config_entry_device`). No country has a
   device: the ones earlier versions made are removed at setup. Diagnostics hold
   only public station data; anything else added to them must be redacted.

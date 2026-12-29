@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dodajanje vodomernih postaj",
+        "description": "![Zemljevid, na katerem so območja s postajami označena temno]({country_map})\n\nVečina postaj se bere prek storitve Water Levels, ki vidi vaš internetni naslov in postaje, ki jih berete.\n\nWater Levels je neuradna integracija skupnosti. Izdajatelji meritev je niso izdelali ali potrdili. Ne zanašajte se nanjo za opozorila o poplavah ali pri odločitvah o varnosti.\n\nKako želite poiskati postajo?",
+        "menu_options": {
+          "nearby": "Najbližje mojemu domu",
+          "name": "Iskanje po imenu reke ali kraja",
+          "map": "Izbira na zemljevidu"
+        }
+      },
+      "name": {
+        "title": "Iskanje po imenu",
+        "description": "Vnesite ime reke ali kraja. Prikazane bodo vse postaje, ki imajo te besede v svojem imenu ali v imenu reke, najprej tiste, ki so najbližje vašemu domu.",
+        "data": {
+          "name": "Reka ali kraj",
+          "country": "Države"
+        },
+        "data_description": {
+          "name": "Na primer reka, mesto ali most. Naglasna znamenja, strešice in velike črke niso pomembni.",
+          "country": "Kje iskati. Na začetku so izbrane države vaše domače lokacije, dodate pa lahko katero koli drugo."
+        }
+      },
+      "map": {
+        "title": "Izbira na zemljevidu",
+        "description": "Izberite lokacijo in polmer iskanja. Hkrati se iščejo postaje v vseh državah, do katerih sega krog, zato meja ni ovira. Začetna točka je vaša domača lokacija.",
+        "data": {
+          "location": "Lokacija"
+        },
+        "data_description": {
+          "location": "Za iskanje na drugem območju povlecite žebljiček ali spremenite krog."
+        }
+      },
+      "stations": {
+        "title": "Izberite postaje",
+        "description": "Najdene merilne postaje: najprej rečne, nato dežemeri, vrtine za podzemno vodo in vremenske postaje. Najbližje so na začetku, pri vsaki sta navedeni razdalja in država. Označite tiste, ki jih želite. Postaje, ki ste jih že dodali, niso prikazane.",
+        "data": {
+          "stations": "Postaje"
+        },
+        "data_description": {
+          "stations": "Merilne postaje, ki jih želite dodati."
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "Na tem območju ni postaj, ki jih še niste dodali. Premaknite žebljiček ali poskusite z večjim polmerom.",
+      "nearest_station": "Na tem območju ni postaj, ki jih še niste dodali. Najbližja je {nearest}, {distance} km od žebljička. Zemljevid se je premaknil tja: izberite »Pošlji« za iskanje v njeni okolici ali pa prej premaknite žebljiček.",
+      "country_unreachable": "Vir podatkov za to državo ni dosegljiv. Preverite internetno povezavo in poskusite znova.",
+      "no_stations_selected": "Izberite vsaj eno postajo.",
+      "station_no_data": "Za to postajo ni bilo mogoče najti nedavne meritve. Morda ne deluje, zato izberite drugo.",
+      "too_many_stations": "Največje dovoljeno število postaj: {limit}. Izberite jih manj ali odstranite katero, ki je ne potrebujete več.",
+      "too_many_changes": "Postaje ste danes spremenili tolikokrat, kolikor dovoljuje storitev Water Levels. Odstranite postajo in poskusite znova čez eno uro ali pa poskusite znova jutri.",
+      "service_full": "Storitev Water Levels trenutno ne more sprejeti novih gospodinjstev. Poskusite znova čez nekaj dni.",
+      "no_station_named": "V teh državah ni postaje, ki bi imela »{name}« v svojem imenu ali v imenu reke. Preverite črkovanje, dodajte državo ali pa se vrnite in izberite na zemljevidu.",
+      "name_needed": "Vnesite ime in izberite vsaj eno državo."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "Izberite, kako želite poiskati postajo, ki jo boste dodali, ali spremenite nastavitve vseh svojih postaj. Če želite postajo odstraniti, odstranite njeno napravo.",
+        "menu_options": {
+          "nearby": "Najbližje mojemu domu",
+          "name": "Iskanje po imenu reke ali kraja",
+          "map": "Izbira na zemljevidu",
+          "settings": "Možnosti postaj"
+        }
+      },
+      "name": {
+        "title": "Iskanje po imenu",
+        "description": "Vnesite ime reke ali kraja. Prikazane bodo vse postaje, ki imajo te besede v svojem imenu ali v imenu reke, najprej tiste, ki so najbližje vašemu domu.",
+        "data": {
+          "name": "Reka ali kraj",
+          "country": "Države"
+        },
+        "data_description": {
+          "name": "Na primer reka, mesto ali most. Naglasna znamenja, strešice in velike črke niso pomembni.",
+          "country": "Kje iskati. Na začetku so izbrane države vaše domače lokacije, dodate pa lahko katero koli drugo."
+        }
+      },
+      "map": {
+        "title": "Izbira na zemljevidu",
+        "description": "Izberite lokacijo in polmer iskanja. Hkrati se iščejo postaje v vseh državah, do katerih sega krog, zato meja ni ovira. Začetna točka je vaša domača lokacija.",
+        "data": {
+          "location": "Lokacija"
+        },
+        "data_description": {
+          "location": "Za iskanje na drugem območju povlecite žebljiček ali spremenite krog."
+        }
+      },
+      "stations": {
+        "title": "Izberite postaje",
+        "description": "Najdene merilne postaje: najprej rečne, nato dežemeri, vrtine za podzemno vodo in vremenske postaje. Najbližje so na začetku, pri vsaki sta navedeni razdalja in država. Označite tiste, ki jih želite. Postaje, ki ste jih že dodali, niso prikazane.",
+        "data": {
+          "stations": "Postaje"
+        },
+        "data_description": {
+          "stations": "Merilne postaje, ki jih želite dodati."
+        }
+      },
+      "settings": {
+        "title": "Možnosti postaj",
+        "description": "Te nastavitve veljajo za vse vaše postaje. Če izdajatelj podatke postaje posodablja redkeje, se postaja bere le tako pogosto, kot se posodablja.",
+        "data": {
+          "scan_interval": "Interval posodabljanja",
+          "stale_hours": "Podatki so zastareli po",
+          "alert_stage": "Vklopi »Obvestilo o poplavi« od stanja",
+          "redetect_sensors": "Preveri, ali ima postaja nove senzorje"
+        },
+        "data_description": {
+          "scan_interval": "Kako pogosto naj se berejo nove meritve. Najkrajši dovoljeni interval je 15 minut.",
+          "stale_hours": "Ko postaja tako dolgo ne pošlje meritve, se vklopi »Zastareli podatki«. Druge entitete še naprej kažejo zadnjo meritev z atributom »stale«.",
+          "alert_stage": "Najnižje poplavno stanje, ki vklopi binarni senzor »Obvestilo o poplavi«.",
+          "redetect_sensors": "Preveri, katere senzorje ima postaja zdaj, in doda nove."
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "Vir podatkov za to državo ni dosegljiv. Preverite internetno povezavo in poskusite znova.",
+      "no_nearby_stations": "Na tem območju ni postaj, ki jih še niste dodali. Premaknite žebljiček ali poskusite z večjim polmerom.",
+      "nearest_station": "Na tem območju ni postaj, ki jih še niste dodali. Najbližja je {nearest}, {distance} km od žebljička. Zemljevid se je premaknil tja: izberite »Pošlji« za iskanje v njeni okolici ali pa prej premaknite žebljiček.",
+      "station_no_data": "Za to postajo ni bilo mogoče najti nedavne meritve. Morda ne deluje, zato izberite drugo.",
+      "too_many_stations": "Največje dovoljeno število postaj: {limit}. Izberite jih manj ali odstranite katero, ki je ne potrebujete več.",
+      "too_many_changes": "Postaje ste danes spremenili tolikokrat, kolikor dovoljuje storitev Water Levels. Odstranite postajo in poskusite znova čez eno uro ali pa poskusite znova jutri.",
+      "service_full": "Storitev Water Levels trenutno ne more sprejeti novih gospodinjstev. Poskusite znova čez nekaj dni.",
+      "no_station_named": "V teh državah ni postaje, ki bi imela »{name}« v svojem imenu ali v imenu reke. Preverite črkovanje, dodajte državo ali pa se vrnite in izberite na zemljevidu.",
+      "name_needed": "Vnesite ime in izberite vsaj eno državo.",
+      "no_stations_selected": "Izberite vsaj eno postajo."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Vodostaj"
+      },
+      "backup_water_level": {
+        "name": "Rezervni vodostaj"
+      },
+      "water_level_od": {
+        "name": "Vodostaj nad višinskim izhodiščem"
+      },
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "battery_voltage": {
+        "name": "Napetost baterije"
+      },
+      "signal_strength": {
+        "name": "Moč signala"
+      },
+      "daily_mean_water_level": {
+        "name": "Srednji dnevni vodostaj"
+      },
+      "daily_min_water_level": {
+        "name": "Najnižji dnevni vodostaj"
+      },
+      "daily_max_water_level": {
+        "name": "Najvišji dnevni vodostaj"
+      },
+      "water_level_trend": {
+        "name": "Trend vodostaja"
+      },
+      "discharge": {
+        "name": "Pretok"
+      },
+      "water_temperature": {
+        "name": "Temperatura vode"
+      },
+      "air_temperature": {
+        "name": "Temperatura zraka"
+      },
+      "oxygen": {
+        "name": "Raztopljeni kisik"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Hitrost toka"
+      },
+      "clearance_height": {
+        "name": "Prosta višina nad vodo"
+      },
+      "ice_cover": {
+        "name": "Pokritost z ledom"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Pokritost s potopljenimi rastlinami"
+      },
+      "floating_vegetation_cover": {
+        "name": "Pokritost s plavajočimi rastlinami"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Pokritost z rastlinami nad vodo"
+      },
+      "downstream_water_level": {
+        "name": "Vodostaj pod jezom"
+      },
+      "groundwater_level": {
+        "name": "Gladina podzemne vode"
+      },
+      "conductivity": {
+        "name": "Električna prevodnost"
+      },
+      "turbidity": {
+        "name": "Motnost"
+      },
+      "wind_speed": {
+        "name": "Hitrost vetra"
+      },
+      "wind_bearing": {
+        "name": "Smer vetra"
+      },
+      "humidity": {
+        "name": "Vlažnost zraka"
+      },
+      "rainfall": {
+        "name": "Količina dežja"
+      },
+      "visibility": {
+        "name": "Vidljivost"
+      },
+      "stored_volume": {
+        "name": "Prostornina zadržane vode"
+      },
+      "significant_wave_height": {
+        "name": "Značilna višina valov"
+      },
+      "max_wave_height": {
+        "name": "Največja višina valov"
+      },
+      "wave_period": {
+        "name": "Perioda valov"
+      },
+      "backup_temperature": {
+        "name": "Rezervna temperatura"
+      },
+      "backup_battery_voltage": {
+        "name": "Napetost rezervne baterije"
+      },
+      "salinity": {
+        "name": "Slanost"
+      },
+      "flow_percentile": {
+        "name": "Percentil pretoka"
+      },
+      "flood_stage": {
+        "name": "Poplavno stanje",
+        "state": {
+          "normal": "Običajno",
+          "watch": "Povišano",
+          "alert": "Visoko",
+          "serious": "Kritično"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Raven »Povišano«"
+          },
+          "alert_level_m": {
+            "name": "Raven »Visoko«"
+          },
+          "serious_level_m": {
+            "name": "Raven »Kritično«"
+          },
+          "typical_level_m": {
+            "name": "Tipični vodostaj"
+          },
+          "record_daily_mean_m": {
+            "name": "Najvišje zabeleženo dnevno povprečje"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Zadnja meritev"
+      },
+      "data_age": {
+        "name": "Starost podatkov"
+      },
+      "station_info": {
+        "name": "Podatki o postaji",
+        "state": {
+          "alarm_levels": "Alarmne ravni",
+          "history": "Zgodovina postaje",
+          "fallback": "Nadomestne vrednosti",
+          "stage_scale": "Lestvica vodostajev",
+          "flood_stages": "Poplavne ravni",
+          "gauge_marks": "Oznake postaje",
+          "flood_degrees": "Poplavne stopnje"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Vodostaj, presežen 1 % časa"
+          },
+          "median_annual_maximum_m": {
+            "name": "Mediana letnih maksimumov"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Najvišji letni maksimum"
+          },
+          "default_watch_level_m": {
+            "name": "Privzeta raven »Povišano«"
+          },
+          "default_alert_level_m": {
+            "name": "Privzeta raven »Visoko«"
+          },
+          "default_serious_level_m": {
+            "name": "Privzeta raven »Kritično«"
+          },
+          "action_stage_m": {
+            "name": "Raven pripravljenosti"
+          },
+          "minor_stage_m": {
+            "name": "Raven manjše poplave"
+          },
+          "moderate_stage_m": {
+            "name": "Raven zmerne poplave"
+          },
+          "major_stage_m": {
+            "name": "Raven velike poplave"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Raven 1. poplavne stopnje"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Raven 2. poplavne stopnje"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Raven 3. poplavne stopnje"
+          },
+          "warning_level_m": {
+            "name": "Opozorilna raven"
+          },
+          "alarm_level_m": {
+            "name": "Alarmna raven"
+          },
+          "mean_high_water_level_m": {
+            "name": "Srednji visoki vodostaj"
+          },
+          "mark_i_level_m": {
+            "name": "Raven oznake I"
+          },
+          "mark_ii_level_m": {
+            "name": "Raven oznake II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Najvišji plovni vodostaj"
+          },
+          "highest_recorded_level_m": {
+            "name": "Najvišji zabeleženi vodostaj"
+          },
+          "mean_low_water_level_m": {
+            "name": "Srednji nizki vodostaj"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "Druga temperatura vode"
+      },
+      "oxygen_saturation": {
+        "name": "Nasičenost s kisikom"
+      },
+      "ammonium": {
+        "name": "Amonij"
+      },
+      "nitrate": {
+        "name": "Nitrat"
+      },
+      "total_nitrogen": {
+        "name": "Skupni dušik"
+      },
+      "phosphorus": {
+        "name": "Fosfor"
+      },
+      "phosphate": {
+        "name": "Fosfat"
+      },
+      "chloride": {
+        "name": "Klorid"
+      },
+      "chlorophyll": {
+        "name": "Klorofil"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Fluorescenca klorofila"
+      },
+      "phycocyanin": {
+        "name": "Modrozelene alge"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Fluorescenca modrozelenih alg"
+      },
+      "dissolved_organic_matter": {
+        "name": "Raztopljene organske snovi"
+      },
+      "organic_matter": {
+        "name": "Organske snovi"
+      },
+      "e_coli": {
+        "name": "Bakterije E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Raztopljeni plini"
+      },
+      "water_density": {
+        "name": "Gostota vode"
+      },
+      "suspended_sediment": {
+        "name": "Suspendirane snovi"
+      },
+      "backscatter_turbidity": {
+        "name": "Motnost (povratno sipanje)"
+      },
+      "flow_without_tide": {
+        "name": "Pretok brez plimovanja"
+      },
+      "gate_opening": {
+        "name": "Odprtost zapornice"
+      },
+      "ice_thickness": {
+        "name": "Debelina ledu"
+      },
+      "snow_depth": {
+        "name": "Višina snega"
+      },
+      "air_pressure": {
+        "name": "Zračni tlak"
+      },
+      "wind_gust": {
+        "name": "Sunki vetra"
+      },
+      "solar_radiation": {
+        "name": "Sončno sevanje"
+      },
+      "gauge_temperature": {
+        "name": "Temperatura merilne naprave"
+      },
+      "rain_intensity": {
+        "name": "Intenzivnost dežja"
+      },
+      "swell_height": {
+        "name": "Višina mrtvega morja"
+      },
+      "swell_direction": {
+        "name": "Smer mrtvega morja"
+      },
+      "wave_direction": {
+        "name": "Smer valov"
+      },
+      "water_direction": {
+        "name": "Smer toka"
+      },
+      "official_warning_grade": {
+        "name": "Stopnja uradnega opozorila",
+        "state": {
+          "none": "Brez",
+          "lowest": "Najnižja",
+          "middle": "Srednja",
+          "highest": "Najvišja"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Izdal"
+          },
+          "watches": {
+            "name": "Opozarja na",
+            "state": {
+              "rivers": "Reke",
+              "larger_rivers": "Samo večje reke",
+              "rain": "Dež, ne poplave rek"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Obvestilo o poplavi",
+        "state": {
+          "on": "Doseženo",
+          "off": "Ni doseženo"
+        }
+      },
+      "data_stale": {
+        "name": "Zastareli podatki",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Zadnja meritev"
+          }
+        }
+      },
+      "low_water": {
+        "name": "Nizka voda"
+      },
+      "official_warning": {
+        "name": "Uradno opozorilo",
+        "state": {
+          "on": "V veljavi",
+          "off": "Ni"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Naslov"
+          },
+          "issued_by": {
+            "name": "Izdal"
+          },
+          "watches": {
+            "name": "Opozarja na",
+            "state": {
+              "rivers": "Reke",
+              "larger_rivers": "Samo večje reke",
+              "rain": "Dež, ne poplave rek"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Raven »Povišano«",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Predlagana vrednost"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Raven »Visoko«",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Predlagana vrednost"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Raven »Kritično«",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Predlagana vrednost"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "Raven »Nizka voda«"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Povišano",
+        "alert": "Visoko",
+        "serious": "Kritično"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} ne pošilja več podatkov",
+      "description": "Postaja {station} že {days} dni ni poslala meritve, zato je najverjetneje ukinjena ali prestavljena. Njeni senzorji še vedno kažejo zadnjo poslano meritev. Če je postaja dokončno ukinjena, jo odstranite iz integracije Water Levels v razdelku »Nastavitve«, »Naprave in servisi«. Če postaja spet začne pošiljati podatke, to obvestilo izgine samo."
+    },
+    "migration_failed": {
+      "title": "{station}: premik v skupni vnos ni uspel",
+      "description": "Water Levels ima zdaj vse postaje v enem vnosu. Postaje {station} ni bilo mogoče samodejno premakniti, zato se ne bere več. Če jo želite nazaj, jo odstranite v razdelku »Nastavitve«, »Naprave in servisi« in jo znova dodajte. Zakaj premik ni uspel, piše v dnevnikih Home Assistanta."
+    },
+    "station_not_in_service": {
+      "title": "{station}: postaje ni v storitvi Water Levels",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station}: postaje ni v storitvi Water Levels",
+            "description": "Storitev Water Levels nima postaje {station}, zato njeni senzorji niso na voljo. Morda je izdajatelj postajo ukinil ali ji dal novo številko. Izberite »Pošlji«, da jo odstranite iz Home Assistanta skupaj z njenimi entitetami in zgodovino, ali pa zaprite to okno in najprej dodajte drugo postajo v bližini. Water Levels jo znova poišče ob vsakem zagonu Home Assistanta."
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "Več postaj, kot jih storitev bere",
+      "description": "Storitev Water Levels za eno gospodinjstvo sproti posodablja omejeno število postaj: {limit}. Te postaje to število presegajo in se berejo največ dvakrat na dan: {stations}. Če želite, da so vse postaje posodobljene, odstranite tiste, ki jih ne potrebujete več: na strani integracije odprite meni **⋮** postaje in izberite **Odstrani napravo**."
+    },
+    "service_full": {
+      "title": "Storitev Water Levels je polna",
+      "description": "Storitev Water Levels trenutno ne sprejema novih gospodinjstev, zato temu Home Assistantu ne daje meritev. Postaje, ki se berejo prek storitve, kažejo zadnjo meritev ali pa niso na voljo, če je nimajo. Z vašo postavitvijo ni nič narobe in ničesar vam ni treba spremeniti. Home Assistant poskuša naprej, to obvestilo pa bo izginilo, ko bo prostor."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Iz vira podatkov ni bilo mogoče prebrati nedavnih podatkov za postajo {station}: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels nima vira za to državo: {country}. Znova namestite ali posodobite integracijo."
+    },
+    "station_not_moved": {
+      "message": "Vnosa ni bilo mogoče premakniti v skupni vnos Water Levels. Odstranite ga in znova dodajte njegovo postajo."
+    },
+    "not_looked_up": {
+      "message": "Pri storitvi Water Levels ni bilo mogoče poizvedeti o nobeni od vaših postaj. Home Assistant bo poskusil znova."
+    },
+    "service_full": {
+      "message": "Storitev Water Levels trenutno ne sprejema novih gospodinjstev. Home Assistant bo poskusil znova."
+    }
+  }
+}
