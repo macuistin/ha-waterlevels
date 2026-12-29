@@ -57,7 +57,8 @@ test('a gauge that publishes only its flow shows the flow, with no levels', () =
   const id = 'sensor.mill_discharge';
   const hass = fakeHass({ extra: [[entity(id, 'discharge'), state(id, 112.04, { unit_of_measurement: 'm³/s' })]] });
   assert.equal(readStation(hass, DEVICE).flow.value, 112.04);
-  delete hass.entities['sensor.mill_water_level'];
+  const { 'sensor.mill_water_level': level, ...withoutLevel } = hass.entities;
+  hass.entities = withoutLevel;
   const station = readStation(hass, DEVICE);
   assert.equal(station.isLevel, false);
   assert.equal(station.water.decimals, 0);
@@ -82,4 +83,26 @@ test('only devices with water are stations', () => {
   assert.equal(deviceOfEntity(hass, 'sensor.other'), undefined);
   assert.equal(readStation(hass, 'country'), undefined);
   assert.equal(readStation(hass, 'gone'), undefined);
+});
+
+test('the entities of a home are looked through once, until Home Assistant gives a new list', () => {
+  const hass = fakeHass();
+  let looks = 0;
+  const counted = (entities) =>
+    new Proxy(entities, {
+      ownKeys(target) {
+        looks += 1;
+        return Reflect.ownKeys(target);
+      },
+    });
+  hass.entities = counted(hass.entities);
+  // A state that changes gives a new hass with the same list of entities
+  for (let i = 0; i < 5; i += 1) readStation({ ...hass, states: { ...hass.states } }, DEVICE);
+  assert.deepEqual(stationDevices(hass), [DEVICE]);
+  assert.equal(looks, 1);
+
+  const added = { ...entity('sensor.weir_level', 'water_level'), device_id: 'weir' };
+  hass.entities = counted({ ...hass.entities, [added.entity_id]: added });
+  hass.devices.weir = { name: 'Weir' };
+  assert.deepEqual(stationDevices(hass), [DEVICE, 'weir']);
 });

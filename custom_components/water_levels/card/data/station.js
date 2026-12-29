@@ -12,10 +12,28 @@ export const FLOOD_LEVELS = ['watch', 'alert', 'serious'];
 /** The water of a station. A station with neither is a country, or a sensor on its own. */
 const WATER = ['water_level', 'discharge'];
 
+/** Our entities by device, for each list of entities Home Assistant has given. */
+const indexes = new WeakMap();
+
+/**
+ * Home Assistant gives a new list whenever an entity changes, and the same one otherwise. So a
+ * home's thousands of entities are looked through once, not at every state that changes.
+ */
+function entitiesByDevice(hass) {
+  if (!indexes.has(hass.entities)) {
+    const index = new Map();
+    for (const entity of Object.values(hass.entities)) {
+      if (entity.platform !== PLATFORM) continue;
+      if (!index.has(entity.device_id)) index.set(entity.device_id, []);
+      index.get(entity.device_id).push(entity);
+    }
+    indexes.set(hass.entities, index);
+  }
+  return indexes.get(hass.entities);
+}
+
 export function stationEntities(hass, deviceId) {
-  return Object.values(hass.entities).filter(
-    (entity) => entity.device_id === deviceId && entity.platform === PLATFORM,
-  );
+  return entitiesByDevice(hass).get(deviceId) ?? [];
 }
 
 export function entitiesByKey(hass, deviceId) {
@@ -29,14 +47,11 @@ export function entitiesByKey(hass, deviceId) {
 
 /** The ids of every device that is a river station, by name. */
 export function stationDevices(hass) {
-  const ids = new Set(
-    Object.values(hass.entities)
-      .filter((entity) => entity.platform === PLATFORM && WATER.includes(entity.translation_key))
-      .map((entity) => entity.device_id),
-  );
   const name = (id) => deviceName(hass.devices[id]);
-  return [...ids]
-    .filter((id) => hass.devices[id])
+  const hasWater = (entities) => entities.some((entity) => WATER.includes(entity.translation_key));
+  return [...entitiesByDevice(hass)]
+    .filter(([id, entities]) => hass.devices[id] && hasWater(entities))
+    .map(([id]) => id)
     .sort((a, b) => name(a).localeCompare(name(b), hass.locale.language));
 }
 
