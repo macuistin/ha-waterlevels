@@ -54,4 +54,13 @@ class UsaProvider(CountryProvider):
         "USGS data are provisional and subject to revision."
     )
     licence = "Public domain (US government work)"
+    bounds = (
+        (24.6, -125.1, 49.5, -66.8),
+        # Alaska, down to its panhandle
+        (54.7, -164.2, 70.8, -129.6),
+        # Hawaii, Puerto Rico and Guam
+        (18.7, -160.2, 22.7, -154.7),
+        (17.5, -67.7, 19.0, -65.2),
+        (12.8, 144.2, 13.9, 145.3),
+    )
     coordinator_class = UsaCoordinator

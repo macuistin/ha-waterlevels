@@ -20,7 +20,7 @@ from .search import (
     failure_reason,
     found_by_key,
     found_nearby,
-    touches,
+    reaches,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -57,7 +57,7 @@ def home_countries(hass: HomeAssistant) -> list[str]:
     return by_code or [
         source
         for source, provider in COUNTRY_PROVIDERS.items()
-        if provider.bounds is not None and touches(provider.bounds, home)
+        if provider.bounds is not None and reaches(provider, home)
     ]
 
 

@@ -10,6 +10,7 @@ What each release changed, newest first.
 **Changed**
 - Home Assistant's database grows less. Flood Stage, Flood Alert, Low Water, Flow Percentile and Data Stale write a row only when they change, not at every reading, and the attributes of all entities stay out of the history.
 - The dashboard cards do much less work in a home with thousands of entities.
+- A search on the map asks only the countries near it. It asked the United States and France wherever it was, and any country with far-off islands across a whole ocean.
 
 **Fixes**
 - One station of a country the service no longer has stopped every other station. Now only that station is left out, and a notice names it.

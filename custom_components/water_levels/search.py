@@ -45,16 +45,17 @@ from .country import (
     Found,
     holds_stations,
 )
+from .outlines import Box
 from .service_api import ServiceFull
 from .stations import stations_of
 
 _LOGGER = logging.getLogger(__name__)
 DEFAULT_NEARBY_RADIUS = 15000  # metres
-# A search that opens in a country the home isn't in knows nothing of where the user wants
-COUNTRY_START_RADIUS = 50000  # metres
 # A list longer than this is unusable in a dropdown, and a wider search is rarely wanted
 MAX_RESULTS = 200
 METRES_PER_DEGREE = 111_000
+# No degree of latitude is shorter than this, wherever it is on Earth
+SHORTEST_DEGREE = 110_500
 # Closer than this, two gauges can be less than a kilometre apart
 NEAR_KILOMETRES = 10
 
@@ -66,10 +67,10 @@ def station_unique_id(country: str, ref: str) -> str:
 
 def reaches(provider: type[CountryProvider], location: dict[str, Any]) -> bool:
     """Whether a search circle can touch a country, so a far-off country isn't asked."""
-    return provider.bounds is None or touches(provider.bounds, location)
+    return provider.bounds is None or any(touches(box, location) for box in provider.bounds)
 
 
-def touches(box: tuple[float, float, float, float], location: dict[str, Any]) -> bool:
+def touches(box: Box, location: dict[str, Any]) -> bool:
     """Whether a search circle can touch a box of (south, west, north, east) degrees."""
     south, west, north, east = box
     latitude: float = location[CONF_LATITUDE]
@@ -88,7 +89,13 @@ def found_nearby(
 ) -> list[Found]:
     """The stations inside the search radius that aren't added yet, closest first."""
     nearby = []
+    # Most of a country's stations are too far north or south, which needs no slow distance
+    latitudes = location[CONF_RADIUS] / SHORTEST_DEGREE
     for station in stations:
+        if station.latitude is None:
+            continue
+        if abs(station.latitude - location[CONF_LATITUDE]) > latitudes:
+            continue
         if station_unique_id(station.country, station.ref) in configured:
             continue
         dist = distance(
@@ -204,23 +211,12 @@ def found_by_key(found: list[Found], most: int) -> dict[str, Found]:
     return {f"{item.country}:{item.ref}": item for item in closest}
 
 
-def start_location(hass: HomeAssistant, provider: type[CountryProvider] | None) -> dict[str, Any]:
-    """Where a search opens: the home location, or inside the country when home is not."""
-    home: dict[str, Any] = {
+def start_location(hass: HomeAssistant) -> dict[str, Any]:
+    """Where a search opens: at home."""
+    return {
         CONF_LATITUDE: hass.config.latitude,
         CONF_LONGITUDE: hass.config.longitude,
         CONF_RADIUS: DEFAULT_NEARBY_RADIUS,
-    }
-    if provider is None or provider.bounds is None:
-        return home
-    south, west, north, east = provider.bounds
-    if south <= hass.config.latitude <= north and west <= hass.config.longitude <= east:
-        return home
-    latitude, longitude = (south + north) / 2, (west + east) / 2
-    return {
-        CONF_LATITUDE: latitude,
-        CONF_LONGITUDE: longitude,
-        CONF_RADIUS: COUNTRY_START_RADIUS,
     }
 
 
@@ -242,15 +238,13 @@ def nearest_placeholders(found: Found) -> dict[str, str]:
 def location_schema(
     hass: HomeAssistant,
     last: dict[str, Any],
-    provider: type[CountryProvider] | None = None,
     suggested: dict[str, Any] | None = None,
 ) -> vol.Schema:
     """The location and radius form every search step shows.
 
-    It opens at `suggested`, else where the user searched `last`, else at the home location
-    (or inside the country, when one is given and home is outside it).
+    It opens at `suggested`, else where the user searched `last`, else at the home location.
     """
-    default = suggested or last or start_location(hass, provider)
+    default = suggested or last or start_location(hass)
     return vol.Schema(
         {
             vol.Required(CONF_LOCATION, default=default): LocationSelector(

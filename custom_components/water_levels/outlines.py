@@ -29,6 +29,32 @@ def box_of(area: Area) -> Box:
     return min(latitudes), min(longitudes), max(latitudes), max(longitudes)
 
 
+def boxes_of(area: Area, margin: float) -> list[Box]:
+    """Boxes that hold an area with a margin around it: one for each part that stands apart.
+
+    One box around a country with islands far away would hold half an ocean too.
+    """
+    apart: list[Box] = []
+    for part in area:
+        south, west, north, east = box_of([part])
+        box = (south - margin, west - margin, north + margin, east + margin)
+        # A box that has grown may touch one it did not touch before
+        while touching := [other for other in apart if _touch(box, other)]:
+            apart = [other for other in apart if other not in touching]
+            box = _around([box, *touching])
+        apart.append(box)
+    return apart
+
+
+def _touch(one: Box, other: Box) -> bool:
+    return one[0] <= other[2] and other[0] <= one[2] and one[1] <= other[3] and other[1] <= one[3]
+
+
+def _around(boxes: list[Box]) -> Box:
+    souths, wests, norths, easts = zip(*boxes, strict=True)
+    return min(souths), min(wests), max(norths), max(easts)
+
+
 def outline_of(area: Area) -> str:
     """The SVG path of an area, with fewer points and without its smallest islands."""
     rings = [ring for part in area for index, ring in enumerate(part) if index == 0]

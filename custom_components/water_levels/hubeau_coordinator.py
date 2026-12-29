@@ -29,4 +29,12 @@ class FranceProvider(CountryProvider):
         "Source: Hub'Eau, Eaufrance and the Service central d'hydrométéorologie Vigicrues."
     )
     licence = "Licence Ouverte 2.0"
+    bounds = (
+        (41.1, -5.2, 51.4, 10.0),
+        # The Antilles, Guiana, Réunion and Mayotte
+        (14.0, -62.3, 16.8, -60.4),
+        (1.8, -55.0, 6.0, -51.4),
+        (-21.9, 54.7, -20.4, 56.2),
+        (-13.5, 44.6, -12.2, 45.7),
+    )
     coordinator_class = FranceCoordinator

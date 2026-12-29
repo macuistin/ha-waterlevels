@@ -173,7 +173,7 @@ class PolandProvider(CountryProvider):
     publisher = "IMGW-PIB"
     attribution = f"{IMGW_ATTRIBUTION}. The data is processed by this integration."
     licence = "IMGW terms of use"
-    bounds = (49.0, 14.1, 54.9, 24.2)
+    bounds = ((49.0, 14.1, 54.9, 24.2),)
     coordinator_class = ImgwCoordinator
 
     def __init__(self, hass: HomeAssistant) -> None:

@@ -38,5 +38,5 @@ class SwitzerlandProvider(CountryProvider):
     publisher = "Federal Office for the Environment FOEN"
     attribution = FOEN_ATTRIBUTION
     licence = "Open use, must provide the source"
-    bounds = (45.8, 5.9, 47.9, 10.6)
+    bounds = ((45.8, 5.9, 47.9, 10.6),)
     coordinator_class = SwitzerlandCoordinator

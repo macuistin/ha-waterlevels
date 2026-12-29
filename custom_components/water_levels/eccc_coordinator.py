@@ -32,5 +32,5 @@ class CanadaProvider(CountryProvider):
     publisher = "Environment and Climate Change Canada"
     attribution = "Data Source: Environment and Climate Change Canada."
     licence = "ECCC Data Services End-use Licence"
-    bounds = (41.6, -141.1, 83.2, -52.5)
+    bounds = ((41.6, -141.1, 83.2, -52.5),)
     coordinator_class = EcccCoordinator

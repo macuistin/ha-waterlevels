@@ -41,7 +41,7 @@ class DenmarkProvider(CountryProvider):
     publisher = "Danmarks Miljøportal"
     attribution = VANDAH_ATTRIBUTION
     licence = "Danish public data terms of use"
-    bounds = (54.5, 8.0, 57.8, 15.2)
+    bounds = ((54.5, 8.0, 57.8, 15.2),)
     coordinator_class = DenmarkCoordinator
     # 2: battery voltage
     sensors_version = 2

@@ -29,7 +29,7 @@ from .const import (
 )
 from .coordinator import StationCoordinator
 from .country import COUNTRY_PROVIDERS, CountryProvider
-from .outlines import Box, box_of, outline_of
+from .outlines import boxes_of, outline_of
 from .providers import CODES_KNOWN, NAMED_PROVIDERS
 from .service_api import async_get_service
 from .service_country import ServiceCountry, through_service
@@ -88,7 +88,7 @@ def _parse_country(source: dict[str, Any], area: Any) -> dict[str, Any]:
         "website": str(source["website"]),
         "cadence": int(source["cadenceSeconds"]),
         "offers": list(source.get("offers", [])),
-        "box": box_of(area) if area else None,
+        "boxes": boxes_of(area, BEYOND_THE_OUTLINE) if area else None,
         "outline": outline_of(area) if area else "",
     }
 
@@ -97,19 +97,6 @@ def _credit(credit: str) -> str:
     for theirs, ours in APP_NAMES.items():
         credit = credit.replace(theirs, ours)
     return credit
-
-
-def _bounds(box: Box | None) -> Box | None:
-    """Where to look for the country's stations, or None (always) for one with no outline."""
-    if box is None:
-        return None
-    south, west, north, east = box
-    return (
-        south - BEYOND_THE_OUTLINE,
-        west - BEYOND_THE_OUTLINE,
-        north + BEYOND_THE_OUTLINE,
-        east + BEYOND_THE_OUTLINE,
-    )
 
 
 def described_provider(country: dict[str, Any]) -> type[CountryProvider]:
@@ -141,7 +128,8 @@ def described_provider(country: dict[str, Any]) -> type[CountryProvider]:
             "publisher": country["publisher"],
             "attribution": country["credit"],
             "licence": country["licence"],
-            "bounds": _bounds(country["box"]),
+            # A copy kept by an earlier version has none, and says so until it is a day old
+            "bounds": country.get("boxes"),
             "coordinator_class": coordinator,
         },
     )

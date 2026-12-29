@@ -8,6 +8,7 @@ versions, one for each country or station, into that one entry.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
@@ -28,6 +29,7 @@ from .const import (
     ENTRY_KIND_SHARED,
 )
 from .coordinator import StationCoordinator
+from .outlines import Box
 from .stations import Station, async_forget_station
 
 TIMEOUT = aiohttp.ClientTimeout(total=30)
@@ -77,7 +79,7 @@ class CountryProvider:
     source: ClassVar[str]
     # English names for the country picker and the search results
     country_name: ClassVar[str]
-    # The country's ISO 3166 code, which `hacs.json` lists
+    # The country's ISO 3166 code
     country_code: ClassVar[str]
     # Who publishes the data
     publisher: ClassVar[str]
@@ -86,9 +88,9 @@ class CountryProvider:
     licence: ClassVar[str]
     # How its stations appear, and how they are read
     coordinator_class: ClassVar[type[StationCoordinator]]
-    # (south, west, north, east) in degrees, a loose box around the country's stations. A
-    # search of every country skips one the search circle can't reach. None is always searched.
-    bounds: ClassVar[tuple[float, float, float, float] | None] = None
+    # Loose boxes around the country's stations, one for each part that stands apart. A search
+    # skips a country the search circle can't reach. None is always searched.
+    bounds: ClassVar[Sequence[Box] | None] = None
     # How far, in metres, an empty search looks for the nearest station to suggest
     nearest_reach: ClassVar[int] = 300_000
     # Raise this by one in any change that lets the country's stations have a sensor they

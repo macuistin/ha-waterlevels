@@ -11,7 +11,7 @@ from homeassistant.data_entry_flow import FlowResultType
 import pytest
 
 from custom_components.water_levels.country import COUNTRY_PROVIDERS
-from custom_components.water_levels.outlines import box_of, outline_of
+from custom_components.water_levels.outlines import box_of, boxes_of, outline_of
 from custom_components.water_levels.service_catalogue import (
     STORAGE_KEY,
     Catalogue,
@@ -64,7 +64,7 @@ def test_a_country_keeps_what_is_used_here() -> None:
         "website": "https://water.example",
         "cadence": 3600,
         "offers": ["levels", "days"],
-        "box": (60.0, 10.0, 62.0, 12.0),
+        "boxes": [(59.6, 9.6, 62.4, 12.4)],
         "outline": "M100,-600L120,-600L120,-620L100,-620L100,-600Z",
     }
 
@@ -82,7 +82,7 @@ def test_a_country_that_cant_be_read_is_passed_over(broken: dict[str, Any]) -> N
     (country,) = parse_catalogue({"sources": [broken, other]}, _coverage())
     assert country["code"] == "other"
     # It has no outline, so it is searched wherever the circle is
-    assert (country["box"], country["outline"]) == (None, "")
+    assert (country["boxes"], country["outline"]) == (None, "")
 
 
 def test_an_outline_leaves_out_what_no_picture_shows() -> None:
@@ -94,6 +94,24 @@ def test_an_outline_leaves_out_what_no_picture_shows() -> None:
     # An area of nothing but islets is still drawn
     assert outline_of([islet]).startswith("M200,-600")
     assert box_of([[ring], islet]) == (60.0, 10.0, 62.0, 20.1)
+
+
+def _square(south: float, west: float, size: float = 1.0) -> list[list[list[float]]]:
+    north, east = south + size, west + size
+    return [[[west, south], [east, south], [east, north], [west, north], [west, south]]]
+
+
+def test_parts_that_stand_apart_have_a_box_each() -> None:
+    mainland, near, far = _square(40.0, 0.0), _square(41.5, 0.0), _square(28.0, -18.0)
+    assert boxes_of([mainland, far, near], 0.5) == [
+        (27.5, -18.5, 29.5, -16.5),
+        (39.5, -0.5, 43.0, 1.5),
+    ]
+
+
+def test_a_box_that_joins_two_others_makes_them_one() -> None:
+    left, right, between = _square(0.0, 0.0), _square(0.0, 3.0), _square(0.0, 1.0, 2.0)
+    assert boxes_of([left, right, between], 0.0) == [(0.0, 0.0, 2.0, 4.0)]
 
 
 # --- Keeping it -----------------------------------------------------------------------------

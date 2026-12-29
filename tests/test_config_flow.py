@@ -19,7 +19,6 @@ from custom_components.water_levels.api import WaterlevelError
 from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.country_map import COUNTRY_MAP_URL
 from custom_components.water_levels.migration import async_migrate_entries
-from custom_components.water_levels.search import start_location
 from custom_components.water_levels.service_catalogue import async_get_catalogue
 from custom_components.water_levels.stations import Station, stations_of
 
@@ -337,30 +336,6 @@ async def test_a_source_that_searches_by_radius_is_asked_again_for_the_nearest(
         result = await configure(hass, flow_id, near)
     assert searches == [10000, FakeProvider.nearest_reach]
     assert result["errors"] == {"base": error}
-
-
-@pytest.mark.parametrize(
-    ("home", "bounds", "opens_at"),
-    [
-        # Home is inside the country: the search opens there
-        ((53.2, -7.2), (51.0, -11.0, 56.0, -5.0), (53.2, -7.2, 15000)),
-        # Home is abroad: it opens in the middle of the country, with a wider circle
-        ((51.2, 3.8), (51.0, -11.0, 56.0, -5.0), (53.5, -8.0, 50000)),
-        # A country that says nothing of where it is opens at home
-        ((51.2, 3.8), None, (51.2, 3.8, 15000)),
-    ],
-)
-def test_the_search_of_one_countrys_entry_opens_in_the_country(
-    hass: HomeAssistant,
-    home: tuple[float, float],
-    bounds: tuple[float, float, float, float] | None,
-    opens_at: tuple[float, float, int],
-) -> None:
-    hass.config.latitude, hass.config.longitude = home
-    with patch.object(FakeProvider, "bounds", bounds):
-        opened = start_location(hass, FakeProvider)
-    latitude, longitude, radius = opens_at
-    assert opened == {"latitude": latitude, "longitude": longitude, "radius": radius}
 
 
 @pytest.mark.usefixtures("fake_country")
