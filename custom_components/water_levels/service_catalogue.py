@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 import logging
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -29,7 +30,7 @@ from .const import (
 from .coordinator import StationCoordinator
 from .country import COUNTRY_PROVIDERS, CountryProvider
 from .outlines import Box, box_of, outline_of
-from .providers import CODES_KNOWN
+from .providers import CODES_KNOWN, NAMED_PROVIDERS
 from .service_api import async_get_service
 from .service_country import ServiceCountry, through_service
 
@@ -162,6 +163,11 @@ class Catalogue:
         self._is_loaded = False
         self._lock = asyncio.Lock()
 
+    @property
+    def is_current(self) -> bool:
+        """Whether the service has said lately which countries it has."""
+        return self._read is not None and dt_util.utcnow() - self._read < CATALOGUE_TTL
+
     async def async_load(self) -> None:
         """Know the countries the service last described, without asking it."""
         async with self._lock:
@@ -171,9 +177,9 @@ class Catalogue:
         """Know the countries the service describes now. When it doesn't answer, the last ones."""
         async with self._lock:
             await self._load()
-            now = dt_util.utcnow()
-            if self._read is not None and now - self._read < CATALOGUE_TTL:
+            if self.is_current:
                 return
+            now = dt_util.utcnow()
             client = async_get_service(self._hass)
             try:
                 described, coverage = await client.described(), await client.coverage()
@@ -210,3 +216,18 @@ def async_get_catalogue(hass: HomeAssistant) -> Catalogue:
     if DATA_CATALOGUE not in hass.data:
         hass.data[DATA_CATALOGUE] = Catalogue(hass)
     return hass.data[DATA_CATALOGUE]
+
+
+async def async_know_countries(
+    hass: HomeAssistant, entry: ConfigEntry[Any], sources: set[str]
+) -> None:
+    """Learn from the service about the countries that only it can describe."""
+    if not sources - NAMED_PROVIDERS.keys():
+        return
+    catalogue = async_get_catalogue(hass)
+    await catalogue.async_load()
+    if sources - COUNTRY_PROVIDERS.keys():
+        await catalogue.async_refresh()
+        return
+    # What is stored is enough to start with. A changed credit or licence is used from next time
+    entry.async_create_background_task(hass, catalogue.async_refresh(), f"{DOMAIN} countries")

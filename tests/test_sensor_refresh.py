@@ -16,10 +16,8 @@ from custom_components.water_levels.const import (
     CONF_STATION_INFO,
     WATER_LEVEL,
 )
-from custom_components.water_levels.country import (
-    Found,
-    merge_sensors,
-)
+from custom_components.water_levels.country import Found
+from custom_components.water_levels.look_up import merge_sensors
 from custom_components.water_levels.stations import async_store_in_station, stations_of
 
 from .fake_country import STATIONS, FakeProvider, country_entry, station_data

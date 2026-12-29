@@ -434,6 +434,10 @@
     "too_many_stations": {
       "title": "Plus de stations que le service n'en lit",
       "description": "Le service Water Levels tient à jour {limit} stations par domicile. Celles-ci dépassent ce nombre et sont lues au plus deux fois par jour : {stations}. Pour que toutes soient à jour, supprimez celles dont vous n'avez plus besoin : ouvrez le menu **⋮** de la station sur la page de l'intégration et choisissez **Supprimer l'appareil**."
+    },
+    "service_full": {
+      "title": "Le service Water Levels est complet",
+      "description": "Le service Water Levels n'accepte plus de nouveaux foyers pour le moment et ne donne donc aucune mesure à ce Home Assistant. Les stations lues par le service affichent leur dernière mesure, ou sont indisponibles si elles n'en ont pas. Votre configuration n'est pas en cause et il n'y a rien à modifier. Home Assistant continue de demander, et cet avis disparaît dès qu'il y a de la place."
     }
   },
   "exceptions": {
@@ -448,6 +452,9 @@
     },
     "not_looked_up": {
       "message": "Le service Water Levels n'a pu être interrogé sur aucune de vos stations. Home Assistant réessaiera."
+    },
+    "service_full": {
+      "message": "Le service Water Levels n'accepte plus de nouveaux foyers pour le moment. Home Assistant réessaiera."
     }
   }
 }

@@ -23,10 +23,10 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMockResponse,
 )
 
-from custom_components.water_levels import LOOK_UP_AGAIN
 from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.country import COUNTRY_PROVIDERS
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
+from custom_components.water_levels.look_up import LOOK_UP_AGAIN
 from custom_components.water_levels.providers import NAMED_PROVIDERS
 from custom_components.water_levels.service_api import DATA_CLIENT, PASS_URL
 from custom_components.water_levels.service_sensors import day_so_far, sensor_key
@@ -155,6 +155,7 @@ async def test_a_home_can_have_only_so_many_stations(
     assert result["description_placeholders"]["limit"] == "2"
 
     service.max_stations_while_changing = 3
+    hass.data[DATA_CLIENT]._limits = None
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert len(stations_of(entry)) == 4
