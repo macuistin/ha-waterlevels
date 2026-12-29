@@ -53,7 +53,8 @@ and don't claim a rule the code doesn't meet.
 | `country_map.py`, `static/backdrop.json` | The overview picture above the map in setup, drawn when it is asked for from the outlines the service gives. It has no names. `backdrop.json` is the land, and the countries the service gives no outline of (`WITHOUT_AN_OUTLINE`); `scripts/draw_country_map.py` makes it, only when one of those joins or leaves [`test_every_country_without_an_outline_is_in_the_overview_picture`] |
 | `service_catalogue.py`, `outlines.py` | `Catalogue`: every country as the service describes it (`/v2/sources`, `/v2/coverage`), kept with `Store` and read again once a day. A country with no provider here gets one made from its description, registered in `COUNTRY_PROVIDERS` under the service's code |
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
-| `sensor.py` | `SENSOR_DESCRIPTIONS`, keyed by OPW sensor code or summary key |
+| `measurements.py` | `SENSOR_DESCRIPTIONS`: a sensor for each measurement a station may send, keyed by OPW sensor code, summary key or measurement |
+| `sensor.py` | The sensor entities, and those worked out from the readings |
 | `binary_sensor.py`, `number.py` | Flood Alert and the three threshold numbers |
 | `flow.py` | `flow_percentile()`: a discharge's percentile from the station's published flow percentiles (pure function) |
 | `thresholds.py` | Threshold suggestions from a station's Hydro-Data history (pure functions) |
