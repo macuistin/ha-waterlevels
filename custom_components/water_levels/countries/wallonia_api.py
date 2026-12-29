@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from ..const import SPW_URL
-from .flanders_api import (
+from .kiwis_api import (
     LEVEL_KEY,
     SILENT_AFTER_DAYS,
     KiwisClient,

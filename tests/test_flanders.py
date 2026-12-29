@@ -35,8 +35,8 @@ from custom_components.water_levels.countries.flanders_api import (
     choose_series,
     parse_stations,
     parse_thresholds,
-    parse_values,
 )
+from custom_components.water_levels.countries.kiwis_api import parse_values
 from custom_components.water_levels.country import station_coordinators
 from custom_components.water_levels.stations import stations_of
 
