@@ -127,7 +127,7 @@ The [Water Levels service](service.md) reads more countries than this page descr
 - **Stations:** the places in SYKE's hydrology data that are in continuous use and measure a level (about 800, mostly lakes) or a discharge (about 460). SYKE's places measure one quantity each, so a discharge place is its own station, named with "(discharge)" after it, and has Discharge but no Water Level. Levels are converted from centimetres and stay on the gauge's own datum.
 - **Updates:** every 3 hours, through the service. Water Level Trend shows unknown, as one value a day is too few to give a trend.
 - **Thresholds:** SYKE publishes none, so Flood Stage and Flood Alert show unknown until you set your own.
-- **Limits:** values SYKE flags as possibly erroneous are left out. Water temperature, ice thickness and the level on SYKE's national height system (N2000) are separate places or conversions and are left out. SYKE states no request limit.
+- **Limits:** values SYKE flags as possibly erroneous are left out. Places that measure only the water's temperature or the thickness of the ice are stations of their own. The level on SYKE's national height system (N2000) is a conversion and is left out. SYKE states no request limit.
 
 ## Netherlands
 

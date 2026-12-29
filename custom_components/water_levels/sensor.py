@@ -163,7 +163,7 @@ class WaterlevelSensor(WaterlevelEntity, SensorEntity):
     ) -> None:
         super().__init__(coordinator, description.key)
         self.entity_description = description
-        if description.key == coordinator.main_sensor:
+        if coordinator.is_there_for(description.key):
             # Else a station with only waves, say, would have nothing to show
             self._attr_entity_registry_enabled_default = True
 

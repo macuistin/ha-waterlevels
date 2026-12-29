@@ -119,7 +119,9 @@ class ServiceCountryProvider(CountryProvider):
         """The numbers a station of the service has or had here, the one for a new one first."""
         if self.source != SOURCE_FI:
             return [station["id"]]
-        return [str(station[place]) for place in FINNISH_PLACES if place in station]
+        places = [str(station[place]) for place in FINNISH_PLACES if place in station]
+        # A place that measures only ice or the water's temperature has a number of its own
+        return places or [station["id"]]
 
     async def async_station_data(self, found: Found) -> dict[str, Any]:
         station = found.data or await self._station(found.ref)
