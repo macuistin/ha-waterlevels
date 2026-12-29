@@ -476,7 +476,11 @@
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Rabhadh Tuile"
+        "name": "Rabhadh Tuile",
+        "state": {
+          "on": "Sroichte",
+          "off": "Gan sroicheadh"
+        }
       },
       "data_stale": {
         "name": "Sonraí As Dáta",
@@ -491,6 +495,10 @@
       },
       "official_warning": {
         "name": "Rabhadh Oifigiúil",
+        "state": {
+          "on": "I bhfeidhm",
+          "off": "Níl aon cheann"
+        },
         "state_attributes": {
           "headline": {
             "name": "Ceannlíne"

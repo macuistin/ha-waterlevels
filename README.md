@@ -33,7 +33,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 ## Use cases
 
 - Get a phone notification when the river near your home, farm or business passes a level you choose.
-- Check whether a river is safe to paddle, fish or walk beside before you set off.
+- See how high a river is, and where it is heading, before you set off to paddle, fish or walk beside it.
 - Chart river levels next to rainfall from a weather integration to see how fast a catchment responds.
 - Put a picture of your river on a dashboard, with its level, trend and your own flood levels.
 - Show gauges on a map card, or watch a remote gauge's battery and signal.

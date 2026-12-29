@@ -476,7 +476,11 @@
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Översvämningslarm"
+        "name": "Översvämningslarm",
+        "state": {
+          "on": "Uppnådd",
+          "off": "Inte uppnådd"
+        }
       },
       "data_stale": {
         "name": "Data inaktuella",
@@ -491,6 +495,10 @@
       },
       "official_warning": {
         "name": "Officiell varning",
+        "state": {
+          "on": "Gäller",
+          "off": "Ingen"
+        },
         "state_attributes": {
           "headline": {
             "name": "Rubrik"

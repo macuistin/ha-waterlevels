@@ -476,7 +476,11 @@
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Povodňová výstraha"
+        "name": "Povodňová výstraha",
+        "state": {
+          "on": "Dosaženo",
+          "off": "Nedosaženo"
+        }
       },
       "data_stale": {
         "name": "Zastaralá data",
@@ -491,6 +495,10 @@
       },
       "official_warning": {
         "name": "Oficiální výstraha",
+        "state": {
+          "on": "V platnosti",
+          "off": "Žádná"
+        },
         "state_attributes": {
           "headline": {
             "name": "Titulek"

@@ -476,7 +476,11 @@
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Alerta de inundación"
+        "name": "Alerta de inundación",
+        "state": {
+          "on": "Alcanzado",
+          "off": "No alcanzado"
+        }
       },
       "data_stale": {
         "name": "Datos obsoletos",
@@ -491,6 +495,10 @@
       },
       "official_warning": {
         "name": "Aviso oficial",
+        "state": {
+          "on": "En vigor",
+          "off": "Ninguno"
+        },
         "state_attributes": {
           "headline": {
             "name": "Titular"

@@ -476,7 +476,11 @@
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Alerte de crue"
+        "name": "Alerte de crue",
+        "state": {
+          "on": "Atteint",
+          "off": "Non atteint"
+        }
       },
       "data_stale": {
         "name": "Données périmées",
@@ -491,6 +495,10 @@
       },
       "official_warning": {
         "name": "Avertissement officiel",
+        "state": {
+          "on": "En vigueur",
+          "off": "Aucun"
+        },
         "state_attributes": {
           "headline": {
             "name": "Titre"

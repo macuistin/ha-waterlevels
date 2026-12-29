@@ -476,7 +476,11 @@
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Hochwasseralarm"
+        "name": "Hochwasseralarm",
+        "state": {
+          "on": "Erreicht",
+          "off": "Nicht erreicht"
+        }
       },
       "data_stale": {
         "name": "Daten veraltet",
@@ -491,6 +495,10 @@
       },
       "official_warning": {
         "name": "Amtliche Warnung",
+        "state": {
+          "on": "In Kraft",
+          "off": "Keine"
+        },
         "state_attributes": {
           "headline": {
             "name": "Überschrift"

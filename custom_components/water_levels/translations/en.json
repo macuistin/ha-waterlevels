@@ -476,7 +476,11 @@
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Flood Alert"
+        "name": "Flood Alert",
+        "state": {
+          "on": "Reached",
+          "off": "Not reached"
+        }
       },
       "data_stale": {
         "name": "Data Stale",
@@ -491,6 +495,10 @@
       },
       "official_warning": {
         "name": "Official Warning",
+        "state": {
+          "on": "In force",
+          "off": "None"
+        },
         "state_attributes": {
           "headline": {
             "name": "Headline"

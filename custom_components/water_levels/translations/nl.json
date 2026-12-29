@@ -476,7 +476,11 @@
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Overstromingsalarm"
+        "name": "Overstromingsalarm",
+        "state": {
+          "on": "Bereikt",
+          "off": "Niet bereikt"
+        }
       },
       "data_stale": {
         "name": "Gegevens verouderd",
@@ -491,6 +495,10 @@
       },
       "official_warning": {
         "name": "Officiële waarschuwing",
+        "state": {
+          "on": "Van kracht",
+          "off": "Geen"
+        },
         "state_attributes": {
           "headline": {
             "name": "Kop"

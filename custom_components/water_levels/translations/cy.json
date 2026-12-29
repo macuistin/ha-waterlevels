@@ -476,7 +476,11 @@
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Rhybudd Llifogydd"
+        "name": "Rhybudd Llifogydd",
+        "state": {
+          "on": "Wedi'i gyrraedd",
+          "off": "Heb ei gyrraedd"
+        }
       },
       "data_stale": {
         "name": "Data'n Hen",
@@ -491,6 +495,10 @@
       },
       "official_warning": {
         "name": "Rhybudd Swyddogol",
+        "state": {
+          "on": "Mewn grym",
+          "off": "Dim"
+        },
         "state_attributes": {
           "headline": {
             "name": "Pennawd"

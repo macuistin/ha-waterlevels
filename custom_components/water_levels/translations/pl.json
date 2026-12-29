@@ -476,7 +476,11 @@
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Alarm powodziowy"
+        "name": "Alarm powodziowy",
+        "state": {
+          "on": "Osiągnięty",
+          "off": "Nieosiągnięty"
+        }
       },
       "data_stale": {
         "name": "Dane nieaktualne",
@@ -491,6 +495,10 @@
       },
       "official_warning": {
         "name": "Oficjalne ostrzeżenie",
+        "state": {
+          "on": "Obowiązuje",
+          "off": "Brak"
+        },
         "state_attributes": {
           "headline": {
             "name": "Nagłówek"
