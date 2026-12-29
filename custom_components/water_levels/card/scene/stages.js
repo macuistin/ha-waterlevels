@@ -8,3 +8,9 @@ export const STAGE_COLOURS = {
   alert: { fill: '#f07a2b', ink: DARK_INK },
   serious: { fill: '#c9282d', ink: '#ffffff' },
 };
+
+/** The colour that marks a station: its stage, grey for an old reading, or else `calm`. */
+export function stageColour({ water, stage }, calm) {
+  if (water.stale) return 'var(--disabled-text-color, #7f8c91)';
+  return STAGE_COLOURS[stage]?.fill ?? calm;
+}

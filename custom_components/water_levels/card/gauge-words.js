@@ -1,10 +1,11 @@
 /** The parts of the full gauge that are words: what is so now, and what can be opened. */
 
-import { agoText, numberText, timeText, withUnit } from './data/number-text.js';
+import { agoText, timeText } from './data/number-text.js';
 import { levelNumbers, otherSensors, sourceOf } from './data/station-details.js';
 import { ICONS } from './icons.js';
 import { markup } from './markup.js';
 import { STAGE_COLOURS } from './scene/stages.js';
+import { besideTypical, nextLevel } from './station-facts.js';
 import { movement, stageChip, valueText } from './station-words.js';
 import { word } from './words.js';
 
@@ -46,36 +47,18 @@ function fact({ icon, title, detail, entityId }) {
   return markup`<button class="fact" type="button" data-entity="${entityId}">${words}${ICONS.more}</button>`;
 }
 
-function difference(hass, { water }, value) {
-  return withUnit(numberText(hass, Math.abs(value), water.decimals), water.unit);
+function nextLevelFact(hass, station) {
+  const next = nextLevel(hass, station);
+  if (!next) return '';
+  const { text, entityId } = next;
+  return fact({ icon: ICONS.measure, title: text, detail: word(hass, 'change_level'), entityId });
 }
 
-/** How far it is to the next level up, or past the highest one reached. */
-function nextLevel(hass, station) {
-  const flood = station.levels.filter((level) => level.name !== 'low');
-  const { value } = station.water;
-  const next = flood.findLast((level) => level.value > value);
-  const level = next ?? flood[0];
-  if (!level) return '';
-  const words = { amount: difference(hass, station, level.value - value), level: word(hass, level.name) };
-  return fact({
-    icon: ICONS.measure,
-    title: word(hass, next ? 'below_level' : 'above_level', words),
-    detail: word(hass, 'change_level'),
-    entityId: level.entityId,
-  });
-}
-
-function besideTypical(hass, station) {
-  const { typical, water } = station;
-  if (typical === undefined) return '';
-  const apart = Number((water.value - typical).toFixed(water.decimals));
-  const [key] = [apart > 0 && 'above_typical', apart < 0 && 'below_typical', 'at_typical'].filter(Boolean);
-  return fact({
-    icon: ICONS.typical,
-    title: word(hass, key, { amount: difference(hass, station, apart) }),
-    detail: word(hass, 'typical_is', { amount: valueText(hass, { ...water, value: typical }) }),
-  });
+function typicalFact(hass, station) {
+  const beside = besideTypical(hass, station);
+  if (!beside) return '';
+  const typical = valueText(hass, { ...station.water, value: station.typical });
+  return fact({ icon: ICONS.typical, title: beside.text, detail: word(hass, 'typical_is', { amount: typical }) });
 }
 
 const SENSOR_ICONS = { temperature: 'temperature', water_temperature: 'temperature', discharge: 'flow' };
@@ -86,7 +69,7 @@ export function facts(hass, station) {
   const sensors = otherSensors(hass, station).map(({ entityId, key, name, text }) =>
     fact({ icon: ICONS[SENSOR_ICONS[key] ?? 'measure'], title: entityId === station.flow?.entityId ? valueText(hass, station.flow) : text, detail: name, entityId }),
   );
-  return [known && nextLevel(hass, station), known && besideTypical(hass, station), ...sensors].filter(Boolean);
+  return [known && nextLevelFact(hass, station), known && typicalFact(hass, station), ...sensors].filter(Boolean);
 }
 
 /** The levels someone set, each opening the number that holds it. */

@@ -3,7 +3,7 @@
 import { readHistory, recentSeries } from './data/history.js';
 import { readStation } from './data/station.js';
 import { fill, markup, trusted } from './markup.js';
-import { STAGE_COLOURS } from './scene/stages.js';
+import { stageColour } from './scene/stages.js';
 import { sparkline } from './scene/sparkline.js';
 import { movement, readingTime, spokenStation, stageChip, valueText } from './station-words.js';
 import { word } from './words.js';
@@ -40,11 +40,6 @@ export const LINE_STYLES = `
   }
 `;
 
-function colourOf({ water, stage }) {
-  if (water.stale) return 'var(--disabled-text-color, #7f8c91)';
-  return STAGE_COLOURS[stage]?.fill ?? 'var(--river)';
-}
-
 /** Under the name: where the river is going, or since when its gauge has said nothing. */
 function nowWords(hass, station) {
   if (station.water.stale) return markup`${movement(hass, station)}, ${readingTime(hass, station.water)}`;
@@ -55,7 +50,7 @@ function line(hass, station, { points, index, isCurrent }) {
   const { water, leastSpan } = station;
   const series = recentSeries(points, water.value ?? 0, { hours: HOURS, count: READINGS });
   return markup`<button class="line${water.stale ? ' old' : ''}" type="button" data-device="${station.id}"${isCurrent && trusted(' aria-current="true"')}
-      style="--stage:${colourOf(station)}" aria-label="${spokenStation(hass, station)}">
+      style="--stage:${stageColour(station, 'var(--river)')}" aria-label="${spokenStation(hass, station)}">
     <span class="who"><span class="name">${station.name}</span><span class="now">${nowWords(hass, station)}</span></span>
     ${sparkline(series, { id: `spark-${index}`, leastSpan })}
     <span class="level">${valueText(hass, water)}</span></button>`;

@@ -19,7 +19,8 @@ const HERON_SHARE = 0.35;
 const TOP_MARGIN = 14;
 const SHADE = 0.72;
 
-function surfacePoints(series, scale, end) {
+/** The surface from the left edge to `end`, by way of a few of the readings. */
+export function surfacePoints(series, scale, end) {
   const last = series.length - 1;
   return Array.from({ length: SURFACE_POINTS }, (_, i) => {
     const part = i / (SURFACE_POINTS - 1);
