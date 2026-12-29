@@ -31,6 +31,7 @@ from .const import (
 )
 from .coordinator import StationCoordinator, trend_rate, trend_word
 from .flow import flow_percentile
+from .seen_levels import SeenLevels
 from .service_api import Series, Span
 from .service_sensors import day_so_far, in_our_unit
 from .stations import Station
@@ -74,6 +75,8 @@ class ServiceStation(StationCoordinator):
         self.update_every: timedelta = self.update_interval
         self._service_station: str = self.entry_data[CONF_SERVICE_STATION]
         self._measurements: dict[str, str] = self._read_measurements()
+        self._beside: list[str] = self._read_beside_the_service()
+        self._seen = SeenLevels()
         provider.readings.want(
             (self._series(name) for name in self._measurements.values()), self.update_every
         )
@@ -97,9 +100,31 @@ class ServiceStation(StationCoordinator):
         known: dict[str, str] = self.entry_data.get(CONF_MEASUREMENTS, {WATER_LEVEL: "level"})
         return {key: name for key, name in known.items() if not self._is_off(registry, key)}
 
+    def _read_beside_the_service(self) -> list[str]:
+        """The sensors that the integration reads itself, where the country has such a source."""
+        if self.provider.beside is None:
+            return []
+        registry = er.async_get(self.hass)
+        known = self.entry_data.get(CONF_MEASUREMENTS, {})
+        return [
+            key
+            for key in self.available_sensors
+            if key not in known and not self._is_off(registry, key)
+        ]
+
+    async def _newest_beside(self) -> dict[str, list[Reading]]:
+        if self.provider.beside is None or not self._beside:
+            return {}
+        try:
+            newest = await self.provider.beside.newest(self.station)
+        except WaterlevelError as err:
+            _LOGGER.debug("Could not read more of station %s: %s", self.station, err)
+            newest = {}
+        return {key: [newest[key]] if key in newest else [] for key in self._beside}
+
     def _is_off(self, registry: er.EntityRegistry, key: str) -> bool:
-        if key == WATER_LEVEL or (key == "discharge" and self.flow_percentiles):
-            # The stage, the trend and the percentile come from these
+        if key == self.main_sensor or (key == "discharge" and self.flow_percentiles):
+            # The stage, the trend, the percentile and the station's last reading come from these
             return False
         unique_id = f"{DOMAIN}_{self.device_key}_{key}"
         entity_id = registry.async_get_entity_id("sensor", DOMAIN, unique_id)
@@ -166,6 +191,7 @@ class ServiceStation(StationCoordinator):
             key: in_our_unit(measurement, await shared.newest(self._series(measurement)))
             for key, measurement in self._measurements.items()
         }
+        newest |= await self._newest_beside()
         is_irish = self.source == SOURCE_OPW
         last_week = await shared.newest(self._week) if is_irish else []
         zone = await dt_util.async_get_time_zone(IRISH_ZONE) if is_irish else None
@@ -181,10 +207,14 @@ class ServiceStation(StationCoordinator):
             for key, readings in newest.items()
         }
         levels = newest.get(WATER_LEVEL, [])
+        if WATER_LEVEL in self._beside:
+            # Only the newest level is given
+            self._seen.add(self._readings.get(WATER_LEVEL))
+            levels = self._seen.readings
         if self.last_reading_time is None:
             raise self.no_reading()
         self._add_flow_percentile(data)
-        if WATER_LEVEL in self._measurements:
+        if WATER_LEVEL in newest:
             data[TREND_RATE] = trend_rate(levels)
             self._add_trend(levels)
         if is_irish:

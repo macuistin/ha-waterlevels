@@ -9,6 +9,7 @@ from ..const import (
 )
 from ..coordinator import StationCoordinator
 from ..country import CountryProvider
+from .existenz import Existenz
 
 FOEN_ATTRIBUTION = "Source: Federal Office for the Environment FOEN."
 
@@ -40,3 +41,4 @@ class SwitzerlandProvider(CountryProvider):
     licence = "Open use, must provide the source"
     bounds = ((45.8, 5.9, 47.9, 10.6),)
     coordinator_class = SwitzerlandCoordinator
+    beside_class = Existenz

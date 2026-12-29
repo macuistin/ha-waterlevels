@@ -20,19 +20,35 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Water Level Trend | m/h | How fast the level is rising (positive) or falling (negative), fitted over the last 3 hours of readings |
 | Discharge | m³/s | River flow. Ireland's comes from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/), only at stations where the OPW still reports flow. Other countries publish it at the gauges that measure it; each country's section under [Supported stations](countries.md) says which |
 | Flow Percentile | % | Where the current discharge sits in the station's flow record: 50 is the median, 90 means the river is flowing more than it does on 90% of days. See [Flow percentile](#flow-percentile). Only at stations with a flow record |
-| Water Temperature | °C | The water's temperature, at gauges that measure it: Germany, England, Poland, the United States, Czechia, Lithuania, the Netherlands, Switzerland, Norway, Flanders and Slovenia |
-| Air Temperature | °C | England, Germany, Norway and the United States, at stations with an air probe. Disabled by default |
-| Oxygen | mg/L | Dissolved oxygen. Germany and Flanders, at gauges that measure it |
-| pH | — | Acidity of the water. Germany and Flanders, at gauges that measure it |
-| Conductivity, Turbidity | µS/cm, FNU | Conductivity: Germany and Flanders. Turbidity: Germany. At gauges that measure them. Disabled by default |
-| Water Speed | m/s | How fast the water flows past the gauge. Germany and Flanders, at a few gauges. Disabled by default |
-| Clearance Height | m | Height under a bridge or lock above the water, for shipping. Germany, at a few gauges. Disabled by default |
-| Downstream Water Level | m | A second level below a weir or lock, where an England station measures one |
-| Groundwater Level, Stored Volume | m, m³ | Germany, at the few gauges that publish them. Disabled by default |
-| Rainfall | mm | Rain in the newest 15 minutes published, where a rain gauge sits at the station: England and Scotland. Disabled by default |
-| Wind Speed, Wind Direction | m/s, ° | At England and German stations that have a wind sensor. Disabled by default |
-| Humidity, Visibility | %, m | Germany, at a few coastal gauges. Disabled by default |
-| Significant Wave Height, Maximum Wave Height, Wave Period | m, m, s | Germany, at a coastal wave gauge. Disabled by default |
+| Water Temperature | °C | The water's temperature, in every country that publishes it |
+| Second Water Temperature | °C | From a second probe, at one Irish station. Disabled by default |
+| Air Temperature | °C | At stations with an air probe. Disabled by default |
+| Oxygen, Oxygen Saturation | mg/L, % | Dissolved oxygen, as an amount and as a share of what the water can hold. The United States, Switzerland, England, Germany, Flanders and more. Oxygen Saturation is disabled by default |
+| pH | — | Acidity of the water, at gauges that measure it |
+| Conductivity, Turbidity | µS/cm, FNU | How much is dissolved in the water, and how cloudy it is. Disabled by default |
+| Turbidity (Backscatter) | BSTU | Switzerland's turbidity, measured by the light the water throws back. It can't be compared with FNU. Disabled by default |
+| Suspended Sediment | mg/L | Sand and silt carried by the water. Disabled by default |
+| Nitrate, Total Nitrogen, Ammonium, Phosphorus, Phosphate, Chloride | mg/L | What is dissolved in the water, mostly in the United States, England and northern Spain. Disabled by default |
+| Chlorophyll, Blue-Green Algae | µg/L | The pigments of algae in the water. Disabled by default |
+| Chlorophyll Fluorescence, Blue-Green Algae Fluorescence | RFU | The same where the probe gives only how strongly the water glows. Compare it only with itself. Disabled by default |
+| Dissolved Organic Matter, Organic Matter | QSE, m⁻¹ | Plant matter in the water, by its glow or by the light it takes away. Disabled by default |
+| E. coli | /100 mL | Bacteria, as estimated by the publisher. Disabled by default |
+| Dissolved Gas | % | All the gas in the water, often measured below dams. Disabled by default |
+| Water Density | kg/m³ | At a few coastal stations. Disabled by default |
+| Water Speed, Water Direction | m/s, ° | How fast the water flows past the gauge, and which way. Disabled by default |
+| Discharge Without Tide | m³/s | The river's own flow at a tidal gauge, with the tide taken out. The United States. Disabled by default |
+| Gate Opening | m | How far a weir's or lock's gate stands open. Disabled by default |
+| Clearance Height | m | Height under a bridge or lock above the water, for shipping. Disabled by default |
+| Downstream Water Level | m | A second level below a weir or lock, where a station measures one |
+| Groundwater Level, Stored Volume | m, m³ | At the few gauges that publish them. Disabled by default |
+| Rainfall | mm | Rain in the newest period published, mostly 15 minutes or an hour, where a rain gauge sits at the station. Disabled by default |
+| Rain Intensity | mm/h | How hard it rains. Disabled by default |
+| Wind Speed, Wind Direction, Wind Gust | m/s, °, m/s | At stations that have a wind sensor. Disabled by default |
+| Humidity, Visibility, Air Pressure, Solar Radiation | %, m, hPa, W/m² | At stations that measure the weather too. Disabled by default |
+| Ice Thickness, Snow Depth | m | At stations that measure them. Disabled by default |
+| Significant Wave Height, Maximum Wave Height, Wave Period, Wave Direction | m, m, s, ° | At coastal stations, mostly in the Netherlands. Disabled by default |
+| Swell Height, Swell Direction | m, ° | The long waves among them. The Netherlands. Disabled by default |
+| Gauge Temperature | °C | Inside the gauge's housing. Diagnostic, disabled by default |
 | Backup Temperature, Backup Battery Voltage | °C, V | Ireland, from a station's back-up logger, where it has one. Disabled by default |
 | Salinity | psu | Ireland, at a tidal station that measures it |
 | Ice Cover | % | How much of the surface IMGW's observer reports as ice, in tenths. Poland. Disabled by default |
@@ -41,6 +57,8 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Data Age | min | Minutes since that reading. Diagnostic |
 
 Not all sensors are present at every station. The integration probes the API on setup and only creates entities for sensors that actually return data. To turn on a disabled sensor, open it from the device page and enable it in its settings.
+
+Some stations have no level and no flow, such as a buoy that measures waves, or a place where only the quality of the water is watched. The first thing such a station measures is on by default, and tells whether the station still reports.
 
 Live sensors carry these attributes: `last_reported` (the time of the reading), `week_min` and `week_max` (the range over the last 7 days, on Water Level), and `trend` (`rising`, `steady` or `falling` against the reading from about two hours earlier, on Water Level). Water levels can be shown in other length units from each entity's settings. The recorder keeps the states and not the attributes, so the database stays small: Water Level Trend, Data Stale and Last Reading have a history of their own.
 

@@ -354,6 +354,102 @@
             "name": "Średni poziom niskiej wody"
           }
         }
+      },
+      "second_water_temperature": {
+        "name": "Druga temperatura wody"
+      },
+      "oxygen_saturation": {
+        "name": "Nasycenie tlenem"
+      },
+      "ammonium": {
+        "name": "Amon"
+      },
+      "nitrate": {
+        "name": "Azotany"
+      },
+      "total_nitrogen": {
+        "name": "Azot ogólny"
+      },
+      "phosphorus": {
+        "name": "Fosfor"
+      },
+      "phosphate": {
+        "name": "Fosforany"
+      },
+      "chloride": {
+        "name": "Chlorki"
+      },
+      "chlorophyll": {
+        "name": "Chlorofil"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Fluorescencja chlorofilu"
+      },
+      "phycocyanin": {
+        "name": "Sinice"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Fluorescencja sinic"
+      },
+      "dissolved_organic_matter": {
+        "name": "Rozpuszczona materia organiczna"
+      },
+      "organic_matter": {
+        "name": "Materia organiczna"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Rozpuszczony gaz"
+      },
+      "water_density": {
+        "name": "Gęstość wody"
+      },
+      "suspended_sediment": {
+        "name": "Zawiesina"
+      },
+      "backscatter_turbidity": {
+        "name": "Mętność (rozproszenie wsteczne)"
+      },
+      "flow_without_tide": {
+        "name": "Przepływ bez pływu"
+      },
+      "gate_opening": {
+        "name": "Otwarcie zasuwy"
+      },
+      "ice_thickness": {
+        "name": "Grubość lodu"
+      },
+      "snow_depth": {
+        "name": "Grubość pokrywy śnieżnej"
+      },
+      "air_pressure": {
+        "name": "Ciśnienie atmosferyczne"
+      },
+      "wind_gust": {
+        "name": "Poryw wiatru"
+      },
+      "solar_radiation": {
+        "name": "Promieniowanie słoneczne"
+      },
+      "gauge_temperature": {
+        "name": "Temperatura urządzenia"
+      },
+      "rain_intensity": {
+        "name": "Natężenie deszczu"
+      },
+      "swell_height": {
+        "name": "Wysokość martwej fali"
+      },
+      "swell_direction": {
+        "name": "Kierunek martwej fali"
+      },
+      "wave_direction": {
+        "name": "Kierunek fali"
+      },
+      "water_direction": {
+        "name": "Kierunek prądu"
       }
     },
     "binary_sensor": {

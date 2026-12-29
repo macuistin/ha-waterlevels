@@ -57,6 +57,21 @@ TREND_WINDOW = timedelta(hours=3)
 TREND_MIN_SPAN = timedelta(minutes=45)
 
 
+# Sensors of the gauge itself, which say nothing about whether the river is being measured
+OF_THE_GAUGE = frozenset({"0003", "0013", "0014", "gauge_temperature"})
+
+
+def _keys_that_show_life(usual: tuple[str, ...], available: list[str]) -> tuple[str, ...]:
+    """The sensors that say whether a station reports: a country's usual ones, if it has any.
+
+    Some have only a flow, and others only waves, wind or the quality of the water.
+    """
+    for keys in (usual, ("discharge",)):
+        if any(key in available and key not in OF_THE_GAUGE for key in keys):
+            return keys
+    return tuple(key for key in available if key not in OF_THE_GAUGE)
+
+
 def trend_rate(readings: list[Reading]) -> float | None:
     """Rate of change in m/h: the least-squares slope over the last TREND_WINDOW.
 
@@ -113,7 +128,8 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     default_stale_hours: int = DEFAULT_STALE_HOURS
     min_scan_interval: int = MIN_SCAN_INTERVAL
     # The sensors whose newest reading says whether the station is reporting. A source with
-    # stations that have no level, only a flow, names both.
+    # stations that have no level, only a flow, names both. A station that has none of them goes
+    # by whatever it measures
     reading_keys: tuple[str, ...] = SENSOR_TYPES
     # Whether the integration raises flood alerts for the source: Flood Alert, Flood Stage,
     # the threshold numbers and the alert stage option. A source whose terms bar using its
@@ -136,6 +152,7 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.station: str = data[CONF_STATION]
         self.station_name: str = data[CONF_STATION_NAME]
         self.available_sensors: list[str] = data.get(CONF_AVAILABLE_SENSORS, [])
+        self.reading_keys = _keys_that_show_life(self.reading_keys, self.available_sensors)
         self.latitude: float | None = data.get(CONF_LATITUDE)
         self.longitude: float | None = data.get(CONF_LONGITUDE)
         # Thresholds suggested from the station's history: None until looked up,
@@ -290,6 +307,11 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not self.supports_alerts or level is None or self._low_water is None:
             return None
         return bool(level <= self._low_water)
+
+    @property
+    def main_sensor(self) -> str | None:
+        """What the station is there for: its level, or else the first thing it measures."""
+        return next((key for key in self.reading_keys if key in self.available_sensors), None)
 
     @property
     def last_reading_time(self) -> datetime | None:

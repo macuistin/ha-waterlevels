@@ -23,7 +23,6 @@ from homeassistant.util import dt as dt_util
 from .const import (
     FLOOD_STAGES,
     FLOW_PERCENTILE,
-    SENSOR_TYPES,
     THRESHOLD_ENTITIES,
     TREND_RATE,
     WATER_LEVEL,
@@ -146,7 +145,7 @@ def _station_entities(coordinator: StationCoordinator) -> list[SensorEntity]:
             StationInfoSensor(coordinator),
             WaterlevelSensor(coordinator, TREND_RATE_DESCRIPTION),
         ]
-    if any(key in SENSOR_TYPES for key in coordinator.available_sensors):
+    if coordinator.main_sensor is not None:
         entities += [LastReadingSensor(coordinator), DataAgeSensor(coordinator)]
     entities += coordinator.extra_sensors()
     return entities
@@ -164,6 +163,9 @@ class WaterlevelSensor(WaterlevelEntity, SensorEntity):
     ) -> None:
         super().__init__(coordinator, description.key)
         self.entity_description = description
+        if description.key == coordinator.main_sensor:
+            # Else a station with only waves, say, would have nothing to show
+            self._attr_entity_registry_enabled_default = True
 
     @property
     def native_value(self) -> float | None:

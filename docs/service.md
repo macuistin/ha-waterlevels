@@ -36,7 +36,7 @@ These need no key and sit in the same entry. The service never hears of them, an
 | --- | --- |
 | Poland, Flanders and Wallonia | The publishers' terms let you read their data yourself, but don't clearly let a service pass it on |
 
-Every other country is read only through the service.
+Every other country is read through the service. In Switzerland Home Assistant also asks [Existenz](https://api.existenz.ch/) itself, for the oxygen, pH, conductivity and turbidity that the FOEN's open data lacks. Existenz is free for non-commercial use, which a service can't promise for everyone. It sees your home's internet address and that this integration asks, and not which stations you have, as one request gives them all.
 
 ## Stations the service doesn't have
 

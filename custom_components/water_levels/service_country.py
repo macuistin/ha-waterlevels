@@ -7,10 +7,12 @@ service in front of them for finding and reading stations.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import timedelta
 import logging
 from typing import Any, ClassVar
 
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from .api import StationNotFound, TooManyChanges, WaterlevelError
 from .const import (
@@ -30,6 +32,7 @@ from .const import (
     SOURCE_SI,
 )
 from .country import CountryProvider, Found
+from .read_beside import ReadBeside
 from .service_api import Series, async_get_service
 from .service_readings import SharedReadings
 from .service_sensors import MAY_MEASURE, sensor_key
@@ -37,6 +40,10 @@ from .service_station import ServiceStation
 from .stations import Station
 
 _LOGGER = logging.getLogger(__name__)
+# A sensor that the integration reads itself and that sent nothing for so long is not added
+SILENT_AFTER = timedelta(days=7)
+# Raise this when the service gives a measurement that is new to the stations already added
+SERVICE_SENSORS_VERSION = 2
 # Finland's stations had SYKE's number of the place that measures, one for each quantity
 FINNISH_PLACES = ("level", "flow")
 # Where a source's own names of its flood levels are kept, as its stations always had them
@@ -69,9 +76,23 @@ class ServiceCountryProvider(CountryProvider):
         super().__init__(hass)
         self.client = async_get_service(hass)
         self.readings = SharedReadings(self.client)
+        self.beside: ReadBeside | None = self.beside_class(hass) if self.beside_class else None
 
     async def async_stations(self) -> list[Found]:
-        return [self._found(station) for station in await self.client.stations(self.service_code)]
+        return [self._found(station) for station in await self._listed_stations()]
+
+    async def _listed_stations(self) -> list[dict[str, Any]]:
+        """The service's stations, then those only the integration can read."""
+        stations = await self.client.stations(self.service_code)
+        if self.beside is None:
+            return stations
+        try:
+            more = await self.beside.stations()
+        except WaterlevelError as err:
+            _LOGGER.debug("Only the service's stations of %s are known: %s", self.source, err)
+            return stations
+        known = {station["id"] for station in stations}
+        return [*stations, *(station for station in more if station["id"] not in known)]
 
     def _found(self, station: dict[str, Any]) -> Found:
         return Found(
@@ -95,13 +116,24 @@ class ServiceCountryProvider(CountryProvider):
         if station is None:
             raise StationNotFound(f"The service has no station {found.ref}")
         measurements = await self._measured(station)
+        try:
+            beside = await self._sensors_beside(station, measurements)
+        except WaterlevelError as err:
+            if not measurements:
+                raise
+            # What the service gives is worth adding. Looking at the station again finds the rest
+            _LOGGER.debug("Could not read more of station %s: %s", station["id"], err)
+            beside = []
+        sensors = [*measurements, *beside]
+        if not sensors:
+            raise StationNotFound(f"No recent reading for station {station['id']}")
         return {
             CONF_STATION: found.ref,
             CONF_STATION_NAME: found.name or station["name"],
             CONF_LATITUDE: station["lat"],
             CONF_LONGITUDE: station["lon"],
             CONF_SERVICE_STATION: station["id"],
-            CONF_AVAILABLE_SENSORS: list(measurements),
+            CONF_AVAILABLE_SENSORS: sensors,
             CONF_MEASUREMENTS: measurements,
             CONF_STATION_INFO: await self._station_info(station),
             **self._page(station),
@@ -127,17 +159,36 @@ class ServiceCountryProvider(CountryProvider):
             measurements = {key: name for key, name in measurements.items() if key in had}
         return {
             CONF_SERVICE_STATION: station["id"],
-            CONF_AVAILABLE_SENSORS: list(measurements),
+            CONF_AVAILABLE_SENSORS: [
+                *measurements,
+                *await self._sensors_beside(station, measurements),
+            ],
             CONF_MEASUREMENTS: measurements,
         }
 
+    async def _sensors_beside(
+        self, station: dict[str, Any], measurements: dict[str, str]
+    ) -> list[str]:
+        """The sensors that the integration reads itself: what the service doesn't give."""
+        if self.beside is None:
+            return []
+        newest = await self.beside.newest(station["id"])
+        silent_since = dt_util.utcnow() - SILENT_AFTER
+        return [
+            key
+            for key, reading in newest.items()
+            if key not in measurements and reading.time >= silent_since
+        ]
+
     async def _station(self, ref: str) -> dict[str, Any] | None:
-        stations = await self.client.stations(self.service_code)
+        stations = await self._listed_stations()
         return next((station for station in stations if ref in self._refs(station)), None)
 
     async def _measured(self, station: dict[str, Any]) -> dict[str, str]:
         """The service's name of each sensor the station has, once one of them has been read."""
         listed = self._listed(station)
+        if not listed:
+            return {}
         possible = [name for name in MAY_MEASURE.get(self.source, ()) if name not in listed]
         names = {name: self._series(station, name) for name in [*listed, *possible]}
         newest = await self.client.newest(list(names.values()))
@@ -146,8 +197,8 @@ class ServiceCountryProvider(CountryProvider):
         if not newest.readings:
             raise WaterlevelError(f"The service could not read station {station['id']}")
         reporting = {name for name, series in names.items() if newest.readings.get(series)}
-        # Rain or a battery alone doesn't make a river gauge
-        if not reporting.intersection([*station["sensors"], *possible]):
+        # Rain or a battery alone doesn't make a river gauge, but some places have no river
+        if not reporting.intersection([*(station["sensors"] or listed), *possible]):
             raise StationNotFound(f"No recent reading for station {station['id']}")
         return self._by_key([name for name in names if name in listed or name in reporting])
 
@@ -210,7 +261,8 @@ def through_service(
             "has_levels": country.has_levels,
             "has_days": country.has_days,
             "coordinator_class": coordinator,
-            # One more than before the service, so that each station is looked up in it once
-            "sensors_version": shown.sensors_version + 1,
+            # Raised for the service itself, and again when it began to read everything that is
+            # published, so that each station is looked up in it once more
+            "sensors_version": shown.sensors_version + SERVICE_SENSORS_VERSION,
         },
     )

@@ -354,6 +354,102 @@
             "name": "Genomsnittlig lågvattennivå"
           }
         }
+      },
+      "second_water_temperature": {
+        "name": "Andra vattentemperatur"
+      },
+      "oxygen_saturation": {
+        "name": "Syremättnad"
+      },
+      "ammonium": {
+        "name": "Ammonium"
+      },
+      "nitrate": {
+        "name": "Nitrat"
+      },
+      "total_nitrogen": {
+        "name": "Totalkväve"
+      },
+      "phosphorus": {
+        "name": "Fosfor"
+      },
+      "phosphate": {
+        "name": "Fosfat"
+      },
+      "chloride": {
+        "name": "Klorid"
+      },
+      "chlorophyll": {
+        "name": "Klorofyll"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Klorofyllfluorescens"
+      },
+      "phycocyanin": {
+        "name": "Cyanobakterier"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Cyanobakteriefluorescens"
+      },
+      "dissolved_organic_matter": {
+        "name": "Löst organiskt material"
+      },
+      "organic_matter": {
+        "name": "Organiskt material"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Löst gas"
+      },
+      "water_density": {
+        "name": "Vattnets densitet"
+      },
+      "suspended_sediment": {
+        "name": "Suspenderat sediment"
+      },
+      "backscatter_turbidity": {
+        "name": "Grumlighet (bakåtspridning)"
+      },
+      "flow_without_tide": {
+        "name": "Flöde utan tidvatten"
+      },
+      "gate_opening": {
+        "name": "Lucköppning"
+      },
+      "ice_thickness": {
+        "name": "Istjocklek"
+      },
+      "snow_depth": {
+        "name": "Snödjup"
+      },
+      "air_pressure": {
+        "name": "Lufttryck"
+      },
+      "wind_gust": {
+        "name": "Vindby"
+      },
+      "solar_radiation": {
+        "name": "Solstrålning"
+      },
+      "gauge_temperature": {
+        "name": "Mätarens temperatur"
+      },
+      "rain_intensity": {
+        "name": "Regnintensitet"
+      },
+      "swell_height": {
+        "name": "Dyningshöjd"
+      },
+      "swell_direction": {
+        "name": "Dyningsriktning"
+      },
+      "wave_direction": {
+        "name": "Vågriktning"
+      },
+      "water_direction": {
+        "name": "Strömriktning"
       }
     },
     "binary_sensor": {

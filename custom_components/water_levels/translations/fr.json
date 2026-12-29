@@ -354,6 +354,102 @@
             "name": "Niveau moyen de basses eaux"
           }
         }
+      },
+      "second_water_temperature": {
+        "name": "Deuxième température de l'eau"
+      },
+      "oxygen_saturation": {
+        "name": "Saturation en oxygène"
+      },
+      "ammonium": {
+        "name": "Ammonium"
+      },
+      "nitrate": {
+        "name": "Nitrate"
+      },
+      "total_nitrogen": {
+        "name": "Azote total"
+      },
+      "phosphorus": {
+        "name": "Phosphore"
+      },
+      "phosphate": {
+        "name": "Phosphate"
+      },
+      "chloride": {
+        "name": "Chlorure"
+      },
+      "chlorophyll": {
+        "name": "Chlorophylle"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Fluorescence de la chlorophylle"
+      },
+      "phycocyanin": {
+        "name": "Cyanobactéries"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Fluorescence des cyanobactéries"
+      },
+      "dissolved_organic_matter": {
+        "name": "Matière organique dissoute"
+      },
+      "organic_matter": {
+        "name": "Matière organique"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Gaz dissous"
+      },
+      "water_density": {
+        "name": "Densité de l'eau"
+      },
+      "suspended_sediment": {
+        "name": "Matières en suspension"
+      },
+      "backscatter_turbidity": {
+        "name": "Turbidité (rétrodiffusion)"
+      },
+      "flow_without_tide": {
+        "name": "Débit hors marée"
+      },
+      "gate_opening": {
+        "name": "Ouverture de la vanne"
+      },
+      "ice_thickness": {
+        "name": "Épaisseur de la glace"
+      },
+      "snow_depth": {
+        "name": "Hauteur de neige"
+      },
+      "air_pressure": {
+        "name": "Pression atmosphérique"
+      },
+      "wind_gust": {
+        "name": "Rafale de vent"
+      },
+      "solar_radiation": {
+        "name": "Rayonnement solaire"
+      },
+      "gauge_temperature": {
+        "name": "Température de l'appareil"
+      },
+      "rain_intensity": {
+        "name": "Intensité de la pluie"
+      },
+      "swell_height": {
+        "name": "Hauteur de la houle"
+      },
+      "swell_direction": {
+        "name": "Direction de la houle"
+      },
+      "wave_direction": {
+        "name": "Direction des vagues"
+      },
+      "water_direction": {
+        "name": "Direction du courant"
       }
     },
     "binary_sensor": {

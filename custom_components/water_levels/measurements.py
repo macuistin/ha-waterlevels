@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntityDescription,
@@ -14,12 +16,15 @@ from homeassistant.const import (
     EntityCategory,
     UnitOfConductivity,
     UnitOfElectricPotential,
+    UnitOfIrradiance,
     UnitOfLength,
+    UnitOfPressure,
     UnitOfSpeed,
     UnitOfTemperature,
     UnitOfTime,
     UnitOfVolume,
     UnitOfVolumeFlowRate,
+    UnitOfVolumetricFlux,
 )
 
 # m³/s is a volume flow rate unit only in newer Home Assistant releases; on older ones
@@ -47,6 +52,22 @@ def _percent(key: str, *, enabled: bool = False) -> SensorEntityDescription:
     )
 
 
+def _rarely_wanted(key: str, unit: str, precision: int, **more: Any) -> SensorEntityDescription:
+    """A measurement few gauges have and few people want, so it is disabled by default."""
+    return SensorEntityDescription(
+        key=key,
+        translation_key=key,
+        native_unit_of_measurement=unit,
+        suggested_display_precision=precision,
+        entity_registry_enabled_default=False,
+        **{"state_class": SensorStateClass.MEASUREMENT, **more},
+    )
+
+
+def _direction(key: str) -> SensorEntityDescription:
+    return _rarely_wanted(key, DEGREE, 0, state_class=_ANGLE_STATE_CLASS)
+
+
 def _level(key: str, translation_key: str, *, enabled: bool = True) -> SensorEntityDescription:
     return SensorEntityDescription(
         key=key,
@@ -58,6 +79,19 @@ def _level(key: str, translation_key: str, *, enabled: bool = True) -> SensorEnt
         entity_registry_enabled_default=enabled,
     )
 
+
+MILLIGRAMS_PER_LITRE = "mg/L"
+MICROGRAMS_PER_LITRE = "µg/L"
+# A probe that shines on the water gives the strength of the glow, not an amount
+RELATIVE_FLUORESCENCE = "RFU"
+# Dissolved plant matter glows as strongly as this much quinine sulphate would
+QUININE_SULPHATE_EQUIVALENT = "QSE"
+# How much light each metre of water takes away
+PER_METRE = "m⁻¹"
+KILOGRAMS_PER_CUBIC_METRE = "kg/m³"
+BACTERIA_IN_100_ML = "/100 mL"
+# Swiss turbidity is measured by the light thrown back, which can't be turned into FNU
+BACKSCATTER_UNITS = "BSTU"
 
 # By the OPW sensor code or the summary key each reads
 SENSOR_DESCRIPTIONS: dict[str, SensorEntityDescription] = {
@@ -227,6 +261,71 @@ SENSOR_DESCRIPTIONS: dict[str, SensorEntityDescription] = {
             state_class=SensorStateClass.MEASUREMENT,
             suggested_display_precision=1,
             entity_registry_enabled_default=False,
+        ),
+        _rarely_wanted("oxygen_saturation", PERCENTAGE, 0),
+        _rarely_wanted("dissolved_gas", PERCENTAGE, 0),
+        _rarely_wanted("suspended_sediment", MILLIGRAMS_PER_LITRE, 0),
+        _rarely_wanted("ammonium", MILLIGRAMS_PER_LITRE, 2),
+        _rarely_wanted("nitrate", MILLIGRAMS_PER_LITRE, 2),
+        _rarely_wanted("total_nitrogen", MILLIGRAMS_PER_LITRE, 2),
+        _rarely_wanted("phosphorus", MILLIGRAMS_PER_LITRE, 3),
+        _rarely_wanted("phosphate", MILLIGRAMS_PER_LITRE, 3),
+        _rarely_wanted("chloride", MILLIGRAMS_PER_LITRE, 0),
+        _rarely_wanted("chlorophyll", MICROGRAMS_PER_LITRE, 1),
+        _rarely_wanted("chlorophyll_fluorescence", RELATIVE_FLUORESCENCE, 2),
+        _rarely_wanted("phycocyanin", MICROGRAMS_PER_LITRE, 1),
+        _rarely_wanted("phycocyanin_fluorescence", RELATIVE_FLUORESCENCE, 2),
+        _rarely_wanted("dissolved_organic_matter", QUININE_SULPHATE_EQUIVALENT, 1),
+        _rarely_wanted("organic_matter", PER_METRE, 1),
+        _rarely_wanted("e_coli", BACTERIA_IN_100_ML, 0),
+        _rarely_wanted("water_density", KILOGRAMS_PER_CUBIC_METRE, 1),
+        _rarely_wanted("backscatter_turbidity", BACKSCATTER_UNITS, 1),
+        _rarely_wanted(
+            "second_water_temperature",
+            UnitOfTemperature.CELSIUS,
+            1,
+            device_class=SensorDeviceClass.TEMPERATURE,
+        ),
+        _rarely_wanted(
+            "gauge_temperature",
+            UnitOfTemperature.CELSIUS,
+            1,
+            device_class=SensorDeviceClass.TEMPERATURE,
+            entity_category=EntityCategory.DIAGNOSTIC,
+        ),
+        _rarely_wanted(
+            "flow_without_tide", CUBIC_METERS_PER_SECOND, 2, device_class=_FLOW_DEVICE_CLASS
+        ),
+        _level("gate_opening", "gate_opening", enabled=False),
+        _level("ice_thickness", "ice_thickness", enabled=False),
+        _level("snow_depth", "snow_depth", enabled=False),
+        _level("swell_height", "swell_height", enabled=False),
+        _direction("swell_direction"),
+        _direction("wave_direction"),
+        _direction("water_direction"),
+        _rarely_wanted(
+            "air_pressure",
+            UnitOfPressure.HPA,
+            1,
+            device_class=SensorDeviceClass.ATMOSPHERIC_PRESSURE,
+        ),
+        _rarely_wanted(
+            "wind_gust",
+            UnitOfSpeed.METERS_PER_SECOND,
+            1,
+            device_class=SensorDeviceClass.WIND_SPEED,
+        ),
+        _rarely_wanted(
+            "solar_radiation",
+            UnitOfIrradiance.WATTS_PER_SQUARE_METER,
+            0,
+            device_class=SensorDeviceClass.IRRADIANCE,
+        ),
+        _rarely_wanted(
+            "rain_intensity",
+            UnitOfVolumetricFlux.MILLIMETERS_PER_HOUR,
+            1,
+            device_class=SensorDeviceClass.PRECIPITATION_INTENSITY,
         ),
         _percent("ice_cover"),
         _percent("submerged_vegetation_cover"),
