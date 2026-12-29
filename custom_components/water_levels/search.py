@@ -21,6 +21,7 @@ from homeassistant.helpers.selector import (
     LocationSelectorConfig,
     SelectOptionDict,
 )
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util.location import distance
 
 # Home Assistant 2026.10 replaced voluptuous with probatio, which has the same API.
@@ -115,10 +116,10 @@ async def search_country_or_nearest(
     country's source can't be read.
     """
     stations = await provider.async_stations()
-    if found := found_nearby(location, configured, stations)[:MAX_RESULTS]:
-        return found, None
+    if found := found_nearby(location, configured, stations):
+        return sorted(found, key=water_first)[:MAX_RESULTS], None
     nearest = found_nearby({**location, CONF_RADIUS: math.inf}, configured, stations)
-    return [], nearest[0] if nearest else None
+    return [], min(nearest, key=water_first, default=None)
 
 
 def async_configured_ids(hass: HomeAssistant) -> set[str | None]:
@@ -181,7 +182,7 @@ async def async_search_map(
         return MapSearch(errors={"base": failure_reason(failures[0])})
     if not nearest:
         return MapSearch(errors={"base": "no_nearby_stations"})
-    closest = min(nearest, key=_distance)
+    closest = min(nearest, key=water_first)
     # Say how far off the search was, and move the map to the station
     return MapSearch(
         errors={"base": "nearest_station"},
@@ -190,13 +191,14 @@ async def async_search_map(
     )
 
 
-def _distance(found: Found) -> float:
-    return found.distance
+def water_first(found: Found) -> tuple[bool, float]:
+    """The order of a list: rivers, lakes and the sea closest first, then places away from water."""
+    return bool(found.away_from_water), found.distance
 
 
 def found_by_key(found: list[Found], most: int) -> dict[str, Found]:
-    """The closest stations of a search, closest first, by a key no two countries share."""
-    closest = sorted(found, key=_distance)[:most]
+    """The first stations of a search, by a key no two countries share."""
+    closest = sorted(found, key=water_first)[:most]
     return {f"{item.country}:{item.ref}": item for item in closest}
 
 
@@ -243,16 +245,37 @@ def location_schema(
     )
 
 
-def station_options(found: dict[str, Found]) -> list[SelectOptionDict]:
-    """The stations found, closest first, to pick from."""
-    return [SelectOptionDict(value=key, label=station_label(item)) for key, item in found.items()]
+def station_options(
+    found: dict[str, Found], sensor_names: dict[str, str]
+) -> list[SelectOptionDict]:
+    """The stations found, in their order, to pick from."""
+    return [
+        SelectOptionDict(value=key, label=station_label(item, sensor_names))
+        for key, item in found.items()
+    ]
 
 
-def station_label(found: Found) -> str:
-    """How a station reads in a list: name and river, then distance, country and number."""
+def station_label(found: Found, sensor_names: dict[str, str]) -> str:
+    """How a station reads in a list: name and river, then distance, country and number.
+
+    One away from the water has what it measures in place of the river.
+    """
     river = f", {found.river}" if found.river else ""
+    if found.away_from_water:
+        river = f" · {sensor_names.get(found.away_from_water, found.away_from_water)}"
     country = COUNTRY_PROVIDERS[found.country].country_name
     return f"{found.name}{river} · {distance_text(found.distance)} · {country} · {found.ref}"
+
+
+async def async_sensor_names(hass: HomeAssistant) -> dict[str, str]:
+    """The name of each sensor in Home Assistant's language, by its translation key."""
+    entities = await async_get_translations(hass, hass.config.language, "entity", {DOMAIN})
+    start, end = f"component.{DOMAIN}.entity.sensor.", ".name"
+    return {
+        key.removeprefix(start).removesuffix(end): name
+        for key, name in entities.items()
+        if key.startswith(start) and key.endswith(end)
+    }
 
 
 def distance_text(metres: float) -> str:

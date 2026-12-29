@@ -12,7 +12,7 @@ After installation and restart:
    - **Nearest to my home** lists the ten gauges closest to your home location, with nothing to fill in. It looks up to 300 km away
    - **Search by river or place name** finds every station with those words in its name or its river's name, closest to your home first. It looks in the countries of your home location, and you can add any other
    - **Choose on the map** searches a circle you place. Every country the circle reaches is searched together, so a search near a border finds stations on both sides. If the search finds nothing, the message names the nearest station and its distance, and the map moves there so you can search around it
-4. Tick one or more stations. The list is closest first, and each station shows its river, its distance and its country
+4. Tick one or more stations. Rivers, lakes and the sea come first, closest first, and each station shows its river, its distance and its country. Rain gauges, boreholes and weather stations follow, with what they measure in place of the river. **Nearest to my home** lists those only when there is no river within reach
 5. The integration detects the sensors and creates a device for each station
 
 The picture on the first step shows in dark where there are gauges.

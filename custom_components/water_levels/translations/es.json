@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Elige estaciones",
-        "description": "Las estaciones encontradas, las más cercanas primero, cada una con su distancia y su país. Marca las que quieras. Las estaciones que ya has añadido no aparecen.",
+        "description": "Las estaciones encontradas, primero los ríos y después los pluviómetros, sondeos y estaciones meteorológicas, las más cercanas primero, cada una con su distancia y su país. Marca las que quieras. Las estaciones que ya has añadido no aparecen.",
         "data": {
           "stations": "Estaciones"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Elige estaciones",
-        "description": "Las estaciones encontradas, las más cercanas primero, cada una con su distancia y su país. Marca las que quieras. Las estaciones que ya has añadido no aparecen.",
+        "description": "Las estaciones encontradas, primero los ríos y después los pluviómetros, sondeos y estaciones meteorológicas, las más cercanas primero, cada una con su distancia y su país. Marca las que quieras. Las estaciones que ya has añadido no aparecen.",
         "data": {
           "stations": "Estaciones"
         },

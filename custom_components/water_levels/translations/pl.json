@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Wybierz stacje",
-        "description": "Znalezione stacje, najbliższe najpierw, każda z odległością i krajem. Zaznacz te, które chcesz. Stacje już dodane nie są pokazywane.",
+        "description": "Znalezione stacje, najpierw rzeki, potem deszczomierze, otwory wiertnicze i stacje pogodowe, od najbliższej, każda z odległością i krajem. Zaznacz te, które chcesz. Stacje już dodane nie są pokazywane.",
         "data": {
           "stations": "Stacje"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Wybierz stacje",
-        "description": "Znalezione stacje, najbliższe najpierw, każda z odległością i krajem. Zaznacz te, które chcesz. Stacje już dodane nie są pokazywane.",
+        "description": "Znalezione stacje, najpierw rzeki, potem deszczomierze, otwory wiertnicze i stacje pogodowe, od najbliższej, każda z odległością i krajem. Zaznacz te, które chcesz. Stacje już dodane nie są pokazywane.",
         "data": {
           "stations": "Stacje"
         },

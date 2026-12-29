@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .api import StationNotFound, TooManyChanges, WaterlevelError
+from .away_from_water import measured_away_from_water
 from .const import (
     CONF_AVAILABLE_SENSORS,
     CONF_LATITUDE,
@@ -106,7 +107,13 @@ class ServiceCountryProvider(CountryProvider):
             station["lon"],
             station.get("river", ""),
             station,
+            away_from_water=self._away_from_water(station),
         )
+
+    def _away_from_water(self, station: dict[str, Any]) -> str:
+        """The sensor of what a rain gauge, a borehole or a weather station is there for."""
+        measured = measured_away_from_water(self._listed(station))
+        return (sensor_key(self.source, measured) or "") if measured else ""
 
     def _refs(self, station: dict[str, Any]) -> list[str]:
         """The numbers a station of the service has or had here, the one for a new one first."""

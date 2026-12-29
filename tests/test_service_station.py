@@ -23,6 +23,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMockResponse,
 )
 
+from custom_components.water_levels.away_from_water import device_model
 from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.country import COUNTRY_PROVIDERS
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
@@ -847,3 +848,18 @@ async def test_the_notice_of_a_station_already_removed_only_closes(
     done = await repairs.async_configure(asked["flow_id"], {})
     assert done["type"] is FlowResultType.CREATE_ENTRY
     assert station_ids(entry) == [known]
+
+
+@pytest.mark.parametrize(
+    ("measured", "model"),
+    [
+        (["rainfall", "gaugeBattery"], "Rain gauge"),
+        (["groundwaterLevel", "waterTemperature"], "Groundwater station"),
+        (["airTemperature", "rainfall", "windSpeed"], "Weather station"),
+        (["rainfall", "conductivity"], "River gauge station"),
+        (["level", "rainfall"], "River gauge station"),
+        (["gaugeBattery"], "River gauge station"),
+    ],
+)
+def test_a_device_says_what_kind_of_station_it_is(measured: list[str], model: str) -> None:
+    assert device_model(measured) == model

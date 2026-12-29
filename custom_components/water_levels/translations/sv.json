@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Välj stationer",
-        "description": "Stationerna som hittades, närmast först, var och en med avstånd och land. Kryssa i dem du vill ha. Stationer du redan har lagt till visas inte.",
+        "description": "Stationerna som hittades, floder först och sedan regnmätare, borrhål och väderstationer, närmast först, var och en med avstånd och land. Kryssa i dem du vill ha. Stationer du redan har lagt till visas inte.",
         "data": {
           "stations": "Stationer"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Välj stationer",
-        "description": "Stationerna som hittades, närmast först, var och en med avstånd och land. Kryssa i dem du vill ha. Stationer du redan har lagt till visas inte.",
+        "description": "Stationerna som hittades, floder först och sedan regnmätare, borrhål och väderstationer, närmast först, var och en med avstånd och land. Kryssa i dem du vill ha. Stationer du redan har lagt till visas inte.",
         "data": {
           "stations": "Stationer"
         },

@@ -45,6 +45,8 @@ class Found:
     # The station as the source's API gave it, for the provider to build what it stores from
     data: dict[str, Any] = field(default_factory=dict)
     distance: float = 0.0
+    # The sensor of what it measures, for a rain gauge, a borehole or a weather station
+    away_from_water: str = ""
 
 
 class CountryProvider:

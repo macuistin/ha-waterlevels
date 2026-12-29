@@ -47,9 +47,15 @@ class FindStationSteps(ConfigEntryBaseFlow):
     ) -> ConfigFlowResult:
         """Tick one or more of the stations found."""
         if user_input is None:
-            return self.async_show_form(**self._stations.stations_form().shown())
+            return self.async_show_form(**(await self._stations.async_stations_form()).shown())
         try:
             stations = await self._stations.async_read(user_input)
         except StationRefused as refused:
-            return self.async_show_form(**self._stations.stations_form(refused).shown())
+            return self.async_show_form(
+                **(await self._stations.async_stations_form(refused)).shown()
+            )
         return await self._async_finish(stations)
+
+    async def _async_show_stations(self, refused: StationRefused | None = None) -> ConfigFlowResult:
+        form = await self._stations.async_stations_form(refused)
+        return self.async_show_form(**form.shown())

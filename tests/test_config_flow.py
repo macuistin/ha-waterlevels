@@ -521,6 +521,40 @@ async def test_a_long_list_is_a_dropdown_to_search(
     assert len(listed(result)) == 10
 
 
+RAIN_GAUGE = {**_listed_station("R1", "Hill Farm", 52.551, -6.97), "sensors": []}
+RAIN_GAUGE["alsoMeasured"] = ["rainfall"]
+
+
+async def test_a_rain_gauge_is_listed_after_the_rivers_with_what_it_measures(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    service.stations("opw", RAIN_GAUGE, *IRISH_STATIONS)
+    flow_id = await start_map(hass)
+    result = await configure(hass, flow_id, NEAR_GRAIGUE)
+    assert listed(result)[-1] == "opw:R1"
+    label = result["data_schema"].schema["stations"].config["options"][-1]["label"]
+    assert label.startswith("Hill Farm · Rainfall · ")
+
+
+async def test_nearest_to_home_leaves_rain_gauges_out_beside_a_river(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    hass.config.latitude, hass.config.longitude = 52.55, -6.97
+    service.stations("opw", RAIN_GAUGE, *IRISH_STATIONS)
+    result = await choose(hass, "nearby")
+    assert "opw:R1" not in listed(result)
+    assert listed(result)
+
+
+async def test_nearest_to_home_offers_a_rain_gauge_where_there_is_no_river(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    hass.config.latitude, hass.config.longitude = 52.55, -6.97
+    service.stations("opw", RAIN_GAUGE)
+    result = await choose(hass, "nearby")
+    assert listed(result) == ["opw:R1"]
+
+
 def _name_defaults(result: Any) -> dict[str, Any]:
     return {str(key): key.default() for key in result["data_schema"].schema}
 

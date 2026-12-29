@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Choisir des stations",
-        "description": "Les stations trouvées, les plus proches d'abord, chacune avec sa distance et son pays. Cochez celles que vous voulez. Les stations déjà ajoutées ne sont pas listées.",
+        "description": "Les stations trouvées, les cours d'eau d'abord, puis les pluviomètres, forages et stations météo, les plus proches d'abord, chacune avec sa distance et son pays. Cochez celles que vous voulez. Les stations déjà ajoutées ne sont pas listées.",
         "data": {
           "stations": "Stations"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Choisir des stations",
-        "description": "Les stations trouvées, les plus proches d'abord, chacune avec sa distance et son pays. Cochez celles que vous voulez. Les stations déjà ajoutées ne sont pas listées.",
+        "description": "Les stations trouvées, les cours d'eau d'abord, puis les pluviomètres, forages et stations météo, les plus proches d'abord, chacune avec sa distance et son pays. Cochez celles que vous voulez. Les stations déjà ajoutées ne sont pas listées.",
         "data": {
           "stations": "Stations"
         },

@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Kies stations",
-        "description": "De gevonden meetstations, het dichtstbijzijnde eerst, elk met afstand en land. Vink aan welke je wilt. Stations die je al hebt toegevoegd staan er niet bij.",
+        "description": "De gevonden meetstations, eerst rivieren, dan regenmeters, peilbuizen en weerstations, het dichtstbijzijnde eerst, elk met afstand en land. Vink aan welke je wilt. Stations die je al hebt toegevoegd staan er niet bij.",
         "data": {
           "stations": "Stations"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Kies stations",
-        "description": "De gevonden meetstations, het dichtstbijzijnde eerst, elk met afstand en land. Vink aan welke je wilt. Stations die je al hebt toegevoegd staan er niet bij.",
+        "description": "De gevonden meetstations, eerst rivieren, dan regenmeters, peilbuizen en weerstations, het dichtstbijzijnde eerst, elk met afstand en land. Vink aan welke je wilt. Stations die je al hebt toegevoegd staan er niet bij.",
         "data": {
           "stations": "Stations"
         },

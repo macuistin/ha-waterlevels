@@ -14,6 +14,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import Reading
+from .away_from_water import device_model
 from .const import (
     CONF_ALERT_STAGE,
     CONF_AVAILABLE_SENSORS,
@@ -40,6 +41,7 @@ from .const import (
     WATER_LEVEL,
 )
 from .kept_readings import async_get_kept_readings
+from .service_sensors import SERVICE_SENSORS
 from .stations import Station, async_store_in_station, station_of
 
 if TYPE_CHECKING:
@@ -236,7 +238,8 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     @property
     def device_model(self) -> str:
         """The device's model, shown in the device registry."""
-        return "River gauge station"
+        measured = [SERVICE_SENSORS.get(key, key) for key in self.available_sensors]
+        return device_model(measured)
 
     @property
     def configuration_url(self) -> str | None:

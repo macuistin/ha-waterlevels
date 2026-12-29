@@ -2,6 +2,11 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Added**
+- Rain gauges, boreholes and weather stations that stand away from a river, as the Water Levels service gains them. A search lists rivers first, and says what each of these places measures. **Nearest to my home** offers them only when there is no river within reach. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
+
 ## v2.0.0b8
 
 The eighth and last planned beta of version 2. Every measurement a station publishes is back, and many are new: the earlier betas had lost some in the move to the Water Levels service.
