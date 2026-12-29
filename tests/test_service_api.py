@@ -181,6 +181,20 @@ async def test_a_home_gets_the_readings_that_came(
     assert newest.put_off == [wanted[2], wanted[3]]
 
 
+async def test_a_list_of_stations_does_not_stay_in_memory(
+    hass: HomeAssistant, service: FakeService, frozen_now: FrozenDateTimeFactory
+) -> None:
+    service.stations("ea", STATION)
+    client = ServiceClient(hass)
+    await client.stations("ea")
+    await client.newest([])
+    assert "ea" in client._stations
+
+    frozen_now.tick(timedelta(minutes=61))
+    await client.newest([])
+    assert not client._stations
+
+
 async def test_an_answer_for_other_stations_is_an_error(
     hass: HomeAssistant, service: FakeService
 ) -> None:
