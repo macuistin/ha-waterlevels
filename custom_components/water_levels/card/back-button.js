@@ -11,10 +11,13 @@ const stepsNow = () => history.state?.[OURS] ?? 0;
 export class BackButton {
   #onBack;
   #steps = 0;
+  /** Steps of an earlier gauge, left where a link led away from it. */
+  #before = 0;
   #goingBack;
   #listener = () => {
-    if (stepsNow() >= this.#steps) return;
-    this.#steps = stepsNow();
+    // Home Assistant's own dialog, open over what is ours, has a step after it
+    if (history.state?.dialog || this.#stepsLeft >= this.#steps) return;
+    this.#steps = this.#stepsLeft;
     this.#onBack(this.#steps);
   };
 
@@ -23,10 +26,17 @@ export class BackButton {
     this.#onBack = onBack;
   }
 
+  get #stepsLeft() {
+    return Math.max(stepsNow() - this.#before, 0);
+  }
+
   opened() {
-    if (!this.#steps) window.addEventListener('popstate', this.#listener);
+    if (!this.#steps) {
+      this.#before = stepsNow();
+      window.addEventListener('popstate', this.#listener);
+    }
     this.#steps += 1;
-    history.pushState({ ...history.state, [OURS]: this.#steps }, '');
+    history.pushState({ ...history.state, [OURS]: this.#before + this.#steps }, '');
   }
 
   /** What was opened last is closed. The history follows, and `onBack` hears of it. */
@@ -34,12 +44,17 @@ export class BackButton {
     this.#goingBack = this.#goBack(1);
   }
 
-  /** Resolves once the history is as it was before, so another dialog can add its own step. */
-  async closed() {
+  /** Hear no more of the history, and leave it as it is. */
+  forget() {
     window.removeEventListener('popstate', this.#listener);
+  }
+
+  /** Resolves once the history is as it was before. */
+  async closed() {
+    this.forget();
     // Two moves at once would go back too far
     await this.#goingBack;
-    await this.#goBack(stepsNow());
+    await this.#goBack(this.#stepsLeft);
   }
 
   async #goBack(steps) {

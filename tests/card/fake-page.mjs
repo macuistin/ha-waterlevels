@@ -50,6 +50,7 @@ globalThis.document = {
   documentElement: { lang: 'en' },
   fonts: { addEventListener() {}, removeEventListener() {} },
 };
+globalThis.location = { pathname: '/rivers' };
 globalThis.cancelAnimationFrame = () => {};
 globalThis.HTMLElement = class {
   isConnected = true;
@@ -68,12 +69,17 @@ globalThis.HTMLElement = class {
 };
 
 /** A browser's history, whose moves are answered a moment later, as in a browser. */
-export function fakeHistory() {
-  const states = [null];
+export function fakeHistory(first = null) {
+  const states = [first];
   let at = 0;
   let listeners = [];
+  const tell = (type, event) => {
+    const told = listeners.filter((l) => l.type === type);
+    listeners = listeners.filter((l) => !(l.once && told.includes(l)));
+    told.forEach((l) => l.listener(event));
+  };
   globalThis.window = {
-    addEventListener: (_, listener, { once } = {}) => listeners.push({ listener, once }),
+    addEventListener: (type, listener, { once } = {}) => listeners.push({ type, listener, once }),
     removeEventListener: (_, listener) => { listeners = listeners.filter((l) => l.listener !== listener); },
   };
   globalThis.history = {
@@ -82,11 +88,9 @@ export function fakeHistory() {
     go(steps) {
       setTimeout(() => {
         at += steps;
-        const told = listeners;
-        listeners = listeners.filter((l) => !l.once);
-        told.forEach((l) => l.listener());
+        tell('popstate');
       });
     },
   };
-  return { back: () => globalThis.history.go(-1), get steps() { return at; }, get listeners() { return listeners.length; } };
+  return { tell, back: () => globalThis.history.go(-1), get steps() { return at; }, get listeners() { return listeners.length; } };
 }

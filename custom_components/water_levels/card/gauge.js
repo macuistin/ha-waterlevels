@@ -1,7 +1,7 @@
 /** The full gauge of one station, which opens over the dashboard when a card is tapped. */
 
 import { BackButton } from './back-button.js';
-import { CardElement, showMoreInfo } from './card-element.js';
+import { CardElement } from './card-element.js';
 import { evenlySpaced, readHistory, readHourlyMeans, recentSeries, valueAt } from './data/history.js';
 import { agoText, dateText, numberText, spanText, timeText } from './data/number-text.js';
 import { otherSensors, textThen } from './data/station-details.js';
@@ -11,6 +11,7 @@ import { GAUGE_STYLES } from './gauge-styles.js';
 import { about, factFrame, facts, wordsNow, wordsThen, yourLevels } from './gauge-words.js';
 import { ICONS } from './icons.js';
 import { fill, markup, trusted } from './markup.js';
+import { moreInfoClosed, showMoreInfo } from './more-info.js';
 import { Replay } from './replay.js';
 import { lightAt } from './scene/daylight.js';
 import { gaugeScene, roomForWords } from './scene/gauge-scene.js';
@@ -45,10 +46,11 @@ export class Gauge extends CardElement {
   /** The last day of the station's other sensors, by entity id. */
   #sensorPoints = {};
   #replay = new Replay(() => this.#drawMoment());
-  #backButton = new BackButton((open) => (open ? this.#showStation() : this.#dialog.close()));
+  #backButton = new BackButton((open) => (open ? this.#showStation() : this.#close()));
   #wordsRoom = new WordsRoom();
   #openedAt = performance.now();
-  #opensNext;
+  /** Whether it is out of sight while Home Assistant's dialog about a reading is open. */
+  #isAway = false;
 
   /** Which station, and the name a card gave it. */
   show(device, name) {
@@ -62,6 +64,7 @@ export class Gauge extends CardElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.#replay.stop();
+    this.#backButton.forget();
   }
 
   statesShown(hass) {
@@ -220,18 +223,41 @@ export class Gauge extends CardElement {
     this.#dialog.scrollTop = 0;
   }
 
+  #close() {
+    if (this.#isAway) this.remove();
+    else this.#dialog.close();
+  }
+
   async #leave() {
-    const card = this.getRootNode().host;
+    if (this.#isAway) return;
     this.#replay.stop();
     await this.#backButton.closed();
     this.remove();
-    if (this.#opensNext) showMoreInfo(card, this.#opensNext);
   }
 
-  /** Home Assistant's own dialog can't show over this one, so this one makes way for it. */
-  #openEntity(entityId) {
-    this.#opensNext = entityId;
+  /**
+   * Home Assistant's own dialog can't show over this one, so this one makes way for it and
+   * comes back after it, as it was. Its step in the history stays, under that of the other.
+   */
+  async #openEntity(entityId) {
+    const { scrollTop } = this.#dialog;
+    this.#replay.stop();
+    this.#isAway = true;
     this.#dialog.close();
+    const closed = moreInfoClosed();
+    showMoreInfo(this.getRootNode().host, entityId);
+    const isSamePage = await closed;
+    if (!this.isConnected) return;
+    if (isSamePage) this.#comeBack(entityId, scrollTop);
+    else this.remove();
+  }
+
+  #comeBack(entityId, scrollTop) {
+    this.#isAway = false;
+    this.#dialog.showModal();
+    this.redraw();
+    this.#part(`[data-entity="${entityId}"]`)?.focus({ preventScroll: true });
+    this.#dialog.scrollTop = scrollTop;
   }
 
   #showAbout(isShown) {

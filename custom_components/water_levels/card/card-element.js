@@ -71,9 +71,3 @@ export class CardElement extends HTMLElement {
     if (this.#hass && this.isConnected && this.isReady()) this.draw();
   }
 }
-
-/** Ask Home Assistant for the dialog about one entity. */
-export function showMoreInfo(element, entityId) {
-  const detail = { entityId };
-  element.dispatchEvent(new CustomEvent('hass-more-info', { detail, bubbles: true, composed: true }));
-}

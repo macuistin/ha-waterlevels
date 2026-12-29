@@ -2,6 +2,11 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Fixes**
+- Opening a reading or a level from the full gauge and going back now returns to the gauge, where you had scrolled to and with the same chart. It took you to the dashboard.
+
 ## v2.0.0b6
 
 The sixth beta of version 2. One station, one country or an outage no longer disturbs your other stations, and Home Assistant's database, processor and memory have less to do.

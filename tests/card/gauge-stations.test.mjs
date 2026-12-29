@@ -22,9 +22,9 @@ function twoStations() {
 }
 
 /** A gauge opened from a card that calls its river "My river". */
-async function openedGauge(hass, callWS = async () => ({})) {
+async function openedGauge(hass, callWS = async () => ({}), leftInHistory = null) {
   clearPage();
-  const steps = fakeHistory();
+  const steps = fakeHistory(leftInHistory);
   const gauge = new Gauge();
   gauge.hass = Object.assign(hass, { callWS });
   gauge.show(DEVICE, 'My river');
@@ -145,4 +145,64 @@ test('a replay shows the other sensors as they were, and now shows them as they 
   assert.equal(partNamed('.rows').innerHTML, button);
   slideTo(1);
   assert.equal(temperature(), '11 °C');
+});
+
+/** A gauge in a card, with Home Assistant's dialog about a level open over it. */
+async function gaugeUnderMoreInfo() {
+  const { gauge, steps } = await openedGauge(fakeHass());
+  const asked = [];
+  gauge.getRootNode = () => ({ host: { dispatchEvent: ({ type, detail }) => asked.push([type, detail.entityId]) } });
+  const dialog = partNamed('dialog');
+  let shown = 0;
+  dialog.showModal = () => { shown += 1; };
+  dialog.scrollTop = 420;
+  const button = { matches: () => false, dataset: { entity: 'number.mill_watch' } };
+  dialog.send('click', { target: { closest: () => button } });
+  // Browsers forget how far a dialog was scrolled once it is closed
+  dialog.scrollTop = 0;
+  globalThis.history.pushState({ dialog: 'ha-more-info-dialog' });
+  const closes = (name = 'ha-more-info-dialog') => steps.tell('dialog-closed', { detail: { dialog: name } });
+  return { gauge, steps, asked, dialog, closes, timesShown: () => shown };
+}
+
+test('the gauge comes back where it was after the dialog about a reading, however that closed', async () => {
+  for (const isByBackButton of [true, false]) {
+    const { gauge, steps, asked, dialog, closes, timesShown } = await gaugeUnderMoreInfo();
+    assert.deepEqual(asked, [['hass-more-info', 'number.mill_watch']]);
+    // A dialog of its own that it opens and closes is not the end of it
+    closes('ha-dialog-date-picker');
+    await wait();
+    assert.equal(timesShown(), 0);
+    if (!isByBackButton) closes();
+    steps.back();
+    await wait();
+    if (isByBackButton) closes();
+    await wait();
+    assert.equal(timesShown(), 1);
+    assert.equal(dialog.scrollTop, 420);
+    assert.equal(gauge.isConnected, true);
+    steps.back();
+    await wait();
+    assert.equal(gauge.isConnected, false);
+    assert.equal(steps.steps, 0);
+  }
+});
+
+test('the gauge does not come back over another page that a link led to', async () => {
+  const { gauge, steps, closes, timesShown } = await gaugeUnderMoreInfo();
+  closes();
+  globalThis.location.pathname = '/history';
+  steps.back();
+  await wait();
+  globalThis.location.pathname = '/rivers';
+  assert.equal(timesShown(), 0);
+  assert.equal(gauge.isConnected, false);
+});
+
+test('the back button closes a gauge opened over a step that an earlier one left', async () => {
+  const { gauge, steps } = await openedGauge(fakeHass(), undefined, { waterLevelsGauge: 1 });
+  steps.back();
+  await wait();
+  assert.equal(gauge.isConnected, false);
+  assert.equal(steps.steps, 0);
 });
