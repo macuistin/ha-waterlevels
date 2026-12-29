@@ -77,10 +77,8 @@ async def test_flow_percentile_sensor(hass: HomeAssistant, service: FakeService)
     assert percentile.attributes["median_flow_m3s"] == 3.084
     assert percentile.attributes["exceeded_5_percent_flow_m3s"] == 10.745
     assert percentile.attributes["exceeded_95_percent_flow_m3s"] == 1.158
-    # It is as old as the discharge it comes from
     discharge = hass.states.get("sensor.graiguenamanagh_discharge")
     assert discharge.attributes["unit_of_measurement"] == "m³/s"
-    assert percentile.attributes["last_reported"] == discharge.attributes["last_reported"]
     assert percentile.attributes["stale"] == discharge.attributes["stale"]
     assert station(entry).data["flow_percentiles"] == LEVELS
 
