@@ -35,6 +35,8 @@ and don't claim a rule the code doesn't meet.
 | `station_limit.py` | How many stations the service reads for one home, those a home had before the limit (`CONF_KEPT_STATIONS`, noted once), and the notice for a home with more. The service keeps the limit; this only avoids asking in vain |
 | `service_sensors.py` | The service's name of each measurement by our sensor key, and what is worked out from a day of levels. A measurement the service gains goes in here, with its country's `sensors_version` raised |
 | `service_station.py`, `service_country.py` | `ServiceStation` and `ServiceCountryProvider`, joined to a country's own coordinator and provider by `through_service`, so a station of an earlier version keeps its ids, device and thresholds. A station the service doesn't list isn't read: `issues.py` tells the user, and it is looked for again at each start. When the service can't be asked, setup tries again by itself |
+| `look_up.py` | Looking up stations already added: `async_look_up` at setup, a few at a time and no longer than a minute, and `WaitingStations`, which tries the rest again in the background. A station or a country that can't be looked up never holds up the others, and the entry loads again only once one was found |
+| `kept_readings.py` | The last reading of every sensor, kept with `Store`, so a restart during an outage shows them. A coordinator's `_readings` is its part of it |
 | `add_station.py` | What every way of adding a station shares: reading it, the service's limit, the entry it goes in, and `StationRefused` |
 | `find_station.py`, `name_search.py`, `search.py` | Finding stations, the same in first setup and in the entry's **Configure**. `StationFinder` (`find_station.py`) has the three ways: nearest to home (`NEARBY_REACHES`), by a river's or place's name in chosen countries (`name_search.py`, accents and capitals ignored), and the map search every country shares (`search.py`: `async_search_map`, `found_nearby`, the location form, labels). It gives each step as a `Form`; the two flows only show it, as each kind of flow finishes its own way. A country supplies only `CountryProvider.async_search` and `async_station_data`. An empty map search names the nearest station (`search_country_or_nearest`, `nearest_reach`) |
 | `waterinfo_api.py`, `waterinfo_coordinator.py` | Flanders: `WaterinfoApi` (Waterinfo's KiWIS download service, which needs no key; a station is a set of 15-minute time series, `choose_series` picks the level and the other sensors, thresholds are series of their own read with `getTimeseriesValueLayer`) and `FlandersProvider`/`FlandersCoordinator` (source `vmm`; the Water Level is the gauge's own level, or the one upstream of a weir with the downstream level as its own sensor); one request per station every 15 minutes |
@@ -91,7 +93,7 @@ and don't claim a rule the code doesn't meet.
   a coordinator's `reading_keys`, so it never makes a silent gauge look live.
 - A change that lets a country's stations have a sensor they didn't (a new measurement, a
   series now read) raises that provider's `sensors_version` by one, in the same PR. Stations
-  already added are then looked up again once at the next setup (`async_refresh_sensors`),
+  already added are then looked up again once at the next setup (`async_look_up`),
   which only adds sensors and series, so nobody removes and re-adds a station to get one.
   A country whose `async_search` can't find a station again from its stored position
   overrides `async_redetect`. Say in the PR that the bump is there, and test that an
@@ -198,11 +200,11 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - One device per station, which belongs to the entry and names its publisher as manufacturer. Removing the device removes the station (`async_remove_config_entry_device`). No country has a
   device: the ones earlier versions made are removed at setup. Diagnostics hold
   only public station data; anything else added to them must be redacted.
-- Four repair issues exist. `migration.py` raises "migration failed" for a station it could not
+- Five repair issues exist. `migration.py` raises "migration failed" for a station it could not
   move into the shared entry [`tests/test_migration.py`]. `issues.py` raises "station not reporting" when a station's
   newest reading is 30 days old, and clears it when the station reports again or the entry
   unloads [`tests/test_repairs.py`]. It also raises "station not in service" for a station the service
-  doesn't list, looked for again at each start [`tests/test_service_station.py`]. Only that last one is fixable: its repair asks once, then removes the station (`repairs.py`). The others say how to remove it. `station_limit.py` raises "too many stations" for a home with more than the service keeps up to date [`tests/test_station_limit.py`]. A
+  doesn't list, looked for again at each start [`tests/test_service_station.py`]. Only that last one is fixable: its repair asks once, then removes the station (`repairs.py`). The others say how to remove it. `station_limit.py` raises "too many stations" for a home with more than the service keeps up to date [`tests/test_station_limit.py`]. `issues.py` also raises "service full" while the service refuses the home for want of room [`tests/test_look_up.py`]. A
   new repair issue needs its own translation under `issues` in `strings.json`.
 - There is nothing to reconfigure: an entry holds no address, key or account. A setting a user may want to change, outside the options, needs a reconfigure step.
 - The exemptions hold while the user adds each station with nothing on the network to
