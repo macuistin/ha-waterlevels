@@ -15,7 +15,7 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Daily Mean Water Level | m | Mean level since midnight at the gauge |
 | Daily Min Water Level | m | Lowest level since midnight at the gauge |
 | Daily Max Water Level | m | Highest level since midnight at the gauge |
-| Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `stage_scale`, `gauge_marks`, `flood_stages`, `flood_degrees`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes |
+| Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `stage_scale`, `gauge_marks`, `flood_stages`, `flood_degrees`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes. The details are what the publisher says of the station, such as its town, catchment, river kilometre, height of the gauge zero, flood stages and who runs it |
 | Flood Stage | — | Current flood stage: `normal`, `watch`, `alert`, or `serious` |
 | Water Level Trend | m/h | How fast the level is rising (positive) or falling (negative), fitted over the last 3 hours of readings |
 | Discharge | m³/s | River flow. Ireland's comes from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/), only at stations where the OPW still reports flow. Other countries publish it at the gauges that measure it; each country's section under [Supported stations](countries.md) says which |

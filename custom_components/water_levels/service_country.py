@@ -61,6 +61,8 @@ class ServiceCountry:
     code: str
     has_levels: bool = False
     has_days: bool = False
+    # Whether it passes on what the publisher says of a station itself, such as its town
+    has_details: bool = False
     # Whether it is among the countries the service describes and outlines
     is_described: bool = True
 
@@ -71,6 +73,7 @@ class ServiceCountryProvider(CountryProvider):
     service_code: ClassVar[str]
     has_levels: ClassVar[bool]
     has_days: ClassVar[bool]
+    has_details: ClassVar[bool]
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(hass)
@@ -164,6 +167,7 @@ class ServiceCountryProvider(CountryProvider):
                 *await self._sensors_beside(station, measurements),
             ],
             CONF_MEASUREMENTS: measurements,
+            CONF_STATION_INFO: {"details": await self._details(station)},
         }
 
     async def _sensors_beside(
@@ -216,7 +220,7 @@ class ServiceCountryProvider(CountryProvider):
         return Series(self.service_code, station["id"], measurement)
 
     async def _station_info(self, station: dict[str, Any]) -> dict[str, Any]:
-        details = {"river": station["river"]} if station.get("river") else {}
+        details = await self._details(station)
         if not self.has_levels:
             return {"details": details}
         try:
@@ -230,6 +234,18 @@ class ServiceCountryProvider(CountryProvider):
             "details": details,
             "levels": {names.get(stage, stage): level for stage, level in levels.items()},
         }
+
+    async def _details(self, station: dict[str, Any]) -> dict[str, str | float]:
+        """What is known of the station itself. Its river is the one the list names."""
+        river = {"river": station["river"]} if station.get("river") else {}
+        if not self.has_details:
+            return river
+        try:
+            return {**await self.client.details(self.service_code, station["id"]), **river}
+        except WaterlevelError as err:
+            # They are only shown, so a station is added and read without them
+            _LOGGER.debug("No details of %s station %s: %s", self.source, station["id"], err)
+            return river
 
     def _page(self, station: dict[str, Any]) -> dict[str, str]:
         """The number of an English station's page, which isn't the station's own."""
@@ -260,6 +276,7 @@ def through_service(
             "service_code": country.code,
             "has_levels": country.has_levels,
             "has_days": country.has_days,
+            "has_details": country.has_details,
             "coordinator_class": coordinator,
             # Raised for the service itself, and again when it began to read everything that is
             # published, so that each station is looked up in it once more

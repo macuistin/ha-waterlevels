@@ -248,6 +248,18 @@ class ServiceClient:
         levels = await self._get(f"/sources/{country}/stations/{station}/levels")
         return _parse_numbers(levels)
 
+    async def details(self, country: str, station: str) -> dict[str, str | float]:
+        """What the publisher says of the station itself, by the names we show it under."""
+        document = await self._get(f"/sources/{country}/stations/{station}/details")
+        details = document.get("details")
+        if not isinstance(details, dict):
+            raise WaterlevelError("The service's details have another form")
+        return {
+            name: value
+            for name, value in details.items()
+            if isinstance(value, str | int | float) and not isinstance(value, bool)
+        }
+
     async def flow_percentiles(self, country: str, station: str) -> dict[str, float]:
         """The flow exceeded each percent of the time ({"p05": m³/s, ...}), or {} with none."""
         record = await self._get(f"/sources/{country}/stations/{station}/record")
