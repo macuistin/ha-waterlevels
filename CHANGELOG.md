@@ -6,6 +6,7 @@ What each release changed, newest first.
 
 **Fixes**
 - A dashboard left open, as in the companion app, now shows the new cards after an update. It kept the old ones until you closed the app or reloaded the page. It now loads its page again by itself once Home Assistant has restarted.
+- On a narrow river card two rows high, the level, trend and stage no longer run over each other. The trend is left out where there is no room for it.
 
 **Upgrading**
 - The cards of 2.0.0b3 and earlier can't do this yet, so close the companion app fully and open it again once after this update.

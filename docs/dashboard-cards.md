@@ -49,7 +49,7 @@ device: 0123456789abcdef0123456789abcdef
 name: River at the bridge
 ```
 
-- **Size.** In a sections view, edit the card and set its width and height on the **Layout** tab. A half-width card shows less beside the staff, and one of two rows is a strip.
+- **Size.** In a sections view, edit the card and set its width and height on the **Layout** tab. A half-width card shows less beside the staff, and one of two rows is a strip, which leaves out the trend where there is no room for it.
 - **Light.** The sky follows the sun at the gauge, so it is dark there when it is night there.
 - **Old readings.** When a gauge has stopped reporting, the card keeps the last level, loses its colours and says "Old reading", with the time of that reading.
 - **Flow.** A station that publishes only its flow shows the flow, with no staff gauge. Water temperature and flow are shown beside the level where the station has those sensors and they are enabled.
