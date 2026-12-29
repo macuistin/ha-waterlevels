@@ -283,7 +283,9 @@ class ServiceClient:
     def _let_go_of_old_lists(self, now: datetime) -> None:
         """Free the lists of stations a search or a start needed: they are megabytes."""
         self._stations = {
-            country: held for country, held in self._stations.items() if now - held[0] < STATIONS_TTL
+            country: held
+            for country, held in self._stations.items()
+            if now - held[0] < STATIONS_TTL
         }
 
     async def async_forget_pass(self) -> None:
