@@ -8,29 +8,29 @@ read has a client of its own in this integration.
 
 from __future__ import annotations
 
-from .age_coordinator import LuxembourgProvider
-from .arpal_coordinator import LombardyProvider
-from .arso_coordinator import SloveniaProvider
-from .chmi_coordinator import CzechiaProvider
+from .countries.canada import CanadaProvider
+from .countries.colombia import ColombiaProvider
+from .countries.czechia import CzechiaProvider
+from .countries.denmark import DenmarkProvider
+from .countries.finland import FinlandProvider
+from .countries.first_countries import EnglandProvider, IrelandProvider, ScotlandProvider
+from .countries.flanders import FlandersProvider
+from .countries.france import FranceProvider
+from .countries.germany import GermanyProvider
+from .countries.lithuania import LithuaniaProvider
+from .countries.lombardy import LombardyProvider
+from .countries.luxembourg import LuxembourgProvider
+from .countries.netherlands import NetherlandsProvider
+from .countries.norway import NorwayProvider
+from .countries.poland import PolandProvider
+from .countries.slovenia import SloveniaProvider
+from .countries.sweden import SwedenProvider
+from .countries.switzerland import SwitzerlandProvider
+from .countries.united_states import UsaProvider
+from .countries.wales import WalesProvider
+from .countries.wallonia import WalloniaProvider
 from .country import COUNTRY_PROVIDERS, CountryProvider
-from .eccc_coordinator import CanadaProvider
-from .existenz_coordinator import SwitzerlandProvider
-from .first_countries import EnglandProvider, IrelandProvider, ScotlandProvider
-from .hubeau_coordinator import FranceProvider
-from .ideam_coordinator import ColombiaProvider
-from .imgw_coordinator import PolandProvider
-from .lhmt_coordinator import LithuaniaProvider
-from .nrw_coordinator import WalesProvider
-from .nve_coordinator import NorwayProvider
-from .pegelonline_coordinator import GermanyProvider
-from .rws_coordinator import NetherlandsProvider
 from .service_country import ServiceCountry, through_service
-from .smhi_coordinator import SwedenProvider
-from .spw_coordinator import WalloniaProvider
-from .syke_coordinator import FinlandProvider
-from .usgs_coordinator import UsaProvider
-from .vandah_coordinator import DenmarkProvider
-from .waterinfo_coordinator import FlandersProvider
 
 # The countries this integration reads itself: their publishers' terms let a user read the data,
 # not a service pass it on

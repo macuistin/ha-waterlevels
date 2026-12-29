@@ -23,7 +23,7 @@ from custom_components.water_levels.const import (
     IMGW_BASE_URL,
     IMGW_STATION_URL,
 )
-from custom_components.water_levels.imgw_api import (
+from custom_components.water_levels.countries.poland_api import (
     ImgwApi,
     parse_ice,
     parse_station,

@@ -11,8 +11,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
-from .api import Reading, StationNotFound, WaterlevelError
-from .const import (
+from ..api import Reading, StationNotFound, WaterlevelError
+from ..const import (
     CONF_AVAILABLE_SENSORS,
     CONF_LATITUDE,
     CONF_LONGITUDE,
@@ -26,11 +26,11 @@ from .const import (
     TREND_RATE,
     WATER_LEVEL,
 )
-from .coordinator import TREND_WINDOW, StationCoordinator, trend_rate
-from .country import CountryProvider, Found
-from .imgw_api import VEGETATION_KEYS, ImgwApi
-from .stations import Station
-from .thresholds import imgw_alarm_thresholds
+from ..coordinator import TREND_WINDOW, StationCoordinator, trend_rate
+from ..country import CountryProvider, Found
+from ..stations import Station
+from ..thresholds import imgw_alarm_thresholds
+from .poland_api import VEGETATION_KEYS, ImgwApi
 
 _LOGGER = logging.getLogger(__name__)
 # Ice and vegetation are observations made now and then, not a stream. One that is older than

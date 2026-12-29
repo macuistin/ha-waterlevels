@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     RWS_WATERINFO_URL,
     SOURCE_NL,
     WATER_LEVEL,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 
 class NetherlandsCoordinator(StationCoordinator):

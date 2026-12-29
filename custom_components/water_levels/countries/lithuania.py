@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     SOURCE_LT,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 # Gauges report once an hour, so a station is read every 30 minutes
 LHMT_SCAN_INTERVAL = 30

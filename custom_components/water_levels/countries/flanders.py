@@ -10,8 +10,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
-from .api import Reading, WaterlevelError
-from .const import (
+from ..api import Reading, WaterlevelError
+from ..const import (
     CONF_AVAILABLE_SENSORS,
     CONF_LATITUDE,
     CONF_LONGITUDE,
@@ -24,9 +24,9 @@ from .const import (
     WATER_LEVEL,
     WATERINFO_WEB_URL,
 )
-from .coordinator import StationCoordinator, trend_rate
-from .country import CountryProvider, Found
-from .waterinfo_api import WaterinfoApi
+from ..coordinator import StationCoordinator, trend_rate
+from ..country import CountryProvider, Found
+from .flanders_api import WaterinfoApi
 
 _LOGGER = logging.getLogger(__name__)
 WATERINFO_ATTRIBUTION = "Source: Waterinfo.be, Vlaamse overheid."

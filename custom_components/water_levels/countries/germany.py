@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     PEGELONLINE_STATION_PAGE_URL,
     SOURCE_PEGELONLINE,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
-from .thresholds import gauge_mark_thresholds
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
+from ..thresholds import gauge_mark_thresholds
 
 
 class PegelonlineCoordinator(StationCoordinator):

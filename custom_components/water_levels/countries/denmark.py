@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     SOURCE_DK,
     VANDAH_WEB_URL,
     WATER_LEVEL,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 VANDAH_ATTRIBUTION = (
     "Source: Danmarks Miljøportal, VanDa. Indeholder data, som benyttes i henhold til "

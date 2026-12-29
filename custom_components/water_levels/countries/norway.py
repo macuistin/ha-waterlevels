@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from .const import NVE_WEB_URL, SOURCE_NO, WATER_LEVEL
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..const import NVE_WEB_URL, SOURCE_NO, WATER_LEVEL
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 # The gauges send hourly means, so a station is read every 30 minutes
 NVE_SCAN_INTERVAL = 30

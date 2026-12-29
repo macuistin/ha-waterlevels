@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     ARSO_WEB_URL,
     SOURCE_SI,
     WATER_LEVEL,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 ARSO_ATTRIBUTION = "Source: Slovenian Environment Agency (ARSO), Agencija RS za okolje."
 # ARSO refreshes its file every 30 minutes

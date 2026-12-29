@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     SOURCE_FR,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 
 class FranceCoordinator(StationCoordinator):

@@ -17,9 +17,9 @@ from typing import Any
 
 import aiohttp
 
-from .api import Reading, StationNotFound, parse_time
-from .const import IMGW_BASE_URL, IMGW_STATION_URL
-from .publisher_client import get_json
+from ..api import Reading, StationNotFound, parse_time
+from ..const import IMGW_BASE_URL, IMGW_STATION_URL
+from ..publisher_client import get_json
 
 
 def _float(raw: object) -> float | None:

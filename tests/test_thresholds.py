@@ -14,13 +14,13 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.water_levels.api import Reading
+from custom_components.water_levels.countries.united_states import flood_stage_thresholds
 from custom_components.water_levels.thresholds import (
     alarm_thresholds,
     gauge_mark_thresholds,
     stage_scale_thresholds,
     suggest_thresholds,
 )
-from custom_components.water_levels.usgs_coordinator import flood_stage_thresholds
 
 from .common import coordinator as station_coordinator, station
 from .fake_service import FakeService

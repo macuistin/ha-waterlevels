@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     ECCC_STATION_PAGE_URL,
     SOURCE_ECCC,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 
 class EcccCoordinator(StationCoordinator):

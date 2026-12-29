@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     SOURCE_SE,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 SMHI_ATTRIBUTION = "Source: SMHI (Swedish Meteorological and Hydrological Institute)."
 

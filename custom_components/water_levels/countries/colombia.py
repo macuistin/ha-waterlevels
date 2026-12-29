@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     IDEAM_WEB_URL,
     SOURCE_CO,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 IDEAM_ATTRIBUTION = (
     "Source: Instituto de Hidrología, Meteorología y Estudios Ambientales (IDEAM), datos.gov.co. "

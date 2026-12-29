@@ -6,7 +6,7 @@ stations keep a device key with no prefix. The service reads all three.
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     CONF_RLOI_ID,
     EA_STATION_PAGE_URL,
     SEPA_SCAN_INTERVAL,
@@ -16,9 +16,9 @@ from .const import (
     SOURCE_SEPA,
     STATION_PAGE_URL,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
-from .thresholds import alarm_thresholds, stage_scale_thresholds
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
+from ..thresholds import alarm_thresholds, stage_scale_thresholds
 
 
 class IrelandCoordinator(StationCoordinator):

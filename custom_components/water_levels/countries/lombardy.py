@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     ARPAL_WEB_URL,
     SOURCE_LB,
     WATER_LEVEL,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 ARPAL_ATTRIBUTION = "Source: ARPA Lombardia, Regione Lombardia (dati.lombardia.it)."
 

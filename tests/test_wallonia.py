@@ -28,9 +28,9 @@ from custom_components.water_levels.const import (
     SPW_URL,
     SUBENTRY_STATION,
 )
+from custom_components.water_levels.countries.wallonia import alarm_thresholds
+from custom_components.water_levels.countries.wallonia_api import parse_stations, parse_thresholds
 from custom_components.water_levels.country import station_coordinators
-from custom_components.water_levels.spw_api import parse_stations, parse_thresholds
-from custom_components.water_levels.spw_coordinator import alarm_thresholds
 from custom_components.water_levels.stations import stations_of
 
 from .flows import configure, search

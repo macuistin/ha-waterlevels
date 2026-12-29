@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from .const import (
+from ..const import (
     FOEN_HYDRODATA_URL,
     SOURCE_CH,
     WATER_LEVEL,
 )
-from .coordinator import StationCoordinator
-from .country import CountryProvider
+from ..coordinator import StationCoordinator
+from ..country import CountryProvider
 
 FOEN_ATTRIBUTION = "Source: Federal Office for the Environment FOEN."
 
