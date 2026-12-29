@@ -1,7 +1,12 @@
 /** What every card of ours does: it draws again when its rivers, its size or the time change. */
 
+import { NewerCards } from './newer-cards.js';
+
 /** The light and "12 minutes ago" move on even where no reading comes. */
 const REDRAW_EVERY = 5 * 60_000;
+
+/** One for the page, whatever the number of cards on it. */
+const newerCards = new NewerCards(new URL('water-levels-cards.js', import.meta.url).href, globalThis);
 
 export class CardElement extends HTMLElement {
   #hass;
@@ -22,6 +27,7 @@ export class CardElement extends HTMLElement {
   /** Home Assistant sets this at every change of any state, most of them not ours. */
   set hass(hass) {
     this.#hass = hass;
+    newerCards.look(hass);
     const shown = [hass.locale, hass.themes, hass.devices, hass.entities, ...this.statesShown(hass)];
     const same = shown.length === this.#shown.length && shown.every((s, i) => s === this.#shown[i]);
     if (same) return;

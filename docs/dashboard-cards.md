@@ -77,7 +77,12 @@ resources:
     type: module
 ```
 
+## After an update
+
+Restart Home Assistant after you update the integration. A dashboard that is open somewhere, such as in the companion app, then loads its page again by itself and shows the new cards. It waits while you are editing the dashboard. With resources in YAML, reload the page yourself.
+
 ## If a card doesn't show
 
+- If a card still looks old after an update and a restart, close the companion app fully and open it again, or reload the page in a browser. Updates from version 2.0.0b3 or earlier always need this once.
 - "Custom element doesn't exist" after an update usually means that the browser still holds the old page. Reload it, or in the companion app use **Settings → Companion app → Debugging → Reset frontend cache**.
 - The past of a river comes from Home Assistant's recorder, which keeps ten days unless you change it. A station you have just added has a level surface until there are readings to draw, and so does one that you exclude from the recorder.
