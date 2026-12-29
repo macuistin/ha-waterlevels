@@ -115,6 +115,10 @@ Die Integration bringt zwei Karten mit: **Water Levels: river** zeichnet eine St
 3. Suchen Sie nach „Water Levels“ und wählen Sie eine Karte.
 4. Wählen Sie Ihre Station und eine Größe, von der Mini-Kachel bis zum Tablet an der Wand, und speichern Sie.
 
+**Die Größe einer Fluss-Karte können Sie jederzeit ändern:** Bearbeiten Sie die Karte und wählen Sie eine andere Größe, siehe [Anleitung](docs/dashboard-cards.md#resize-a-river-card) (auf Englisch).
+
+![Die Einstellungen einer Fluss-Karte mit ihren neun Größen, mit einem erfundenen Fluss](docs/images/card-size.png)
+
 Tippen Sie auf eine Karte, um die vollständige Pegelansicht mit allen Stationen zu öffnen. Alle Einstellungen stehen auf der Seite [Dashboard-Karten](docs/dashboard-cards.md) (auf Englisch).
 
 ## Dashboards und Automatisierungen

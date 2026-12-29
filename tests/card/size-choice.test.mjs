@@ -56,6 +56,21 @@ test('a card has the height of its rows where the dashboard gives it none', () =
   assert.equal(card.getCardSize(), 4);
 });
 
+test('a card fills the rows a section gives it, but not one of automatic height', () => {
+  const card = new RiverCard();
+  let fills;
+  card.toggleAttribute = (name, on) => { if (name === 'fills') fills = on; };
+  card.layout = 'grid';
+  card.setConfig({ device: DEVICE });
+  assert.equal(fills, true);
+  card.setConfig({ device: DEVICE, grid_options: { rows: 'auto' } });
+  assert.equal(fills, false);
+  card.setConfig({ device: DEVICE, grid_options: { rows: 2 } });
+  assert.equal(fills, true);
+  card.layout = undefined;
+  assert.equal(fills, false);
+});
+
 /** An editor of one card, and the settings it hands to Home Assistant. */
 function editorOf(config) {
   clearPage();

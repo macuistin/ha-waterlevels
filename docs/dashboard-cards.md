@@ -23,7 +23,7 @@ The integration brings its own dashboard cards. There is nothing else to install
 
 You can also start from the station: under **By entity**, pick its **Water Level** sensor, and the river card is further down the suggestions.
 
-To change a card later, edit the dashboard and select the card's own pencil or **Edit**.
+To change a card later, edit the dashboard and select the card's own pencil or **Edit**. A river card can also be [resized](#resize-a-river-card) there.
 
 ## River card
 
@@ -59,11 +59,24 @@ grid_options:
 - **Flow.** A station that publishes only its flow shows the flow, with no staff gauge. Water temperature and flow are shown beside the level where the station has those sensors and they are enabled.
 - **Units and language.** Values are in the unit you chose for the Water Level sensor, and the words are in your Home Assistant language where the integration has it, or else in English.
 
-### Sizes
+### Resize a river card
 
-The card shows what fits in the room you give it. To change it, edit the card and pick a **Size**. Each suits something else:
+A river card can be any size, from a mini tile to one that fills a wall tablet, and you can change it whenever you like:
+
+1. Open the dashboard and select the pencil to edit it.
+2. Select the card's own pencil or **Edit**.
+3. Under **Size**, pick one of the nine pictures. Each shows how much of a section the card takes, and the preview changes at once.
+4. Select **Save**, then **Done**.
 
 ![The settings of a river card with its nine sizes, with a made-up river](images/card-size.png)
+
+For any other size, open the **Layout** tab and drag the sliders: the top one sets the width and the side one the height. The card draws what fits. This tab is there only in a sections view.
+
+![The Layout tab of a river card, with a slider for its width and one for its height](images/card-layout.png)
+
+Other kinds of view decide the width themselves. There a size only sets the height, and a mini or a square is as wide as the column.
+
+Each size suits something else:
 
 | Size | Columns × rows | What it shows | Good for |
 | --- | --- | --- | --- |
@@ -77,7 +90,7 @@ The card shows what fits in the room you give it. To change it, edit the card an
 | Large | 12 × 8 | The picture, how far your next level is, and a chart | The river you watch most |
 | Wall | Full × 10 | Large figures that you can read across a room | A tablet on the wall |
 
-In a sections view, the **Layout** tab can set any size between these too, and the card draws what fits. Other kinds of view decide the width themselves, so there a size only sets the height, and a mini or a square is as wide as the column. Where text is wider than its place, as with your phone's large text setting, the card makes it smaller.
+Where text is wider than its place, as with your phone's large text setting, the card makes it smaller.
 
 ## List of rivers
 

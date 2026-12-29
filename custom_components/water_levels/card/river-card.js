@@ -20,6 +20,7 @@ export class RiverCard extends CardElement {
   #station;
   #points;
   #gauge;
+  #isInGrid = false;
 
   static getConfigElement() {
     return newRiverEditor();
@@ -33,24 +34,31 @@ export class RiverCard extends CardElement {
     if (!config.device) throw new Error('Choose a station (device)');
     if (config.device !== this.#config?.device) this.#points = undefined;
     this.#config = config;
-    this.#takeHeight(config.grid_options?.rows);
+    this.#takeHeight();
     this.redraw();
   }
 
   /** The sections view says how tall a card is. Elsewhere it has the height of its chosen rows. */
   set layout(layout) {
-    this.toggleAttribute('fills', layout === 'grid');
+    this.#isInGrid = layout === 'grid';
+    this.#takeHeight();
   }
 
-  #takeHeight(rows) {
-    const height = heightOfRows(rows);
+  get #rows() {
+    return this.#config?.grid_options?.rows;
+  }
+
+  /** A row of automatic height is as high as the card, so a card that filled it would be gone. */
+  #takeHeight() {
+    this.toggleAttribute('fills', this.#isInGrid && this.#rows !== 'auto');
+    const height = heightOfRows(this.#rows);
     if (height) this.style.setProperty('--tile-height', `${height}px`);
     else this.style.removeProperty('--tile-height');
   }
 
   /** In units of 50 pixels, for a view that spreads its cards over columns. */
   getCardSize() {
-    return Math.ceil((heightOfRows(this.#config?.grid_options?.rows) ?? 200) / 50);
+    return Math.ceil((heightOfRows(this.#rows) ?? 200) / 50);
   }
 
   getGridOptions() {

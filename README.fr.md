@@ -115,6 +115,10 @@ L'intégration apporte deux cartes : **Water Levels: river** dessine une station
 3. Cherchez « Water Levels » et choisissez une carte.
 4. Choisissez votre station et une taille, de la mini-carte à celle d'une tablette murale, et enregistrez.
 
+**Vous pouvez changer la taille d'une carte de rivière à tout moment :** modifiez-la et choisissez une autre taille, voir [les étapes](docs/dashboard-cards.md#resize-a-river-card) (en anglais).
+
+![Les réglages d'une carte de rivière avec ses neuf tailles, avec une rivière fictive](docs/images/card-size.png)
+
 Touchez une carte pour ouvrir la jauge complète, avec la liste de toutes vos stations. Tous les réglages sont sur la page [Cartes de tableau de bord](docs/dashboard-cards.md) (en anglais).
 
 ## Tableaux de bord et automatisations

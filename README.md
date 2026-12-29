@@ -118,6 +118,10 @@ The integration brings two cards, with nothing else to install: **Water Levels: 
 3. Search for "Water Levels" and pick a card.
 4. Choose your station and a **Size**, from a mini tile to one for a tablet on the wall, and select **Save**.
 
+**You can resize a river card** at any time: edit it and pick another **Size**, or drag the sliders on its **Layout** tab. [How to resize a card](docs/dashboard-cards.md#resize-a-river-card) shows each step.
+
+![The settings of a river card with its nine sizes, with a made-up river](docs/images/card-size.png)
+
 Tap a card to open the full gauge, with a replay of the last 24 hours, a chart of up to 30 days, your levels, and a list of all your stations. [Dashboard cards](docs/dashboard-cards.md) explains what the pictures show, the sizes and every setting.
 
 ## Dashboards and automations
