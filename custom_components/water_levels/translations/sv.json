@@ -450,6 +450,28 @@
       },
       "water_direction": {
         "name": "Strömriktning"
+      },
+      "official_warning_grade": {
+        "name": "Den officiella varningens grad",
+        "state": {
+          "none": "Ingen",
+          "lowest": "Lägsta",
+          "middle": "Mellersta",
+          "highest": "Högsta"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Utfärdad av"
+          },
+          "watches": {
+            "name": "Varnar för",
+            "state": {
+              "rivers": "Vattendrag",
+              "larger_rivers": "Bara större vattendrag",
+              "rain": "Regn, inte höga flöden"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -466,6 +488,25 @@
       },
       "low_water": {
         "name": "Lågvatten"
+      },
+      "official_warning": {
+        "name": "Officiell varning",
+        "state_attributes": {
+          "headline": {
+            "name": "Rubrik"
+          },
+          "issued_by": {
+            "name": "Utfärdad av"
+          },
+          "watches": {
+            "name": "Varnar för",
+            "state": {
+              "rivers": "Vattendrag",
+              "larger_rivers": "Bara större vattendrag",
+              "rain": "Regn, inte höga flöden"
+            }
+          }
+        }
       }
     },
     "number": {

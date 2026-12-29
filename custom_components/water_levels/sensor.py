@@ -31,6 +31,9 @@ from .coordinator import StationCoordinator
 from .country import CountryConfigEntry, station_coordinators
 from .entity import LAST_REPORTED, WaterlevelEntity
 from .measurements import SENSOR_DESCRIPTIONS
+from .official_warning_entity import OfficialWarningEntity, async_add_warning_entities
+from .official_warnings import GRADES, OfficialWarnings
+from .service_station import ServiceStation
 
 # Entities only read the coordinator's data, so updates need no limit
 PARALLEL_UPDATES = 0
@@ -49,6 +52,16 @@ FLOW_PERCENTILE_DESCRIPTION = SensorEntityDescription(
     native_unit_of_measurement=PERCENTAGE,
     state_class=SensorStateClass.MEASUREMENT,
     suggested_display_precision=0,
+)
+
+# The state of the grade when no warning is in force
+NO_WARNING = "none"
+
+OFFICIAL_WARNING_GRADE_DESCRIPTION = SensorEntityDescription(
+    key="official_warning_grade",
+    translation_key="official_warning_grade",
+    device_class=SensorDeviceClass.ENUM,
+    options=[NO_WARNING, *GRADES],
 )
 
 FLOOD_STAGE_DESCRIPTION = SensorEntityDescription(
@@ -128,6 +141,7 @@ async def async_setup_entry(
 ) -> None:
     for _, coordinator in station_coordinators(entry):
         async_add_entities(_station_entities(coordinator))
+    async_add_warning_entities(entry, async_add_entities, OfficialWarningGradeSensor)
 
 
 def _station_entities(coordinator: StationCoordinator) -> list[SensorEntity]:
@@ -235,6 +249,25 @@ class FloodStageSensor(WaterlevelEntity, SensorEntity):
             attrs["highest_annual_maximum_m"] = info["levels"]["annual_max_highest"]
         attrs.update(self._location_attributes())
         return attrs
+
+
+class OfficialWarningGradeSensor(OfficialWarningEntity, SensorEntity):
+    """How serious the most serious official warning about water is, among those of its issuer."""
+
+    entity_description = OFFICIAL_WARNING_GRADE_DESCRIPTION
+
+    def __init__(self, station: ServiceStation, warnings: OfficialWarnings) -> None:
+        super().__init__(station, warnings, "official_warning_grade")
+
+    @property
+    def native_value(self) -> str | None:
+        if (warnings := self._about_water) is None:
+            return None
+        return warnings[0].grade if warnings else NO_WARNING
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self._issuer_attributes()
 
 
 class StationInfoSensor(WaterlevelEntity, SensorEntity):

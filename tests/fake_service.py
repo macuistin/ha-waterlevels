@@ -19,6 +19,7 @@ from custom_components.water_levels.service_api import (
     LIMITS_URL,
     PASS_URL,
     READINGS_URL,
+    WARNINGS_URL,
 )
 
 NOW = datetime.fromisoformat("2026-10-19T18:15:00+00:00")
@@ -66,10 +67,18 @@ class FakeService:
         self.questions: list[dict[str, Any]] = []
         self.rounds: list[list[str]] = []
         self.pass_headers: list[str | None] = []
+        # What the service says of each station's official warnings, by its id. None is not known
+        self.warnings: dict[str, list[dict[str, Any]] | None] = {}
+        # Stations left for want of time, each once
+        self.puts_off_warnings: set[str] = set()
+        self.reads_warnings = True
+        self.forgets_a_station = False
+        self.warning_questions: list[dict[str, Any]] = []
         self._mocker = mocker
         mocker.post(PASS_URL, side_effect=self._pass)
         mocker.get(LIMITS_URL, side_effect=self._limits)
         mocker.post(READINGS_URL, side_effect=self._readings)
+        mocker.post(WARNINGS_URL, side_effect=self._warnings)
 
     def stations(self, code: str, *stations: dict[str, Any]) -> None:
         self.know(f"/v2/sources/{code}/stations", {"stations": list(stations)})
@@ -143,6 +152,27 @@ class FakeService:
         ]
         again = self.always_puts_off or len(self.puts_off) < put_off
         answer = {"stations": stations, "askAgain": again}
+        return AiohttpClientMockResponse(method, url, json=answer)
+
+    async def _warnings(self, method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
+        if not self.reads_warnings:
+            return AiohttpClientMockResponse(method, url, status=HTTPStatus.BAD_GATEWAY)
+        self.warning_questions.append(data)
+        put_off = self.puts_off_warnings & {station["id"] for station in data["stations"]}
+        self.puts_off_warnings -= put_off
+        stations = [
+            None
+            if station["id"] not in self.warnings
+            else {
+                "isKnown": station["id"] not in put_off
+                and self.warnings[station["id"]] is not None,
+                "warnings": self.warnings[station["id"]] or [],
+            }
+            for station in data["stations"]
+        ]
+        if self.forgets_a_station:
+            stations.pop()
+        answer = {"stations": stations, "askAgain": bool(put_off)}
         return AiohttpClientMockResponse(method, url, json=answer)
 
     def _may_read(self, station: str, kept: int) -> bool:

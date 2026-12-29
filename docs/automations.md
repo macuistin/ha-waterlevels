@@ -92,6 +92,8 @@ automation:
           message: The river is above its watch level and still rising.
 ```
 
+For the warnings of the authorities, see [Official warnings](official-warnings.md#notify-me).
+
 Warn when a gauge has stopped reporting:
 
 ```yaml

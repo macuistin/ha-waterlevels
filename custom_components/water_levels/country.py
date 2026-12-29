@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
@@ -30,6 +30,9 @@ from .coordinator import StationCoordinator
 from .outlines import Box
 from .read_beside import ReadBeside
 from .stations import Station, async_forget_station
+
+if TYPE_CHECKING:
+    from .official_warnings import OfficialWarnings
 
 
 @dataclass(frozen=True)
@@ -144,6 +147,8 @@ class CountryRuntime:
 
     providers: dict[str, CountryProvider]
     coordinators: dict[str, StationCoordinator] = field(default_factory=dict)
+    # None for an entry of an earlier version that holds no station the service reads
+    official_warnings: OfficialWarnings | None = None
 
 
 type CountryConfigEntry = ConfigEntry[CountryRuntime]

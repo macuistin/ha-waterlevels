@@ -450,6 +450,28 @@
       },
       "water_direction": {
         "name": "Kierunek prądu"
+      },
+      "official_warning_grade": {
+        "name": "Stopień oficjalnego ostrzeżenia",
+        "state": {
+          "none": "Brak",
+          "lowest": "Najniższy",
+          "middle": "Średni",
+          "highest": "Najwyższy"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Wydane przez"
+          },
+          "watches": {
+            "name": "Ostrzega o",
+            "state": {
+              "rivers": "Rzeki",
+              "larger_rivers": "Tylko większe rzeki",
+              "rain": "Deszcz, nie wezbrania rzek"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -466,6 +488,25 @@
       },
       "low_water": {
         "name": "Niski stan wody"
+      },
+      "official_warning": {
+        "name": "Oficjalne ostrzeżenie",
+        "state_attributes": {
+          "headline": {
+            "name": "Nagłówek"
+          },
+          "issued_by": {
+            "name": "Wydane przez"
+          },
+          "watches": {
+            "name": "Ostrzega o",
+            "state": {
+              "rivers": "Rzeki",
+              "larger_rivers": "Tylko większe rzeki",
+              "rain": "Deszcz, nie wezbrania rzek"
+            }
+          }
+        }
       }
     },
     "number": {

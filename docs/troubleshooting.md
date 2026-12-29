@@ -32,6 +32,8 @@ If the service or a publisher can't be reached, or a gauge stops reporting, the 
 
 **"Station … is not in the Water Levels service".** The service doesn't list every gauge of every country, and publishers close or renumber gauges, so the station's sensors are unavailable. A Norwegian gauge with a discharge and no level is one of these. Add another station close to it, then select the repair and **Submit** to remove the missing one. The notice goes by itself if the service gains the station. Ask for a missing gauge on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
+**Official Warning is unknown.** Nobody could tell for an hour whether there is a warning: the service or the issuer can't be reached, or the station is past the 10 that the service keeps up to date. It comes back by itself. Until then, look at the issuer's own page, in the `issuer_page` attribute.
+
 **Flood Stage is wrong for my river.** The thresholds are set per station on the device page. Compare them with the `suggested_value` attribute, and set what matches your stretch of river.
 
 **Colombia's readings are a day or two old.** IDEAM adds its gauges' readings to its open data portal in a daily batch, so this is expected. Don't use Colombia for time-critical alerts.

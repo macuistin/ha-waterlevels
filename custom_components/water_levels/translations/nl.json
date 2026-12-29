@@ -450,6 +450,28 @@
       },
       "water_direction": {
         "name": "Stroomrichting"
+      },
+      "official_warning_grade": {
+        "name": "Graad van de officiële waarschuwing",
+        "state": {
+          "none": "Geen",
+          "lowest": "Laagste",
+          "middle": "Middelste",
+          "highest": "Hoogste"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Uitgegeven door"
+          },
+          "watches": {
+            "name": "Waarschuwt voor",
+            "state": {
+              "rivers": "Rivieren",
+              "larger_rivers": "Alleen grotere rivieren",
+              "rain": "Regen, geen hoogwater in rivieren"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -466,6 +488,25 @@
       },
       "low_water": {
         "name": "Laagwater"
+      },
+      "official_warning": {
+        "name": "Officiële waarschuwing",
+        "state_attributes": {
+          "headline": {
+            "name": "Kop"
+          },
+          "issued_by": {
+            "name": "Uitgegeven door"
+          },
+          "watches": {
+            "name": "Waarschuwt voor",
+            "state": {
+              "rivers": "Rivieren",
+              "larger_rivers": "Alleen grotere rivieren",
+              "rain": "Regen, geen hoogwater in rivieren"
+            }
+          }
+        }
       }
     },
     "number": {

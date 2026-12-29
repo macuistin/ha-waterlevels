@@ -15,6 +15,7 @@ from homeassistant.core import HomeAssistant
 from .const import CONF_SERVICE_STATION, THRESHOLD_ENTITIES
 from .coordinator import StationCoordinator
 from .country import CountryConfigEntry, station_coordinators
+from .official_warning_entity import as_attribute
 
 
 async def async_get_config_entry_diagnostics(
@@ -34,6 +35,23 @@ async def async_get_config_entry_diagnostics(
             coordinator.device_key: _station_diagnostics(coordinator)
             for _, coordinator in station_coordinators(entry)
         },
+        "official_warnings": _official_warnings(entry),
+    }
+
+
+def _official_warnings(entry: CountryConfigEntry) -> dict[str, Any]:
+    """Who warns at each station and what is in force. None is a station nobody could check."""
+    if (warnings := entry.runtime_data.official_warnings) is None:
+        return {}
+    return {
+        station.device_key: {
+            "issuer": issuer.name,
+            "in_force": None
+            if (in_force := warnings.in_force(station)) is None
+            else [as_attribute(warning) for warning in in_force],
+        }
+        for station in warnings.stations
+        if (issuer := warnings.issuer(station))
     }
 
 

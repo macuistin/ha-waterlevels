@@ -450,6 +450,28 @@
       },
       "water_direction": {
         "name": "Cyfeiriad y Dŵr"
+      },
+      "official_warning_grade": {
+        "name": "Gradd y Rhybudd Swyddogol",
+        "state": {
+          "none": "Dim",
+          "lowest": "Isaf",
+          "middle": "Canol",
+          "highest": "Uchaf"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Cyhoeddwyd gan"
+          },
+          "watches": {
+            "name": "Yn rhybuddio am",
+            "state": {
+              "rivers": "Afonydd",
+              "larger_rivers": "Afonydd mwy yn unig",
+              "rain": "Glaw, nid afonydd mewn llif"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -466,6 +488,25 @@
       },
       "low_water": {
         "name": "Dŵr Isel"
+      },
+      "official_warning": {
+        "name": "Rhybudd Swyddogol",
+        "state_attributes": {
+          "headline": {
+            "name": "Pennawd"
+          },
+          "issued_by": {
+            "name": "Cyhoeddwyd gan"
+          },
+          "watches": {
+            "name": "Yn rhybuddio am",
+            "state": {
+              "rivers": "Afonydd",
+              "larger_rivers": "Afonydd mwy yn unig",
+              "rain": "Glaw, nid afonydd mewn llif"
+            }
+          }
+        }
       }
     },
     "number": {

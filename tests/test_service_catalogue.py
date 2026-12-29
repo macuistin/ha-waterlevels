@@ -66,6 +66,7 @@ def test_a_country_keeps_what_is_used_here() -> None:
         "offers": ["levels", "days"],
         "boxes": [(59.6, 9.6, 62.4, 12.4)],
         "outline": "M100,-600L120,-600L120,-620L100,-620L100,-600Z",
+        "issuer": None,
     }
 
 
