@@ -106,14 +106,18 @@ I paesi e le regioni qui sotto portano alla pagina [Stazioni supportate](docs/co
 
 ## Schede per la dashboard
 
-![Quattro schede di fiumi di dimensioni diverse, con fiumi inventati](docs/images/river-card.png)
+![Schede di fiumi dalla mini a quella da parete, con fiumi inventati](docs/images/river-card-sizes.png)
 
 L'integrazione include due schede: **Water Levels: river** disegna una stazione e **Water Levels: list of rivers** mostra una riga per stazione. Per aggiungerne una:
 
 1. Apri una dashboard e seleziona la matita per modificarla.
 2. Seleziona **+** e scegli per scheda, non per entità.
 3. Cerca "Water Levels" e scegli una scheda.
-4. Scegli la tua stazione e salva.
+4. Scegli la tua stazione e una dimensione, dalla scheda mini a quella per un tablet a parete, e salva.
+
+**Puoi cambiare la dimensione di una scheda di fiume quando vuoi:** modificala e scegli un'altra dimensione, vedi [i passaggi](docs/dashboard-cards.md#resize-a-river-card) (in inglese).
+
+![Le impostazioni di una scheda di fiume con le sue nove dimensioni, con un fiume inventato](docs/images/card-size.png)
 
 Tocca una scheda per aprire la vista completa, con l'elenco di tutte le tue stazioni. Tutte le impostazioni sono in [Schede per la dashboard](docs/dashboard-cards.md) (in inglese).
 

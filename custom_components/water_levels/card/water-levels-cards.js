@@ -8,6 +8,7 @@ import { loadFonts } from './fonts.js';
 import { GAUGE, Gauge } from './gauge.js';
 import { LIST_CARD, ListCard } from './list-card.js';
 import { RIVER_CARD, RiverCard, riverCardFor } from './river-card.js';
+import { RIVER_EDITOR, RiverEditor } from './river-editor.js';
 
 const DOCUMENTATION =
   'https://github.com/macuistin/ha-waterlevels/blob/main/docs/dashboard-cards.md';
@@ -17,7 +18,7 @@ const CARDS = [
     type: RIVER_CARD,
     element: RiverCard,
     name: 'Water Levels: river',
-    description: 'One river station as a picture, with its staff gauge and flood levels.',
+    description: 'One river station, from a small tile to a whole wall. You choose the size.',
     getEntitySuggestion: riverCardFor,
   },
   {
@@ -28,13 +29,23 @@ const CARDS = [
   },
 ];
 
-if (!customElements.get(GAUGE)) customElements.define(GAUGE, Gauge);
-window.customCards ??= [];
-for (const { element, ...card } of CARDS) {
-  // A dashboard may list the file twice, by hand and by the integration
-  if (!customElements.get(card.type)) {
-    customElements.define(card.type, element);
-    window.customCards.push({ ...card, preview: true, documentationURL: DOCUMENTATION });
+/** A dashboard may list this file twice, by hand and by the integration. */
+function define(name, element) {
+  if (customElements.get(name)) return false;
+  customElements.define(name, element);
+  return true;
+}
+
+/** Offer our elements where Home Assistant looks for those of others. */
+function offer(ours, offered) {
+  for (const { element, ...described } of ours) {
+    if (define(described.type, element)) {
+      offered.push({ ...described, preview: true, documentationURL: DOCUMENTATION });
+    }
   }
 }
+
+define(GAUGE, Gauge);
+define(RIVER_EDITOR, RiverEditor);
+offer(CARDS, (window.customCards ??= []));
 loadFonts();

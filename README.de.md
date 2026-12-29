@@ -106,14 +106,18 @@ Die Länder und Regionen unten führen zur Seite [Unterstützte Stationen](docs/
 
 ## Dashboard-Karten
 
-![Vier Fluss-Karten in verschiedenen Größen, mit erfundenen Flüssen](docs/images/river-card.png)
+![Fluss-Karten von der Mini-Kachel bis zur Wandgröße, mit erfundenen Flüssen](docs/images/river-card-sizes.png)
 
 Die Integration bringt zwei Karten mit: **Water Levels: river** zeichnet eine Station, **Water Levels: list of rivers** zeigt eine Zeile je Station. So fügen Sie eine hinzu:
 
 1. Öffnen Sie ein Dashboard und wählen Sie den Stift, um es zu bearbeiten.
 2. Wählen Sie **+** und dann die Auswahl nach Karte statt nach Entität.
 3. Suchen Sie nach „Water Levels“ und wählen Sie eine Karte.
-4. Wählen Sie Ihre Station und speichern Sie.
+4. Wählen Sie Ihre Station und eine Größe, von der Mini-Kachel bis zum Tablet an der Wand, und speichern Sie.
+
+**Die Größe einer Fluss-Karte können Sie jederzeit ändern:** Bearbeiten Sie die Karte und wählen Sie eine andere Größe, siehe [Anleitung](docs/dashboard-cards.md#resize-a-river-card) (auf Englisch).
+
+![Die Einstellungen einer Fluss-Karte mit ihren neun Größen, mit einem erfundenen Fluss](docs/images/card-size.png)
 
 Tippen Sie auf eine Karte, um die vollständige Pegelansicht mit allen Stationen zu öffnen. Alle Einstellungen stehen auf der Seite [Dashboard-Karten](docs/dashboard-cards.md) (auf Englisch).
 

@@ -106,14 +106,18 @@ De landen en regio's hieronder leiden naar de pagina [Ondersteunde stations](doc
 
 ## Dashboardkaarten
 
-![Vier rivierkaarten in verschillende formaten, met verzonnen rivieren](docs/images/river-card.png)
+![Rivierkaarten van mini tot wandformaat, met verzonnen rivieren](docs/images/river-card-sizes.png)
 
 De integratie brengt twee kaarten mee: **Water Levels: river** tekent één station en **Water Levels: list of rivers** toont een regel per station. Zo voegt u er een toe:
 
 1. Open een dashboard en selecteer het potlood om het te bewerken.
 2. Selecteer **+** en kies op kaart in plaats van op entiteit.
 3. Zoek naar "Water Levels" en kies een kaart.
-4. Kies uw station en sla op.
+4. Kies uw station en een grootte, van een minitegel tot een tablet aan de muur, en sla op.
+
+**U kunt de grootte van een rivierkaart altijd wijzigen:** bewerk de kaart en kies een andere grootte, zie [de stappen](docs/dashboard-cards.md#resize-a-river-card) (in het Engels).
+
+![De instellingen van een rivierkaart met de negen formaten, met een verzonnen rivier](docs/images/card-size.png)
 
 Tik op een kaart om de volledige peilweergave te openen, met de lijst van al uw stations. Alle instellingen staan op [Dashboardkaarten](docs/dashboard-cards.md) (in het Engels).
 

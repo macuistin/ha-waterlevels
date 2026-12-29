@@ -106,14 +106,18 @@ Länderna och regionerna nedan leder till sidan [Stöd för stationer](docs/coun
 
 ## Instrumentpanelskort
 
-![Fyra flodkort i olika storlekar, med påhittade floder](docs/images/river-card.png)
+![Flodkort från minikort till väggstorlek, med påhittade floder](docs/images/river-card-sizes.png)
 
 Integrationen har två egna kort: **Water Levels: river** ritar en station och **Water Levels: list of rivers** visar en rad per station. Så lägger du till ett:
 
 1. Öppna en instrumentpanel och välj pennan för att redigera den.
 2. Välj **+** och sedan val efter kort, inte efter entitet.
 3. Sök efter "Water Levels" och välj ett kort.
-4. Välj din station och spara.
+4. Välj din station och en storlek, från ett minikort till en surfplatta på väggen, och spara.
+
+**Du kan när som helst ändra storleken på ett flodkort:** redigera kortet och välj en annan storlek, se [stegen](docs/dashboard-cards.md#resize-a-river-card) (på engelska).
+
+![Inställningarna för ett flodkort med dess nio storlekar, med en påhittad flod](docs/images/card-size.png)
 
 Tryck på ett kort för att öppna den fullständiga vyn med listan över alla dina stationer. Alla inställningar finns på [Instrumentpanelskort](docs/dashboard-cards.md) (på engelska).
 

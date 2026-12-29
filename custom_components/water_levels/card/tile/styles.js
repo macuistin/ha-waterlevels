@@ -79,7 +79,7 @@ export const TILE_STYLES = `
   :host { height: 100%; --river: #0b6e86; }
   :host([dark]) { --river: #5fc3dc; }
   ha-card {
-    height: 200px; transition: none; overflow: hidden; border: 0; position: relative;
+    height: var(--tile-height, 200px); transition: none; overflow: hidden; border: 0; position: relative;
     background: #0f5c76; color: #fff; container-type: inline-size;
   }
   :host([plain]) ha-card { background: var(--ha-card-background, var(--card-background-color)); color: var(--primary-text-color); }

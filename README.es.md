@@ -106,14 +106,18 @@ Los países y regiones de abajo llevan a la página [Estaciones compatibles](doc
 
 ## Tarjetas de panel
 
-![Cuatro tarjetas de río de distintos tamaños, con ríos inventados](docs/images/river-card.png)
+![Tarjetas de río desde la mini hasta la de pared, con ríos inventados](docs/images/river-card-sizes.png)
 
 La integración trae dos tarjetas: **Water Levels: river** dibuja una estación y **Water Levels: list of rivers** muestra una línea por estación. Para añadir una:
 
 1. Abra un panel y seleccione el lápiz para editarlo.
 2. Seleccione **+** y elija por tarjeta, no por entidad.
 3. Busque «Water Levels» y elija una tarjeta.
-4. Elija su estación y guarde.
+4. Elija su estación y un tamaño, desde una tarjeta mini hasta una para una tableta en la pared, y guarde.
+
+**Puede cambiar el tamaño de una tarjeta de río cuando quiera:** edítela y elija otro tamaño, como explican [estos pasos](docs/dashboard-cards.md#resize-a-river-card) (en inglés).
+
+![Los ajustes de una tarjeta de río con sus nueve tamaños, con un río inventado](docs/images/card-size.png)
 
 Toque una tarjeta para abrir la vista completa, con la lista de todas sus estaciones. Todos los ajustes están en [Tarjetas de panel](docs/dashboard-cards.md) (en inglés).
 
