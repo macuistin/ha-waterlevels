@@ -27,6 +27,13 @@ export function movement(hass, station) {
   return markup`${ICONS[station.trend]}${word(hass, station.trend)}`;
 }
 
+export const isWarned = (station) => Boolean(station.official?.inForce.length);
+
+/** Before a station's name while an official warning is in force there. The gauge has its words. */
+export function warningSign(station) {
+  return isWarned(station) ? markup`<span class="warned">${ICONS.warning}</span>` : '';
+}
+
 /** When the gauge took its reading. */
 export function readingTime(hass, { reportedAt }) {
   return reportedAt ? timeText(hass, reportedAt) : '';
@@ -37,6 +44,7 @@ export function spokenStation(hass, station) {
   const { water, trend, stage } = station;
   return [
     station.name,
+    isWarned(station) && word(hass, 'official_warning'),
     water.value === undefined ? word(hass, 'no_reading') : valueText(hass, water),
     water.stale ? word(hass, 'old_reading') : TRENDS.has(trend) && word(hass, trend),
     station.levels.length > 0 && word(hass, stage),

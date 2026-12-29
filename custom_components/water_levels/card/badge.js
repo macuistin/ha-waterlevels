@@ -7,7 +7,7 @@ import { openGauge } from './gauge.js';
 import { ICONS } from './icons.js';
 import { fill, markup, trusted } from './markup.js';
 import { STAGE_COLOURS, stageColour } from './scene/stages.js';
-import { spokenStation, valueText } from './station-words.js';
+import { spokenStation, valueText, warningSign } from './station-words.js';
 import { BASE_STYLES } from './styles.js';
 import { word } from './words.js';
 
@@ -78,7 +78,7 @@ export class RiverBadge extends CardElement {
     const { stage, trend, water } = station;
     const colours = `background:${stageColour(station, 'var(--river)')};color:${STAGE_COLOURS[stage]?.ink ?? CALM_INK}`;
     return markup`<span class="trend" style="${colours}">${water.stale ? ICONS.clock : (ICONS[trend] ?? ICONS.flow)}</span>
-      <span class="words"><span class="name">${station.name}</span><span class="level">${valueText(this.hass, water)}</span></span>`;
+      <span class="words"><span class="name">${warningSign(station)}${station.name}</span><span class="level">${valueText(this.hass, water)}</span></span>`;
   }
 
   #prepare() {

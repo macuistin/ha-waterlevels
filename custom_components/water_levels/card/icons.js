@@ -16,6 +16,7 @@ export const ICONS = {
   more: icon(markup`<path d="M9 5l7 7-7 7"/>`),
   measure: icon(markup`<path d="M4 18l5-6 4 3 7-9"/>`),
   typical: icon(markup`<path d="M3 9q3-3 6 0t6 0 6 0M3 16h2M9 16h2M15 16h2M20 16h1"/>`),
+  warning: icon(markup`<path d="M12 4L2.500 20h19Z"/><path d="M12 10v4.500M12 17.200v.1"/>`),
   clock: icon(markup`<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>`),
   temperature: icon(
     markup`<path d="M10 13.500V5a2 2 0 0 1 4 0v8.500a4.500 4.500 0 1 1-4 0Z"/><path d="M12 17.500v-5"/>`,

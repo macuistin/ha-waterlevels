@@ -48,4 +48,8 @@ export default {
   title: 'Titel (optioneel)',
   stations: 'Stations (alle als er geen is gekozen)',
   no_stations: 'Er is nog geen station in Water Levels.',
+  // Machine-drafted, for a fluent speaker to review
+  official_warning: 'Officiële waarschuwing',
+  from_issuer: 'Van {issuer}',
+  warnings_not_checked: 'Of er een officiële waarschuwing is, kon niet worden gecontroleerd',
 };

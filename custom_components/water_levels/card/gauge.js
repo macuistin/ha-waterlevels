@@ -8,7 +8,7 @@ import { otherSensors, textThen } from './data/station-details.js';
 import { stationThen } from './data/station-then.js';
 import { readStation, stageOf, stationDevices, stationStates } from './data/station.js';
 import { GAUGE_STYLES } from './gauge-styles.js';
-import { about, factFrame, facts, wordsNow, wordsThen, yourLevels } from './gauge-words.js';
+import { about, factFrame, facts, officialWarnings, wordsNow, wordsThen, yourLevels } from './gauge-words.js';
 import { ICONS } from './icons.js';
 import { fill, markup, trusted } from './markup.js';
 import { moreInfoClosed, showMoreInfo } from './more-info.js';
@@ -109,6 +109,7 @@ export class Gauge extends CardElement {
 
   #drawStation() {
     fill(this.#part('.about'), about(this.hass, this.#station));
+    fill(this.#part('.official'), officialWarnings(this.hass, this.#station));
     fill(this.#part('.numbers'), yourLevels(this.hass, this.#station));
     fill(this.#part('.start'), markup`${agoText(this.hass, Date.now() - DAY_HOURS * HOUR)}`);
     this.#drawPeriods();
@@ -151,6 +152,7 @@ export class Gauge extends CardElement {
             </div>
           </section>
           <section class="facts">
+            <div class="panel official"></div>
             <div class="panel"><div class="periods"></div><div class="history"></div></div>
             <div class="panel rows"></div>
             <div class="panel numbers"></div>

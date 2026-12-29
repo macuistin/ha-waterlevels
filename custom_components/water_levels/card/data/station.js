@@ -150,6 +150,23 @@ function leastSpan(water, isLevel) {
   return isLevel ? convertLength(0.5, 'm', water.unit) : Math.max(water.value ?? 0, 0.1) / 2;
 }
 
+/**
+ * The official warnings about water, in the words of whoever issued them, or undefined for a
+ * station with no such entity. `isKnown` is false when nobody could tell, which is not "none".
+ */
+function officialWarnings(hass, entity) {
+  const state = entity && hass.states[entity.entity_id];
+  if (!state) return undefined;
+  const { warnings = [], issued_by: issuer = '', issuer_page: page } = state.attributes;
+  return {
+    entityId: entity.entity_id,
+    isKnown: !NO_STATE.has(state.state),
+    issuer,
+    page: page?.startsWith('https://') ? page : undefined,
+    inForce: state.state === 'on' ? warnings.filter((warning) => warning.about_water) : [],
+  };
+}
+
 /** Everything a card shows of a station, or undefined where the device is not one. */
 export function readStation(hass, deviceId) {
   const device = hass.devices[deviceId];
@@ -172,6 +189,7 @@ export function readStation(hass, deviceId) {
     typical: isLevel ? typicalLevel(hass, entities, water.unit) : undefined,
     temperature: measurement(hass, entities.water_temperature ?? entities.temperature),
     flow: isLevel ? measurement(hass, entities.discharge) : undefined,
+    official: officialWarnings(hass, entities.official_warning),
     ...place(hass, state),
   };
 }

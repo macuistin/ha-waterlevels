@@ -5,7 +5,7 @@ import { readStation } from './data/station.js';
 import { fill, markup, trusted } from './markup.js';
 import { stageColour } from './scene/stages.js';
 import { sparkline } from './scene/sparkline.js';
-import { movement, readingTime, spokenStation, stageChip, valueText } from './station-words.js';
+import { movement, readingTime, spokenStation, stageChip, valueText, warningSign } from './station-words.js';
 import { word } from './words.js';
 
 const HOURS = 24;
@@ -51,7 +51,7 @@ function line(hass, station, { points, index, isCurrent }) {
   const series = recentSeries(points, water.value ?? 0, { hours: HOURS, count: READINGS });
   return markup`<button class="line${water.stale ? ' old' : ''}" type="button" data-device="${station.id}"${isCurrent && trusted(' aria-current="true"')}
       style="--stage:${stageColour(station, 'var(--river)')}" aria-label="${spokenStation(hass, station)}">
-    <span class="who"><span class="name">${station.name}</span><span class="now">${nowWords(hass, station)}</span></span>
+    <span class="who"><span class="name">${warningSign(station)}${station.name}</span><span class="now">${nowWords(hass, station)}</span></span>
     ${sparkline(series, { id: `spark-${index}`, leastSpan })}
     <span class="level">${valueText(hass, water)}</span></button>`;
 }
