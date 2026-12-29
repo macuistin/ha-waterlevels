@@ -2,9 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.0.0b8
 
-Every measurement a station publishes is back, and many are new. The earlier betas of version 2 had lost some in the move to the Water Levels service.
+The eighth and last planned beta of version 2. Every measurement a station publishes is back, and many are new: the earlier betas had lost some in the move to the Water Levels service.
 
 **Added**
 - 32 new sensors, for whatever else a station measures: nitrate, phosphorus and other substances, algae, sediment, waves and swell, air pressure, gusts, rain intensity, ice, snow and more ([all of them](docs/entities.md#sensors)). They are disabled by default. Their names are machine-drafted in every language except English and need review by a fluent speaker.
@@ -15,6 +15,7 @@ Every measurement a station publishes is back, and many are new. The earlier bet
 - Last Reading, Data Age and Data Stale at stations with a discharge and no level.
 
 **Fixes**
+- About 320 gauges in England that showed no level, such as Kingston on the Thames. The Environment Agency still lists the series they were read from, which is empty.
 - Conductivity, oxygen, pH and turbidity in the United States, and oxygen, pH and conductivity in Switzerland. Version 1 had them, and the earlier betas of version 2 did not.
 - Four Swiss stations, 15 Danish ones and 13 at sea in the Netherlands, which the earlier betas had lost.
 - Station Information again has the town, municipality, department or province, the river kilometre, the marks of a German gauge, NOAA's flood stages, Slovenia's flood flows and the Dutch datum, also for stations added with an earlier beta of version 2, which had lost them.
