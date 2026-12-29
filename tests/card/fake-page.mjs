@@ -42,6 +42,13 @@ export const clearPage = () => parts.clear();
 /** Resolves once what was asked for has been answered and drawn. */
 export const wait = () => new Promise((resolve) => { setTimeout(resolve, 5); });
 
+const MOST_WAITS = 200;
+
+/** Waits for what takes several timers, which a busy computer may not run within one `wait`. */
+export async function waitUntil(isTrue) {
+  for (let waits = 0; waits < MOST_WAITS && !isTrue(); waits += 1) await wait();
+}
+
 globalThis.ResizeObserver = class {
   observe() {}
   disconnect() {}
