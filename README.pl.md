@@ -115,6 +115,10 @@ Integracja zawiera dwie karty: **Water Levels: river** rysuje jedną stację, a 
 3. Wyszukaj „Water Levels” i wybierz kartę.
 4. Wybierz swoją stację i rozmiar, od małego kafelka po tablet na ścianie, i zapisz.
 
+**Rozmiar karty rzeki można zmienić w każdej chwili:** edytuj kartę i wybierz inny rozmiar, zobacz [instrukcję](docs/dashboard-cards.md#resize-a-river-card) (po angielsku).
+
+![Ustawienia karty rzeki z dziewięcioma rozmiarami, ze zmyśloną rzeką](docs/images/card-size.png)
+
 Dotknij karty, aby otworzyć pełny widok z listą wszystkich stacji. Wszystkie ustawienia opisuje strona [Karty pulpitu](docs/dashboard-cards.md) (po angielsku).
 
 ## Pulpity i automatyzacje

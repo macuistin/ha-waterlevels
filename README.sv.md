@@ -115,6 +115,10 @@ Integrationen har två egna kort: **Water Levels: river** ritar en station och *
 3. Sök efter "Water Levels" och välj ett kort.
 4. Välj din station och en storlek, från ett minikort till en surfplatta på väggen, och spara.
 
+**Du kan när som helst ändra storleken på ett flodkort:** redigera kortet och välj en annan storlek, se [stegen](docs/dashboard-cards.md#resize-a-river-card) (på engelska).
+
+![Inställningarna för ett flodkort med dess nio storlekar, med en påhittad flod](docs/images/card-size.png)
+
 Tryck på ett kort för att öppna den fullständiga vyn med listan över alla dina stationer. Alla inställningar finns på [Instrumentpanelskort](docs/dashboard-cards.md) (på engelska).
 
 ## Instrumentpaneler och automationer

@@ -115,6 +115,10 @@ Integrace přináší dvě karty: **Water Levels: river** kreslí jednu stanici 
 3. Vyhledejte „Water Levels“ a vyberte kartu.
 4. Vyberte svou stanici a velikost, od malé dlaždice po tablet na zdi, a uložte.
 
+**Velikost karty řeky můžete kdykoli změnit:** upravte kartu a vyberte jinou velikost, viz [postup](docs/dashboard-cards.md#resize-a-river-card) (anglicky).
+
+![Nastavení karty řeky s devíti velikostmi, s vymyšlenou řekou](docs/images/card-size.png)
+
 Klepnutím na kartu otevřete úplné zobrazení se seznamem všech stanic. Všechna nastavení popisuje stránka [Karty dashboardu](docs/dashboard-cards.md) (anglicky).
 
 ## Dashboardy a automatizace

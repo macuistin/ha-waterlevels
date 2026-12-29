@@ -115,6 +115,10 @@ De integratie brengt twee kaarten mee: **Water Levels: river** tekent één stat
 3. Zoek naar "Water Levels" en kies een kaart.
 4. Kies uw station en een grootte, van een minitegel tot een tablet aan de muur, en sla op.
 
+**U kunt de grootte van een rivierkaart altijd wijzigen:** bewerk de kaart en kies een andere grootte, zie [de stappen](docs/dashboard-cards.md#resize-a-river-card) (in het Engels).
+
+![De instellingen van een rivierkaart met de negen formaten, met een verzonnen rivier](docs/images/card-size.png)
+
 Tik op een kaart om de volledige peilweergave te openen, met de lijst van al uw stations. Alle instellingen staan op [Dashboardkaarten](docs/dashboard-cards.md) (in het Engels).
 
 ## Dashboards en automatiseringen

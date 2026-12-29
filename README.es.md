@@ -115,6 +115,10 @@ La integración trae dos tarjetas: **Water Levels: river** dibuja una estación 
 3. Busque «Water Levels» y elija una tarjeta.
 4. Elija su estación y un tamaño, desde una tarjeta mini hasta una para una tableta en la pared, y guarde.
 
+**Puede cambiar el tamaño de una tarjeta de río cuando quiera:** edítela y elija otro tamaño, como explican [estos pasos](docs/dashboard-cards.md#resize-a-river-card) (en inglés).
+
+![Los ajustes de una tarjeta de río con sus nueve tamaños, con un río inventado](docs/images/card-size.png)
+
 Toque una tarjeta para abrir la vista completa, con la lista de todas sus estaciones. Todos los ajustes están en [Tarjetas de panel](docs/dashboard-cards.md) (en inglés).
 
 ## Paneles y automatizaciones
