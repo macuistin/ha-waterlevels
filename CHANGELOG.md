@@ -7,6 +7,7 @@ What each release changed, newest first.
 **Added**
 - **River tiles in more sizes.** The river card now draws itself for the room you give it, down to a quarter of a section's width and one row high: a mini tile with the level and trend, a square, and a line with the last 24 hours. A tall tile names your levels on the staff, and the large and wall tiles add a chart. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
 - **Choose a tile's size in its settings.** Edit a river card and pick one of nine sizes, each shown as a small picture. It is the same size as on the **Layout** tab, and also sets the card's height in views without sections. Its names are machine-drafted in every language except English and need review by a fluent speaker.
+- **A badge for the top of a dashboard.** The smallest of all: a river's name, level and trend, in the colour of its stage. A tap opens the full gauge.
 
 **Fixes**
 - The names of your levels are no longer crossed out by the river's line on a chart, and the times below a narrow chart no longer run into each other.
