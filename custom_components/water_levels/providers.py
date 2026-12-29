@@ -12,17 +12,19 @@ from .countries.canada import CanadaProvider
 from .countries.colombia import ColombiaProvider
 from .countries.czechia import CzechiaProvider
 from .countries.denmark import DenmarkProvider
+from .countries.england import EnglandProvider
 from .countries.finland import FinlandProvider
-from .countries.first_countries import EnglandProvider, IrelandProvider, ScotlandProvider
 from .countries.flanders import FlandersProvider
 from .countries.france import FranceProvider
 from .countries.germany import GermanyProvider
+from .countries.ireland import IrelandProvider
 from .countries.lithuania import LithuaniaProvider
 from .countries.lombardy import LombardyProvider
 from .countries.luxembourg import LuxembourgProvider
 from .countries.netherlands import NetherlandsProvider
 from .countries.norway import NorwayProvider
 from .countries.poland import PolandProvider
+from .countries.scotland import ScotlandProvider
 from .countries.slovenia import SloveniaProvider
 from .countries.sweden import SwedenProvider
 from .countries.switzerland import SwitzerlandProvider
