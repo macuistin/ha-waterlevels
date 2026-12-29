@@ -8,7 +8,16 @@ const parts = new Map();
 function newPart() {
   const attributes = {};
   const listeners = {};
+  let inside = { of: '', parts: [] };
   return {
+    // The empty elements of the markup, such as "b", which stay until the markup is replaced
+    querySelectorAll(name) {
+      if (inside.of !== this.innerHTML) {
+        const count = this.innerHTML.split(`<${name}></${name}>`).length - 1;
+        inside = { of: this.innerHTML, parts: Array.from({ length: count }, () => ({ innerHTML: '' })) };
+      }
+      return inside.parts;
+    },
     innerHTML: '',
     hidden: false,
     style: { setProperty() {}, removeProperty() {} },

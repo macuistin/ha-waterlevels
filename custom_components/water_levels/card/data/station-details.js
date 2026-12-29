@@ -1,6 +1,7 @@
 /** What the full gauge shows of a station beside its level. */
 
 import { deviceName, entitiesByKey, FLOOD_LEVELS, measurement, stationEntities } from './station.js';
+import { valueThen } from './station-then.js';
 
 /** The numbers that hold a person's levels, those with no value too, so they can be set. */
 export function levelNumbers(hass, station) {
@@ -21,8 +22,19 @@ function sensorName(hass, entity, state) {
   return name.startsWith(`${device} `) ? name.slice(device.length + 1) : name;
 }
 
+/** What a sensor says now. */
+const textNow = (hass, state) => hass.formatEntityState(state);
+
+/** What a sensor said at a time of the last day, by its recorded points. */
+export function textThen(recorded, time) {
+  return (hass, state) => {
+    const value = valueThen(recorded[state.entity_id], time);
+    return value === undefined ? '–' : hass.formatEntityState(state, String(value));
+  };
+}
+
 /** The station's other measurements, without those that are about the gauge itself. */
-export function otherSensors(hass, station) {
+export function otherSensors(hass, station, textOf = textNow) {
   return stationEntities(hass, station.id)
     .map((entity) => ({ entity, state: hass.states[entity.entity_id] }))
     .filter(
@@ -37,7 +49,7 @@ export function otherSensors(hass, station) {
       entityId: entity.entity_id,
       key: entity.translation_key,
       name: sensorName(hass, entity, state),
-      text: hass.formatEntityState(state),
+      text: textOf(hass, state),
     }));
 }
 

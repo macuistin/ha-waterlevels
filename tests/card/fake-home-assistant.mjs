@@ -40,7 +40,7 @@ export function fakeHass({ level = '0.862', unit = 'm', attributes = {}, extra =
     devices: {
       [DEVICE]: { name: 'Mill Bridge', manufacturer: 'OPW', configuration_url: 'https://example.org/mill' },
     },
-    formatEntityState: ({ state: value, attributes: { unit_of_measurement: unitShown } }) => `${value} ${unitShown}`,
+    formatEntityState: ({ state: now, attributes: { unit_of_measurement: unitShown } }, value = now) => `${value} ${unitShown}`,
     entities: Object.fromEntries(pairs.map(([entry]) => [entry.entity_id, entry])),
     states: Object.fromEntries(pairs.map(([, value]) => [value.entity_id, value])),
   };
