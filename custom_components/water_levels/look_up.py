@@ -47,9 +47,11 @@ LOW_LEVEL_KEYS = frozenset({"mnw"})
 def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[str, Any]:
     """A station's stored data with the sensors a new look found added to it.
 
-    Sensors and series are only ever added, so a gauge that is quiet today keeps what it
-    had. Everything else the station stored, such as its name and thresholds, is kept.
+    Sensors, series and details are only ever added, so a gauge that is quiet today keeps what
+    it had. Everything else the station stored, such as its name and thresholds, is kept.
     """
+    stored_info = stored.get(CONF_STATION_INFO) or {}
+    fresh_info = fresh.get(CONF_STATION_INFO) or {}
     sensors = list(stored.get(CONF_AVAILABLE_SENSORS, []))
     sensors += [key for key in fresh.get(CONF_AVAILABLE_SENSORS, []) if key not in sensors]
     merged = {**stored, CONF_AVAILABLE_SENSORS: sensors}
@@ -57,16 +59,18 @@ def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[s
     # level is kept as stored, because it feeds the flood thresholds the user may rely on.
     new_low = {
         key: value
-        for key, value in (fresh.get(CONF_STATION_INFO) or {}).get("levels", {}).items()
-        if key in LOW_LEVEL_KEYS
-        and key not in (stored.get(CONF_STATION_INFO) or {}).get("levels", {})
+        for key, value in fresh_info.get("levels", {}).items()
+        if key in LOW_LEVEL_KEYS and key not in stored_info.get("levels", {})
     }
+    details = {**fresh_info.get("details", {}), **stored_info.get("details", {})}
     if CONF_SERVICE_STATION in fresh:
         merged[CONF_SERVICE_STATION] = fresh[CONF_SERVICE_STATION]
-    if new_low:
-        info = dict(stored.get(CONF_STATION_INFO) or {})
-        info["levels"] = {**info.get("levels", {}), **new_low}
-        merged[CONF_STATION_INFO] = info
+    added = {
+        **({"details": details} if details else {}),
+        **({"levels": {**stored_info.get("levels", {}), **new_low}} if new_low else {}),
+    }
+    if added:
+        merged[CONF_STATION_INFO] = {**stored_info, **added}
     for names in (CONF_SERIES, CONF_MEASUREMENTS):
         if names in fresh:
             merged[names] = {**fresh[names], **stored.get(names, {})}

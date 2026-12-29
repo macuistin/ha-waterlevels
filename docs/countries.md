@@ -54,7 +54,7 @@ The [Water Levels service](service.md) reads more countries than this page descr
 
 ## England
 
-- **Stations:** any river gauge in the Environment Agency's real-time flood-monitoring API that reports a level, including tidal gauges. Also Downstream Water Level, Rainfall, Wind Speed, Wind Direction, Water Temperature, Air Temperature and Water Speed where the station measures them. No Water Level OD, daily summaries, battery, signal or Flow Percentile.
+- **Stations:** any place on a river, a canal or the coast that the Environment Agency's real-time flood-monitoring API has a level or a flow of (about 3,700), including tidal gauges, sluices and flow stations with no level. Also Discharge, Downstream Water Level, Rainfall, Wind Speed, Wind Direction, Water Temperature, Air Temperature and Water Speed where the station measures them. No Water Level OD, daily summaries, battery, signal or Flow Percentile.
 - **Updates:** every 15 minutes, through the service.
 - **Thresholds:** from the station's published stage scale: Watch and Alert sit halfway and four fifths of the way from the top of its typical range to its highest recent level, and Serious is that highest level. Stations with no stage scale have none.
 - **Limits:** the service is in beta, has no guarantee, and must not be used where safety depends on it.

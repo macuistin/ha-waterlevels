@@ -553,6 +553,47 @@ async def test_a_station_from_before_is_looked_up_in_the_service_once(
     assert hass.states.get("sensor.graigue_water_level").state == "1.5"
 
 
+async def test_a_station_from_before_gets_the_details_it_lacks(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    service.stations("opw", GRAIGUE)
+    service.series("opw", "14029", "level", 1.5)
+    given = {"catchment": "BARROW", "catchment_area_km2": 2762.0, "status": "Active"}
+    service.know("/v2/sources/opw/stations/14029/details", {"details": given})
+    before = {"details": {"catchment": "Barrow"}, "levels": {"p01": 1.4}}
+    entry = shared_entry(hass, _before("14029", "Graigue", station_info=before))
+    await set_up(hass, entry)
+    # What it had stays as it was
+    assert station(entry).data["station_info"] == {
+        "details": {**given, "catchment": "Barrow"},
+        "levels": {"p01": 1.4},
+    }
+
+
+@pytest.mark.parametrize(
+    ("details", "shown"),
+    [
+        (
+            {"town": "Kingston", "river": "Thames", "odd": {"x": 1}, "is": True},
+            {"town": "Kingston"},
+        ),
+        ("none", {}),
+    ],
+)
+async def test_a_station_is_added_with_its_details(
+    hass: HomeAssistant, service: FakeService, details: Any, shown: dict[str, Any]
+) -> None:
+    service.stations("ea", KINGSTON)
+    service.series("ea", "3400TH", "level", 1.5)
+    service.know("/v2/sources/ea/stations/3400TH/details", {"details": details})
+    flow_id = await start(hass, "ea")
+    await configure(hass, flow_id, NEAR_KINGSTON)
+    result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
+    (added,) = stations_of(result["result"])
+    # The river as the list names it, and nothing in a form of its own
+    assert added.data["station_info"]["details"] == {**shown, "river": "River Thames"}
+
+
 def _notice(hass: HomeAssistant, entry: MockConfigEntry, subentry_id: str) -> ir.IssueEntry | None:
     """The notice that the service doesn't have a station."""
     issue_id = f"station_not_in_service_{entry.entry_id}_{subentry_id}"

@@ -136,7 +136,12 @@ def described_provider(country: dict[str, Any]) -> type[CountryProvider]:
     offers = country["offers"]
     return through_service(
         provider,
-        ServiceCountry(country["code"], has_levels="levels" in offers, has_days="days" in offers),
+        ServiceCountry(
+            country["code"],
+            has_levels="levels" in offers,
+            has_days="days" in offers,
+            has_details="details" in offers,
+        ),
     )
 
 

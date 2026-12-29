@@ -10,11 +10,15 @@ Every measurement a station publishes is back, and many are new. The earlier bet
 - 32 new sensors, for whatever else a station measures: nitrate, phosphorus and other substances, algae, sediment, waves and swell, air pressure, gusts, rain intensity, ice, snow and more ([all of them](docs/entities.md#sensors)). They are disabled by default. Their names are machine-drafted in every language except English and need review by a fluent speaker.
 - American sites that have only a discharge or only the quality of the water, and places in the Netherlands and Germany that have no level, such as wave buoys. The first thing such a place measures is on by default.
 - Turbidity at 16 Swiss stations.
+- About 430 more places in England: flow stations with no level, tidal gauges, and the levels at sluices and below weirs. Version 1 had many of them.
+- More details on Station Information, as far as the publisher has them: the catchment and its area, the height of the gauge zero, the lowest and highest level on record, the county, the owner and the day the station opened.
 - Last Reading, Data Age and Data Stale at stations with a discharge and no level.
 
 **Fixes**
 - Conductivity, oxygen, pH and turbidity in the United States, and oxygen, pH and conductivity in Switzerland. Version 1 had them, and the earlier betas of version 2 did not.
 - Four Swiss stations, 15 Danish ones and 13 at sea in the Netherlands, which the earlier betas had lost.
+- Station Information again has the town, municipality, department or province, the river kilometre, the marks of a German gauge, NOAA's flood stages, Slovenia's flood flows and the Dutch datum, also for stations added with an earlier beta of version 2, which had lost them.
+- England's discharge in megalitres a day and wind in knots, which were left out.
 
 **Upgrading**
 - Each station is looked up once more after the update, and gains what it measures by itself. New sensors that are disabled by default are on the device page.
