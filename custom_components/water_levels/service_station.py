@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import timedelta, tzinfo
 import logging
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
@@ -69,6 +69,9 @@ class ServiceStation(StationCoordinator):
         provider: ServiceCountryProvider,
     ) -> None:
         super().__init__(hass, entry, saved, provider)
+        # The station's own update interval. `update_interval` is shorter after a failed read
+        assert self.update_interval is not None
+        self.update_every: timedelta = self.update_interval
         self._service_station: str = self.entry_data[CONF_SERVICE_STATION]
         self._measurements: dict[str, str] = self._read_measurements()
         provider.readings.want(
@@ -76,12 +79,6 @@ class ServiceStation(StationCoordinator):
         )
         if self.source == SOURCE_OPW:
             provider.readings.want([self._week], WEEK_TTL)
-
-    @property
-    def update_every(self) -> timedelta:
-        """The station's update interval, which is always set."""
-        assert self.update_interval is not None
-        return self.update_interval
 
     def _series(self, measurement: str, span: Span = Span.DAY) -> Series:
         return Series(self.provider.service_code, self._service_station, measurement, span)
@@ -164,23 +161,35 @@ class ServiceStation(StationCoordinator):
         self.async_update_listeners()
 
     async def _async_update_data(self) -> dict[str, Any]:
+        shared = self.provider.readings
+        newest = {
+            key: in_our_unit(measurement, await shared.newest(self._series(measurement)))
+            for key, measurement in self._measurements.items()
+        }
+        is_irish = self.source == SOURCE_OPW
+        last_week = await shared.newest(self._week) if is_irish else []
+        zone = await dt_util.async_get_time_zone(IRISH_ZONE) if is_irish else None
+        self.update_interval = min(
+            (shared.next_try(self._series(each)) for each in self._measurements.values()),
+            default=self.update_every,
+        )
+        # Nothing waits from here on: the entities may write their states whenever it does, and
+        # would show a sensor without its attributes
         self.sensor_attrs = {}
-        levels: list[Reading] = []
-        data: dict[str, Any] = {}
-        for key, measurement in self._measurements.items():
-            newest = await self.provider.readings.newest(self._series(measurement))
-            readings = in_our_unit(measurement, newest)
-            data[key] = self._keep_reading(key, readings[-1] if readings else None)
-            if key == WATER_LEVEL:
-                levels = readings
+        data: dict[str, Any] = {
+            key: self._keep_reading(key, readings[-1] if readings else None)
+            for key, readings in newest.items()
+        }
+        levels = newest.get(WATER_LEVEL, [])
         if self.last_reading_time is None:
             raise self.no_reading()
         self._add_flow_percentile(data)
         if WATER_LEVEL in self._measurements:
             data[TREND_RATE] = trend_rate(levels)
             self._add_trend(levels)
-        if self.source == SOURCE_OPW:
-            await self._add_irish_extras(data, levels)
+        if is_irish:
+            self._add_irish_day(data, levels, zone or ZoneInfo(IRISH_ZONE))
+            self._add_irish_week([*last_week, *levels])
         return data
 
     def _add_trend(self, levels: list[Reading]) -> None:
@@ -198,15 +207,16 @@ class ServiceStation(StationCoordinator):
             name: flow[name] for name in ("last_reported", "stale") if name in flow
         }
 
-    async def _add_irish_extras(self, data: dict[str, Any], levels: list[Reading]) -> None:
-        """The day's and the week's lowest and highest level, which Irish stations always had."""
-        zone = await dt_util.async_get_time_zone(IRISH_ZONE) or ZoneInfo(IRISH_ZONE)
+    def _add_irish_day(self, data: dict[str, Any], levels: list[Reading], zone: tzinfo) -> None:
+        """The day's lowest and highest level, which Irish stations always had."""
         day = day_so_far(levels, zone)
         for key, summary in SUMMARY_SENSOR_TYPES.items():
             if key in self.available_sensors:
                 data[key] = day.get(summary["summary_col"])
-        last_week = await self.provider.readings.newest(self._week)
-        if week := [r.value for r in [*last_week, *levels]]:
+
+    def _add_irish_week(self, levels: list[Reading]) -> None:
+        """The week's lowest and highest level, on the Water Level sensor."""
+        if week := [reading.value for reading in levels]:
             self.sensor_attrs.setdefault(WATER_LEVEL, {}).update(
                 week_min=round(min(week), 3), week_max=round(max(week), 3)
             )

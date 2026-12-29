@@ -9,7 +9,6 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from .api import Reading, StationNotFound, WaterlevelError
@@ -21,7 +20,6 @@ from .const import (
     CONF_STATION,
     CONF_STATION_INFO,
     CONF_STATION_NAME,
-    DOMAIN,
     IMGW_ATTRIBUTION,
     IMGW_STATION_PAGE_URL,
     SOURCE_IMGW,
@@ -112,14 +110,15 @@ class ImgwCoordinator(StationCoordinator):
 
     async def _async_update_data(self) -> dict[str, Any]:
         data: dict[str, Any] = {}
-        # Reset per-update metadata, so stale attributes don't survive a failed fetch
-        self.sensor_attrs = {}
         station: dict[str, Any] = {}
         fetched: dict[str, Any] | None = None
         try:
             station = fetched = await self.api.station(self.station)
         except WaterlevelError as err:
             _LOGGER.debug("Failed to fetch readings for station %s: %s", self.station, err)
+        # Reset per-update metadata, so stale attributes don't survive a failed fetch. Not before
+        # the fetch, as the entities may write their states while it waits
+        self.sensor_attrs = {}
         data[WATER_LEVEL] = self._keep_reading(WATER_LEVEL, station.get("level"))
         if "discharge" in self.available_sensors:
             data["discharge"] = self._keep_reading("discharge", station.get("flow"))
@@ -127,17 +126,7 @@ class ImgwCoordinator(StationCoordinator):
             data[key] = self._keep_extra(key, fetched)
 
         if self.last_reading_time is None:
-            # Nothing has ever been read, so there is no last value to show. Entities
-            # go unavailable (and setup retries); once there is a reading, it is kept
-            # through any outage and Data Stale reports its age.
-            raise UpdateFailed(
-                translation_domain=DOMAIN,
-                translation_key="update_failed",
-                translation_placeholders={
-                    "station": self.station,
-                    "error": "no reading available",
-                },
-            )
+            raise self.no_reading()
         self._remember(self._readings.get(WATER_LEVEL))
         data[TREND_RATE] = trend_rate(self._history)
         return data

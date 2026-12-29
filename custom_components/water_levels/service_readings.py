@@ -24,14 +24,25 @@ SLACK = timedelta(minutes=2)
 MAX_ROUNDS = 3
 # The service gives a station past the usual number only a few times a day
 PAST_THE_LIMIT_EVERY = timedelta(hours=12)
+# How soon a series that could not be read is asked for again, twice as long after each failure
+RETRY = timedelta(minutes=15)
 
 
 @dataclass
 class _Held:
-    """One series: how often it is wanted, and when it was last asked for."""
+    """One series: how often it is wanted, when it was last asked for and how often in vain."""
 
     every: timedelta
     asked: datetime | None = None
+    failures: int = 0
+
+    @property
+    def wait(self) -> timedelta:
+        """How long until it is asked for again: sooner than usual after a failure."""
+        if not self.failures:
+            return self.every
+        # The exponent is held low, as a long outage would overflow a timedelta
+        return min(self.every, RETRY * 2 ** min(self.failures - 1, 10))
 
 
 class SharedReadings:
@@ -59,6 +70,10 @@ class SharedReadings:
         copy = self._client.copies.get(series)
         return copy.readings if copy else []
 
+    def next_try(self, series: Series) -> timedelta:
+        """How long a wanted series is good for, or how soon it is tried again after a failure."""
+        return self._held[series].wait
+
     def _past_the_limit(self) -> set[tuple[str, str]]:
         """The stations after the number the service always reads: those added last."""
         if self.always_read is None:
@@ -70,7 +85,7 @@ class SharedReadings:
         held = self._held[series]
         # A copy from before a reload counts, so adding a station reads only the new one
         copy = self._client.copies.get(series)
-        came, every = copy.came if copy else None, held.every
+        came, every = copy.came if copy else None, held.wait
         if (series.country, series.station) in past_the_limit:
             # Any reading of the station counts, so adding it takes no larger request
             came = self._station_came(series)
@@ -90,13 +105,26 @@ class SharedReadings:
         for series in wanted:
             # Noted before asking, so a series that fails isn't asked for by every station
             self._held[series].asked = now
+        answered = await self._ask(wanted)
+        for series in wanted:
+            held = self._held[series]
+            held.failures = 0 if series in answered else held.failures + 1
+
+    async def _ask(self, wanted: list[Series]) -> set[Series]:
+        """Ask for the series, and again for what was put off. Returns those the service answered.
+
+        One of a station past the limit counts as answered: asking sooner would not help.
+        """
+        answered: set[Series] = set()
         for _ in range(MAX_ROUNDS):
             try:
                 newest = await self._client.newest(wanted)
             except WaterlevelError as err:
                 _LOGGER.debug("The service could not be read: %s", err)
-                return
+                return answered
+            answered.update(newest.readings, newest.refused)
             wanted = newest.put_off
             if not wanted:
-                return
+                return answered
         _LOGGER.debug("The service had no time for %s", wanted)
+        return answered

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timedelta
 from http import HTTPStatus
 from typing import Any
+from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigEntryState
@@ -126,3 +128,27 @@ async def test_the_last_reading_is_saved(
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert STORAGE_KEY not in hass_storage
+
+
+async def test_attributes_stay_while_an_update_waits(
+    hass: HomeAssistant, service: FakeService, frozen_now: FrozenDateTimeFactory
+) -> None:
+    service.series("opw", "14029", "level", 1.5)
+    entry = shared_entry(hass, graiguenamanagh())
+    await set_up(hass, entry)
+    coordinator = station_coordinator(entry)
+    answer = asyncio.Event()
+
+    async def _slow(series: Any) -> list[Any]:
+        await answer.wait()
+        return []
+
+    with patch.object(coordinator.provider.readings, "newest", _slow):
+        update = hass.async_create_task(coordinator.async_refresh())
+        await asyncio.sleep(0)
+        # Someone changes a threshold meanwhile, which writes every state
+        coordinator.set_threshold("watch", 1.0)
+        level = hass.states.get("sensor.graiguenamanagh_water_level")
+        assert {"last_reported", "stale", "week_max"} <= level.attributes.keys()
+        answer.set()
+        await update
