@@ -2,6 +2,11 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Fixes**
+- The documentation says which measurements are read in the United States and Switzerland. It promised conductivity, oxygen, pH and turbidity, which version 2 does not read there.
+
 ## v2.0.0b7
 
 The seventh beta of version 2. Going back from a reading opened from the full gauge returns to the gauge.

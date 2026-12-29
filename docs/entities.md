@@ -22,9 +22,9 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Flow Percentile | % | Where the current discharge sits in the station's flow record: 50 is the median, 90 means the river is flowing more than it does on 90% of days. See [Flow percentile](#flow-percentile). Only at stations with a flow record |
 | Water Temperature | °C | The water's temperature, at gauges that measure it: Germany, England, Poland, the United States, Czechia, Lithuania, the Netherlands, Switzerland, Norway, Flanders and Slovenia |
 | Air Temperature | °C | England, Germany, Norway and the United States, at stations with an air probe. Disabled by default |
-| Oxygen | mg/L | Dissolved oxygen. Germany, the United States, Switzerland and Flanders, at gauges that measure it |
-| pH | — | Acidity of the water. Germany, the United States, Switzerland and Flanders, at gauges that measure it |
-| Conductivity, Turbidity | µS/cm, FNU | Conductivity: Germany, the United States, Switzerland and Flanders. Turbidity: Germany and the United States. At gauges that measure them. Disabled by default |
+| Oxygen | mg/L | Dissolved oxygen. Germany and Flanders, at gauges that measure it |
+| pH | — | Acidity of the water. Germany and Flanders, at gauges that measure it |
+| Conductivity, Turbidity | µS/cm, FNU | Conductivity: Germany and Flanders. Turbidity: Germany. At gauges that measure them. Disabled by default |
 | Water Speed | m/s | How fast the water flows past the gauge. Germany and Flanders, at a few gauges. Disabled by default |
 | Clearance Height | m | Height under a bridge or lock above the water, for shipping. Germany, at a few gauges. Disabled by default |
 | Downstream Water Level | m | A second level below a weir or lock, where an England station measures one |

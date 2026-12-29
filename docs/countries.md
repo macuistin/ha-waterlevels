@@ -89,70 +89,70 @@ The [Water Levels service](service.md) reads more countries than this page descr
 
 ## France
 
-- **Stations:** any in-service river gauge in Hub'Eau's hydrometry API, which publishes the Vigicrues network's real-time readings, with Discharge where the gauge measures flow. Each station's device sits under a France device.
+- **Stations:** any in-service river gauge in Hub'Eau's hydrometry API, which publishes the Vigicrues network's real-time readings, with Discharge where the gauge measures flow.
 - **Updates:** every 15 minutes, through the service.
 - **Thresholds:** Hub'Eau publishes none, so Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** no request limit is published.
 
 ## United States
 
-- **Stations:** any stream gauge in USGS's real-time water data that reports a gage height or discharge. Each station's device sits under a United States device. Heights and flows are converted from feet and cubic feet per second. Also Water Temperature, Air Temperature, Conductivity, Oxygen, pH and Turbidity at the sites that have a live sensor for them, read in the same request.
+- **Stations:** any stream gauge in USGS's real-time water data that reports a gage height or discharge. Heights and flows are converted from feet and cubic feet per second. Also Water Temperature and Air Temperature at the sites that have a live sensor for them. The conductivity, oxygen, pH and turbidity some sites publish are not read yet.
 - **Updates:** every 15 minutes, through the service.
 - **Thresholds:** where NOAA's National Water Prediction Service has flood stages for the same USGS site, the first three of its action, minor, moderate and major stages that the gauge defines become Watch, Alert and Serious, and all four show on Station Information. Other gauges have none.
 - **Limits:** USGS data are provisional and can be revised.
 
 ## Czechia
 
-- **Stations:** any river gauge in ČHMÚ's open hydrology data. Each station's device sits under a Czechia device. Levels are converted from centimetres. Also Water Temperature at the stations that measure it (about two in five).
+- **Stations:** any river gauge in ČHMÚ's open hydrology data. Levels are converted from centimetres. Also Water Temperature at the stations that measure it (about two in five).
 - **Updates:** every 30 minutes, through the service. The files change every 10 minutes at most.
 - **Thresholds:** none. The integration provides no flood alerts for Czechia, because ČHMÚ's terms don't allow using its data to issue warnings: there is no Flood Alert, Flood Stage or threshold entity, and the options have no alert stage. ČHMÚ's flood activity degrees 1, 2 and 3 show as attributes of Station Information, so your own automations or blueprints can use them with the Water Level.
 - **Limits:** ČHMÚ asks for no excessive downloading, so 30 minutes is the minimum.
 
 ## Luxembourg
 
-- **Stations:** the river gauges in the Administration de la gestion de l'eau's measured water levels. Each station's device sits under a Luxembourg device. A gauge is left out of the search where the geoportail's station layer gives no position for it.
+- **Stations:** the river gauges in the Administration de la gestion de l'eau's measured water levels. A gauge is left out of the search where the geoportail's station layer gives no position for it.
 - **Updates:** every 15 minutes, through the service. The publisher's times are Luxembourg local time and are converted.
 - **Thresholds:** the levels file publishes none, so Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** readings are indicative, as the Luxembourg flood portal says.
 
 ## Lithuania
 
-- **Stations:** the river gauges in LHMT's hydrology API (about 100). Each station's device sits under a Lithuania device. Levels are converted from centimetres. Also Water Temperature, which LHMT leaves out while there is ice. A gauge whose name repeats on another water shows its water body in brackets.
+- **Stations:** the river gauges in LHMT's hydrology API (about 100). Levels are converted from centimetres. Also Water Temperature, which LHMT leaves out while there is ice. A gauge whose name repeats on another water shows its water body in brackets.
 - **Updates:** every 30 minutes, through the service. The gauges report once an hour.
 - **Thresholds:** LHMT publishes none, so Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** LHMT's daily discharge is published only as history, years behind, so there is no Discharge.
 
 ## Finland
 
-- **Stations:** the places in SYKE's hydrology data that are in continuous use and measure a level (about 800, mostly lakes) or a discharge (about 460). SYKE's places measure one quantity each, so a discharge place is its own station, named with "(discharge)" after it, and has Discharge but no Water Level. Levels are converted from centimetres and stay on the gauge's own datum. Each station's device sits under a Finland device.
+- **Stations:** the places in SYKE's hydrology data that are in continuous use and measure a level (about 800, mostly lakes) or a discharge (about 460). SYKE's places measure one quantity each, so a discharge place is its own station, named with "(discharge)" after it, and has Discharge but no Water Level. Levels are converted from centimetres and stay on the gauge's own datum.
 - **Updates:** every 3 hours, through the service. Water Level Trend shows unknown, as one value a day is too few to give a trend.
 - **Thresholds:** SYKE publishes none, so Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** values SYKE flags as possibly erroneous are left out. Water temperature, ice thickness and the level on SYKE's national height system (N2000) are separate places or conversions and are left out. SYKE states no request limit.
 
 ## Netherlands
 
-- **Stations:** the surface water locations in Rijkswaterstaat's catalogue that measure a water height or a discharge (about 900, including coastal and tidal ones). Each station's device sits under a Netherlands device. Heights are converted from centimetres and are metres on NAP (Amsterdam Ordnance Datum) at nearly every location; Station Information shows the datum. Also Discharge and Water Temperature where the location measures them. A location with only a discharge has no Water Level.
+- **Stations:** the surface water locations in Rijkswaterstaat's catalogue that measure a water height or a discharge (about 900, including coastal and tidal ones). Heights are converted from centimetres and are metres on NAP (Amsterdam Ordnance Datum) at nearly every location; Station Information shows the datum. Also Discharge and Water Temperature where the location measures them. A location with only a discharge has no Water Level.
 - **Updates:** every 15 minutes, through the service. Rijkswaterstaat keeps many retired series for each location, so each reading is the newest valid one, and a location with no reading in 14 days can't be added.
 - **Thresholds:** Rijkswaterstaat publishes none with the readings, so Flood Stage and Flood Alert show unknown until you set your own. On a tidal location the level rises and falls with the tide (see [Coastal and tidal stations](#coastal-and-tidal-stations)).
 - **Limits:** the service gives only the newest reading, so Water Level Trend is worked out from the readings seen since Home Assistant started and shows unknown for the first hour. Rijkswaterstaat states no request limit. Its readings are unvalidated.
 
 ## Sweden
 
-- **Stations:** the stations in service in SMHI's discharge observations (about 265). Each station's device sits under a Sweden device. A Swedish station has Discharge and no Water Level.
+- **Stations:** the stations in service in SMHI's discharge observations (about 265). A Swedish station has Discharge and no Water Level.
 - **Updates:** every 15 minutes, through the service. SMHI measures the discharge every 15 minutes.
 - **Thresholds:** none, and there is no level, so Flood Stage and Flood Alert show unknown.
 - **Limits:** SMHI's water levels are daily values for ten large lakes, in a datum that isn't comparable with other gauges, and its river temperature has no station in service, so neither is added. Discharge values can be revised after the fact.
 
 ## Switzerland
 
-- **Stations:** the federal gauges in the FOEN's hydrological data. A station has Water Level (metres, above the gauge's datum or sea level), Discharge, Water Temperature, Oxygen, pH and Conductivity where it measures them. Turbidity is left out because its unit is not a standard one.
+- **Stations:** the federal gauges in the FOEN's hydrological data. A station has Water Level (metres, above the gauge's datum or sea level), Discharge and Water Temperature where it measures them. The oxygen, pH, conductivity and turbidity some stations publish are not read.
 - **Updates:** every 15 minutes, through the service.
 - **Thresholds:** none published, so Flood Stage and Flood Alert show unknown until you set your own. The FOEN's danger levels are not in the data.
 - **Limits:** readings are provisional and can be revised. Water Level Trend is worked out from the readings seen since Home Assistant started.
 
 ## Denmark
 
-- **Stations:** the rivers, lakes and coastal places in VanDa that have reported a water level or discharge in the last week (about 1,200). A station has Water Level, in metres on the gauge's own zero, Discharge where it measures flow (about 200), and Battery Voltage of its datalogger (a diagnostic sensor, disabled by default) where it reports one. Each station's device sits under a Denmark device. Groundwater wells are not included, and neither are VanDa's temperature, oxygen and conductivity series, which no station has reported lately.
+- **Stations:** the rivers, lakes and coastal places in VanDa that have reported a water level or discharge in the last week (about 1,200). A station has Water Level, in metres on the gauge's own zero, Discharge where it measures flow (about 200), and Battery Voltage of its datalogger (a diagnostic sensor, disabled by default) where it reports one. Groundwater wells are not included, and neither are VanDa's temperature, oxygen and conductivity series, which no station has reported lately.
 - **Updates:** every 15 minutes, through the service. Gauges report every 10 minutes to an hour.
 - **Thresholds:** none published, so Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** levels are staff gauge readings from each gauge's own zero, not heights above sea level. The service states no request limit and gives no guarantee of availability. A station whose gauge stops reporting for a week can't be added.
@@ -161,28 +161,28 @@ The [Water Levels service](service.md) reads more countries than this page descr
 
 > **Not tested against the live service yet.** It was written from NVE's published API description. If a reading looks wrong, please report it on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
-- **Stations:** about 560 gauges of the Norwegian Water Resources and Energy Directorate (NVE) that report a level. A station has Water Level in metres, and Discharge, Water Temperature and Air Temperature where it measures them. Lakes and dams mostly count from sea level, the others from the gauge's own zero. Each station's device sits under a Norway device. Gauges that report a discharge and no level are not read, and groundwater and snow are left out.
+- **Stations:** about 560 gauges of the Norwegian Water Resources and Energy Directorate (NVE) that report a level. A station has Water Level in metres, and Discharge, Water Temperature and Air Temperature where it measures them. Lakes and dams mostly count from sea level, the others from the gauge's own zero. Gauges that report a discharge and no level are not read, and groundwater and snow are left out.
 - **Updates:** every 30 minutes, through the service. You need no API key: the service has its own. A key you entered in an earlier version is no longer used or kept.
 - **Thresholds:** NVE's yellow, orange and red flood levels are the defaults for Watch, Alert and Serious at most gauges you add: the mean flood, and the floods of one year in 5 and one in 50. NVE works most of them out by computer, so check them against your river.
 - **Limits:** the values are hourly means, so the level can be up to an hour old.
 
 ## Wales
 
-- **Stations:** the river gauges in Natural Resources Wales's (NRW) station list. A station has Water Level in metres on the gauge's own zero. Each station's device sits under a Wales device. NRW's rainfall and sea level readings, and England's gauges along the border, are not included.
+- **Stations:** the river gauges in Natural Resources Wales's (NRW) station list. A station has Water Level in metres on the gauge's own zero. NRW's rainfall and sea level readings, and England's gauges along the border, are not included.
 - **Updates:** every 15 minutes, through the service. You need no API key: the service has its own. A key you entered in an earlier version is no longer used or kept.
 - **Thresholds:** none are published, so Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** NRW's readings are unvalidated, so they are not for uses that need quality-controlled data.
 
 ## Flanders
 
-- **Stations:** the gauges in Waterinfo.be's download service that have reported a level in the last week (about 1,000), from the Flemish Environment Agency (VMM) and the other Flemish water managers. A station has Water Level in metres above the Belgian TAW datum, and Discharge, Water Temperature, Water Speed, pH, Conductivity and Oxygen where it measures them. Where the level is taken upstream of a weir, the level downstream is its own sensor. Each station's device sits under a Flanders device. Gauges that measure only flow or rain are not included.
+- **Stations:** the gauges in Waterinfo.be's download service that have reported a level in the last week (about 1,000), from the Flemish Environment Agency (VMM) and the other Flemish water managers. A station has Water Level in metres above the Belgian TAW datum, and Discharge, Water Temperature, Water Speed, pH, Conductivity and Oxygen where it measures them. Where the level is taken upstream of a weir, the level downstream is its own sensor. Gauges that measure only flow or rain are not included.
 - **Updates:** every 15 minutes, one request for a station. Gauges report every 15 minutes.
 - **Thresholds:** about a quarter of the gauges publish alarm levels. Watch is its pre-vigilance level (its vigilance level when it has no pre-vigilance one), Alert its pre-alarm level and Serious its alarm level. Most gauges publish only some of them, and Flood Stage works with the ones there are. Without any, Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** the download service states no request limit and gives no guarantee of availability. It is the service Waterinfo.be offers for downloading its data, not a documented API for Home Assistant. A gauge whose level stops reporting for a week can't be added.
 
 ## Wallonia
 
-- **Stations:** the gauges on the SPW's hydrometry portal that have reported a level in the last week (about 190), from its open KiWIS service. A station has Water Level in metres on the gauge's own zero, Discharge at about four in five, Water Temperature at about 20, and Battery Voltage of its datalogger at about 20 (a diagnostic sensor, disabled by default). Each station's device sits under a Wallonia device. Rain gauges and gauges that report only flow are not included, and neither are the portal's air temperature series.
+- **Stations:** the gauges on the SPW's hydrometry portal that have reported a level in the last week (about 190), from its open KiWIS service. A station has Water Level in metres on the gauge's own zero, Discharge at about four in five, Water Temperature at about 20, and Battery Voltage of its datalogger at about 20 (a diagnostic sensor, disabled by default). Rain gauges and gauges that report only flow are not included, and neither are the portal's air temperature series.
 - **Updates:** every 15 minutes, one request for a station. Gauges report every 10 minutes.
 - **Thresholds:** about 170 gauges publish alarm thresholds 1 to 3, which become Watch, Alert and Serious. A fourth, where a gauge has one, is shown on Station Information. Without any, Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** the portal states no request limit and gives no guarantee of availability. Its terms allow you to download the data but not to pass it on to anyone else, so this integration only reads it for your own Home Assistant. Station names are the portal's own, with no water body.
@@ -191,21 +191,21 @@ The [Water Levels service](service.md) reads more countries than this page descr
 
 > **Data a day or two old.** IDEAM adds its automatic gauges' readings to the open data portal in a daily batch, so the newest value is usually one to two days old and not suited to flood warnings. Water Data Stale shows only after three days. Use IDEAM's own channels for anything urgent.
 
-- **Stations:** the automatic river gauges in IDEAM's open data set of hourly river levels that have reported in the last week (about 180). A station has Water Level in metres above the gauge's own reference, and Water Level Trend. The department, municipality and hydrographic zone are on Station Information. Each station's device sits under a Colombia device.
+- **Stations:** the automatic river gauges in IDEAM's open data set of hourly river levels that have reported in the last week (about 180). A station has Water Level in metres above the gauge's own reference, and Water Level Trend. The department, municipality and hydrographic zone are on Station Information.
 - **Updates:** every 3 hours, through the service. The portal's times carry no time zone, so they are read as Colombian time (UTC-5).
 - **Thresholds:** none are published, so Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** the readings are raw and not validated by IDEAM, and may hold errors from faulty sensors (readings below -50 m are dropped). IDEAM says they can't be used as legal evidence of a flood. The portal gives no guarantee of availability.
 
 ## Lombardy
 
-- **Stations:** the river gauges in ARPA Lombardia's sensor list that are in service (about 80), from the region's open data portal. A station has Water Level in metres on the gauge's own zero (the portal gives centimetres), and Discharge at about a third of them. Each station's device sits under a Lombardy device. The province and the station's height above sea level are on Station Information. The portal's rain, snow, wind and temperature sensors, and sensors that are no longer in service, are not included. Lombardy is a region of Italy; no other Italian region is covered yet.
+- **Stations:** the river gauges in ARPA Lombardia's sensor list that are in service (about 80), from the region's open data portal. A station has Water Level in metres on the gauge's own zero (the portal gives centimetres), and Discharge at about a third of them. The province and the station's height above sea level are on Station Information. The portal's rain, snow, wind and temperature sensors, and sensors that are no longer in service, are not included. Lombardy is a region of Italy; no other Italian region is covered yet.
 - **Updates:** every 15 minutes, through the service. The sensors report every 10 minutes, and their values reach the portal about 45 minutes later.
 - **Thresholds:** none are published, so Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** the readings are not validated by ARPA Lombardia, so they are not for uses that need quality-controlled data. The portal gives no guarantee of availability and may limit requests that come in too fast. A gauge that has not reported for a week can't be added.
 
 ## Slovenia
 
-- **Stations:** the gauges in ARSO's latest river data that have reported a level or flow in the last week (about 190). A station has Water Level in metres on the gauge's own zero (ARSO gives centimetres), Discharge at most of them and Water Temperature at almost all. Each station's device sits under a Slovenia device. A station's flood flows and the height of its gauge zero above sea level are shown on Station Information.
+- **Stations:** the gauges in ARSO's latest river data that have reported a level or flow in the last week (about 190). A station has Water Level in metres on the gauge's own zero (ARSO gives centimetres), Discharge at most of them and Water Temperature at almost all. A station's flood flows and the height of its gauge zero above sea level are shown on Station Information.
 - **Updates:** every 30 minutes, through the service. ARSO refreshes its file every 30 minutes.
 - **Thresholds:** about 24 gauges publish three flood levels, which become Watch, Alert and Serious. Without them, Flood Stage and Flood Alert show unknown until you set your own.
 - **Limits:** ARSO gives each gauge's newest reading only, so Water Level Trend is worked out from the readings seen since Home Assistant started. The page that holds this file states no licence or request limit of its own (see [Data & Attribution](attribution.md)). Wave height and direction, which one gauge reports, are not included.
