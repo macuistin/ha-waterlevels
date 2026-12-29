@@ -25,6 +25,7 @@ export default {
   below_typical: '{amount} unter dem typischen Stand',
   above_typical: '{amount} über dem typischen Stand',
   at_typical: 'Auf dem typischen Stand',
+  in_a_day: '{amount} in 24 Stunden',
   typical_is: 'Der typische Stand hier ist {amount}',
   change_level: 'Zum Ändern antippen',
   your_levels: 'Deine Pegelstufen',

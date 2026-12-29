@@ -11,6 +11,7 @@ function newPart() {
   return {
     innerHTML: '',
     hidden: false,
+    style: { setProperty() {}, removeProperty() {} },
     attributes,
     setAttribute: (name, value) => { attributes[name] = value; },
     addEventListener: (type, listener) => { listeners[type] = listener; },
@@ -36,11 +37,14 @@ globalThis.ResizeObserver = class {
   observe() {}
   disconnect() {}
 };
-globalThis.document = { documentElement: { lang: 'en' } };
+globalThis.document = {
+  documentElement: { lang: 'en' },
+  fonts: { addEventListener() {}, removeEventListener() {} },
+};
 globalThis.cancelAnimationFrame = () => {};
 globalThis.HTMLElement = class {
   isConnected = true;
-  style = { setProperty() {} };
+  style = { setProperty() {}, removeProperty() {} };
   attachShadow() {
     this.shadowRoot = {
       childElementCount: 0,

@@ -25,6 +25,7 @@ export default {
   below_typical: '{amount} o dan y lefel nodweddiadol',
   above_typical: '{amount} uwchlaw’r lefel nodweddiadol',
   at_typical: 'Ar ei lefel nodweddiadol',
+  in_a_day: '{amount} mewn 24 awr',
   typical_is: 'Y lefel nodweddiadol yma yw {amount}',
   change_level: 'Tapiwch i newid y lefel hon',
   your_levels: 'Eich lefelau',

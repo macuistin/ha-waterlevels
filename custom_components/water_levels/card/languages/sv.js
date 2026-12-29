@@ -25,6 +25,7 @@ export default {
   below_typical: '{amount} under det typiska',
   above_typical: '{amount} över det typiska',
   at_typical: 'På sin typiska nivå',
+  in_a_day: '{amount} på 24 timmar',
   typical_is: 'Den typiska nivån här är {amount}',
   change_level: 'Tryck för att ändra nivån',
   your_levels: 'Dina nivåer',

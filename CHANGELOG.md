@@ -4,7 +4,12 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Added**
+- **River tiles in more sizes.** The river card now draws itself for the room you give it, down to a quarter of a section's width and one row high: a mini tile with the level and trend, a square, and a line with the last 24 hours. A tall tile names your levels on the staff, and the large and wall tiles add a chart. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
+
 **Fixes**
+- The names of your levels are no longer crossed out by the river's line on a chart, and the times below a narrow chart no longer run into each other.
+- On a half-width river card on a phone, long words and large text stay off the staff.
 - A dashboard left open, as in the companion app, now shows the new cards after an update. It kept the old ones until you closed the app or reloaded the page. It now loads its page again by itself once Home Assistant has restarted.
 - On a narrow river card two rows high, the level, trend and stage no longer run over each other. The trend is left out where there is no room for it.
 

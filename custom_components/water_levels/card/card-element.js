@@ -13,6 +13,8 @@ export class CardElement extends HTMLElement {
   #shown = [];
   #timer;
   #size = { width: 0, height: 0 };
+  /** Words measured before their lettering has come are drawn, and measured, again. */
+  #redrawInOurFonts = () => this.redraw();
   #sizes = new ResizeObserver((entries) => this.#resized(entries.at(-1).contentRect));
 
   constructor() {
@@ -41,12 +43,14 @@ export class CardElement extends HTMLElement {
 
   connectedCallback() {
     this.#sizes.observe(this);
+    document.fonts.addEventListener('loadingdone', this.#redrawInOurFonts);
     this.#timer = setInterval(() => this.redraw(), REDRAW_EVERY);
     this.redraw();
   }
 
   disconnectedCallback() {
     this.#sizes.disconnect();
+    document.fonts.removeEventListener('loadingdone', this.#redrawInOurFonts);
     clearInterval(this.#timer);
   }
 

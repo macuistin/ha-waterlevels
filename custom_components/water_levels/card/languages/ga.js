@@ -25,6 +25,7 @@ export default {
   below_typical: '{amount} faoi bhun an leibhéil thipiciúil',
   above_typical: '{amount} os cionn an leibhéil thipiciúil',
   at_typical: 'Ag a leibhéal tipiciúil',
+  in_a_day: '{amount} i 24 uair an chloig',
   typical_is: 'Is é {amount} an leibhéal tipiciúil anseo',
   change_level: 'Tapáil chun an leibhéal seo a athrú',
   your_levels: 'Do leibhéil',

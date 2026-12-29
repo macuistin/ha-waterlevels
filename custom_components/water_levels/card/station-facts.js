@@ -26,3 +26,10 @@ export function besideTypical(hass, station) {
   const [key] = [apart > 0 && 'above_typical', apart < 0 && 'below_typical', 'at_typical'].filter(Boolean);
   return { text: word(hass, key, { amount: amount(hass, station, apart) }) };
 }
+
+/** How far it has come since a day ago, with its sign. */
+export function dayChange(hass, station, dayAgo) {
+  const change = Number((station.water.value - dayAgo).toFixed(station.water.decimals));
+  const sign = change > 0 ? '+' : '−';
+  return word(hass, 'in_a_day', { amount: `${change === 0 ? '' : sign}${amount(hass, station, change)}` });
+}

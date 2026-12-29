@@ -2,58 +2,17 @@
 
 import { CardElement } from './card-element.js';
 import { riverForm } from './card-form.js';
-import { readHistory, recentSeries } from './data/history.js';
-import { numberText } from './data/number-text.js';
+import { readHistory } from './data/history.js';
 import { deviceOfEntity, readStation, stationDevices, stationStates } from './data/station.js';
 import { openGauge } from './gauge.js';
-import { ICONS } from './icons.js';
 import { markup, trusted } from './markup.js';
-import { lightAt } from './scene/daylight.js';
-import { riverScene } from './scene/river-scene.js';
-import { movement, readingTime, spokenStation, stageChip, valueText } from './station-words.js';
-import { BASE_STYLES } from './styles.js';
+import { spokenStation } from './station-words.js';
+import { layoutFor } from './tile/layouts.js';
+import { TILE_STYLES } from './tile/styles.js';
+import { HOURS, newTile } from './tile/tile.js';
 import { word } from './words.js';
 
 export const RIVER_CARD = 'water-levels-river-card';
-
-const HOURS = 24;
-const READINGS = 49;
-/** The shapes a card can have, by the room it is given, in pixels. */
-const SMALL_WIDTH = 260;
-const STRIP_HEIGHT = 130;
-
-const STYLES = `
-  ${BASE_STYLES}
-  :host { height: 100%; }
-  ha-card {
-    height: 200px; transition: none; overflow: hidden; border: 0; position: relative;
-    background: #0f5c76; color: #fff;
-  }
-  :host([fills]) ha-card { height: 100%; }
-  .river { position: absolute; inset: 0; width: 100%; height: 100%; font-weight: 600; }
-  .picture svg { position: absolute; inset: 0; display: block; }
-  .words {
-    position: absolute; inset-block-start: 14px; inset-inline-start: 18px; max-width: calc(100% - 96px);
-    display: flex; flex-direction: column; gap: 3px; font-size: 16px; line-height: 1.35;
-  }
-  .name { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .row, .extra, .when { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .row { gap: 12px; }
-  .row .chip { align-self: center; }
-  .movement { display: flex; align-items: center; gap: 6px; }
-  .level { font: 700 46px/1 var(--river-figures); white-space: nowrap; }
-  .extra { font-size: 15px; }
-  .when { position: absolute; inset-block-end: 12px; inset-inline-start: 18px; font-size: 14px; }
-  .small .words { inset-block-start: 12px; inset-inline-start: 14px; max-width: calc(100% - 66px); }
-  .small .name, .small .extra, .small .row { font-size: 14px; }
-  .small .level { font-size: 36px; }
-  .small .when { inset-inline-start: 14px; }
-  .strip .words { inset-block: 0; justify-content: center; gap: 0; }
-  .strip .level { font-size: 32px; }
-  .strip .row > * { flex: none; }
-  .tight .movement { display: none; }
-  .message { color: #fff; }
-`;
 
 export class RiverCard extends CardElement {
   #config;
@@ -86,7 +45,7 @@ export class RiverCard extends CardElement {
   }
 
   getGridOptions() {
-    return { columns: 12, rows: 4, min_columns: 6, min_rows: 2 };
+    return { columns: 12, rows: 4, min_columns: 3, min_rows: 1 };
   }
 
   statesShown(hass) {
@@ -116,7 +75,7 @@ export class RiverCard extends CardElement {
   /** The button stays while what is in it is drawn again, so it keeps the focus. */
   #prepare() {
     if (this.#button) return;
-    this.shadowRoot.innerHTML = markup`<style>${trusted(STYLES)}</style>
+    this.shadowRoot.innerHTML = markup`<style>${trusted(TILE_STYLES)}</style>
       <ha-card><button class="river" type="button"></button></ha-card>`;
     this.#button.addEventListener('click', () => this.#open());
     // It can change while the card itself does not, as when a dashboard says it fills its place
@@ -147,65 +106,20 @@ export class RiverCard extends CardElement {
     // Not its bounding box: the card editor grows into place, and the box is that of the moment
     const { offsetWidth: width, offsetHeight: height } = this.shadowRoot.querySelector('ha-card');
     if (!width || !height) return;
-    const small = width < SMALL_WIDTH;
-    const strip = height < STRIP_HEIGHT;
-    button.className = `river${small ? ' small' : ''}${strip ? ' strip' : ''}`;
+    const size = { width, height };
+    const tile = newTile({ hass, station, points: this.#points, size });
+    const layout = layoutFor(size);
+    this.toggleAttribute('dark', hass.themes?.darkMode === true);
+    this.toggleAttribute('plain', layout.isPlain === true);
+    button.className = ['river', layout.name, ...(layout.classes?.(tile) ?? [])].join(' ');
+    for (const scale of ['--level-scale', '--now-scale']) button.style.removeProperty(scale);
     button.setAttribute('aria-label', spokenStation(hass, station));
-    button.innerHTML = markup`<span class="picture">${this.#picture(station, { width, height })}</span>
-      ${this.#words(station, { small, strip })}`;
-    if (strip) this.#keepRowInRoom(button);
-  }
-
-  /**
-   * A strip has one row for everything, and the stage matters more than the trend. It is
-   * measured, as a phone can make all text larger than the stylesheet says.
-   */
-  #keepRowInRoom(button) {
-    const row = button.querySelector('.row');
-    if (row.scrollWidth > row.clientWidth) button.classList.add('tight');
+    button.innerHTML = layout.draw(tile);
+    layout.settle?.(button, tile);
   }
 
   #named(station) {
     return { ...station, name: this.#config.name || station.name };
-  }
-
-  #picture(station, size) {
-    const { value = 0, stale } = station.water;
-    return riverScene({
-      size,
-      station,
-      series: recentSeries(this.#points, value, { hours: HOURS, count: READINGS }),
-      light: lightAt(station, Date.now(), { faded: stale || station.water.value === undefined }),
-      numberText: (number, decimals) => numberText(this.hass, number, decimals),
-    });
-  }
-
-  #words(station, { small, strip }) {
-    const { hass } = this;
-    const extras = [
-      station.temperature && this.#extra('temperature', station.temperature),
-      station.flow && this.#extra('flow', station.flow),
-    ].filter(Boolean);
-    const level = markup`<span class="level">${valueText(hass, station.water)}</span>`;
-    const moving = markup`<span class="movement">${movement(hass, station)}</span>`;
-    const chip = station.water.stale ? '' : stageChip(hass, station.stage);
-    if (strip) {
-      return markup`<span class="words"><span class="name">${station.name}</span>
-        <span class="row">${level}${small ? '' : moving}${chip}</span></span>`;
-    }
-    const time = markup`<span class="when">${ICONS.clock}${readingTime(hass, station.water)}</span>`;
-    if (small) {
-      return markup`<span class="words"><span class="name">${station.name}</span>${level}
-        <span class="row">${moving}</span>${chip}${extras.slice(0, chip ? 1 : 2)}</span>${time}`;
-    }
-    return markup`<span class="words"><span class="name">${station.name}</span>
-      <span class="row">${level}<span>${extras}</span></span>
-      <span class="row">${moving}${chip}</span></span>${time}`;
-  }
-
-  #extra(kind, measurement) {
-    if (measurement.value === undefined) return '';
-    return markup`<span class="extra">${ICONS[kind]}${valueText(this.hass, measurement)}</span>`;
   }
 }
 

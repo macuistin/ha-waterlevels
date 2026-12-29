@@ -25,6 +25,7 @@ export default {
   below_typical: '{amount} onder het normale peil',
   above_typical: '{amount} boven het normale peil',
   at_typical: 'Op het normale peil',
+  in_a_day: '{amount} in 24 uur',
   typical_is: 'Het normale peil is hier {amount}',
   change_level: 'Tik om dit peil te wijzigen',
   your_levels: 'Jouw peilen',
