@@ -27,9 +27,14 @@ from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.country import COUNTRY_PROVIDERS
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
 from custom_components.water_levels.look_up import LOOK_UP_AGAIN
+from custom_components.water_levels.measurements import SENSOR_DESCRIPTIONS
 from custom_components.water_levels.providers import NAMED_PROVIDERS
 from custom_components.water_levels.service_api import DATA_CLIENT, PASS_URL
-from custom_components.water_levels.service_sensors import day_so_far, sensor_key
+from custom_components.water_levels.service_sensors import (
+    SERVICE_SENSORS,
+    day_so_far,
+    sensor_key,
+)
 from custom_components.water_levels.stations import async_forget_station, stations_of
 
 from .common import coordinator, device, station, station_ids
@@ -93,12 +98,13 @@ async def test_a_station_is_found_and_added_through_the_service(
         "latitude": 51.415,
         "longitude": -0.309,
         "service_station": "3400TH",
-        # What is listed is kept, also when it is silent today. Sediment has no sensor here
-        "available_sensors": ["0001", "discharge", "water_temperature"],
+        # What is listed is kept, also when it is silent today
+        "available_sensors": ["0001", "discharge", "water_temperature", "suspended_sediment"],
         "measurements": {
             "0001": "level",
             "discharge": "flow",
             "water_temperature": "waterTemperature",
+            "suspended_sediment": "suspendedSediment",
         },
         "station_info": {
             "details": {"river": "River Thames"},
@@ -251,6 +257,36 @@ async def test_a_gauge_that_only_measures_rain_now_is_not_added(
     result = await configure(hass, flow_id, {"stations": ["sepa:3400TH"]})
     assert result["type"] is FlowResultType.FORM
     assert result["errors"]
+
+
+async def test_a_place_with_no_river_is_added_and_shown(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    """A wave buoy has neither a level nor a flow, and nothing it measures is on by default."""
+    buoy = {**KINGSTON, **COLOGNE, "alsoMeasured": ["windGust", "significantWaveHeight"]}
+    service.stations("pegelonline", {**buoy, "sensors": []})
+    service.series("pegelonline", "3400TH", "windGust", 9.5)
+    service.series("pegelonline", "3400TH", "significantWaveHeight", 1.2)
+    flow_id = await start(hass, "pegelonline")
+    await configure(hass, flow_id, _near(COLOGNE))
+    result = await configure(hass, flow_id, {"stations": ["pegelonline:3400TH"]})
+    entry = result["result"]
+    await hass.async_block_till_done(wait_background_tasks=True)
+    # The first thing it measures is on, so there is something to see, and says how old it is
+    assert hass.states.get("sensor.kingston_wind_gust").state == "34.2"  # km/h
+    assert hass.states.get("sensor.kingston_significant_wave_height") is None
+    assert hass.states.get("sensor.kingston_last_reading").state == NOW.isoformat()
+    assert hass.states.get("binary_sensor.kingston_data_stale").state == "off"
+    assert hass.states.get("sensor.kingston_flood_stage") is None
+
+    # Also when it is switched off, the station goes on being read by it
+    registry = er.async_get(hass)
+    registry.async_update_entity(
+        "sensor.kingston_wind_gust", disabled_by=er.RegistryEntryDisabler.USER
+    )
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert coordinator(entry).last_reading_time == NOW
 
 
 async def test_an_irish_stations_flow_percentiles_are_looked_up_once(
@@ -683,7 +719,8 @@ async def test_looking_again_finds_new_sensors(hass: HomeAssistant, service: Fak
     result = await _save_options(hass, entry, redetect_sensors=True)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     data = station(entry).data
-    assert data["available_sensors"] == ["0001", "discharge", "water_temperature"]
+    assert data["available_sensors"][:2] == ["0001", "discharge"]
+    assert "suspended_sediment" in data["available_sensors"]
     # What is saved is for every station, also one that had kept its country's options
     assert "kept_options" not in data
     assert coordinator(entry).stale_after == timedelta(hours=6)
@@ -708,7 +745,13 @@ def test_the_names_of_measurements() -> None:
     assert sensor_key("us", "temperature") == "water_temperature"
     assert sensor_key("us", "airTemperature") == "air_temperature"
     assert sensor_key("opw", "backupLevel") == "0011"
-    assert sensor_key("ea", "suspendedSediment") is None
+    assert sensor_key("ea", "suspendedSediment") == "suspended_sediment"
+    assert sensor_key("ea", "somethingNewer") is None
+
+
+def test_every_measurement_of_the_service_has_a_sensor() -> None:
+    """All the station data the service gives is shown."""
+    assert not SERVICE_SENSORS.keys() - SENSOR_DESCRIPTIONS.keys()
 
 
 def test_a_day_without_levels() -> None:

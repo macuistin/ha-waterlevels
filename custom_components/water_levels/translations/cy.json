@@ -354,6 +354,102 @@
             "name": "Lefel dŵr isel cymedrig"
           }
         }
+      },
+      "second_water_temperature": {
+        "name": "Ail Dymheredd Dŵr"
+      },
+      "oxygen_saturation": {
+        "name": "Dirlawnder Ocsigen"
+      },
+      "ammonium": {
+        "name": "Amoniwm"
+      },
+      "nitrate": {
+        "name": "Nitrad"
+      },
+      "total_nitrogen": {
+        "name": "Cyfanswm Nitrogen"
+      },
+      "phosphorus": {
+        "name": "Ffosfforws"
+      },
+      "phosphate": {
+        "name": "Ffosffad"
+      },
+      "chloride": {
+        "name": "Clorid"
+      },
+      "chlorophyll": {
+        "name": "Cloroffyl"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Fflworoleuedd Cloroffyl"
+      },
+      "phycocyanin": {
+        "name": "Algâu Gwyrddlas"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Fflworoleuedd Algâu Gwyrddlas"
+      },
+      "dissolved_organic_matter": {
+        "name": "Deunydd Organig Toddedig"
+      },
+      "organic_matter": {
+        "name": "Deunydd Organig"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Nwy Toddedig"
+      },
+      "water_density": {
+        "name": "Dwysedd Dŵr"
+      },
+      "suspended_sediment": {
+        "name": "Gwaddod Crog"
+      },
+      "backscatter_turbidity": {
+        "name": "Cymylogrwydd (Ôl-wasgariad)"
+      },
+      "flow_without_tide": {
+        "name": "Llif Heb y Llanw"
+      },
+      "gate_opening": {
+        "name": "Agoriad y Llifddor"
+      },
+      "ice_thickness": {
+        "name": "Trwch Iâ"
+      },
+      "snow_depth": {
+        "name": "Dyfnder Eira"
+      },
+      "air_pressure": {
+        "name": "Gwasgedd Aer"
+      },
+      "wind_gust": {
+        "name": "Hyrddiad Gwynt"
+      },
+      "solar_radiation": {
+        "name": "Ymbelydredd Solar"
+      },
+      "gauge_temperature": {
+        "name": "Tymheredd y Mesurydd"
+      },
+      "rain_intensity": {
+        "name": "Dwyster Glaw"
+      },
+      "swell_height": {
+        "name": "Uchder yr Ymchwydd"
+      },
+      "swell_direction": {
+        "name": "Cyfeiriad yr Ymchwydd"
+      },
+      "wave_direction": {
+        "name": "Cyfeiriad Tonnau"
+      },
+      "water_direction": {
+        "name": "Cyfeiriad y Dŵr"
       }
     },
     "binary_sensor": {

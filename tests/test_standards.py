@@ -17,6 +17,7 @@ import pytest
 import yaml
 
 from custom_components.water_levels.entity import WaterlevelEntity
+from custom_components.water_levels.measurements import SENSOR_DESCRIPTIONS
 from custom_components.water_levels.providers import WITHOUT_AN_OUTLINE
 
 from .conftest import REGISTERED_COUNTRIES
@@ -214,6 +215,19 @@ def test_readme_documents_every_setup_field_and_option() -> None:
     for step in steps:
         for label in step.get("data", {}).values():
             assert f"| {label} |" in readme, label
+
+
+def test_every_measurement_is_in_the_sensor_table() -> None:
+    entities = (ROOT / "docs" / "entities.md").read_text(encoding="utf-8")
+    names = _load(PKG / "strings.json")["entity"]["sensor"]
+    # One row may name several, as "Phosphorus, Phosphate"
+    cells = ", ".join(re.findall(r"^\| ([^|]+) \|", entities, re.MULTILINE))
+    documented = set(re.split(r", | and ", cells))
+    for description in SENSOR_DESCRIPTIONS.values():
+        # The three vegetation covers share a row and their last words
+        if description.key.endswith("vegetation_cover"):
+            continue
+        assert names[description.translation_key]["name"] in documented
 
 
 def test_integration_has_an_owner() -> None:

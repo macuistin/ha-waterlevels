@@ -14,7 +14,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import SENSOR_TYPES, WATER_LEVEL
+from .const import WATER_LEVEL
 from .coordinator import StationCoordinator
 from .country import CountryConfigEntry, station_coordinators
 from .entity import WaterlevelEntity
@@ -33,7 +33,7 @@ async def async_setup_entry(
         if coordinator.supports_alerts and WATER_LEVEL in coordinator.available_sensors:
             entities.append(FloodAlertBinarySensor(coordinator))
             entities.append(LowWaterBinarySensor(coordinator))
-        if any(key in SENSOR_TYPES for key in coordinator.available_sensors):
+        if coordinator.main_sensor is not None:
             entities.append(DataStaleBinarySensor(coordinator))
         async_add_entities(entities)
 

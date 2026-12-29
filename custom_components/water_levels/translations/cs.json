@@ -354,6 +354,102 @@
             "name": "Průměrná hladina nízké vody"
           }
         }
+      },
+      "second_water_temperature": {
+        "name": "Druhá teplota vody"
+      },
+      "oxygen_saturation": {
+        "name": "Nasycení kyslíkem"
+      },
+      "ammonium": {
+        "name": "Amonné ionty"
+      },
+      "nitrate": {
+        "name": "Dusičnany"
+      },
+      "total_nitrogen": {
+        "name": "Celkový dusík"
+      },
+      "phosphorus": {
+        "name": "Fosfor"
+      },
+      "phosphate": {
+        "name": "Fosforečnany"
+      },
+      "chloride": {
+        "name": "Chloridy"
+      },
+      "chlorophyll": {
+        "name": "Chlorofyl"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Fluorescence chlorofylu"
+      },
+      "phycocyanin": {
+        "name": "Sinice"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Fluorescence sinic"
+      },
+      "dissolved_organic_matter": {
+        "name": "Rozpuštěné organické látky"
+      },
+      "organic_matter": {
+        "name": "Organické látky"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Rozpuštěný plyn"
+      },
+      "water_density": {
+        "name": "Hustota vody"
+      },
+      "suspended_sediment": {
+        "name": "Plaveniny"
+      },
+      "backscatter_turbidity": {
+        "name": "Zákal (zpětný rozptyl)"
+      },
+      "flow_without_tide": {
+        "name": "Průtok bez přílivu"
+      },
+      "gate_opening": {
+        "name": "Otevření stavidla"
+      },
+      "ice_thickness": {
+        "name": "Tloušťka ledu"
+      },
+      "snow_depth": {
+        "name": "Výška sněhu"
+      },
+      "air_pressure": {
+        "name": "Tlak vzduchu"
+      },
+      "wind_gust": {
+        "name": "Náraz větru"
+      },
+      "solar_radiation": {
+        "name": "Sluneční záření"
+      },
+      "gauge_temperature": {
+        "name": "Teplota přístroje"
+      },
+      "rain_intensity": {
+        "name": "Intenzita deště"
+      },
+      "swell_height": {
+        "name": "Výška mrtvých vln"
+      },
+      "swell_direction": {
+        "name": "Směr mrtvých vln"
+      },
+      "wave_direction": {
+        "name": "Směr vln"
+      },
+      "water_direction": {
+        "name": "Směr proudu"
       }
     },
     "binary_sensor": {

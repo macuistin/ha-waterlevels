@@ -42,7 +42,9 @@ and don't claim a rule the code doesn't meet.
 | `countries/flanders_api.py`, `flanders.py` | Flanders: `WaterinfoApi` (Waterinfo's KiWIS download service, which needs no key; a station is a set of 15-minute time series, `choose_series` picks the level and the other sensors, thresholds are series of their own read with `getTimeseriesValueLayer`) and `FlandersProvider`/`FlandersCoordinator` (source `vmm`; the Water Level is the gauge's own level, or the one upstream of a weir with the downstream level as its own sensor); one request per station every 15 minutes |
 | `countries/kiwis_api.py`, `kiwis.py` | What Flanders and Wallonia share, as both publish through a KiWIS service: `KiwisClient`, `KiwisCoordinator` and `KiwisProvider` |
 | `countries/wallonia_api.py`, `wallonia.py` | Wallonia: `SpwApi` (the SPW's hydrometry KiWIS service, `datasource=0`, no key; the validated 10-minute level, discharge and water temperature series per station and the logger's own battery series (kept out of `reading_keys`), alarm thresholds `Seuil1` to `Seuil3` are fixed levels with a placeholder 1900 time) and `WalloniaProvider`/`WalloniaCoordinator` (source `spw`). The terms allow downloading but not passing the data on |
-| `countries/` (one file for each country the service reads) | Only how the country's stations appear: device key, publisher's page, attribution, pace, and which levels become thresholds. `through_service` joins each to the service. There is no client of a publisher here |
+| `read_beside.py`, `countries/existenz.py` | What the integration reads itself of a country the service reads, because the service may not pass it on: Switzerland's water quality and a few stations, from Existenz in one request. `CountryProvider.beside_class` names it. Its sensors are those of `available_sensors` that `CONF_MEASUREMENTS` doesn't have |
+| `seen_levels.py` | The levels seen since start, which a trend is worked out from where only the newest is published |
+| `countries/` (one file for each country the service reads) | Only how the country's stations appear: device key, publisher's page, attribution, pace, and which levels become thresholds. `through_service` joins each to the service. There is no client of a publisher here, but for `existenz.py` |
 | `providers.py` | `READ_DIRECTLY` (Poland, Flanders and Wallonia, whose publishers' terms don't clearly let a service pass the data on), `THROUGH_SERVICE` (the countries the service reads that had a source here before it, with its code of each and what it offers), and `NAMED_PROVIDERS`, the two joined. A country says its own update interval, options and extra sensors (`extra_sensors()`) on its coordinator. **A new country goes in the service, not here**: it then needs no line in this repository. Never add a client for a country the service has. Only one the service may not read gets files and a line in `READ_DIRECTLY` |
 | `coordinator.py` | `StationCoordinator`, what every station shares: kept readings, thresholds, `flood_stage()`, the trend (`trend_rate`, `trend_word`) and device hooks |
 | `publisher_client.py` | `get_json`: one request to a publisher, for the countries read directly |
@@ -53,7 +55,8 @@ and don't claim a rule the code doesn't meet.
 | `country_map.py`, `static/backdrop.json` | The overview picture above the map in setup, drawn when it is asked for from the outlines the service gives. It has no names. `backdrop.json` is the land, and the countries the service gives no outline of (`WITHOUT_AN_OUTLINE`); `scripts/draw_country_map.py` makes it, only when one of those joins or leaves [`test_every_country_without_an_outline_is_in_the_overview_picture`] |
 | `service_catalogue.py`, `outlines.py` | `Catalogue`: every country as the service describes it (`/v2/sources`, `/v2/coverage`), kept with `Store` and read again once a day. A country with no provider here gets one made from its description, registered in `COUNTRY_PROVIDERS` under the service's code |
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
-| `sensor.py` | `SENSOR_DESCRIPTIONS`, keyed by OPW sensor code or summary key |
+| `measurements.py` | `SENSOR_DESCRIPTIONS`: a sensor for each measurement a station may send, keyed by OPW sensor code, summary key or measurement |
+| `sensor.py` | The sensor entities, and those worked out from the readings |
 | `binary_sensor.py`, `number.py` | Flood Alert and the three threshold numbers |
 | `flow.py` | `flow_percentile()`: a discharge's percentile from the station's published flow percentiles (pure function) |
 | `thresholds.py` | Threshold suggestions from a station's Hydro-Data history (pure functions) |
@@ -85,6 +88,7 @@ and don't claim a rule the code doesn't meet.
 - Python limits and typing are in `.claude/rules/python-style.md`; ruff enforces them.
 - Structure, naming, comments and commit size follow `.claude/rules/code-structure.md`: small
   functions, split files that mix roles, comments that say why, one change per commit.
+- **We support all the station data a publisher makes available, at every station.** Never drop a measurement, a station, a detail or a feature, in a move or a refactor either, without asking the maintainer first, and compare before and after. What can't be had is said in the docs with its reason. Each measurement of the service has a sensor [`test_every_measurement_of_the_service_has_a_sensor`] that the docs name [`test_every_measurement_is_in_the_sensor_table`].
 - A source supports every measurement its API publishes in a unit we know, not only level and
   flow: one sensor key per measurement, read from the request the coordinator already makes,
   detected when the station is added and kept in `available_sensors`. Measurements most people

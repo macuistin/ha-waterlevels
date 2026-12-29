@@ -28,6 +28,7 @@ from .const import (
 )
 from .coordinator import StationCoordinator
 from .outlines import Box
+from .read_beside import ReadBeside
 from .stations import Station, async_forget_station
 
 
@@ -70,6 +71,8 @@ class CountryProvider:
     # Loose boxes around the country's stations, one for each part that stands apart. A search
     # skips a country the search circle can't reach. None is always searched.
     bounds: ClassVar[Sequence[Box] | None] = None
+    # What the integration reads itself of a country the service reads, where the service may not
+    beside_class: ClassVar[type[ReadBeside] | None] = None
     # Raise this by one in any change that lets the country's stations have a sensor they
     # didn't. Each station is looked up again once at the next setup, so existing stations
     # get the sensor without being removed and added again (see `look_up.py`).

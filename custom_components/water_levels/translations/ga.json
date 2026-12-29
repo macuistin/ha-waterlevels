@@ -354,6 +354,102 @@
             "name": "Meánleibhéal íseal uisce"
           }
         }
+      },
+      "second_water_temperature": {
+        "name": "Dara Teocht an Uisce"
+      },
+      "oxygen_saturation": {
+        "name": "Sáithiú Ocsaigine"
+      },
+      "ammonium": {
+        "name": "Amóiniam"
+      },
+      "nitrate": {
+        "name": "Níotráit"
+      },
+      "total_nitrogen": {
+        "name": "Nítrigin Iomlán"
+      },
+      "phosphorus": {
+        "name": "Fosfar"
+      },
+      "phosphate": {
+        "name": "Fosfáit"
+      },
+      "chloride": {
+        "name": "Clóiríd"
+      },
+      "chlorophyll": {
+        "name": "Clóraifill"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Fluaraiseacht Chlóraifille"
+      },
+      "phycocyanin": {
+        "name": "Algaí Gormghlasa"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Fluaraiseacht Algaí Gormghlasa"
+      },
+      "dissolved_organic_matter": {
+        "name": "Ábhar Orgánach Tuaslagtha"
+      },
+      "organic_matter": {
+        "name": "Ábhar Orgánach"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Gás Tuaslagtha"
+      },
+      "water_density": {
+        "name": "Dlús an Uisce"
+      },
+      "suspended_sediment": {
+        "name": "Dríodar ar Fuaidreamh"
+      },
+      "backscatter_turbidity": {
+        "name": "Scamallacht (Aisscaipeadh)"
+      },
+      "flow_without_tide": {
+        "name": "Sceitheadh gan Taoide"
+      },
+      "gate_opening": {
+        "name": "Oscailt an Gheata"
+      },
+      "ice_thickness": {
+        "name": "Tiús an Oighir"
+      },
+      "snow_depth": {
+        "name": "Doimhneacht Sneachta"
+      },
+      "air_pressure": {
+        "name": "Brú an Aeir"
+      },
+      "wind_gust": {
+        "name": "Séideán Gaoithe"
+      },
+      "solar_radiation": {
+        "name": "Radaíocht na Gréine"
+      },
+      "gauge_temperature": {
+        "name": "Teocht an Tomhsaire"
+      },
+      "rain_intensity": {
+        "name": "Déine na Báistí"
+      },
+      "swell_height": {
+        "name": "Airde an tSuaill"
+      },
+      "swell_direction": {
+        "name": "Treo an tSuaill"
+      },
+      "wave_direction": {
+        "name": "Treo na dTonn"
+      },
+      "water_direction": {
+        "name": "Treo an Uisce"
       }
     },
     "binary_sensor": {

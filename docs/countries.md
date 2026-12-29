@@ -6,7 +6,7 @@ This integration reads real-time river gauge data from [waterlevel.ie](https://w
 
 Licences, credit lines and limits are on the [Data & Attribution](attribution.md) page.
 
-Most countries are read through the [Water Levels service](service.md), which also reads [more countries](#more-countries) than those in this table. The sections below say how it or Home Assistant reads each publisher. Poland, Flanders and Wallonia are read by Home Assistant itself.
+Most countries are read through the [Water Levels service](service.md), which also reads [more countries](#more-countries) than those in this table. The sections below say how it or Home Assistant reads each publisher. Poland, Flanders and Wallonia are read by Home Assistant itself, and so is some of Switzerland.
 
 | Country | Source | Stations | Updates | Default thresholds from | Official flood warnings |
 | --- | --- | --- | --- | --- | --- |
@@ -68,7 +68,7 @@ The [Water Levels service](service.md) reads more countries than this page descr
 
 ## Germany
 
-- **Stations:** any gauge on the federal waterways in PEGELONLINE that reports a level (rivers, canals and coasts used for shipping, not state-run gauges on small rivers). Also every other measurement PEGELONLINE publishes in a known unit, most at only a handful of gauges: water and air temperature, oxygen, pH, conductivity, turbidity, water speed, clearance height, wind, humidity, visibility, groundwater level, stored volume and wave sensors. No Flow Percentile, daily summaries, battery or signal.
+- **Stations:** any gauge on the federal waterways in PEGELONLINE that reports a level (rivers, canals and coasts used for shipping, not state-run gauges on small rivers). Also every other measurement PEGELONLINE publishes in a known unit, most at only a handful of gauges: water and air temperature, oxygen, pH, conductivity, turbidity, water speed, clearance height, wind, humidity, rain intensity, groundwater level and stored volume. Places at sea for which PEGELONLINE gives no position, among them its wave and visibility sensors, can't be found. No Flow Percentile, daily summaries, battery or signal.
 - **Updates:** every 15 minutes, through the service. PEGELONLINE reports centimetres, converted to metres.
 - **Thresholds:** the gauge's navigation marks. Watch is Marke I, Serious is Marke II or the highest navigable level (whichever is higher), and Alert is halfway. Only 58 of 669 gauges have them, so most have none. Low Water Level starts at the gauge's mean low water (MNW) where PEGELONLINE publishes one; stations added before it was introduced get it the next time the integration loads.
 - **Limits:** no request limit is stated. PEGELONLINE's flow direction (unit `MGN`) is left out because its unit is unclear, and so is turbidity reported in NTU. Conductivity in mS/cm, water speed in cm/s and turbidity in FNU are converted. Home Assistant's own IMGW-PIB integration has a hydrological alert entity that this one doesn't; use it beside this one if you want that.
@@ -96,7 +96,7 @@ The [Water Levels service](service.md) reads more countries than this page descr
 
 ## United States
 
-- **Stations:** any stream gauge in USGS's real-time water data that reports a gage height or discharge. Heights and flows are converted from feet and cubic feet per second. Also Water Temperature and Air Temperature at the sites that have a live sensor for them. The conductivity, oxygen, pH and turbidity some sites publish are not read yet.
+- **Stations:** any stream gauge in USGS's real-time water data that sends live data (about 11,800). Heights and flows are converted from feet and cubic feet per second. Also everything else a site measures live: the temperature of the water and the air, oxygen, pH, conductivity, turbidity, nitrate and other substances, algae, rain, wind and more. Some sites have only a discharge or only the quality of the water. Loads and yields, which are the substance times the flow, are left out, and so is what fewer than seven sites measure.
 - **Updates:** every 15 minutes, through the service.
 - **Thresholds:** where NOAA's National Water Prediction Service has flood stages for the same USGS site, the first three of its action, minor, moderate and major stages that the gauge defines become Watch, Alert and Serious, and all four show on Station Information. Other gauges have none.
 - **Limits:** USGS data are provisional and can be revised.
@@ -131,7 +131,7 @@ The [Water Levels service](service.md) reads more countries than this page descr
 
 ## Netherlands
 
-- **Stations:** the surface water locations in Rijkswaterstaat's catalogue that measure a water height or a discharge (about 900, including coastal and tidal ones). Heights are converted from centimetres and are metres on NAP (Amsterdam Ordnance Datum) at nearly every location; Station Information shows the datum. Also Discharge and Water Temperature where the location measures them. A location with only a discharge has no Water Level.
+- **Stations:** the surface water locations in Rijkswaterstaat's catalogue that measure a water height or a discharge, and the stations at sea (about 500 that report). Heights are converted from centimetres and are metres on NAP (Amsterdam Ordnance Datum) at nearly every location; Station Information shows the datum. Also Discharge, Water Temperature, oxygen, salinity, conductivity, waves, swell, wind, air pressure and more where the location measures them. A location with only a discharge has no Water Level.
 - **Updates:** every 15 minutes, through the service. Rijkswaterstaat keeps many retired series for each location, so each reading is the newest valid one, and a location with no reading in 14 days can't be added.
 - **Thresholds:** Rijkswaterstaat publishes none with the readings, so Flood Stage and Flood Alert show unknown until you set your own. On a tidal location the level rises and falls with the tide (see [Coastal and tidal stations](#coastal-and-tidal-stations)).
 - **Limits:** the service gives only the newest reading, so Water Level Trend is worked out from the readings seen since Home Assistant started and shows unknown for the first hour. Rijkswaterstaat states no request limit. Its readings are unvalidated.
@@ -145,7 +145,7 @@ The [Water Levels service](service.md) reads more countries than this page descr
 
 ## Switzerland
 
-- **Stations:** the federal gauges in the FOEN's hydrological data. A station has Water Level (metres, above the gauge's datum or sea level), Discharge and Water Temperature where it measures them. The oxygen, pH, conductivity and turbidity some stations publish are not read.
+- **Stations:** the federal gauges in the FOEN's hydrological data. A station has Water Level (metres, above the gauge's datum or sea level), Discharge and Water Temperature where it measures them. Also Oxygen (14 stations), Turbidity (Backscatter) (16), pH and Conductivity (one each), which Home Assistant reads itself from [Existenz](https://api.existenz.ch/), an unofficial copy of the FOEN's site, as the FOEN's open data doesn't have them. Four stations that the open data lacks come from there too.
 - **Updates:** every 15 minutes, through the service.
 - **Thresholds:** none published, so Flood Stage and Flood Alert show unknown until you set your own. The FOEN's danger levels are not in the data.
 - **Limits:** readings are provisional and can be revised. Water Level Trend is worked out from the readings seen since Home Assistant started.

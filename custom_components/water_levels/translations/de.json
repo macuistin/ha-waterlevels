@@ -354,6 +354,102 @@
             "name": "Mittlerer Niedrigwasserstand"
           }
         }
+      },
+      "second_water_temperature": {
+        "name": "Zweite Wassertemperatur"
+      },
+      "oxygen_saturation": {
+        "name": "Sauerstoffsättigung"
+      },
+      "ammonium": {
+        "name": "Ammonium"
+      },
+      "nitrate": {
+        "name": "Nitrat"
+      },
+      "total_nitrogen": {
+        "name": "Gesamtstickstoff"
+      },
+      "phosphorus": {
+        "name": "Phosphor"
+      },
+      "phosphate": {
+        "name": "Phosphat"
+      },
+      "chloride": {
+        "name": "Chlorid"
+      },
+      "chlorophyll": {
+        "name": "Chlorophyll"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Chlorophyll-Fluoreszenz"
+      },
+      "phycocyanin": {
+        "name": "Blaualgen"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Blaualgen-Fluoreszenz"
+      },
+      "dissolved_organic_matter": {
+        "name": "Gelöste organische Stoffe"
+      },
+      "organic_matter": {
+        "name": "Organische Stoffe"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Gelöste Gase"
+      },
+      "water_density": {
+        "name": "Wasserdichte"
+      },
+      "suspended_sediment": {
+        "name": "Schwebstoffe"
+      },
+      "backscatter_turbidity": {
+        "name": "Trübung (Rückstreuung)"
+      },
+      "flow_without_tide": {
+        "name": "Abfluss ohne Tide"
+      },
+      "gate_opening": {
+        "name": "Schützöffnung"
+      },
+      "ice_thickness": {
+        "name": "Eisdicke"
+      },
+      "snow_depth": {
+        "name": "Schneehöhe"
+      },
+      "air_pressure": {
+        "name": "Luftdruck"
+      },
+      "wind_gust": {
+        "name": "Windböe"
+      },
+      "solar_radiation": {
+        "name": "Sonneneinstrahlung"
+      },
+      "gauge_temperature": {
+        "name": "Gerätetemperatur"
+      },
+      "rain_intensity": {
+        "name": "Regenintensität"
+      },
+      "swell_height": {
+        "name": "Dünungshöhe"
+      },
+      "swell_direction": {
+        "name": "Dünungsrichtung"
+      },
+      "wave_direction": {
+        "name": "Wellenrichtung"
+      },
+      "water_direction": {
+        "name": "Strömungsrichtung"
       }
     },
     "binary_sensor": {

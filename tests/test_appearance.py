@@ -169,6 +169,7 @@ async def test_a_countrys_own_sensors_are_added() -> None:
     extra = MagicMock(spec=SensorEntity)
     coordinator = MagicMock()
     coordinator.available_sensors = []
+    coordinator.main_sensor = None
     coordinator.extra_sensors.return_value = [extra]
     entry = MagicMock()
     entry.runtime_data.coordinators = {"station": coordinator}

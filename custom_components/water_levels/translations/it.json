@@ -354,6 +354,102 @@
             "name": "Livello medio di magra"
           }
         }
+      },
+      "second_water_temperature": {
+        "name": "Seconda temperatura dell'acqua"
+      },
+      "oxygen_saturation": {
+        "name": "Saturazione di ossigeno"
+      },
+      "ammonium": {
+        "name": "Ammonio"
+      },
+      "nitrate": {
+        "name": "Nitrato"
+      },
+      "total_nitrogen": {
+        "name": "Azoto totale"
+      },
+      "phosphorus": {
+        "name": "Fosforo"
+      },
+      "phosphate": {
+        "name": "Fosfato"
+      },
+      "chloride": {
+        "name": "Cloruro"
+      },
+      "chlorophyll": {
+        "name": "Clorofilla"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Fluorescenza della clorofilla"
+      },
+      "phycocyanin": {
+        "name": "Cianobatteri"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Fluorescenza dei cianobatteri"
+      },
+      "dissolved_organic_matter": {
+        "name": "Sostanza organica disciolta"
+      },
+      "organic_matter": {
+        "name": "Sostanza organica"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Gas disciolto"
+      },
+      "water_density": {
+        "name": "Densità dell'acqua"
+      },
+      "suspended_sediment": {
+        "name": "Sedimento in sospensione"
+      },
+      "backscatter_turbidity": {
+        "name": "Torbidità (retrodiffusione)"
+      },
+      "flow_without_tide": {
+        "name": "Portata senza marea"
+      },
+      "gate_opening": {
+        "name": "Apertura della paratoia"
+      },
+      "ice_thickness": {
+        "name": "Spessore del ghiaccio"
+      },
+      "snow_depth": {
+        "name": "Altezza della neve"
+      },
+      "air_pressure": {
+        "name": "Pressione atmosferica"
+      },
+      "wind_gust": {
+        "name": "Raffica di vento"
+      },
+      "solar_radiation": {
+        "name": "Radiazione solare"
+      },
+      "gauge_temperature": {
+        "name": "Temperatura dello strumento"
+      },
+      "rain_intensity": {
+        "name": "Intensità della pioggia"
+      },
+      "swell_height": {
+        "name": "Altezza dell'onda lunga"
+      },
+      "swell_direction": {
+        "name": "Direzione dell'onda lunga"
+      },
+      "wave_direction": {
+        "name": "Direzione delle onde"
+      },
+      "water_direction": {
+        "name": "Direzione della corrente"
       }
     },
     "binary_sensor": {

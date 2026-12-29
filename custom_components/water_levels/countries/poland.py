@@ -26,8 +26,9 @@ from ..const import (
     TREND_RATE,
     WATER_LEVEL,
 )
-from ..coordinator import TREND_WINDOW, StationCoordinator, trend_rate
+from ..coordinator import StationCoordinator, trend_rate
 from ..country import CountryProvider, Found
+from ..seen_levels import SeenLevels
 from ..stations import Station
 from ..thresholds import imgw_alarm_thresholds
 from .poland_api import VEGETATION_KEYS, ImgwApi
@@ -62,9 +63,8 @@ class ImgwCoordinator(StationCoordinator):
     ) -> None:
         super().__init__(hass, entry, saved, provider)
         self.api = provider.api
-        # IMGW gives only the newest reading, so the trend is worked out from the ones
-        # seen since Home Assistant started
-        self._history: list[Reading] = []
+        # IMGW gives only the newest reading
+        self._seen = SeenLevels()
 
     @classmethod
     def device_key_of(cls, ref: str) -> str:
@@ -100,14 +100,6 @@ class ImgwCoordinator(StationCoordinator):
             return None
         return self._keep_reading(key, reading)
 
-    def _remember(self, level: Reading | None) -> None:
-        """Add a new level to the history the trend is worked out from."""
-        if level is None or any(seen.time == level.time for seen in self._history):
-            return
-        self._history = sorted([*self._history, level], key=lambda reading: reading.time)
-        newest = self._history[-1].time
-        self._history = [r for r in self._history if r.time >= newest - TREND_WINDOW]
-
     async def _async_update_data(self) -> dict[str, Any]:
         data: dict[str, Any] = {}
         station: dict[str, Any] = {}
@@ -127,8 +119,8 @@ class ImgwCoordinator(StationCoordinator):
 
         if self.last_reading_time is None:
             raise self.no_reading()
-        self._remember(self._readings.get(WATER_LEVEL))
-        data[TREND_RATE] = trend_rate(self._history)
+        self._seen.add(self._readings.get(WATER_LEVEL))
+        data[TREND_RATE] = trend_rate(self._seen.readings)
         return data
 
 

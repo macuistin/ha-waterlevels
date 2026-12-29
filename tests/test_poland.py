@@ -314,7 +314,7 @@ async def test_the_trend_is_worked_out_from_the_readings_seen(
     assert float(hass.states.get("sensor.przewozniki_water_level_trend").state) == pytest.approx(
         0.1
     )
-    assert len(station_coordinator(entry)._history) == 3
+    assert len(station_coordinator(entry)._seen.readings) == 3
 
 
 async def test_station_without_flow(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker):

@@ -354,6 +354,102 @@
             "name": "Gemiddeld laagwaterpeil"
           }
         }
+      },
+      "second_water_temperature": {
+        "name": "Tweede watertemperatuur"
+      },
+      "oxygen_saturation": {
+        "name": "Zuurstofverzadiging"
+      },
+      "ammonium": {
+        "name": "Ammonium"
+      },
+      "nitrate": {
+        "name": "Nitraat"
+      },
+      "total_nitrogen": {
+        "name": "Totaal stikstof"
+      },
+      "phosphorus": {
+        "name": "Fosfor"
+      },
+      "phosphate": {
+        "name": "Fosfaat"
+      },
+      "chloride": {
+        "name": "Chloride"
+      },
+      "chlorophyll": {
+        "name": "Chlorofyl"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Chlorofylfluorescentie"
+      },
+      "phycocyanin": {
+        "name": "Blauwalg"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Blauwalgfluorescentie"
+      },
+      "dissolved_organic_matter": {
+        "name": "Opgelost organisch materiaal"
+      },
+      "organic_matter": {
+        "name": "Organisch materiaal"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Opgelost gas"
+      },
+      "water_density": {
+        "name": "Waterdichtheid"
+      },
+      "suspended_sediment": {
+        "name": "Zwevend sediment"
+      },
+      "backscatter_turbidity": {
+        "name": "Troebelheid (terugverstrooiing)"
+      },
+      "flow_without_tide": {
+        "name": "Afvoer zonder getij"
+      },
+      "gate_opening": {
+        "name": "Schuifopening"
+      },
+      "ice_thickness": {
+        "name": "IJsdikte"
+      },
+      "snow_depth": {
+        "name": "Sneeuwhoogte"
+      },
+      "air_pressure": {
+        "name": "Luchtdruk"
+      },
+      "wind_gust": {
+        "name": "Windstoot"
+      },
+      "solar_radiation": {
+        "name": "Zonnestraling"
+      },
+      "gauge_temperature": {
+        "name": "Temperatuur van het meetstation"
+      },
+      "rain_intensity": {
+        "name": "Regenintensiteit"
+      },
+      "swell_height": {
+        "name": "Deininghoogte"
+      },
+      "swell_direction": {
+        "name": "Deiningrichting"
+      },
+      "wave_direction": {
+        "name": "Golfrichting"
+      },
+      "water_direction": {
+        "name": "Stroomrichting"
       }
     },
     "binary_sensor": {
