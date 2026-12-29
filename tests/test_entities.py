@@ -338,6 +338,22 @@ async def test_station_without_water_level(hass: HomeAssistant, service: FakeSer
     assert hass.states.get("sensor.graiguenamanagh_flood_stage") is None
 
 
+async def test_wind_direction_is_averaged_as_an_angle(
+    hass: HomeAssistant, service: FakeService, entity_registry_enabled_by_default: None
+) -> None:
+    service.series("opw", STATION, "level", 1.42)
+    service.series("opw", STATION, "windDirection", 350)
+    data = graiguenamanagh(
+        available_sensors=["0001", "wind_bearing"],
+        measurements={"0001": "level", "wind_bearing": "windDirection"},
+    )
+    await set_up(hass, shared_entry(hass, data))
+    wind = hass.states.get("sensor.graiguenamanagh_wind_direction")
+    assert wind.attributes["device_class"] == "wind_direction"
+    # Home Assistant releases without such an average keep none
+    assert wind.attributes.get("state_class") in ("measurement_angle", None)
+
+
 async def test_backup_and_salinity_sensors(
     hass: HomeAssistant, service: FakeService, entity_registry: er.EntityRegistry
 ) -> None:

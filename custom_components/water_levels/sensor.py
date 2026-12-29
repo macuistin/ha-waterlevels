@@ -13,6 +13,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    DEGREE,
     PERCENTAGE,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
@@ -53,6 +54,9 @@ _FLOW_DEVICE_CLASS = (
     if CUBIC_METERS_PER_SECOND in {unit.value for unit in UnitOfVolumeFlowRate}
     else None
 )
+# An average of directions goes round the compass: 350° and 10° make north and not south. Older
+# Home Assistant releases can't work that out, and then keep no statistics rather than wrong ones
+_ANGLE_STATE_CLASS: SensorStateClass | None = getattr(SensorStateClass, "MEASUREMENT_ANGLE", None)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -201,8 +205,9 @@ SENSOR_DESCRIPTIONS: dict[str, WaterlevelSensorEntityDescription] = {
         WaterlevelSensorEntityDescription(
             key="wind_bearing",
             translation_key="wind_bearing",
-            native_unit_of_measurement="°",
-            state_class=SensorStateClass.MEASUREMENT,
+            native_unit_of_measurement=DEGREE,
+            device_class=SensorDeviceClass.WIND_DIRECTION,
+            state_class=_ANGLE_STATE_CLASS,
             suggested_display_precision=0,
             entity_registry_enabled_default=False,
         ),
