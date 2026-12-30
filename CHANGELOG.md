@@ -4,6 +4,10 @@ What each release changed, newest first.
 
 ## Unreleased
 
+## v2.1.0b2
+
+The second beta of 2.1. It fixes adding a station whose publisher is slow: it is no longer called silent, and the message names it.
+
 **Fixes**
 - **A station is no longer called silent when its publisher is only slow.** Adding one now says that it could not be read just now, so you can try again. The Environment Agency's server is often slow.
 - When a station can't be added, the message now names it, and the log says why. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
