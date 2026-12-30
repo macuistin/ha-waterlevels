@@ -552,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Preliv kanalizacije"
       }
     },
     "number": {

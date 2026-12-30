@@ -552,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Extravasamento de esgoto"
       }
     },
     "number": {

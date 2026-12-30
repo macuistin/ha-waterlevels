@@ -177,6 +177,11 @@ class Catalogue:
         known = next((each for each in self.countries if each["code"] == code), {})
         return Issuer(**issuer) if (issuer := known.get(ISSUER)) else None
 
+    def offers(self, code: str) -> list[str]:
+        """What the service can tell of a country's stations, beyond their readings."""
+        known = next((each for each in self.countries if each["code"] == code), {})
+        return list(known.get("offers", []))
+
     async def async_load(self) -> None:
         """Know the countries the service last described, without asking it."""
         if self._is_loaded:

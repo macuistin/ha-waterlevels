@@ -99,8 +99,23 @@ When you add a station, the integration also reads the last 30 days of each sens
 |---|---|
 | Flood Alert | Shown as **Reached** or **Not reached**. `On` when the flood stage reaches watch or above (you can choose the stage in the station's options). Use this to trigger automations or notifications |
 | Official Warning | `On` while an [official warning](official-warnings.md) about water reaches the station, in its issuer's own words or translated. In countries whose warnings the service reads |
+| Sewer Overflow | **Running** while a sewer overflow near the station runs. In England and Scotland. See [sewer overflows](#sewer-overflows) |
 | Low Water | `On` when the water level is at or below the Low Water Level number. Unknown until that number has a value |
 | Data Stale | `On` when the station has sent nothing for 3 hours. Diagnostic; stays available during an outage so you can alert on it |
+
+## Sewer overflows
+
+In England and Scotland the water companies publish what the monitors on their sewer overflows say. A station with a monitored overflow near it gets **Sewer Overflow**. Near means within 10 km where the overflow runs into the station's own river, and within 2 km otherwise. No company says whether an overflow is upstream or downstream.
+
+| State | What it means |
+|---|---|
+| Running | At least one overflow near the station runs now |
+| Not running | Every monitor near answered, and none runs |
+| Unknown | None is told to run, but a monitor tells nothing or a company could not be asked |
+
+Its attributes list those that run or ran in the last two days, with the company, the water, the distance and the times. A monitor says that an overflow ran, not how dirty the water is. No report never means that the water is clean.
+
+The integration asks the [Water Levels service](service.md) every 15 minutes, in one request for all your stations. Scottish Water updates its figures once an hour.
 
 ## Number Entities (Flood Thresholds)
 

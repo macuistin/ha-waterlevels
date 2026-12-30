@@ -16,6 +16,7 @@ from .const import CONF_SERVICE_STATION, THRESHOLD_ENTITIES
 from .coordinator import StationCoordinator
 from .country import CountryConfigEntry, station_coordinators
 from .official_warning_entity import as_attribute
+from .overflow_entity import as_attribute as as_overflow
 
 
 async def async_get_config_entry_diagnostics(
@@ -36,6 +37,23 @@ async def async_get_config_entry_diagnostics(
             for _, coordinator in station_coordinators(entry)
         },
         "official_warnings": _official_warnings(entry),
+        "sewer_overflows": _sewer_overflows(entry),
+    }
+
+
+def _sewer_overflows(entry: CountryConfigEntry) -> dict[str, Any]:
+    """What the monitors near each station say. None is a station nobody could check."""
+    if (overflows := entry.runtime_data.overflows) is None:
+        return {}
+    return {
+        station.device_key: None
+        if (told := overflows.told(station)) is None
+        else {
+            "running": told.running,
+            "monitors": told.monitors,
+            "listed": [as_overflow(overflow) for overflow in told.listed],
+        }
+        for station in overflows.stations
     }
 
 

@@ -32,6 +32,15 @@ Most stations are read through the [Water Levels service](service.md), which rea
 | **Slovenia**: [Slovenian Environment Agency (ARSO)](https://www.arso.gov.si/en/) | Slovenian public sector information re-use rules (the agency's data may be re-used with the source named; the water data page states no licence of its own, and ARSO's [disclaimer](https://www.arso.gov.si/en/disclaimer.html) gives no guarantee) | *Source: Slovenian Environment Agency (ARSO), Agencija RS za okolje.* Shown on every Slovenian entity. The data is processed (units, trend). | No limit published. One request every 30 minutes for all the stations. |
 | **Wallonia**: [Service public de Wallonie (SPW)](https://hydrometrie.wallonie.be/) | SPW terms of use ([legal notice](https://hydrometrie.wallonie.be/mentions-legales.html); downloading is free, the source must be named, and the data may not be passed on to others without the SPW's written agreement) | *Sources des données : Service public de Wallonie (SPW), hydrometrie.wallonie.be* Shown on every Walloon entity. The data is processed (units, trend). | No limit published. One request per station every 15 minutes. |
 
+## Sewer overflows
+
+[Sewer overflows](entities.md#sewer-overflows) come from the water companies' own monitors, through the Water Levels service. No company makes, endorses or supports this integration. The service picks those near a station and works out the distance.
+
+| Company | Licence | Credit |
+| --- | --- | --- |
+| Anglian, Northumbrian, Severn Trent, South West, Southern, Thames, United Utilities, Wessex and Yorkshire Water (England), from the National Storm Overflow Hub | CC BY 4.0 | The companies near the station, in the `attribution` of the entity |
+| Scottish Water | Open for reuse, citing Scottish Water | *Scottish Water*, in the same attribute |
+
 ## Official warnings
 
 [Official warnings](official-warnings.md) come from the bodies that issue them, through the Water Levels service, and are shown in their own words or a machine translation of them. No issuer makes, endorses or supports this integration. The credit each one asks for is the `attribution` of the two warning entities. A warning is taken away when it ends, and nothing is said to be "none" when it could not be checked.

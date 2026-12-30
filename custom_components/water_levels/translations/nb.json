@@ -552,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Kloakkoverløp"
       }
     },
     "number": {
