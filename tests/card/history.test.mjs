@@ -28,10 +28,41 @@ test('a series ends at the value now, and is level where nothing was recorded', 
 test('cards that show the same sensor share a request, and a failure is asked again', async () => {
   let asked = 0;
   const answers = [Promise.reject(new Error('no recorder')), { a: [{ s: '1.5', lu: 2 }, { s: 'unknown', lu: 3 }] }];
-  const hass = { callWS: async () => answers[Math.min(asked++, 1)] };
+  const hass = {
+    callWS: async ({ type }) => (type.startsWith('history') ? answers[Math.min(asked++, 1)] : {}),
+  };
   await assert.rejects(readHistory(hass, ['a'], 24, HOUR));
   const [first, second] = await Promise.all([readHistory(hass, ['a'], 24, HOUR), readHistory(hass, ['a'], 24, HOUR)]);
   assert.equal(asked, 2);
   assert.equal(first, second);
   assert.deepEqual(first, { a: [{ time: 2000, value: 1.5 }] });
+});
+
+test('a station added lately shows the hourly means from before its first state', async () => {
+  const now = 100 * HOUR;
+  const asked = [];
+  const answers = {
+    'history/history_during_period': {
+      new: [{ s: '2', lu: (99 * HOUR) / 1000 }],
+      old: [{ s: '3', lu: (76 * HOUR) / 1000 }],
+    },
+    'recorder/statistics_during_period': {
+      new: [{ start: 80 * HOUR, mean: 1 }, { start: 90 * HOUR, mean: null }, { start: 99 * HOUR, mean: 9 }],
+    },
+  };
+  const hass = { callWS: async (message) => { asked.push(message); return answers[message.type]; } };
+  const points = await readHistory(hass, ['new', 'old'], 24, now);
+  assert.deepEqual(points.new, [{ time: 80 * HOUR, value: 1 }, { time: 99 * HOUR, value: 2 }]);
+  assert.deepEqual(points.old, [{ time: 76 * HOUR, value: 3 }]);
+  assert.deepEqual(asked[1].statistic_ids, ['new']);
+});
+
+test('the states are shown where the hourly means can not be read', async () => {
+  const hass = {
+    callWS: async ({ type }) => {
+      if (type.startsWith('recorder')) throw new Error('unknown command');
+      return { only: [{ s: '2', lu: (199 * HOUR) / 1000 }] };
+    },
+  };
+  assert.deepEqual(await readHistory(hass, ['only'], 24, 200 * HOUR), { only: [{ time: 199 * HOUR, value: 2 }] });
 });
