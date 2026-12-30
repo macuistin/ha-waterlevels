@@ -48,6 +48,7 @@ export default {
   stations: '測站（未選擇時顯示全部）',
   no_stations: 'Water Levels 中還沒有任何測站。',
   official_warning: '官方警報',
+  translated: '（翻譯）',
   from_issuer: '{issuer} 發布',
   warnings_not_checked: '無法查詢是否有官方警報',
 };

@@ -68,7 +68,7 @@ Live sensors carry these attributes: `last_reported` (the time of the reading), 
 | Entity | Description |
 |---|---|
 | Flood Alert | Shown as **Reached** or **Not reached**. `On` when the flood stage reaches watch or above (you can choose the stage in the station's options). Use this to trigger automations or notifications |
-| Official Warning | `On` while an [official warning](official-warnings.md) about water reaches the station, in its issuer's own words. In countries whose warnings the service reads |
+| Official Warning | `On` while an [official warning](official-warnings.md) about water reaches the station, in its issuer's own words or translated. In countries whose warnings the service reads |
 | Low Water | `On` when the water level is at or below the Low Water Level number. Unknown until that number has a value |
 | Data Stale | `On` when the station has sent nothing for 3 hours. Diagnostic; stays available during an outage so you can alert on it |
 

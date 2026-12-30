@@ -13,7 +13,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .country import CountryConfigEntry
 from .entity import WaterlevelEntity
 from .issuers import Issuer
-from .official_warnings import OfficialWarning, OfficialWarnings
+from .official_warnings import OfficialWarning, OfficialWarnings, Translation
 from .service_station import ServiceStation
 
 
@@ -69,7 +69,7 @@ class OfficialWarningEntity(WaterlevelEntity):
 
 
 def as_attribute(warning: OfficialWarning) -> dict[str, Any]:
-    """A warning as an automation or a card reads it, with only what its issuer said."""
+    """A warning as an automation or a card reads it, translated where it could be."""
     told: dict[str, str | datetime | None] = {
         "place": warning.place,
         "issued": warning.issued,
@@ -78,13 +78,25 @@ def as_attribute(warning: OfficialWarning) -> dict[str, Any]:
         "ends": warning.ends,
     }
     return {
-        "headline": warning.headline,
-        "text": warning.text,
+        "headline": warning.shown_headline,
+        "text": warning.shown_text,
         "grade": warning.grade.value,
         "language": warning.language,
         "covers_station": warning.covers_station,
         "about_water": warning.is_about_water,
         **{name: value for name, value in told.items() if value is not None},
+        **_translated(warning.translation),
+    }
+
+
+def _translated(translation: Translation | None) -> dict[str, Any]:
+    """Which words are a translation, and into what. Nothing for a warning in its own words."""
+    if translation is None:
+        return {}
+    parts = {"headline": translation.headline, "text": translation.text}
+    return {
+        "translated": [name for name, words in parts.items() if words],
+        "translated_into": translation.language,
     }
 
 

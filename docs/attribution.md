@@ -34,7 +34,7 @@ Most stations are read through the [Water Levels service](service.md), which rea
 
 ## Official warnings
 
-[Official warnings](official-warnings.md) come from the bodies that issue them, through the Water Levels service, and are shown in their own words. No issuer makes, endorses or supports this integration. The credit each one asks for is the `attribution` of the two warning entities. A warning is taken away when it ends, and nothing is said to be "none" when it could not be checked.
+[Official warnings](official-warnings.md) come from the bodies that issue them, through the Water Levels service, and are shown in their own words or a machine translation of them. No issuer makes, endorses or supports this integration. The credit each one asks for is the `attribution` of the two warning entities. A warning is taken away when it ends, and nothing is said to be "none" when it could not be checked.
 
 | Issuer | Licence |
 | --- | --- |

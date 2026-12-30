@@ -49,6 +49,7 @@ export default {
   stations: 'Stations (all of them if none is chosen)',
   no_stations: 'There is no station in Water Levels yet.',
   official_warning: 'Official warning',
+  translated: '(Translated)',
   from_issuer: 'From {issuer}',
   warnings_not_checked: 'Whether there is an official warning could not be checked',
 };

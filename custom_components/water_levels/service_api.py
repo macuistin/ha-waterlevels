@@ -315,7 +315,7 @@ class ServiceClient:
     async def official_warnings(
         self, places: list[PlaceInService], language: str
     ) -> WarningsAnswer:
-        """The official warnings that reach each station, in `language` where they are in it."""
+        """The official warnings that reach each station, in `language` or translated into it."""
         question = {
             "stations": [
                 {
@@ -327,6 +327,7 @@ class ServiceClient:
                 for place in places
             ],
             "language": language,
+            "translates": True,
         }
         document = await self._with_pass("POST", WARNINGS_URL, question)
         stations = document.get("stations")

@@ -50,6 +50,7 @@ export default {
   no_stations: 'In Water Levels gibt es noch keine Station.',
   // Machine-drafted, for a fluent speaker to review
   official_warning: 'Amtliche Warnung',
+  translated: '(Übersetzt)',
   from_issuer: 'Von {issuer}',
   warnings_not_checked: 'Ob eine amtliche Warnung vorliegt, konnte nicht geprüft werden',
 };

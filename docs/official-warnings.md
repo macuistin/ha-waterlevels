@@ -9,7 +9,7 @@ Where a country's flood or weather service publishes its warnings openly, each s
 
 > **Don't rely on this for your safety.** The integration is unofficial. A warning can arrive late or not at all. For a real decision, go to the issuer's own page, which is linked in the `issuer_page` attribute.
 
-This is not the same as **Flood Alert**. Flood Alert compares the river with levels you set, and no authority stands behind it. An official warning is in the words of the body that issued it, and nothing you set changes it.
+This is not the same as **Flood Alert**. Flood Alert compares the river with levels you set, and no authority stands behind it. An official warning is in the words of the body that issued it, or a machine translation of them, and nothing you set changes it.
 
 ## Attributes
 
@@ -17,9 +17,10 @@ Official Warning has all the warnings in `warnings`, the most serious first. Eac
 
 | Attribute | What it is |
 | --- | --- |
-| `headline`, `text` | The issuer's own words. They are not shortened, reworded or translated. A few issuers publish only a colour or a level, and then the words say what it means |
+| `headline`, `text` | The issuer's own words, neither shortened nor reworded, or a [translation](#translations) of them. A few issuers publish only a colour or a level, and then the words say what it means |
 | `grade` | `lowest`, `middle` or `highest` |
-| `language` | The language of the words. It is that of your Home Assistant where the issuer writes in it, otherwise English or the issuer's own |
+| `language` | The language the issuer wrote in. It is that of your Home Assistant where the issuer writes in it, otherwise English or the issuer's own |
+| `translated`, `translated_into` | Only on a translated warning: which of `headline` and `text` are a translation, and its language |
 | `place` | The area it is for, where the issuer names one |
 | `issued`, `confirmed`, `starts`, `ends` | The times, where they are given. A warning can be announced before it starts |
 | `covers_station` | `true` when the issuer named the gauge or drew its area around it. `false` for a wider area, such as a county, or one just beside the gauge |
@@ -30,6 +31,18 @@ Beside them stand `headline` (that of the most serious one), `issued_by`, `issue
 - `rivers`: the issuer warns of rivers in flood.
 - `larger_rivers`: only the larger rivers are watched, as in France. "Off" says nothing about a small one.
 - `rain`: the issuer warns of rain and storms, **not of rivers in flood**. Where it is known, `rivers_warned_by` and `rivers_page` say who does.
+
+## Translations
+
+A warning about water that is not in the language of your Home Assistant is translated by the [Water Levels service](service.md). The translation takes the place of the issuer's words, and the cards mark it "(Translated)". The words as they were written are on the issuer's own page.
+
+- It is a machine translation. For a real decision, read the issuer's own page.
+- It is in English, French, German or Italian. For any other language it is in English.
+- Warnings in English, French, German, Italian, Spanish, Portuguese and Chinese are translated. Of Japan's only the level is. Warnings in Czech, Latvian and others stay as they are.
+- The place keeps its name, and a warning of wind or cold is not translated.
+- A long or new warning can come in its issuer's words first and be translated 15 minutes later. The service makes only so many translations in a day, and after that a new warning stays in its issuer's words.
+
+The language is the one under **Settings → System → General**, not that of each person's profile.
 
 ## Where there are warnings
 

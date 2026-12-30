@@ -67,7 +67,7 @@ class OfficialWarningBinarySensor(OfficialWarningEntity, BinarySensorEntity):
         """Return every warning, those about wind too, and who issues them."""
         attrs = self._issuer_attributes()
         if about_water := self._about_water:
-            attrs["headline"] = about_water[0].headline
+            attrs["headline"] = about_water[0].shown_headline
         attrs["warnings"] = [as_attribute(warning) for warning in self._in_force or []]
         return {**attrs, **self._location_attributes()}
 

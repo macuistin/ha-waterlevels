@@ -15,7 +15,7 @@ Most stations are read through the Water Levels service, a server run by the aut
 | --- | --- |
 | Your home's internet address | Every request on the internet shows it. The service doesn't save it |
 | The stations you read and the countries you search | They are what it is asked for. The service doesn't save which they are |
-| The language of your Home Assistant | With the stations, when it is asked for [official warnings](official-warnings.md), which some issuers write in several. The service doesn't save it |
+| The language of your Home Assistant | With the stations, when it is asked for [official warnings](official-warnings.md), which some issuers write in several and the service [translates](official-warnings.md#translations). The service doesn't save it |
 | How many stations you had before there was a limit | So that they are all still read. The service doesn't save it |
 | A random number, called a pass | It stands for your home, as there is no account, and protects the service from misuse. The service keeps it with the day it was first seen, the day it was last used and a rough count of the stations it read lately, which doesn't say which ones. It deletes all this after 30 days without use, when the next new home is added |
 

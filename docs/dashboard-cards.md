@@ -35,7 +35,7 @@ What the picture tells you:
 
 - **The big number** is the newest level, with an arrow and a word for where it is heading.
 - **The coloured label** is the stage: Watch, Alert, Serious or Low water. There is none while the river is at a normal level.
-- **A warning sign before the name** means that an [official warning](official-warnings.md) is in force there. The full gauge has its words, its issuer and a link to the issuer's page.
+- **A warning sign before the name** means that an [official warning](official-warnings.md) is in force there. The full gauge has its words, translated where it is in another language, its issuer and a link to the issuer's page.
 - **The marks on the staff** are your levels: yellow for Watch, orange for Alert, red for Serious and blue for Low Water. Change them in the full gauge or on the station's device page.
 - **The line of the water** is the last 24 hours, with the newest at the right.
 - **The clock** is the time of the reading, not the time the card was drawn.

@@ -50,6 +50,7 @@ export default {
   stations: 'Stacijas (visas, ja neviena nav izvēlēta)',
   no_stations: 'Integrācijā „Water Levels” vēl nav nevienas stacijas.',
   official_warning: 'Oficiāls brīdinājums',
+  translated: '(Tulkots)',
   from_issuer: 'Izdevējs: {issuer}',
   warnings_not_checked: 'Neizdevās pārbaudīt, vai ir oficiāls brīdinājums',
 };

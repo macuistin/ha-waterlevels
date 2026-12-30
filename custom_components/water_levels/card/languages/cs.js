@@ -50,6 +50,7 @@ export default {
   no_stations: 'Ve Water Levels zatím není žádná stanice.',
   // Machine-drafted, for a fluent speaker to review
   official_warning: 'Oficiální výstraha',
+  translated: '(Přeloženo)',
   from_issuer: 'Od: {issuer}',
   warnings_not_checked: 'Nepodařilo se ověřit, zda platí oficiální výstraha',
 };

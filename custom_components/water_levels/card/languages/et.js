@@ -49,6 +49,7 @@ export default {
   stations: 'Jaamad (kui ühtegi ei valita, siis kõik)',
   no_stations: 'Water Levelsis ei ole veel ühtegi jaama.',
   official_warning: 'Ametlik hoiatus',
+  translated: '(Tõlgitud)',
   from_issuer: 'Väljaandja: {issuer}',
   warnings_not_checked: 'Ei saanud kontrollida, kas ametlikke hoiatusi on',
 };

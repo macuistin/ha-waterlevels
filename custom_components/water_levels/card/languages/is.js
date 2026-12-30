@@ -50,6 +50,7 @@ export default {
   stations: 'Stöðvar (allar ef engin er valin)',
   no_stations: 'Engin stöð er í Water Levels enn.',
   official_warning: 'Opinber viðvörun',
+  translated: '(Þýtt)',
   from_issuer: 'Frá: {issuer}',
   warnings_not_checked: 'Ekki var hægt að athuga hvort opinber viðvörun er í gildi',
 };

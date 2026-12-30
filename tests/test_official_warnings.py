@@ -130,6 +130,50 @@ async def test_a_warning_is_shown_in_its_issuers_words(
     assert _state(hass, GRADE).state == "middle"
 
 
+PORTUGUESE = {
+    "language": "pt",
+    "headline": "Chuvas intensas",
+    "text": "Risco de alagamentos.",
+    "place": "Rio Grande do Sul",
+}
+
+
+async def test_a_warning_in_another_language_is_shown_translated(
+    hass: HomeAssistant, ireland: FakeService
+) -> None:
+    translation = {"language": "en", "headline": "Heavy rain", "text": "Risk of flooding."}
+    ireland.warnings["14029"] = [warning(**PORTUGUESE, translation=translation)]
+    await _add_station(hass)
+    shown = _state(hass, WARNING)
+    assert shown.attributes["headline"] == "Heavy rain"
+    (given,) = shown.attributes["warnings"]
+    assert (given["headline"], given["text"]) == ("Heavy rain", "Risk of flooding.")
+    assert (given["language"], given["place"]) == ("pt", "Rio Grande do Sul")
+    assert given["translated"] == ["headline", "text"]
+    assert given["translated_into"] == "en"
+
+
+async def test_a_part_with_no_translation_keeps_its_issuers_words(
+    hass: HomeAssistant, ireland: FakeService
+) -> None:
+    translation = {"language": "en", "headline": "Heavy rain"}
+    ireland.warnings["14029"] = [warning(**PORTUGUESE, translation=translation)]
+    await _add_station(hass)
+    (given,) = _state(hass, WARNING).attributes["warnings"]
+    assert (given["headline"], given["text"]) == ("Heavy rain", "Risco de alagamentos.")
+    assert given["translated"] == ["headline"]
+
+
+@pytest.mark.parametrize(
+    "odd", ["Heavy rain", {"headline": "Heavy rain"}, {"language": "en", "text": 1}, None]
+)
+def test_an_odd_translation_does_not_cost_the_warning(odd: Any) -> None:
+    station = {"isKnown": True, "warnings": [warning(**PORTUGUESE, translation=odd)]}
+    parsed = parse_warnings(station)
+    assert parsed is not None
+    assert (parsed[0].shown_headline, parsed[0].translation) == ("Chuvas intensas", None)
+
+
 async def test_one_request_asks_about_every_station_with_an_issuer(
     hass: HomeAssistant, ireland: FakeService
 ) -> None:
@@ -154,6 +198,7 @@ async def test_one_request_asks_about_every_station_with_an_issuer(
                 {"source": "opw", "id": "15006", "lat": 51.4, "lon": -0.3},
             ],
             "language": "ga",
+            "translates": True,
         }
     ]
     # Nobody the service may read warns there

@@ -50,6 +50,7 @@ export default {
   stations: 'Postaje (vse, če ni izbrana nobena)',
   no_stations: 'V integraciji Water Levels še ni nobene postaje.',
   official_warning: 'Uradno opozorilo',
+  translated: '(Prevedeno)',
   from_issuer: 'Izdal: {issuer}',
   warnings_not_checked: 'Ni bilo mogoče preveriti, ali velja uradno opozorilo',
 };
