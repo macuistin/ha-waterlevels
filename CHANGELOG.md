@@ -4,6 +4,10 @@ What each release changed, newest first.
 
 ## Unreleased
 
+## v2.1.0b1
+
+The first beta of 2.1. Automations can start from what a river does, a new station's graphs start full, official warnings come in the language of your Home Assistant, and there are new sensors: past floods, sewer overflows, soil, leaf wetness, springs and water in the snow. Most of the new ones appear once the Water Levels service has them.
+
 **Added**
 - **Official warnings in another language are translated**, as in a warning in Portuguese for a Home Assistant in English. The full gauge marks one "(Translated)", and links to the issuer's page for the original. It is a machine translation, into English, French, German or Italian. See [Translations](docs/official-warnings.md#translations).
 - Soil Moisture, Soil Temperature and Leaf Wetness, at some stations in the United States and Veneto, Spring Flow in Czechia and Water in the Snow in Finland, once the Water Levels service has them. They are disabled by default. A station you already have gets them at the next start. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
