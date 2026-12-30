@@ -151,6 +151,16 @@ test('nothing is compared with an old or missing reading', () => {
   assert.equal(factsAt({ level: 'unavailable' }), '');
 });
 
+test('the kind of ice is among the other sensors, though it is a word', () => {
+  const ice = (value) => [entity('sensor.mill_ice_cover', 'ice_cover'), state('sensor.mill_ice_cover', value, { friendly_name: 'Mill Bridge Ice Cover' })];
+  const shown = (value) => {
+    const hass = fakeHass({ extra: [ice(value)] });
+    return otherSensors(hass, readStation(hass, DEVICE)).map(({ name, text }) => [name, text]);
+  };
+  assert.deepEqual(shown('bank_ice').map(([name]) => name), ['Ice Cover']);
+  assert.deepEqual(shown('unknown'), []);
+});
+
 test('the words over a replay are of that time only, with the other sensors as they were', () => {
   const hass = fakeHass({ extra: [sensor('water_temperature', 11.2, '°C'), sensor('discharge', 4, 'm³/s')] });
   const station = readStation(hass, DEVICE);

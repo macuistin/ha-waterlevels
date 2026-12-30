@@ -184,7 +184,23 @@
         "name": "Airde Imréitigh"
       },
       "ice_cover": {
-        "name": "Clúdach Oighir"
+        "name": "Clúdach Oighir",
+        "state": {
+          "none": "Gan oighear",
+          "frazil_ice": "Oighear frasaíle",
+          "drifting_ice": "Oighear ar shruth",
+          "bank_ice": "Oighear cois bruach",
+          "ice_cover": "Clúdach oighir",
+          "ice_jam": "Bac oighir",
+          "bank_ice_and_frazil_ice": "Oighear cois bruach, oighear frasaíle",
+          "bank_ice_and_drifting_ice": "Oighear cois bruach, oighear ar shruth",
+          "frazil_ice_and_drifting_ice": "Oighear frasaíle, oighear ar shruth",
+          "frazil_ice_jam": "Bac oighir frasaíle",
+          "bay_ice": "Oighear sna bánna",
+          "water_on_ice": "Uisce ar an oighear",
+          "floating_ice": "Oighear ar snámh, scartha ó na bruacha",
+          "rotten_ice": "Oighear lofa"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Clúdach Fásra Báite"

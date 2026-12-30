@@ -5,7 +5,7 @@ import { convertLength } from './length.js';
 const PLATFORM = 'water_levels';
 /** A river moves by centimetres: a third decimal is noise on a card. */
 const MOST_DECIMALS = 2;
-const NO_STATE = new Set(['unavailable', 'unknown']);
+export const NO_STATE = new Set(['unavailable', 'unknown']);
 
 export const FLOOD_LEVELS = ['watch', 'alert', 'serious'];
 

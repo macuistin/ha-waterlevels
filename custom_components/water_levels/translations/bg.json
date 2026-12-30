@@ -184,7 +184,23 @@
         "name": "Свободна височина"
       },
       "ice_cover": {
-        "name": "Ледена покривка"
+        "name": "Ледена покривка",
+        "state": {
+          "none": "Няма лед",
+          "frazil_ice": "Шуга",
+          "drifting_ice": "Плаващи ледени късове",
+          "bank_ice": "Лед край бреговете",
+          "ice_cover": "Ледена покривка",
+          "ice_jam": "Леден затор",
+          "bank_ice_and_frazil_ice": "Лед край бреговете, шуга",
+          "bank_ice_and_drifting_ice": "Лед край бреговете, плаващи ледени късове",
+          "frazil_ice_and_drifting_ice": "Шуга, плаващи ледени късове",
+          "frazil_ice_jam": "Затор от шуга",
+          "bay_ice": "Лед в заливите",
+          "water_on_ice": "Вода върху леда",
+          "floating_ice": "Плаващ лед, отделен от бреговете",
+          "rotten_ice": "Разяден лед"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Покритие с подводна растителност"

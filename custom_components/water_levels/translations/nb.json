@@ -184,7 +184,23 @@
         "name": "Fri høyde"
       },
       "ice_cover": {
-        "name": "Isdekke"
+        "name": "Isdekke",
+        "state": {
+          "none": "Ingen is",
+          "frazil_ice": "Sarr",
+          "drifting_ice": "Drivis",
+          "bank_ice": "Is langs breddene",
+          "ice_cover": "Isdekke",
+          "ice_jam": "Ispropp",
+          "bank_ice_and_frazil_ice": "Is langs breddene, sarr",
+          "bank_ice_and_drifting_ice": "Is langs breddene, drivis",
+          "frazil_ice_and_drifting_ice": "Sarr, drivis",
+          "frazil_ice_jam": "Sarrpropp",
+          "bay_ice": "Is i viker",
+          "water_on_ice": "Vann på isen",
+          "floating_ice": "Flytende is, fri fra breddene",
+          "rotten_ice": "Råtten is"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Dekning av undervannsvegetasjon"

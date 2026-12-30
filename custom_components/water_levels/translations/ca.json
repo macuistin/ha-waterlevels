@@ -184,7 +184,23 @@
         "name": "Alçària lliure"
       },
       "ice_cover": {
-        "name": "Cobertura de gel"
+        "name": "Cobertura de gel",
+        "state": {
+          "none": "Sense gel",
+          "frazil_ice": "Gel frasil",
+          "drifting_ice": "Gel a la deriva",
+          "bank_ice": "Gel a les ribes",
+          "ice_cover": "Coberta de gel",
+          "ice_jam": "Embús de gel",
+          "bank_ice_and_frazil_ice": "Gel a les ribes, gel frasil",
+          "bank_ice_and_drifting_ice": "Gel a les ribes, gel a la deriva",
+          "frazil_ice_and_drifting_ice": "Gel frasil, gel a la deriva",
+          "frazil_ice_jam": "Embús de gel frasil",
+          "bay_ice": "Gel a les cales",
+          "water_on_ice": "Aigua sobre el gel",
+          "floating_ice": "Gel flotant, separat de les ribes",
+          "rotten_ice": "Gel podrit"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Cobertura de vegetació submergida"

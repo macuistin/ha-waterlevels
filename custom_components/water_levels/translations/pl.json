@@ -184,7 +184,23 @@
         "name": "Wysokość skrajni"
       },
       "ice_cover": {
-        "name": "Pokrywa lodowa"
+        "name": "Zjawisko lodowe",
+        "state": {
+          "none": "Brak lodu",
+          "frazil_ice": "Śryż",
+          "drifting_ice": "Kra",
+          "bank_ice": "Lód brzegowy",
+          "ice_cover": "Pokrywa lodowa",
+          "ice_jam": "Zator lodowy",
+          "bank_ice_and_frazil_ice": "Lód brzegowy, śryż",
+          "bank_ice_and_drifting_ice": "Lód brzegowy, kra",
+          "frazil_ice_and_drifting_ice": "Śryż, kra",
+          "frazil_ice_jam": "Zator śryżowy",
+          "bay_ice": "Lód zatokowy",
+          "water_on_ice": "Woda na lodzie",
+          "floating_ice": "Lód pływający, wolny od brzegów",
+          "rotten_ice": "Lód zmurszały"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Pokrywa roślinności zanurzonej"

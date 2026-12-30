@@ -184,7 +184,23 @@
         "name": "Fri højde over vandet"
       },
       "ice_cover": {
-        "name": "Isdække"
+        "name": "Isdække",
+        "state": {
+          "none": "Ingen is",
+          "frazil_ice": "Grødis",
+          "drifting_ice": "Drivis",
+          "bank_ice": "Is langs bredderne",
+          "ice_cover": "Isdække",
+          "ice_jam": "Isprop",
+          "bank_ice_and_frazil_ice": "Is langs bredderne, grødis",
+          "bank_ice_and_drifting_ice": "Is langs bredderne, drivis",
+          "frazil_ice_and_drifting_ice": "Grødis, drivis",
+          "frazil_ice_jam": "Prop af grødis",
+          "bay_ice": "Is i bugterne",
+          "water_on_ice": "Vand på isen",
+          "floating_ice": "Flydende is, fri af bredderne",
+          "rotten_ice": "Rådden is"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Dækning af undervandsplanter"

@@ -184,7 +184,23 @@
         "name": "Altura libre"
       },
       "ice_cover": {
-        "name": "Cobertura de hielo"
+        "name": "Cobertura de hielo",
+        "state": {
+          "none": "Sin hielo",
+          "frazil_ice": "Hielo frazil",
+          "drifting_ice": "Hielo a la deriva",
+          "bank_ice": "Hielo en las orillas",
+          "ice_cover": "Capa de hielo",
+          "ice_jam": "Atasco de hielo",
+          "bank_ice_and_frazil_ice": "Hielo en las orillas, hielo frazil",
+          "bank_ice_and_drifting_ice": "Hielo en las orillas, hielo a la deriva",
+          "frazil_ice_and_drifting_ice": "Hielo frazil, hielo a la deriva",
+          "frazil_ice_jam": "Atasco de hielo frazil",
+          "bay_ice": "Hielo en las ensenadas",
+          "water_on_ice": "Agua sobre el hielo",
+          "floating_ice": "Hielo flotante, separado de las orillas",
+          "rotten_ice": "Hielo podrido"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Cobertura de vegetación sumergida"

@@ -1,6 +1,6 @@
 /** What the full gauge shows of a station beside its level. */
 
-import { deviceName, entitiesByKey, FLOOD_LEVELS, measurement, stationEntities } from './station.js';
+import { deviceName, entitiesByKey, FLOOD_LEVELS, measurement, NO_STATE, stationEntities } from './station.js';
 import { valueThen } from './station-then.js';
 
 /** The numbers that hold a person's levels, those with no value too, so they can be set. */
@@ -33,17 +33,25 @@ export function textThen(recorded, time) {
   };
 }
 
+/** What an observer saw of the river, which is a word and not a number. */
+const SEEN_BY_AN_OBSERVER = new Set(['ice_cover']);
+
+function hasReading(entity, state) {
+  if (SEEN_BY_AN_OBSERVER.has(entity.translation_key)) return !NO_STATE.has(state.state);
+  return state.attributes.state_class === 'measurement' && Number.isFinite(Number(state.state));
+}
+
 /** The station's other measurements, without those that are about the gauge itself. */
 export function otherSensors(hass, station, textOf = textNow) {
   return stationEntities(hass, station.id)
     .map((entity) => ({ entity, state: hass.states[entity.entity_id] }))
     .filter(
       ({ entity, state }) =>
-        state?.attributes.state_class === 'measurement' &&
+        state &&
+        hasReading(entity, state) &&
         !entity.entity_category &&
         !entity.hidden &&
-        entity.entity_id !== station.water.entityId &&
-        Number.isFinite(Number(state.state)),
+        entity.entity_id !== station.water.entityId,
     )
     .map(({ entity, state }) => ({
       entityId: entity.entity_id,

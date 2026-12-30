@@ -184,7 +184,23 @@
         "name": "Fri höjd"
       },
       "ice_cover": {
-        "name": "Istäcke"
+        "name": "Istäcke",
+        "state": {
+          "none": "Ingen is",
+          "frazil_ice": "Kravis",
+          "drifting_ice": "Drivis",
+          "bank_ice": "Is längs stränderna",
+          "ice_cover": "Istäcke",
+          "ice_jam": "Isdämning",
+          "bank_ice_and_frazil_ice": "Is längs stränderna, kravis",
+          "bank_ice_and_drifting_ice": "Is längs stränderna, drivis",
+          "frazil_ice_and_drifting_ice": "Kravis, drivis",
+          "frazil_ice_jam": "Dämning av kravis",
+          "bay_ice": "Is i vikarna",
+          "water_on_ice": "Vatten på isen",
+          "floating_ice": "Flytande is, fri från stränderna",
+          "rotten_ice": "Rutten is"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Täckning av undervattensvegetation"

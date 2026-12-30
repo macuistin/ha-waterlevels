@@ -184,7 +184,23 @@
         "name": "Durchfahrtshöhe"
       },
       "ice_cover": {
-        "name": "Eisbedeckung"
+        "name": "Eisbedeckung",
+        "state": {
+          "none": "Kein Eis",
+          "frazil_ice": "Eisbrei",
+          "drifting_ice": "Treibeis",
+          "bank_ice": "Randeis",
+          "ice_cover": "Eisdecke",
+          "ice_jam": "Eisstau",
+          "bank_ice_and_frazil_ice": "Randeis, Eisbrei",
+          "bank_ice_and_drifting_ice": "Randeis, Treibeis",
+          "frazil_ice_and_drifting_ice": "Eisbrei, Treibeis",
+          "frazil_ice_jam": "Eisbreistau",
+          "bay_ice": "Eis in den Buchten",
+          "water_on_ice": "Wasser auf dem Eis",
+          "floating_ice": "Schwimmendes Eis, frei von den Ufern",
+          "rotten_ice": "Morsches Eis"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Bedeckung mit untergetauchten Pflanzen"

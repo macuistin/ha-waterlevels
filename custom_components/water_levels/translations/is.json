@@ -184,7 +184,23 @@
         "name": "Fríhæð"
       },
       "ice_cover": {
-        "name": "Ísþekja"
+        "name": "Ísþekja",
+        "state": {
+          "none": "Enginn ís",
+          "frazil_ice": "Krapi",
+          "drifting_ice": "Rekís",
+          "bank_ice": "Ís við bakkana",
+          "ice_cover": "Ísþekja",
+          "ice_jam": "Ísstífla",
+          "bank_ice_and_frazil_ice": "Ís við bakkana, krapi",
+          "bank_ice_and_drifting_ice": "Ís við bakkana, rekís",
+          "frazil_ice_and_drifting_ice": "Krapi, rekís",
+          "frazil_ice_jam": "Krapastífla",
+          "bay_ice": "Ís í víkum",
+          "water_on_ice": "Vatn á ísnum",
+          "floating_ice": "Fljótandi ís, laus frá bökkunum",
+          "rotten_ice": "Meyr ís"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Þekja kafgróðurs"

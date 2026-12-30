@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
@@ -23,13 +24,17 @@ from custom_components.water_levels.const import (
     IMGW_BASE_URL,
     IMGW_STATION_URL,
 )
+from custom_components.water_levels.countries.poland import PolandProvider
 from custom_components.water_levels.countries.poland_api import (
+    ICE_BY_CODE,
     ImgwApi,
     parse_ice,
     parse_station,
     parse_stations,
     parse_vegetation,
 )
+from custom_components.water_levels.kept_readings import STORAGE_KEY
+from custom_components.water_levels.measurements import KINDS_OF_ICE
 from custom_components.water_levels.stations import Station, stations_of
 from custom_components.water_levels.thresholds import imgw_alarm_thresholds
 
@@ -73,6 +78,7 @@ def _entry(hass: HomeAssistant, **data: Any) -> MockConfigEntry:
         title="Przewoźniki",
         data={
             "source": "imgw",
+            "sensors_version": PolandProvider.sensors_version,
             "station": REF,
             "station_name": "Przewoźniki",
             "available_sensors": ["0001", "discharge"],
@@ -142,8 +148,8 @@ def test_parse_station_reads_water_temperature_ice_and_vegetation() -> None:
     extras = {key: reading.value for key, reading in station["extras"].items()}
     assert extras == {
         "water_temperature": 4.5,
-        # Code 3 is three tenths of the surface
-        "ice_cover": 30.0,
+        # Code 3 is ice along the banks
+        "ice_cover": 3.0,
         # Code 120: submerged a third, floating two thirds, emergent none
         "submerged_vegetation_cover": 33.0,
         "floating_vegetation_cover": 67.0,
@@ -152,12 +158,19 @@ def test_parse_station_reads_water_temperature_ice_and_vegetation() -> None:
     assert station["extras"]["ice_cover"].time.isoformat() == "2026-10-19T08:00:00+00:00"
 
 
-@pytest.mark.parametrize("code", ["0", "10"])
-def test_ice_code_is_tenths_of_the_surface(code: str) -> None:
-    assert parse_ice(code, "2026-10-19 08:00:00").value == int(code) * 10
+@pytest.mark.parametrize(
+    ("code", "kind"),
+    [("0", "none"), ("3", "bank_ice"), ("9", "frazil_ice_jam"), ("42", "floating_ice")],
+)
+def test_ice_code_names_a_kind_of_ice(code: str, kind: str) -> None:
+    assert ICE_BY_CODE[parse_ice(code, "2026-10-19 08:00:00").value] == kind
 
 
-@pytest.mark.parametrize("value", ["11", "-1", "ice", None, True])
+def test_every_ice_code_has_a_state_of_the_sensor() -> None:
+    assert list(ICE_BY_CODE.values()) == KINDS_OF_ICE
+
+
+@pytest.mark.parametrize("value", ["10", "11", "-1", "ice", None, True])
 def test_odd_ice_codes_give_nothing(value: object) -> None:
     assert parse_ice(value, "2026-10-19 08:00:00") is None
     assert parse_ice("1", "never") is None
@@ -387,7 +400,7 @@ async def test_extra_measurements_are_sensors(
     await _setup(hass, _entry(hass, available_sensors=["0001", "discharge", *extras]))
     # ice is from 10 hours before the frozen time, vegetation from nine days
     assert hass.states.get("sensor.przewozniki_water_temperature").state == "4.5"
-    assert hass.states.get("sensor.przewozniki_ice_cover").state == "30.0"
+    assert hass.states.get("sensor.przewozniki_ice_cover").state == "bank_ice"
     assert hass.states.get("sensor.przewozniki_submerged_vegetation_cover").state == "33.0"
     assert hass.states.get("sensor.przewozniki_floating_vegetation_cover").state == "67.0"
     assert hass.states.get("sensor.przewozniki_emergent_vegetation_cover").state == "0.0"
@@ -418,7 +431,7 @@ async def test_old_ice_and_vegetation_observations_show_unknown(
     _mock_api(aioclient_mock, station_json(**EXTRAS))
     entry = _entry(hass, available_sensors=["0001", "ice_cover", "floating_vegetation_cover"])
     await _setup(hass, entry)
-    assert station_coordinator(entry).data["ice_cover"] == 30.0
+    assert station_coordinator(entry).data["ice_cover"] == "bank_ice"
 
     # Three days on: past the two days an ice observation is good for, inside the 30 for plants
     frozen_now.tick(timedelta(days=3))
@@ -449,7 +462,37 @@ async def test_extras_are_kept_and_flagged_stale_through_an_outage(
     assert temperature.state == "4.5"
     assert temperature.attributes["stale"] is True
     # An outage is not a reason to drop an observation that is still current
-    assert hass.states.get("sensor.przewozniki_ice_cover").state == "30.0"
+    assert hass.states.get("sensor.przewozniki_ice_cover").state == "bank_ice"
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
+async def test_a_percentage_of_ice_kept_by_an_earlier_version_shows_unknown(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    hass_storage: dict[str, Any],
+    frozen_now,
+) -> None:
+    seconds = dt_util.utcnow().timestamp()
+    hass_storage[STORAGE_KEY] = {
+        "version": 1,
+        "key": STORAGE_KEY,
+        "data": {f"pl_{REF}": {"0001": [seconds, 2.29], "ice_cover": [seconds, 30.0]}},
+    }
+    aioclient_mock.get(STATION_URL, exc=aiohttp.ClientError("down"))
+    await _setup(hass, _entry(hass, available_sensors=["0001", "ice_cover"]))
+    assert hass.states.get("sensor.przewozniki_water_level").state == "2.29"
+    assert hass.states.get("sensor.przewozniki_ice_cover").state == "unknown"
+
+
+async def test_a_station_whose_ice_code_was_dropped_gains_ice_cover(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    item = station_json(**{**EXTRAS, "zjawisko_lodowe": "42"})
+    _mock_api(aioclient_mock, item)
+    aioclient_mock.get(IMGW_BASE_URL, json=[item])
+    entry = _entry(hass, available_sensors=["0001"], sensors_version=1)
+    await _setup(hass, entry)
+    assert station_coordinator(entry).data["ice_cover"] == "floating_ice"
 
 
 async def test_poland_updates_every_15_minutes(

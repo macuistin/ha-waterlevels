@@ -184,7 +184,23 @@
         "name": "桁下高"
       },
       "ice_cover": {
-        "name": "氷の被覆率"
+        "name": "氷の状況",
+        "state": {
+          "none": "氷なし",
+          "frazil_ice": "晶氷",
+          "drifting_ice": "流氷",
+          "bank_ice": "岸沿いの氷",
+          "ice_cover": "氷の覆い",
+          "ice_jam": "アイスジャム（氷の詰まり）",
+          "bank_ice_and_frazil_ice": "岸沿いの氷、晶氷",
+          "bank_ice_and_drifting_ice": "岸沿いの氷、流氷",
+          "frazil_ice_and_drifting_ice": "晶氷、流氷",
+          "frazil_ice_jam": "晶氷の詰まり",
+          "bay_ice": "入り江の氷",
+          "water_on_ice": "氷の上に水",
+          "floating_ice": "岸から離れて浮く氷",
+          "rotten_ice": "もろくなった氷"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "沈水植物の被覆率"

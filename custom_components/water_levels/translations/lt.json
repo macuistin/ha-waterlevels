@@ -184,7 +184,23 @@
         "name": "Laisvas aukštis virš vandens"
       },
       "ice_cover": {
-        "name": "Ledo danga"
+        "name": "Ledo danga",
+        "state": {
+          "none": "Ledo nėra",
+          "frazil_ice": "Ižas",
+          "drifting_ice": "Ledonešis",
+          "bank_ice": "Priekrantės ledas",
+          "ice_cover": "Ledo danga",
+          "ice_jam": "Ledo sangrūda",
+          "bank_ice_and_frazil_ice": "Priekrantės ledas, ižas",
+          "bank_ice_and_drifting_ice": "Priekrantės ledas, ledonešis",
+          "frazil_ice_and_drifting_ice": "Ižas, ledonešis",
+          "frazil_ice_jam": "Ižo sangrūda",
+          "bay_ice": "Ledas įlankose",
+          "water_on_ice": "Vanduo ant ledo",
+          "floating_ice": "Plūduriuojantis ledas, atitrūkęs nuo krantų",
+          "rotten_ice": "Suiręs ledas"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Povandeninių augalų danga"

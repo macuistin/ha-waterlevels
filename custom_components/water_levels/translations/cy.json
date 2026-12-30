@@ -184,7 +184,23 @@
         "name": "Uchder Clirio"
       },
       "ice_cover": {
-        "name": "Gorchudd Iâ"
+        "name": "Gorchudd Iâ",
+        "state": {
+          "none": "Dim iâ",
+          "frazil_ice": "Iâ ffrasil",
+          "drifting_ice": "Iâ yn drifftio",
+          "bank_ice": "Iâ ar hyd y glannau",
+          "ice_cover": "Gorchudd iâ",
+          "ice_jam": "Tagfa iâ",
+          "bank_ice_and_frazil_ice": "Iâ ar hyd y glannau, iâ ffrasil",
+          "bank_ice_and_drifting_ice": "Iâ ar hyd y glannau, iâ yn drifftio",
+          "frazil_ice_and_drifting_ice": "Iâ ffrasil, iâ yn drifftio",
+          "frazil_ice_jam": "Tagfa iâ ffrasil",
+          "bay_ice": "Iâ yn y baeau",
+          "water_on_ice": "Dŵr ar yr iâ",
+          "floating_ice": "Iâ'n arnofio, yn rhydd o'r glannau",
+          "rotten_ice": "Iâ pwdr"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Gorchudd Llystyfiant Tanddwr"

@@ -184,7 +184,23 @@
         "name": "Prosta višina nad vodo"
       },
       "ice_cover": {
-        "name": "Pokritost z ledom"
+        "name": "Led na vodi",
+        "state": {
+          "none": "Brez ledu",
+          "frazil_ice": "Ledeni zdriz",
+          "drifting_ice": "Plavajoče ledene plošče",
+          "bank_ice": "Led ob bregovih",
+          "ice_cover": "Ledeni pokrov",
+          "ice_jam": "Ledeni zastoj",
+          "bank_ice_and_frazil_ice": "Led ob bregovih, ledeni zdriz",
+          "bank_ice_and_drifting_ice": "Led ob bregovih, plavajoče ledene plošče",
+          "frazil_ice_and_drifting_ice": "Ledeni zdriz, plavajoče ledene plošče",
+          "frazil_ice_jam": "Zastoj ledenega zdriza",
+          "bay_ice": "Led v zalivih",
+          "water_on_ice": "Voda na ledu",
+          "floating_ice": "Plavajoč led, ločen od bregov",
+          "rotten_ice": "Preperel led"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Pokritost s potopljenimi rastlinami"
