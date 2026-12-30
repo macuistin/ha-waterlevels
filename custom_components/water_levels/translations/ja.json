@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "積雪深"
       },
+      "soil_moisture": {
+        "name": "土壌水分"
+      },
+      "soil_temperature": {
+        "name": "地温"
+      },
+      "leaf_wetness": {
+        "name": "葉のぬれ"
+      },
       "air_pressure": {
         "name": "気圧"
       },

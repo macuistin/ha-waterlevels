@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Sneeuwhoogte"
       },
+      "soil_moisture": {
+        "name": "Bodemvocht"
+      },
+      "soil_temperature": {
+        "name": "Bodemtemperatuur"
+      },
+      "leaf_wetness": {
+        "name": "Bladnat"
+      },
       "air_pressure": {
         "name": "Luchtdruk"
       },

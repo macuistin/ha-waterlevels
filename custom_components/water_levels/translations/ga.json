@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Doimhneacht Sneachta"
       },
+      "soil_moisture": {
+        "name": "Taise na Hithreach"
+      },
+      "soil_temperature": {
+        "name": "Teocht na Hithreach"
+      },
+      "leaf_wetness": {
+        "name": "Fliuchras Duilleog"
+      },
       "air_pressure": {
         "name": "Brú an Aeir"
       },

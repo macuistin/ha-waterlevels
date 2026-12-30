@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Sniego storis"
       },
+      "soil_moisture": {
+        "name": "Dirvožemio drėgmė"
+      },
+      "soil_temperature": {
+        "name": "Dirvožemio temperatūra"
+      },
+      "leaf_wetness": {
+        "name": "Lapų drėgnumas"
+      },
       "air_pressure": {
         "name": "Oro slėgis"
       },

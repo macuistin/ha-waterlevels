@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Snjódýpt"
       },
+      "soil_moisture": {
+        "name": "Jarðvegsraki"
+      },
+      "soil_temperature": {
+        "name": "Jarðvegshiti"
+      },
+      "leaf_wetness": {
+        "name": "Blaðvæta"
+      },
       "air_pressure": {
         "name": "Loftþrýstingur"
       },

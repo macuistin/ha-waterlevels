@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Sniega dziļums"
       },
+      "soil_moisture": {
+        "name": "Augsnes mitrums"
+      },
+      "soil_temperature": {
+        "name": "Augsnes temperatūra"
+      },
+      "leaf_wetness": {
+        "name": "Lapu mitrums"
+      },
       "air_pressure": {
         "name": "Gaisa spiediens"
       },

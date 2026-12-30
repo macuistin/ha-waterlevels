@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Lume paksus"
       },
+      "soil_moisture": {
+        "name": "Mulla niiskus"
+      },
+      "soil_temperature": {
+        "name": "Mulla temperatuur"
+      },
+      "leaf_wetness": {
+        "name": "Lehtede märgus"
+      },
       "air_pressure": {
         "name": "Õhurõhk"
       },

@@ -44,7 +44,7 @@ _LOGGER = logging.getLogger(__name__)
 # A sensor that the integration reads itself and that sent nothing for so long is not added
 SILENT_AFTER = timedelta(days=7)
 # Raise this when the service gives a measurement that is new to the stations already added
-SERVICE_SENSORS_VERSION = 2
+SERVICE_SENSORS_VERSION = 3
 # Finland's stations had SYKE's number of the place that measures, one for each quantity
 FINNISH_PLACES = ("level", "flow")
 # Where a source's own names of its flood levels are kept, as its stations always had them

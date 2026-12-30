@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Višina snega"
       },
+      "soil_moisture": {
+        "name": "Vlažnost tal"
+      },
+      "soil_temperature": {
+        "name": "Temperatura tal"
+      },
+      "leaf_wetness": {
+        "name": "Omočenost listov"
+      },
       "air_pressure": {
         "name": "Zračni tlak"
       },

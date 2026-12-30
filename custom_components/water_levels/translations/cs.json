@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Výška sněhu"
       },
+      "soil_moisture": {
+        "name": "Vlhkost půdy"
+      },
+      "soil_temperature": {
+        "name": "Teplota půdy"
+      },
+      "leaf_wetness": {
+        "name": "Ovlhčení listů"
+      },
       "air_pressure": {
         "name": "Tlak vzduchu"
       },

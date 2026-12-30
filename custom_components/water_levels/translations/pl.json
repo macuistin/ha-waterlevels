@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Grubość pokrywy śnieżnej"
       },
+      "soil_moisture": {
+        "name": "Wilgotność gleby"
+      },
+      "soil_temperature": {
+        "name": "Temperatura gleby"
+      },
+      "leaf_wetness": {
+        "name": "Zwilżenie liści"
+      },
       "air_pressure": {
         "name": "Ciśnienie atmosferyczne"
       },

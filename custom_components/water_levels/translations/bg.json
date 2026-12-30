@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Дебелина на снега"
       },
+      "soil_moisture": {
+        "name": "Влажност на почвата"
+      },
+      "soil_temperature": {
+        "name": "Температура на почвата"
+      },
+      "leaf_wetness": {
+        "name": "Овлажняване на листата"
+      },
       "air_pressure": {
         "name": "Атмосферно налягане"
       },

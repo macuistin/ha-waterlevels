@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Snödjup"
       },
+      "soil_moisture": {
+        "name": "Markfuktighet"
+      },
+      "soil_temperature": {
+        "name": "Marktemperatur"
+      },
+      "leaf_wetness": {
+        "name": "Bladfukt"
+      },
       "air_pressure": {
         "name": "Lufttryck"
       },

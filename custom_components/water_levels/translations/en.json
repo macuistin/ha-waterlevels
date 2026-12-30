@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Snow Depth"
       },
+      "soil_moisture": {
+        "name": "Soil Moisture"
+      },
+      "soil_temperature": {
+        "name": "Soil Temperature"
+      },
+      "leaf_wetness": {
+        "name": "Leaf Wetness"
+      },
       "air_pressure": {
         "name": "Air Pressure"
       },

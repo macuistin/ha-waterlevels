@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Snedybde"
       },
+      "soil_moisture": {
+        "name": "Jordfugtighed"
+      },
+      "soil_temperature": {
+        "name": "Jordtemperatur"
+      },
+      "leaf_wetness": {
+        "name": "Bladfugt"
+      },
       "air_pressure": {
         "name": "Lufttryk"
       },

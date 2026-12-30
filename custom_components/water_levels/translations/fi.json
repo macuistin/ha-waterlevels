@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Lumen syvyys"
       },
+      "soil_moisture": {
+        "name": "Maaperän kosteus"
+      },
+      "soil_temperature": {
+        "name": "Maaperän lämpötila"
+      },
+      "leaf_wetness": {
+        "name": "Lehtien märkyys"
+      },
       "air_pressure": {
         "name": "Ilmanpaine"
       },

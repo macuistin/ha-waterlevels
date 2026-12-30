@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Espessura da neve"
       },
+      "soil_moisture": {
+        "name": "Umidade do solo"
+      },
+      "soil_temperature": {
+        "name": "Temperatura do solo"
+      },
+      "leaf_wetness": {
+        "name": "Molhamento foliar"
+      },
       "air_pressure": {
         "name": "Pressão atmosférica"
       },

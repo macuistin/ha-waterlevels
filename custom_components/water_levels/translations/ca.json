@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Gruix de la neu"
       },
+      "soil_moisture": {
+        "name": "Humitat del sòl"
+      },
+      "soil_temperature": {
+        "name": "Temperatura del sòl"
+      },
+      "leaf_wetness": {
+        "name": "Humectació de les fulles"
+      },
       "air_pressure": {
         "name": "Pressió atmosfèrica"
       },

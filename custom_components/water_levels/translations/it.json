@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Altezza della neve"
       },
+      "soil_moisture": {
+        "name": "Umidità del suolo"
+      },
+      "soil_temperature": {
+        "name": "Temperatura del suolo"
+      },
+      "leaf_wetness": {
+        "name": "Bagnatura fogliare"
+      },
       "air_pressure": {
         "name": "Pressione atmosferica"
       },

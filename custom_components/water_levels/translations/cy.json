@@ -440,6 +440,15 @@
       "snow_depth": {
         "name": "Dyfnder Eira"
       },
+      "soil_moisture": {
+        "name": "Lleithder Pridd"
+      },
+      "soil_temperature": {
+        "name": "Tymheredd Pridd"
+      },
+      "leaf_wetness": {
+        "name": "Gwlybaniaeth Dail"
+      },
       "air_pressure": {
         "name": "Gwasgedd Aer"
       },
