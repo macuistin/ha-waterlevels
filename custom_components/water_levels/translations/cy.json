@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Dewiswch orsafoedd",
-        "description": "Y gorsafoedd a ganfuwyd, yr agosaf yn gyntaf, pob un â'i phellter a'i gwlad. Ticiwch y rhai rydych chi eu heisiau. Nid yw gorsafoedd rydych chi eisoes wedi'u hychwanegu wedi'u rhestru.",
+        "description": "Y gorsafoedd a ganfuwyd, afonydd yn gyntaf ac yna mesuryddion glaw, tyllau turio a gorsafoedd tywydd, yr agosaf yn gyntaf, pob un â'i phellter a'i gwlad. Ticiwch y rhai rydych chi eu heisiau. Nid yw gorsafoedd rydych chi eisoes wedi'u hychwanegu wedi'u rhestru.",
         "data": {
           "stations": "Gorsafoedd"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Dewiswch orsafoedd",
-        "description": "Y gorsafoedd a ganfuwyd, yr agosaf yn gyntaf, pob un â'i phellter a'i gwlad. Ticiwch y rhai rydych chi eu heisiau. Nid yw gorsafoedd rydych chi eisoes wedi'u hychwanegu wedi'u rhestru.",
+        "description": "Y gorsafoedd a ganfuwyd, afonydd yn gyntaf ac yna mesuryddion glaw, tyllau turio a gorsafoedd tywydd, yr agosaf yn gyntaf, pob un â'i phellter a'i gwlad. Ticiwch y rhai rydych chi eu heisiau. Nid yw gorsafoedd rydych chi eisoes wedi'u hychwanegu wedi'u rhestru.",
         "data": {
           "stations": "Gorsafoedd"
         },

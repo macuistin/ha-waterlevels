@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Choose stations",
-        "description": "The gauge stations found, closest first, each with its distance and country. Tick the ones you want. Stations you have already added are not listed.",
+        "description": "The gauge stations found, rivers first and then the rain gauges, boreholes and weather stations, closest first, each with its distance and country. Tick the ones you want. Stations you have already added are not listed.",
         "data": {
           "stations": "Stations"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Choose stations",
-        "description": "The gauge stations found, closest first, each with its distance and country. Tick the ones you want. Stations you have already added are not listed.",
+        "description": "The gauge stations found, rivers first and then the rain gauges, boreholes and weather stations, closest first, each with its distance and country. Tick the ones you want. Stations you have already added are not listed.",
         "data": {
           "stations": "Stations"
         },

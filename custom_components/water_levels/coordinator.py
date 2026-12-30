@@ -14,6 +14,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import Reading
+from .away_from_water import device_model, measured_away_from_water
 from .const import (
     CONF_ALERT_STAGE,
     CONF_AVAILABLE_SENSORS,
@@ -40,6 +41,7 @@ from .const import (
     WATER_LEVEL,
 )
 from .kept_readings import async_get_kept_readings
+from .service_sensors import SERVICE_SENSORS
 from .stations import Station, async_store_in_station, station_of
 
 if TYPE_CHECKING:
@@ -236,7 +238,22 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     @property
     def device_model(self) -> str:
         """The device's model, shown in the device registry."""
-        return "River gauge station"
+        return device_model(self._names_of_measurements())
+
+    def is_there_for(self, key: str) -> bool:
+        """Whether a sensor is what the station is there for, and so is on by default.
+
+        At a gauge in the water that is one sensor. A weather station is there for the weather.
+        """
+        if key == self.main_sensor:
+            return True
+        if measured_away_from_water(self._names_of_measurements()) is None:
+            return False
+        return key not in OF_THE_GAUGE
+
+    def _names_of_measurements(self) -> list[str]:
+        """What the station measures, by the service's names."""
+        return [SERVICE_SENSORS.get(key, key) for key in self.available_sensors]
 
     @property
     def configuration_url(self) -> str | None:

@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Vyberte stanice",
-        "description": "Nalezené stanice, nejbližší jako první, každá se vzdáleností a zemí. Zaškrtněte ty, které chcete. Stanice, které jste už přidali, zde nejsou.",
+        "description": "Nalezené stanice, nejprve řeky a potom srážkoměry, vrty a meteorologické stanice, vždy od nejbližší, každá se vzdáleností a zemí. Zaškrtněte ty, které chcete. Stanice, které jste už přidali, zde nejsou.",
         "data": {
           "stations": "Stanice"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Vyberte stanice",
-        "description": "Nalezené stanice, nejbližší jako první, každá se vzdáleností a zemí. Zaškrtněte ty, které chcete. Stanice, které jste už přidali, zde nejsou.",
+        "description": "Nalezené stanice, nejprve řeky a potom srážkoměry, vrty a meteorologické stanice, vždy od nejbližší, každá se vzdáleností a zemí. Zaškrtněte ty, které chcete. Stanice, které jste už přidali, zde nejsou.",
         "data": {
           "stations": "Stanice"
         },

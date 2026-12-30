@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Scegli le stazioni",
-        "description": "Le stazioni trovate, le più vicine per prime, ciascuna con distanza e paese. Spunta quelle che vuoi. Le stazioni già aggiunte non sono elencate.",
+        "description": "Le stazioni trovate, prima i fiumi, poi pluviometri, pozzi e stazioni meteo, le più vicine per prime, ciascuna con distanza e paese. Spunta quelle che vuoi. Le stazioni già aggiunte non sono elencate.",
         "data": {
           "stations": "Stazioni"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Scegli le stazioni",
-        "description": "Le stazioni trovate, le più vicine per prime, ciascuna con distanza e paese. Spunta quelle che vuoi. Le stazioni già aggiunte non sono elencate.",
+        "description": "Le stazioni trovate, prima i fiumi, poi pluviometri, pozzi e stazioni meteo, le più vicine per prime, ciascuna con distanza e paese. Spunta quelle che vuoi. Le stazioni già aggiunte non sono elencate.",
         "data": {
           "stations": "Stazioni"
         },

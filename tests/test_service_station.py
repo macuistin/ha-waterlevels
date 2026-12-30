@@ -23,6 +23,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMockResponse,
 )
 
+from custom_components.water_levels.away_from_water import device_model
 from custom_components.water_levels.const import DOMAIN
 from custom_components.water_levels.country import COUNTRY_PROVIDERS
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
@@ -216,6 +217,38 @@ async def test_a_finnish_station_goes_by_the_place_that_measures(
     (added,) = stations_of(result["result"])
     assert added.data["station"] == "1234"
     assert added.data["service_station"] == "FI1"
+
+
+async def test_a_finnish_place_with_no_level_and_no_flow_has_its_own_number(
+    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+) -> None:
+    ice = {"id": "ice-77", "name": "Inari", "lat": 65.0, "lon": 25.5, "sensors": []}
+    service.stations("finland", {**ice, "alsoMeasured": ["iceThickness"], "iceThickness": 77})
+    service.series("finland", "ice-77", "iceThickness", 0.4)
+    flow_id = await start(hass, "fi")
+    area = {CONF_LOCATION: {"latitude": 65.0, "longitude": 25.5, CONF_RADIUS: 5000}}
+    result = await configure(hass, flow_id, area)
+    result = await configure(hass, flow_id, {"stations": ["fi:ice-77"]})
+    (added,) = stations_of(result["result"])
+    assert added.data["station"] == added.data["service_station"] == "ice-77"
+
+
+async def test_all_that_a_weather_station_is_there_for_is_on(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    turi = {"id": "place-turi", "name": "Turi", "lat": 58.8, "lon": 25.4, "sensors": []}
+    measured = ["airTemperature", "rainfall", "gaugeBattery"]
+    service.stations("ea", {**turi, "alsoMeasured": measured})
+    for name in measured:
+        service.series("ea", "place-turi", name, 2)
+    keys = [sensor_key("ea", name) for name in measured]
+    await set_up(
+        hass, shared_entry(hass, _before("place-turi", "Turi", source="ea", available_sensors=keys))
+    )
+    assert hass.states.get("sensor.turi_air_temperature").state == "2.0"
+    assert hass.states.get("sensor.turi_rainfall").state == "2.0"
+    # The battery is of the gauge, not of the weather
+    assert hass.states.get("sensor.turi_battery_voltage") is None
 
 
 COLOGNE = {"lat": 50.94, "lon": 6.96}
@@ -847,3 +880,18 @@ async def test_the_notice_of_a_station_already_removed_only_closes(
     done = await repairs.async_configure(asked["flow_id"], {})
     assert done["type"] is FlowResultType.CREATE_ENTRY
     assert station_ids(entry) == [known]
+
+
+@pytest.mark.parametrize(
+    ("measured", "model"),
+    [
+        (["rainfall", "gaugeBattery"], "Rain gauge"),
+        (["groundwaterLevel", "waterTemperature"], "Groundwater station"),
+        (["airTemperature", "rainfall", "windSpeed"], "Weather station"),
+        (["rainfall", "conductivity"], "River gauge station"),
+        (["level", "rainfall"], "River gauge station"),
+        (["gaugeBattery"], "River gauge station"),
+    ],
+)
+def test_a_device_says_what_kind_of_station_it_is(measured: list[str], model: str) -> None:
+    assert device_model(measured) == model

@@ -32,6 +32,7 @@ from .name_search import async_search_names, country_options, home_countries
 from .search import (
     MapSearch,
     async_search_map,
+    async_sensor_names,
     found_by_key,
     location_schema,
     start_location,
@@ -89,11 +90,13 @@ class StationFinder:
         for reach in NEARBY_REACHES:
             home = {**start_location(self.hass), CONF_RADIUS: reach}
             search = await async_search_map(self.hass, self._every_provider(), home)
-            if search.found:
-                nearest = list(search.found.values())[:NEAREST_OFFERED]
+            # A home may have many rain gauges closer than any river
+            if in_water := [each for each in search.found.values() if not each.away_from_water]:
+                nearest = in_water[:NEAREST_OFFERED]
                 self._found = found_by_key(nearest, NEAREST_OFFERED)
                 return None
-        return self._map_form({}, search)
+        # With no river in reach, what else is measured there is still worth offering
+        return self._found_or(search, self._map_form({}, search))
 
     async def async_named(self, user_input: dict[str, Any] | None) -> Form | None:
         """The stations with a name, in the countries chosen."""
@@ -113,16 +116,15 @@ class StationFinder:
         search = await async_search_map(self.hass, self._every_provider(), location)
         return self._found_or(search, self._map_form(location, search))
 
-    def stations_form(self, refused: StationRefused | None = None) -> Form:
+    async def async_stations_form(self, refused: StationRefused | None = None) -> Form:
         """The stations found, to tick."""
         mode = (
             SelectSelectorMode.LIST
             if len(self._found) <= MAX_TICK_LIST
             else SelectSelectorMode.DROPDOWN
         )
-        stations = SelectSelector(
-            SelectSelectorConfig(options=station_options(self._found), multiple=True, mode=mode)
-        )
+        options = station_options(self._found, await async_sensor_names(self.hass))
+        stations = SelectSelector(SelectSelectorConfig(options=options, multiple=True, mode=mode))
         return Form(
             STEP_STATIONS,
             vol.Schema({vol.Optional(CONF_STATIONS, default=[]): stations}),

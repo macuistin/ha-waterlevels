@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Roghnaigh stáisiúin",
-        "description": "Na stáisiúin a fuarthas, na cinn is gaire ar dtús, gach ceann lena fhad agus lena thír. Cuir tic leis na cinn atá uait. Ní liostaítear stáisiúin atá curtha leis agat cheana.",
+        "description": "Na stáisiúin a fuarthas, aibhneacha ar dtús agus ansin tomhsairí báistí, poill tóraíochta agus stáisiúin aimsire, na cinn is gaire ar dtús, gach ceann lena fhad agus lena thír. Cuir tic leis na cinn atá uait. Ní liostaítear stáisiúin atá curtha leis agat cheana.",
         "data": {
           "stations": "Stáisiúin"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Roghnaigh stáisiúin",
-        "description": "Na stáisiúin a fuarthas, na cinn is gaire ar dtús, gach ceann lena fhad agus lena thír. Cuir tic leis na cinn atá uait. Ní liostaítear stáisiúin atá curtha leis agat cheana.",
+        "description": "Na stáisiúin a fuarthas, aibhneacha ar dtús agus ansin tomhsairí báistí, poill tóraíochta agus stáisiúin aimsire, na cinn is gaire ar dtús, gach ceann lena fhad agus lena thír. Cuir tic leis na cinn atá uait. Ní liostaítear stáisiúin atá curtha leis agat cheana.",
         "data": {
           "stations": "Stáisiúin"
         },

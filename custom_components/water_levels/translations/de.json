@@ -34,7 +34,7 @@
       },
       "stations": {
         "title": "Stationen wählen",
-        "description": "Die gefundenen Pegelstationen, die nächsten zuerst, jeweils mit Entfernung und Land. Markiere die gewünschten. Bereits hinzugefügte Stationen werden nicht angezeigt.",
+        "description": "Die gefundenen Pegelstationen, zuerst Flüsse, dann Regenmesser, Grundwassermessstellen und Wetterstationen, jeweils die nächsten zuerst, jeweils mit Entfernung und Land. Markiere die gewünschten. Bereits hinzugefügte Stationen werden nicht angezeigt.",
         "data": {
           "stations": "Stationen"
         },
@@ -92,7 +92,7 @@
       },
       "stations": {
         "title": "Stationen wählen",
-        "description": "Die gefundenen Pegelstationen, die nächsten zuerst, jeweils mit Entfernung und Land. Markiere die gewünschten. Bereits hinzugefügte Stationen werden nicht angezeigt.",
+        "description": "Die gefundenen Pegelstationen, zuerst Flüsse, dann Regenmesser, Grundwassermessstellen und Wetterstationen, jeweils die nächsten zuerst, jeweils mit Entfernung und Land. Markiere die gewünschten. Bereits hinzugefügte Stationen werden nicht angezeigt.",
         "data": {
           "stations": "Stationen"
         },
