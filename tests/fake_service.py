@@ -17,6 +17,7 @@ from yarl import URL
 from custom_components.water_levels.service_api import (
     HOME_ASSISTANT_URL,
     LIMITS_URL,
+    OVERFLOWS_URL,
     PASS_URL,
     READINGS_URL,
     WARNINGS_URL,
@@ -75,10 +76,19 @@ class FakeService:
         self.forgets_a_station = False
         self.warning_questions: list[dict[str, Any]] = []
         self._mocker = mocker
+        self._know_no_overflows()
         mocker.post(PASS_URL, side_effect=self._pass)
         mocker.get(LIMITS_URL, side_effect=self._limits)
         mocker.post(READINGS_URL, side_effect=self._readings)
         mocker.post(WARNINGS_URL, side_effect=self._warnings)
+
+    def _know_no_overflows(self) -> None:
+        # What the service says of the overflows beside each station, by its id. None is not known
+        self.overflows: dict[str, dict[str, Any] | None] = {}
+        self.puts_off_overflows: set[str] = set()
+        self.reads_overflows = True
+        self.overflow_questions: list[dict[str, Any]] = []
+        self._mocker.post(OVERFLOWS_URL, side_effect=self._overflows)
 
     def stations(self, code: str, *stations: dict[str, Any]) -> None:
         self.know(f"/v2/sources/{code}/stations", {"stations": list(stations)})
@@ -172,6 +182,19 @@ class FakeService:
         ]
         if self.forgets_a_station:
             stations.pop()
+        answer = {"stations": stations, "askAgain": bool(put_off)}
+        return AiohttpClientMockResponse(method, url, json=answer)
+
+    async def _overflows(self, method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
+        if not self.reads_overflows:
+            return AiohttpClientMockResponse(method, url, status=HTTPStatus.BAD_GATEWAY)
+        self.overflow_questions.append(data)
+        put_off = self.puts_off_overflows & {station["id"] for station in data["stations"]}
+        self.puts_off_overflows -= put_off
+        stations = [
+            None if station["id"] in put_off else self.overflows.get(station["id"])
+            for station in data["stations"]
+        ]
         answer = {"stations": stations, "askAgain": bool(put_off)}
         return AiohttpClientMockResponse(method, url, json=answer)
 

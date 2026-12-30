@@ -24,6 +24,7 @@ from .official_warning_entity import (
     async_add_warning_entities,
 )
 from .official_warnings import OfficialWarnings
+from .overflow_entity import async_add_overflow_entities
 from .service_station import ServiceStation
 
 # Entities only read the coordinator's data, so updates need no limit
@@ -44,6 +45,7 @@ async def async_setup_entry(
             entities.append(DataStaleBinarySensor(coordinator))
         async_add_entities(entities)
     async_add_warning_entities(entry, async_add_entities, OfficialWarningBinarySensor)
+    async_add_overflow_entities(entry, async_add_entities)
 
 
 class OfficialWarningBinarySensor(OfficialWarningEntity, BinarySensorEntity):

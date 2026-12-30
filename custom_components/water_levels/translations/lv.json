@@ -537,6 +537,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Kanalizācijas pārplūde"
       }
     },
     "number": {

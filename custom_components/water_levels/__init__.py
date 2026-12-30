@@ -48,6 +48,7 @@ from .kept_readings import async_get_kept_readings
 from .look_up import WaitingStations, async_look_up, of_no_country
 from .migration import async_migrate_entries
 from .official_warnings import OfficialWarnings
+from .overflows import SewerOverflows
 from .past_month import async_fill_past_month
 from .service_api import async_get_service
 from .service_catalogue import async_get_catalogue, async_know_countries
@@ -193,7 +194,7 @@ async def _async_setup_stations(hass: HomeAssistant, entry: CountryConfigEntry) 
     # others stays unavailable and is retried on the next update.
     if runtime.coordinators and all(errors):
         raise next(err for err in errors if err is not None)
-    await _async_make_official_warnings(hass, entry, runtime)
+    await _async_make_asked_for_all(hass, entry, runtime)
     entry.runtime_data = runtime
     async_remove_country_devices(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -204,23 +205,23 @@ async def _async_setup_stations(hass: HomeAssistant, entry: CountryConfigEntry) 
         hass.config_entries.async_schedule_reload(entry.entry_id)
     for coordinator in runtime.coordinators.values():
         _async_watch_station(hass, entry, coordinator)
-    if runtime.official_warnings is not None:
-        # Issuers can be slow, and nothing else waits for them
-        entry.async_create_background_task(
-            hass, runtime.official_warnings.async_refresh(), f"{DOMAIN} official warnings"
-        )
+    # Issuers and water companies can be slow, and nothing else waits for them
+    for asked in (runtime.official_warnings, runtime.overflows):
+        if asked is not None:
+            entry.async_create_background_task(hass, asked.async_refresh(), asked.name)
     return True
 
 
-async def _async_make_official_warnings(
+async def _async_make_asked_for_all(
     hass: HomeAssistant, entry: CountryConfigEntry, runtime: CountryRuntime
 ) -> None:
-    """What asks for the warnings of every station the service reads, if there is one."""
+    """What asks for the warnings and overflows of every station the service reads."""
     stations = [each for each in runtime.coordinators.values() if isinstance(each, ServiceStation)]
     if stations:
         # Who warns where is known from the last time, so the entities are there at once
         await async_get_catalogue(hass).async_load()
         runtime.official_warnings = OfficialWarnings(hass, entry, stations)
+        runtime.overflows = SewerOverflows(hass, entry, stations)
 
 
 def _async_remove_those_gone(

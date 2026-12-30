@@ -537,6 +537,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "下水の越流"
       }
     },
     "number": {

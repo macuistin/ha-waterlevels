@@ -33,6 +33,7 @@ from .stations import Station, async_forget_station
 
 if TYPE_CHECKING:
     from .official_warnings import OfficialWarnings
+    from .overflows import SewerOverflows
 
 
 @dataclass(frozen=True)
@@ -149,6 +150,7 @@ class CountryRuntime:
     coordinators: dict[str, StationCoordinator] = field(default_factory=dict)
     # None for an entry of an earlier version that holds no station the service reads
     official_warnings: OfficialWarnings | None = None
+    overflows: SewerOverflows | None = None
 
 
 type CountryConfigEntry = ConfigEntry[CountryRuntime]

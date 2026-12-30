@@ -537,6 +537,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Scarico di piena fognario"
       }
     },
     "number": {

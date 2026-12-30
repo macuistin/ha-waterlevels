@@ -36,6 +36,9 @@ LIMITS_URL = f"{SERVICE_ACCOUNT_URL}/v2/config"
 HOME_ASSISTANT_URL = f"{SERVICE_READINGS_URL}/v2/home-assistant"
 READINGS_URL = f"{HOME_ASSISTANT_URL}/readings"
 WARNINGS_URL = f"{HOME_ASSISTANT_URL}/warnings"
+OVERFLOWS_URL = f"{HOME_ASSISTANT_URL}/overflows"
+# Those that ask about every station of a home at once
+WHOLE_HOME_URLS = (READINGS_URL, WARNINGS_URL, OVERFLOWS_URL)
 # A pass is good for 30 days, and is renewed well before it ends
 RENEW_BEFORE = timedelta(days=10)
 # After the service gave no pass, nothing asks for one again for this long. Every station of a
@@ -111,7 +114,7 @@ class PlaceInService:
 
 
 @dataclass(frozen=True)
-class WarningsAnswer:
+class HomeAnswer:
     """What the service says of the official warnings of each station asked about."""
 
     stations: list[Any]
@@ -327,9 +330,7 @@ class ServiceClient:
         self._let_go_of_old_lists(now)
         return newest
 
-    async def official_warnings(
-        self, places: list[PlaceInService], language: str
-    ) -> WarningsAnswer:
+    async def official_warnings(self, places: list[PlaceInService], language: str) -> HomeAnswer:
         """The official warnings that reach each station, in `language` where they are in it."""
         question = {
             "stations": [
@@ -347,7 +348,18 @@ class ServiceClient:
         stations = document.get("stations")
         if not isinstance(stations, list) or len(stations) != len(places):
             raise WaterlevelError("The service's warnings have another form")
-        return WarningsAnswer(stations, document.get("askAgain") is True)
+        return HomeAnswer(stations, document.get("askAgain") is True)
+
+    async def overflows(self, places: list[PlaceInService]) -> HomeAnswer:
+        """The sewer overflows beside each station."""
+        question = {
+            "stations": [{"source": place.country, "id": place.station} for place in places]
+        }
+        document = await self._with_pass("POST", OVERFLOWS_URL, question)
+        stations = document.get("stations")
+        if not isinstance(stations, list) or len(stations) != len(places):
+            raise WaterlevelError("The service's overflows have another form")
+        return HomeAnswer(stations, document.get("askAgain") is True)
 
     def _let_go_of_old_lists(self, now: datetime) -> None:
         """Free the lists of stations a search or a start needed: they are megabytes."""
@@ -432,7 +444,7 @@ class ServiceClient:
         self, method: str, url: str, headers: dict[str, str], body: Any = None
     ) -> dict[str, Any]:
         """One request. Home Assistant's own session names itself, as the service asks."""
-        timeout = WHOLE_HOME_TIMEOUT if url in (READINGS_URL, WARNINGS_URL) else TIMEOUT
+        timeout = WHOLE_HOME_TIMEOUT if url in WHOLE_HOME_URLS else TIMEOUT
         try:
             async with self._session.request(
                 method, url, headers=headers, json=body, timeout=timeout
