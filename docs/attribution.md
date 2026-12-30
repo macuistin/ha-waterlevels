@@ -31,3 +31,20 @@ Most stations are read through the [Water Levels service](service.md), which rea
 | **Lombardy**: [ARPA Lombardia](https://www.dati.lombardia.it/) | [Creative Commons CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode) (public domain dedication; no credit is required, but the data is by ARPA - Regione Lombardia) | *Source: ARPA Lombardia, Regione Lombardia (dati.lombardia.it).* Shown on every Lombard entity. The data is processed (units, trend). | No limit published. One request every 15 minutes for all the stations. |
 | **Slovenia**: [Slovenian Environment Agency (ARSO)](https://www.arso.gov.si/en/) | Slovenian public sector information re-use rules (the agency's data may be re-used with the source named; the water data page states no licence of its own, and ARSO's [disclaimer](https://www.arso.gov.si/en/disclaimer.html) gives no guarantee) | *Source: Slovenian Environment Agency (ARSO), Agencija RS za okolje.* Shown on every Slovenian entity. The data is processed (units, trend). | No limit published. One request every 30 minutes for all the stations. |
 | **Wallonia**: [Service public de Wallonie (SPW)](https://hydrometrie.wallonie.be/) | SPW terms of use ([legal notice](https://hydrometrie.wallonie.be/mentions-legales.html); downloading is free, the source must be named, and the data may not be passed on to others without the SPW's written agreement) | *Sources des données : Service public de Wallonie (SPW), hydrometrie.wallonie.be* Shown on every Walloon entity. The data is processed (units, trend). | No limit published. One request per station every 15 minutes. |
+
+## Official warnings
+
+[Official warnings](official-warnings.md) come from the bodies that issue them, through the Water Levels service, and are shown in their own words. No issuer makes, endorses or supports this integration. The credit each one asks for is the `attribution` of the two warning entities. A warning is taken away when it ends, and nothing is said to be "none" when it could not be checked.
+
+| Issuer | Licence |
+| --- | --- |
+| Environment Agency (England), Natural Resources Wales | Open Government Licence v3.0 |
+| Hochwasserzentralen, the joint flood portal of the German states | CC BY 4.0. *Datenquelle: www.hochwasserzentralen.de* |
+| Met Éireann (Ireland) | CC BY 4.0. The time, area, severity, headline and description of a warning are not changed |
+| Vigicrues (France) | Licence Ouverte 2.0 |
+| National Weather Service (United States) | Public domain |
+| Environment and Climate Change Canada | Its data server licence |
+| Dipartimento della Protezione Civile (Italy) | CC BY 4.0. Its alerts for thunderstorms are left out |
+| Water Resources Agency (Taiwan) | Public domain |
+
+The other issuers and their licences come with the credit the service gives.

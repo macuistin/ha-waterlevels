@@ -3,7 +3,7 @@
 import { recentSeries } from '../data/history.js';
 import { numberText } from '../data/number-text.js';
 import { lightAt } from '../scene/daylight.js';
-import { valueText } from '../station-words.js';
+import { valueText, warningSign } from '../station-words.js';
 import { markup } from '../markup.js';
 import { word } from '../words.js';
 
@@ -25,7 +25,7 @@ export function newTile({ hass, station, points, size }) {
   };
 }
 
-export const nameLine = ({ station }) => markup`<span class="name">${station.name}</span>`;
+export const nameLine = ({ station }) => markup`<span class="name">${warningSign(station)}${station.name}</span>`;
 export const levelText = ({ hass, station }) =>
   markup`<span class="level">${valueText(hass, station.water)}</span>`;
 

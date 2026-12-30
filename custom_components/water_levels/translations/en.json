@@ -450,11 +450,37 @@
       },
       "water_direction": {
         "name": "Water Direction"
+      },
+      "official_warning_grade": {
+        "name": "Official Warning Grade",
+        "state": {
+          "none": "None",
+          "lowest": "Lowest",
+          "middle": "Middle",
+          "highest": "Highest"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Issued by"
+          },
+          "watches": {
+            "name": "Warns of",
+            "state": {
+              "rivers": "Rivers",
+              "larger_rivers": "Larger rivers only",
+              "rain": "Rain, not rivers in flood"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Flood Alert"
+        "name": "Flood Alert",
+        "state": {
+          "on": "Reached",
+          "off": "Not reached"
+        }
       },
       "data_stale": {
         "name": "Data Stale",
@@ -466,6 +492,29 @@
       },
       "low_water": {
         "name": "Low Water"
+      },
+      "official_warning": {
+        "name": "Official Warning",
+        "state": {
+          "on": "In force",
+          "off": "None"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Headline"
+          },
+          "issued_by": {
+            "name": "Issued by"
+          },
+          "watches": {
+            "name": "Warns of",
+            "state": {
+              "rivers": "Rivers",
+              "larger_rivers": "Larger rivers only",
+              "rain": "Rain, not rivers in flood"
+            }
+          }
+        }
       }
     },
     "number": {

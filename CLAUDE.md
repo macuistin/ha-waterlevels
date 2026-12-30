@@ -58,6 +58,7 @@ and don't claim a rule the code doesn't meet.
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
 | `measurements.py` | `SENSOR_DESCRIPTIONS`: a sensor for each measurement a station may send, keyed by OPW sensor code, summary key or measurement |
 | `sensor.py` | The sensor entities, and those worked out from the readings |
+| `official_warnings.py`, `issuers.py`, `official_warning_entity.py` | The official warnings of each station (`OfficialWarnings`, one request for all of them every 15 minutes, `POST /v2/home-assistant/warnings`), who issues them (from the service's description, in `Catalogue.issuer`) and what their two entities share. The service picks them: no rule of any issuer goes here. Never change, shorten or translate an issuer's words, never mix them with the Flood Alert, and never show "not known" as "none": an odd answer makes the station not known. What was checked outlives a reload (`DATA_CHECKED`), so adding a station sets off no automation. The entities come once an issuer is known, which needs no new version |
 | `binary_sensor.py`, `number.py` | Flood Alert and the three threshold numbers |
 | `flow.py` | `flow_percentile()`: a discharge's percentile from the station's published flow percentiles (pure function) |
 | `thresholds.py` | Threshold suggestions from a station's Hydro-Data history (pure functions) |

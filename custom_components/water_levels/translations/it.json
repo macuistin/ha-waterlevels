@@ -450,11 +450,37 @@
       },
       "water_direction": {
         "name": "Direzione della corrente"
+      },
+      "official_warning_grade": {
+        "name": "Grado dell'avviso ufficiale",
+        "state": {
+          "none": "Nessuno",
+          "lowest": "Il più basso",
+          "middle": "Intermedio",
+          "highest": "Il più alto"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Emesso da"
+          },
+          "watches": {
+            "name": "Avvisa di",
+            "state": {
+              "rivers": "Fiumi",
+              "larger_rivers": "Solo fiumi maggiori",
+              "rain": "Pioggia, non piene dei fiumi"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Allerta alluvione"
+        "name": "Allerta alluvione",
+        "state": {
+          "on": "Raggiunto",
+          "off": "Non raggiunto"
+        }
       },
       "data_stale": {
         "name": "Dati obsoleti",
@@ -466,6 +492,29 @@
       },
       "low_water": {
         "name": "Magra"
+      },
+      "official_warning": {
+        "name": "Avviso ufficiale",
+        "state": {
+          "on": "In vigore",
+          "off": "Nessuno"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Titolo"
+          },
+          "issued_by": {
+            "name": "Emesso da"
+          },
+          "watches": {
+            "name": "Avvisa di",
+            "state": {
+              "rivers": "Fiumi",
+              "larger_rivers": "Solo fiumi maggiori",
+              "rain": "Pioggia, non piene dei fiumi"
+            }
+          }
+        }
       }
     },
     "number": {

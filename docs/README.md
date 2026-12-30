@@ -7,6 +7,7 @@ The [project README](../README.md) is the short guide: what the integration is, 
 | [Installation](../README.md#installation) | Install through HACS or by hand |
 | [Configuration](configuration.md) | Every setup field and option |
 | [Entities](entities.md) | Every sensor, flood alert and threshold |
+| [Official warnings](official-warnings.md) | The flood and weather warnings of the authorities at your stations |
 | [Supported stations](countries.md) | Which countries and sources are covered, and each one's limits |
 | [The Water Levels service](service.md) | See what reads your stations, what it sees and its limits |
 | [Dashboard cards](dashboard-cards.md) | Add a river to a dashboard, read its picture, and use the full gauge |

@@ -32,7 +32,7 @@ from .const import (
 from .coordinator import StationCoordinator, trend_rate, trend_word
 from .flow import flow_percentile
 from .seen_levels import SeenLevels
-from .service_api import Series, Span
+from .service_api import PlaceInService, Series, Span
 from .service_sensors import day_so_far, in_our_unit
 from .stations import Station
 from .thresholds import suggest_thresholds
@@ -85,6 +85,14 @@ class ServiceStation(StationCoordinator):
 
     def _series(self, measurement: str, span: Span = Span.DAY) -> Series:
         return Series(self.provider.service_code, self._service_station, measurement, span)
+
+    def place_in_service(self) -> PlaceInService | None:
+        """The station as the service knows it. None for one with no place of its own."""
+        if self.latitude is None or self.longitude is None:
+            return None
+        return PlaceInService(
+            self.provider.service_code, self._service_station, self.latitude, self.longitude
+        )
 
     @property
     def _week(self) -> Series:

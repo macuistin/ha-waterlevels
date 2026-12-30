@@ -450,11 +450,37 @@
       },
       "water_direction": {
         "name": "Směr proudu"
+      },
+      "official_warning_grade": {
+        "name": "Stupeň oficiální výstrahy",
+        "state": {
+          "none": "Žádná",
+          "lowest": "Nejnižší",
+          "middle": "Střední",
+          "highest": "Nejvyšší"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Vydal"
+          },
+          "watches": {
+            "name": "Varuje před",
+            "state": {
+              "rivers": "Řeky",
+              "larger_rivers": "Jen větší řeky",
+              "rain": "Déšť, ne povodně na řekách"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Povodňová výstraha"
+        "name": "Povodňová výstraha",
+        "state": {
+          "on": "Dosaženo",
+          "off": "Nedosaženo"
+        }
       },
       "data_stale": {
         "name": "Zastaralá data",
@@ -466,6 +492,29 @@
       },
       "low_water": {
         "name": "Nízký průtok"
+      },
+      "official_warning": {
+        "name": "Oficiální výstraha",
+        "state": {
+          "on": "V platnosti",
+          "off": "Žádná"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Titulek"
+          },
+          "issued_by": {
+            "name": "Vydal"
+          },
+          "watches": {
+            "name": "Varuje před",
+            "state": {
+              "rivers": "Řeky",
+              "larger_rivers": "Jen větší řeky",
+              "rain": "Déšť, ne povodně na řekách"
+            }
+          }
+        }
       }
     },
     "number": {

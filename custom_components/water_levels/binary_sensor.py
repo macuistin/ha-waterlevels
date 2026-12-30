@@ -18,6 +18,13 @@ from .const import WATER_LEVEL
 from .coordinator import StationCoordinator
 from .country import CountryConfigEntry, station_coordinators
 from .entity import WaterlevelEntity
+from .official_warning_entity import (
+    OfficialWarningEntity,
+    as_attribute,
+    async_add_warning_entities,
+)
+from .official_warnings import OfficialWarnings
+from .service_station import ServiceStation
 
 # Entities only read the coordinator's data, so updates need no limit
 PARALLEL_UPDATES = 0
@@ -36,6 +43,33 @@ async def async_setup_entry(
         if coordinator.main_sensor is not None:
             entities.append(DataStaleBinarySensor(coordinator))
         async_add_entities(entities)
+    async_add_warning_entities(entry, async_add_entities, OfficialWarningBinarySensor)
+
+
+class OfficialWarningBinarySensor(OfficialWarningEntity, BinarySensorEntity):
+    """On while an official warning about water reaches the station, in force or announced.
+
+    Unknown when nobody could tell for an hour, which is not the same as off.
+    """
+
+    _attr_translation_key = "official_warning"
+    _attr_device_class = BinarySensorDeviceClass.SAFETY
+
+    def __init__(self, station: ServiceStation, warnings: OfficialWarnings) -> None:
+        super().__init__(station, warnings, "official_warning")
+
+    @property
+    def is_on(self) -> bool | None:
+        return None if (warnings := self._about_water) is None else bool(warnings)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return every warning, those about wind too, and who issues them."""
+        attrs = self._issuer_attributes()
+        if about_water := self._about_water:
+            attrs["headline"] = about_water[0].headline
+        attrs["warnings"] = [as_attribute(warning) for warning in self._in_force or []]
+        return {**attrs, **self._location_attributes()}
 
 
 class FloodAlertBinarySensor(WaterlevelEntity, BinarySensorEntity):

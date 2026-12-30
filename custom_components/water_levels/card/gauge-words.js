@@ -77,6 +77,35 @@ export function facts(hass, station, textOf) {
   return [known && nextLevelFact(hass, station), known && typicalFact(hass, station), ...sensors].filter(Boolean);
 }
 
+/** Who the warnings are from, with the issuer's own page where it has one. */
+function issuerLine(hass, { issuer, page }) {
+  if (!issuer) return '';
+  const words = word(hass, 'from_issuer', { issuer });
+  return page
+    ? markup`<a href="${page}" target="_blank" rel="noreferrer">${words}</a>`
+    : markup`<small>${words}</small>`;
+}
+
+/** One warning. Some issuers write a headline alone, and then there is nothing to open. */
+function warningWords({ headline, place, text, language }) {
+  const title = markup`<b>${headline}</b>${place ? markup`<small>${place}</small>` : ''}`;
+  if (!text) return markup`<p class="headline" lang="${language}">${title}</p>`;
+  return markup`<details lang="${language}"><summary>${title}</summary><p>${text}</p></details>`;
+}
+
+/**
+ * The official warnings in force, as they were written, or that nobody could tell. Nothing is
+ * said where there is none: a quiet river needs no words for it.
+ */
+export function officialWarnings(hass, { official }) {
+  if (!official) return '';
+  if (!official.isKnown) {
+    return markup`<p class="unchecked">${ICONS.warning}${word(hass, 'warnings_not_checked')}</p>${issuerLine(hass, official)}`;
+  }
+  if (!official.inForce.length) return '';
+  return markup`<h3>${ICONS.warning}${word(hass, 'official_warning')}</h3>${official.inForce.map(warningWords)}${issuerLine(hass, official)}`;
+}
+
 /** The levels someone set, each opening the number that holds it. */
 export function yourLevels(hass, station) {
   const numbers = station.isLevel ? levelNumbers(hass, station) : [];

@@ -79,6 +79,12 @@ export const GAUGE_STYLES = `
   .fact > .icon:last-child, .fact small { color: var(--secondary-text-color); }
   .fact b { display: block; font-weight: 600; }
   .fact small { display: block; font-size: 14px; }
+  .official { border-inline-start: 4px solid var(--warning-color, #ffa600); }
+  .official h3, .unchecked { display: flex; align-items: center; gap: 8px; }
+  .official .icon { flex: none; width: 20px; height: 20px; }
+  .official p { margin: 0 0 8px; white-space: pre-line; overflow-wrap: anywhere; }
+  .official summary { min-height: 44px; padding: 6px 0; cursor: pointer; }
+  .official summary small, .official .headline small { display: block; font-size: 14px; color: var(--secondary-text-color); }
   .levels { display: flex; flex-wrap: wrap; gap: 8px; }
   .levels button { display: flex; align-items: center; gap: 8px; }
   .levels i { width: 12px; height: 12px; border-radius: 3px; flex: none; }

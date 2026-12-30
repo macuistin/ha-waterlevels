@@ -338,3 +338,10 @@ def test_every_country_is_in_the_readme() -> None:
         # Data & Attribution is a table with a row per country
         assert f"| **{provider.country_name}**" in attribution, provider.source
         assert provider.licence.split(" 2")[0] in attribution, provider.source
+
+
+def test_no_binary_sensor_says_that_a_river_is_safe() -> None:
+    """Home Assistant writes "Safe" for one of the safety class, unless it has words of its own."""
+    texts = _load(PKG / "strings.json")
+    for key in ("flood_alert", "official_warning"):
+        assert set(texts["entity"]["binary_sensor"][key]["state"]) == {"on", "off"}

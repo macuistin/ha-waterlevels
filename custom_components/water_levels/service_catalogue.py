@@ -9,6 +9,7 @@ is kept, so Home Assistant knows its stations' countries when it starts without 
 from __future__ import annotations
 
 import asyncio
+from dataclasses import asdict
 from datetime import datetime, timedelta
 import logging
 from typing import Any
@@ -29,6 +30,7 @@ from .const import (
 )
 from .coordinator import StationCoordinator
 from .country import COUNTRY_PROVIDERS, CountryProvider
+from .issuers import Issuer, parse_issuer
 from .outlines import boxes_of, outline_of
 from .providers import CODES_KNOWN, NAMED_PROVIDERS
 from .service_api import async_get_service
@@ -43,10 +45,16 @@ CATALOGUE_TTL = timedelta(days=1)
 BEYOND_THE_OUTLINE = 0.4  # degrees
 # The Water Levels app calls a reading old when its publisher has missed this many in a row
 MISSED_READINGS = 4
+# Who warns there, in what is kept of a country. A copy of an earlier version hasn't got it
+ISSUER = "issuer"
 # Levels count from the gauge's own zero or from the sea, so a mountain river's may be large
 ANY_LEVEL = (-50.0, 5000.0)
 # The service writes a credit for its app, whose name this integration shares
-APP_NAMES = {"The app ": "Water Levels ", "このアプリ": "Water Levels "}
+APP_NAMES = {
+    "The app ": "Water Levels ",
+    "by the app ": "by Water Levels ",
+    "このアプリ": "Water Levels ",
+}
 
 
 class DescribedCoordinator(StationCoordinator):
@@ -78,6 +86,7 @@ def parse_catalogue(described: dict[str, Any], coverage: dict[str, Any]) -> list
 
 
 def _parse_country(source: dict[str, Any], area: Any) -> dict[str, Any]:
+    issuer = parse_issuer(source.get("warnings") or {})
     return {
         "code": str(source["code"]),
         "country": str(source["country"]),
@@ -90,6 +99,7 @@ def _parse_country(source: dict[str, Any], area: Any) -> dict[str, Any]:
         "offers": list(source.get("offers", [])),
         "boxes": boxes_of(area, BEYOND_THE_OUTLINE) if area else None,
         "outline": outline_of(area) if area else "",
+        ISSUER: {**asdict(issuer), "credit": _credit(issuer.credit)} if issuer else None,
     }
 
 
@@ -161,8 +171,16 @@ class Catalogue:
         """Whether the service has said lately which countries it has."""
         return self._read is not None and dt_util.utcnow() - self._read < CATALOGUE_TTL
 
+    def issuer(self, code: str) -> Issuer | None:
+        """Who warns at the stations of a country, None where the service reads nobody."""
+        known = next((each for each in self.countries if each["code"] == code), {})
+        return Issuer(**issuer) if (issuer := known.get(ISSUER)) else None
+
     async def async_load(self) -> None:
         """Know the countries the service last described, without asking it."""
+        if self._is_loaded:
+            # Whoever asks the service just now holds the lock, and nobody has to wait for that
+            return
         async with self._lock:
             await self._load()
 
@@ -189,10 +207,11 @@ class Catalogue:
     async def _load(self) -> None:
         if self._is_loaded:
             return
-        self._is_loaded = True
         if stored := await self._store.async_load():
-            self._read = dt_util.parse_datetime(stored["read"])
+            if all(ISSUER in country for country in stored["countries"]):
+                self._read = dt_util.parse_datetime(stored["read"])
             self._know(stored["countries"])
+        self._is_loaded = True
 
     def _know(self, countries: list[dict[str, Any]]) -> None:
         self.countries = countries

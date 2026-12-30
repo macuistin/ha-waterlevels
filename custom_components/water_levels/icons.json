@@ -82,9 +82,17 @@
           "alert": "mdi:alert",
           "serious": "mdi:alert-octagon"
         }
+      },
+      "official_warning_grade": {
+        "default": "mdi:bullhorn-variant",
+        "state": { "none": "mdi:bullhorn-variant-outline" }
       }
     },
     "binary_sensor": {
+      "official_warning": {
+        "default": "mdi:bullhorn-variant",
+        "state": { "off": "mdi:bullhorn-variant-outline" }
+      },
       "flood_alert": {
         "default": "mdi:home-flood",
         "state": { "off": "mdi:waves" }

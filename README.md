@@ -33,7 +33,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 ## Use cases
 
 - Get a phone notification when the river near your home, farm or business passes a level you choose.
-- Check whether a river is safe to paddle, fish or walk beside before you set off.
+- See how high a river is, and where it is heading, before you set off to paddle, fish or walk beside it.
 - Chart river levels next to rainfall from a weather integration to see how fast a catchment responds.
 - Put a picture of your river on a dashboard, with its level, trend and your own flood levels.
 - Show gauges on a map card, or watch a remote gauge's battery and signal.
@@ -54,6 +54,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 | Page | Read it for |
 | --- | --- |
 | [Entities](docs/entities.md) | Every sensor, flood alert and threshold number, and how default thresholds are chosen |
+| [Official warnings](docs/official-warnings.md) | The flood and weather warnings of the authorities at your stations, and where there are any |
 | [Supported stations](docs/countries.md) | Each country's stations, update rate, thresholds and limits |
 | [Configuration](docs/configuration.md) | Every setup field and option |
 | [The Water Levels service](docs/service.md) | What the service does, what it sees of your home, and its limits |
@@ -99,7 +100,7 @@ To add more stations later, open **Configure** (the cog) on the Water Levels ent
 
 ## Entities
 
-Each station has a Water Level, Water Level Trend, Flood Stage, Flood Alert, three adjustable threshold numbers, Station Information, Last Reading, Data Age and Data Stale, plus Discharge, temperature and other readings where the gauge measures them. Not every station has every sensor, and some sensors are disabled by default. See [Entities](docs/entities.md) for the full list.
+Each station has a Water Level, Water Level Trend, Flood Stage, Flood Alert, three adjustable threshold numbers, Station Information, Last Reading, Data Age and Data Stale, and in many countries the [official warnings](docs/official-warnings.md) there, plus Discharge, temperature and other readings where the gauge measures them. Not every station has every sensor, and some sensors are disabled by default. See [Entities](docs/entities.md) for the full list.
 
 ## Supported stations
 

@@ -17,6 +17,7 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Daily Max Water Level | m | Highest level since midnight at the gauge |
 | Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `stage_scale`, `gauge_marks`, `flood_stages`, `flood_degrees`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes. The details are what the publisher says of the station, such as its town, catchment, river kilometre, height of the gauge zero, flood stages and who runs it |
 | Flood Stage | — | Current flood stage: `normal`, `watch`, `alert`, or `serious` |
+| Official Warning Grade | — | The most serious [official warning](official-warnings.md) about water at the station: `none`, `lowest`, `middle` or `highest`. In countries whose warnings the service reads |
 | Water Level Trend | m/h | How fast the level is rising (positive) or falling (negative), fitted over the last 3 hours of readings |
 | Discharge | m³/s | River flow. Ireland's comes from [OPW Hydro-Data](https://waterlevel.ie/hydro-data/), only at stations where the OPW still reports flow. Other countries publish it at the gauges that measure it; each country's section under [Supported stations](countries.md) says which |
 | Flow Percentile | % | Where the current discharge sits in the station's flow record: 50 is the median, 90 means the river is flowing more than it does on 90% of days. See [Flow percentile](#flow-percentile). Only at stations with a flow record |
@@ -66,7 +67,8 @@ Live sensors carry these attributes: `last_reported` (the time of the reading), 
 
 | Entity | Description |
 |---|---|
-| Flood Alert | `On` when the flood stage reaches watch or above (you can choose the stage in the station's options). Use this to trigger automations or notifications |
+| Flood Alert | Shown as **Reached** or **Not reached**. `On` when the flood stage reaches watch or above (you can choose the stage in the station's options). Use this to trigger automations or notifications |
+| Official Warning | `On` while an [official warning](official-warnings.md) about water reaches the station, in its issuer's own words. In countries whose warnings the service reads |
 | Low Water | `On` when the water level is at or below the Low Water Level number. Unknown until that number has a value |
 | Data Stale | `On` when the station has sent nothing for 3 hours. Diagnostic; stays available during an outage so you can alert on it |
 

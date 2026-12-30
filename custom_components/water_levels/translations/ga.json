@@ -450,11 +450,37 @@
       },
       "water_direction": {
         "name": "Treo an Uisce"
+      },
+      "official_warning_grade": {
+        "name": "Grád an Rabhaidh Oifigiúil",
+        "state": {
+          "none": "Dada",
+          "lowest": "An grád is ísle",
+          "middle": "An grád lárnach",
+          "highest": "An grád is airde"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Eisithe ag"
+          },
+          "watches": {
+            "name": "Tugann rabhadh faoi",
+            "state": {
+              "rivers": "Aibhneacha",
+              "larger_rivers": "Aibhneacha móra amháin",
+              "rain": "Báisteach, ní aibhneacha i dtuile"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Rabhadh Tuile"
+        "name": "Rabhadh Tuile",
+        "state": {
+          "on": "Sroichte",
+          "off": "Gan sroicheadh"
+        }
       },
       "data_stale": {
         "name": "Sonraí As Dáta",
@@ -466,6 +492,29 @@
       },
       "low_water": {
         "name": "Uisce Íseal"
+      },
+      "official_warning": {
+        "name": "Rabhadh Oifigiúil",
+        "state": {
+          "on": "I bhfeidhm",
+          "off": "Níl aon cheann"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Ceannlíne"
+          },
+          "issued_by": {
+            "name": "Eisithe ag"
+          },
+          "watches": {
+            "name": "Tugann rabhadh faoi",
+            "state": {
+              "rivers": "Aibhneacha",
+              "larger_rivers": "Aibhneacha móra amháin",
+              "rain": "Báisteach, ní aibhneacha i dtuile"
+            }
+          }
+        }
       }
     },
     "number": {

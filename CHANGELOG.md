@@ -5,7 +5,11 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
+- The official flood and weather warnings that reach each station, in the words of the body that issued them, for England, Wales, Ireland, Germany, France, Italy, Norway, the United States, Canada, Japan, Taiwan and more ([where](docs/official-warnings.md#where-there-are-warnings)). **Official Warning** is on while one is in force, and **Official Warning Grade** says how serious it is. The cards show a sign before the station's name, and the full gauge has the warning itself. They are unknown, and never "off", when nobody could check. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
 - Rain gauges, boreholes and weather stations that stand away from a river, as the Water Levels service gains them. A search lists rivers first, and says what each of these places measures. **Nearest to my home** offers them only when there is no river within reach. All that such a place is there for is on by default. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
+
+**Fixes**
+- Flood Alert says "Not reached" where Home Assistant wrote "Safe". A level below your thresholds never says that a river is safe. In an automation it is still `on` and `off`.
 
 ## v2.0.0b8
 

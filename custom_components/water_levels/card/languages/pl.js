@@ -48,4 +48,8 @@ export default {
   title: 'Tytuł (opcjonalnie)',
   stations: 'Stacje (wszystkie, jeśli żadnej nie wybrano)',
   no_stations: 'W Water Levels nie ma jeszcze żadnej stacji.',
+  // Machine-drafted, for a fluent speaker to review
+  official_warning: 'Oficjalne ostrzeżenie',
+  from_issuer: 'Od: {issuer}',
+  warnings_not_checked: 'Nie udało się sprawdzić, czy obowiązuje oficjalne ostrzeżenie',
 };

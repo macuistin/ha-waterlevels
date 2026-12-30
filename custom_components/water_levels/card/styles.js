@@ -19,5 +19,7 @@ export const BASE_STYLES = `
     border-radius: 99px; padding: 1px 10px; font-size: 14px; font-weight: 600;
     white-space: nowrap; align-self: flex-start;
   }
+  .warned { margin-inline-end: 4px; }
+  .warned .icon { width: 1em; height: 1em; vertical-align: -0.12em; }
   .message { display: block; padding: 16px; color: var(--primary-text-color); }
 `;

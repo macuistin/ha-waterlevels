@@ -450,11 +450,37 @@
       },
       "water_direction": {
         "name": "Direction du courant"
+      },
+      "official_warning_grade": {
+        "name": "Degré de l'avertissement officiel",
+        "state": {
+          "none": "Aucun",
+          "lowest": "Le plus bas",
+          "middle": "Intermédiaire",
+          "highest": "Le plus élevé"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Émis par"
+          },
+          "watches": {
+            "name": "Avertit pour",
+            "state": {
+              "rivers": "Cours d'eau",
+              "larger_rivers": "Grands cours d'eau seulement",
+              "rain": "Pluie, pas les crues"
+            }
+          }
+        }
       }
     },
     "binary_sensor": {
       "flood_alert": {
-        "name": "Alerte de crue"
+        "name": "Alerte de crue",
+        "state": {
+          "on": "Atteint",
+          "off": "Non atteint"
+        }
       },
       "data_stale": {
         "name": "Données périmées",
@@ -466,6 +492,29 @@
       },
       "low_water": {
         "name": "Basses eaux"
+      },
+      "official_warning": {
+        "name": "Avertissement officiel",
+        "state": {
+          "on": "En vigueur",
+          "off": "Aucun"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Titre"
+          },
+          "issued_by": {
+            "name": "Émis par"
+          },
+          "watches": {
+            "name": "Avertit pour",
+            "state": {
+              "rivers": "Cours d'eau",
+              "larger_rivers": "Grands cours d'eau seulement",
+              "rain": "Pluie, pas les crues"
+            }
+          }
+        }
       }
     },
     "number": {
