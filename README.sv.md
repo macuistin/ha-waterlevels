@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-En anpassad Home Assistant-integration som läser vattenståndsdata i realtid från floder via de offentliga tjänsterna i mer än 30 länder, från Irland och Storbritannien till Japan och Nya Zeeland. [Stöd för stationer](docs/countries.md) visar vem som publicerar varje lands data.
+En anpassad Home Assistant-integration som läser vattenståndsdata i realtid från floder via de offentliga tjänsterna i mer än 30 länder, från Irland och Storbritannien till Japan och Nya Zeeland. I omkring 100 till visar den nivåer i stora floder som en satellit mäter. De är dagar eller veckor gamla. [Stöd för stationer](docs/countries.md#all-countries) visar vem som publicerar varje lands data.
 
 > **Inofficiell.** Det här är en integration byggd av communityn. Den är inte gjord, godkänd eller stödd av waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; den läser bara de öppna data de publicerar. Rapportera problem med integrationen i det här förrådets [ärendehantering](https://github.com/macuistin/ha-waterlevels/issues), inte till dem.
 

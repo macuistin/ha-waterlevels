@@ -2,6 +2,11 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Changed**
+- The docs name [every country](https://github.com/macuistin/ha-waterlevels/blob/main/docs/countries.md#all-countries) with its publishers, and those whose large rivers are measured by satellite. The list is made from what the service reads.
+
 ## v2.0.0
 
 Water Levels now finds rivers in more than 30 countries with one setup, no API key and no country to choose. It shows whatever a station measures and the official warnings in force there, and brings its own dashboard cards. Most stations are read through the Water Levels service, a server run by this integration's author, so read **Upgrading** first.

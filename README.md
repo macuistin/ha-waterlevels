@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-A custom Home Assistant integration that shows real-time river gauge data published by the public services of more than 30 countries, from Ireland and the United Kingdom to Japan and New Zealand. Most of it is read through the [Water Levels service](docs/service.md), so you need no account and no API key. [Supported stations](docs/countries.md) lists who publishes each country's data.
+A custom Home Assistant integration that shows real-time river gauge data published by the public services of more than 30 countries, from Ireland and the United Kingdom to Japan and New Zealand. In about 100 more it shows the levels of large rivers that a satellite measures, which are days or weeks old. Most of it is read through the [Water Levels service](docs/service.md), so you need no account and no API key. [All countries](docs/countries.md#all-countries) names each one and who publishes its data.
 
 > **Unofficial.** This is a community-built integration. It is not made, endorsed or supported by waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada or Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia or IDEAM; it only reads the open data they publish. Report problems with the integration on this repository's [issue tracker](https://github.com/macuistin/ha-waterlevels/issues), not to them.
 
@@ -40,7 +40,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 
 ## Features
 
-- Add river gauges in more than 30 countries, from Ireland and the United Kingdom to Japan, Brazil and New Zealand
+- Add river gauges in more than 30 countries, from Ireland and the United Kingdom to Japan, Brazil and New Zealand, and large rivers in about 100 more by satellite. See [all countries](docs/countries.md#all-countries)
 - Find stations three ways: the nearest to your home, by the name of a river or place, or on the map. There is no country to choose, and you can add several at once
 - A country added to the [Water Levels service](docs/service.md) is on the map without an update of the integration
 - Auto-detects which sensors are available for each station
@@ -55,7 +55,7 @@ Each gauge station becomes a **device** in Home Assistant with all its sensors, 
 | --- | --- |
 | [Entities](docs/entities.md) | Every sensor, flood alert and threshold number, and how default thresholds are chosen |
 | [Official warnings](docs/official-warnings.md) | The flood and weather warnings of the authorities at your stations, and where there are any |
-| [Supported stations](docs/countries.md) | Each country's stations, update rate, thresholds and limits |
+| [Supported stations](docs/countries.md) | Every country, who publishes its data, and the stations, update rate, thresholds and limits |
 | [Configuration](docs/configuration.md) | Every setup field and option |
 | [The Water Levels service](docs/service.md) | What the service does, what it sees of your home, and its limits |
 | [Dashboard cards](docs/dashboard-cards.md) | How to add the river card and the list of rivers, what they show, and the full gauge a tap opens |

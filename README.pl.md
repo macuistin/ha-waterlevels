@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Niestandardowa integracja Home Assistant, która odczytuje dane z rzecznych stacji pomiarowych w czasie rzeczywistym z usług publicznych ponad 30 krajów, od Irlandii i Wielkiej Brytanii po Japonię i Nową Zelandię. [Obsługiwane stacje](docs/countries.md) wskazują, kto publikuje dane każdego kraju.
+Niestandardowa integracja Home Assistant, która odczytuje dane z rzecznych stacji pomiarowych w czasie rzeczywistym z usług publicznych ponad 30 krajów, od Irlandii i Wielkiej Brytanii po Japonię i Nową Zelandię. W około 100 kolejnych pokazuje poziomy dużych rzek mierzone przez satelitę, sprzed kilku dni lub tygodni. [Obsługiwane stacje](docs/countries.md#all-countries) wskazują, kto publikuje dane każdego kraju.
 
 > **Nieoficjalna.** To integracja stworzona przez społeczność. Nie jest tworzona, popierana ani wspierana przez waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; odczytuje tylko otwarte dane, które publikują. Problemy z integracją zgłaszaj w [systemie zgłoszeń](https://github.com/macuistin/ha-waterlevels/issues) tego repozytorium, a nie do nich.
 
