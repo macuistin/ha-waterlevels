@@ -14,7 +14,7 @@ from typing import Any, ClassVar
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from .api import StationNotFound, TooManyChanges, WaterlevelError
+from .api import Reading, StationNotFound, TooManyChanges, WaterlevelError
 from .away_from_water import measured_away_from_water
 from .const import (
     CONF_AVAILABLE_SENSORS,
@@ -35,7 +35,7 @@ from .const import (
 from .country import CountryProvider, Found
 from .read_beside import ReadBeside
 from .service_api import Series, async_get_service
-from .service_readings import SharedReadings
+from .service_readings import MAX_ROUNDS, SharedReadings
 from .service_sensors import MAY_MEASURE, sensor_key
 from .service_station import ServiceStation
 from .stations import Station
@@ -68,6 +68,10 @@ class ServiceCountry:
     has_floods: bool = False
     # Whether it is among the countries the service describes and outlines
     is_described: bool = True
+
+
+class SensorsUnread(WaterlevelError):
+    """Nothing came from a station, and not all of its own series were answered."""
 
 
 class ServiceCountryProvider(CountryProvider):
@@ -165,7 +169,7 @@ class ServiceCountryProvider(CountryProvider):
             return None
         try:
             measurements = await self._measured(station)
-        except StationNotFound:
+        except (StationNotFound, SensorsUnread):
             # Silent today, and still the same gauge
             measurements = self._by_key(self._listed(station))
         if self.source == SOURCE_FI:
@@ -207,16 +211,32 @@ class ServiceCountryProvider(CountryProvider):
             return {}
         possible = [name for name in MAY_MEASURE.get(self.source, ()) if name not in listed]
         names = {name: self._series(station, name) for name in [*listed, *possible]}
-        newest = await self.client.newest(list(names.values()))
-        if newest.refused:
-            raise TooManyChanges("The service reads no more different stations for this home now")
-        if not newest.readings:
+        readings = await self._newest_of(list(names.values()))
+        if not readings:
             raise WaterlevelError(f"The service could not read station {station['id']}")
-        reporting = {name for name, series in names.items() if newest.readings.get(series)}
+        reporting = {name for name, series in names.items() if readings.get(series)}
         # Rain or a battery alone doesn't make a river gauge, but some places have no river
-        if not reporting.intersection([*(station["sensors"] or listed), *possible]):
+        own = station["sensors"] or listed
+        if not reporting.intersection([*own, *possible]):
+            # Silent only once each of its own was answered: a slow publisher is no dead gauge
+            if any(names[name] not in readings for name in own):
+                raise SensorsUnread(f"The service could not read all of station {station['id']}")
             raise StationNotFound(f"No recent reading for station {station['id']}")
         return self._by_key([name for name in names if name in listed or name in reporting])
+
+    async def _newest_of(self, wanted: list[Series]) -> dict[Series, list[Reading]]:
+        """The readings of each series, asking again for what the service had no time for."""
+        readings: dict[Series, list[Reading]] = {}
+        for _ in range(MAX_ROUNDS):
+            newest = await self.client.newest(wanted)
+            if newest.refused:
+                raise TooManyChanges(
+                    "The service reads no more different stations for this home now"
+                )
+            readings |= newest.readings
+            if not (wanted := newest.put_off):
+                break
+        return readings
 
     @staticmethod
     def _listed(station: dict[str, Any]) -> list[str]:

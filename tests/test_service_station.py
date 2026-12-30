@@ -121,7 +121,7 @@ async def test_a_station_is_found_and_added_through_the_service(
     ("series", "status", "error"),
     [
         ([], None, "station_no_data"),
-        ([1.5], HTTPStatus.BAD_GATEWAY, "country_unreachable"),
+        ([1.5], HTTPStatus.BAD_GATEWAY, "station_unread"),
     ],
 )
 async def test_a_station_that_gives_nothing_is_refused(
@@ -140,6 +140,44 @@ async def test_a_station_that_gives_nothing_is_refused(
     await configure(hass, flow_id, NEAR_KINGSTON)
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
     assert result["errors"] == {"base": error}
+
+
+@pytest.mark.parametrize(
+    ("answers_its_level", "error"),
+    [(True, "station_no_data"), (False, "station_unread")],
+)
+async def test_only_a_station_whose_own_series_all_answered_is_called_silent(
+    hass: HomeAssistant,
+    service: FakeService,
+    mock_setup_entry: Any,
+    answers_its_level: bool,
+    error: str,
+) -> None:
+    service.stations("ea", {**KINGSTON, "sensors": ["level", "flow"]})
+    service.series("ea", "3400TH", "flow")
+    if answers_its_level:
+        service.series("ea", "3400TH", "level")
+    flow_id = await start(hass, "ea")
+    await configure(hass, flow_id, NEAR_KINGSTON)
+
+    result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
+
+    assert result["errors"] == {"base": error}
+    assert result["description_placeholders"] == {"station": "Kingston, River Thames"}
+
+
+async def test_a_series_the_service_had_no_time_for_is_asked_for_again(
+    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+) -> None:
+    service.stations("ea", {**KINGSTON, "sensors": ["level"]})
+    service.series("ea", "3400TH", "level", 1.5)
+    service.puts_off = {"/v2/sources/ea/stations/3400TH/series?sensor=level"}
+    flow_id = await start(hass, "ea")
+    await configure(hass, flow_id, NEAR_KINGSTON)
+
+    result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
 async def test_a_home_can_have_only_so_many_stations(
@@ -376,7 +414,7 @@ async def test_the_shared_entry_adds_a_station_of_any_country(
     options = result["data_schema"].schema["stations"].config["options"]
     assert options[0]["label"].endswith(" · England · 3400TH")
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
-    assert result["errors"] == {"base": "country_unreachable"}
+    assert result["errors"] == {"base": "station_unread"}
     service.series("ea", "3400TH", "level", 1.5)
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY

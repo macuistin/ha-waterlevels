@@ -410,7 +410,7 @@ async def test_an_entry_an_earlier_version_left_has_only_the_settings(hass: Home
 @pytest.mark.usefixtures("fake_country")
 @pytest.mark.parametrize(
     ("no_data", "down", "error"),
-    [(True, False, "station_no_data"), (False, True, "country_unreachable")],
+    [(True, False, "station_no_data"), (False, True, "station_unread")],
 )
 async def test_a_station_that_cannot_be_read_stays_on_the_step(
     hass: HomeAssistant, no_data: bool, down: bool, error: str
@@ -427,7 +427,7 @@ async def test_a_station_that_cannot_be_read_stays_on_the_step(
 @pytest.mark.usefixtures("fake_country")
 @pytest.mark.parametrize(
     ("no_data", "down", "error"),
-    [(True, False, "station_no_data"), (False, True, "country_unreachable")],
+    [(True, False, "station_no_data"), (False, True, "station_unread")],
 )
 async def test_add_station_for_a_station_that_cannot_be_read(
     hass: HomeAssistant, no_data: bool, down: bool, error: str
