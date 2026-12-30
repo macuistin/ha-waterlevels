@@ -55,7 +55,7 @@ This list is made from what the [Water Levels service](service.md) says it reads
 - **Africa:** Angola, Benin, Botswana, Burkina Faso, Burundi, Cameroon, Central African Republic, Chad, Democratic Republic of the Congo, Egypt, Eritrea, Eswatini, Ethiopia, Gabon, Gambia, Ghana, Guinea, Guinea-Bissau, Ivory Coast, Kenya, Lesotho, Liberia, Madagascar, Malawi, Mali, Mauritania, Morocco, Mozambique, Namibia, Niger, Nigeria, Republic of the Congo, Rwanda, Senegal, Sierra Leone, Somalia, South Africa, South Sudan, Sudan, Tanzania, Togo, Uganda, Zambia, Zimbabwe.
 - **Latin America:** Bolivia, Chile, Costa Rica, Cuba, Dominican Republic, Ecuador, El Salvador, Guatemala, Guyana, Honduras, Mexico, Nicaragua, Paraguay, Peru, Suriname, Uruguay, Venezuela.
 - **Asia and Oceania:** Afghanistan, Armenia, Australia, Azerbaijan, Bangladesh, Bhutan, Cambodia, China, Fiji, Georgia, India, Indonesia, Iran, Iraq, Kazakhstan, Kyrgyzstan, Laos, Malaysia, Mongolia, Myanmar, Nepal, New Zealand, North Korea, Pakistan, Papua New Guinea, Philippines, South Korea, Syria, Tajikistan, Thailand, Turkey, Turkmenistan, Uzbekistan, Vietnam.
-- **Europe:** Albania, Belarus, Belgium, Bosnia and Herzegovina, Croatia, Greece, Hungary, Moldova, Montenegro, North Macedonia, Poland, Portugal, Romania, Serbia, Slovakia, Spain, Ukraine.
+- **Europe:** Albania, Belarus, Belgium, Bosnia and Herzegovina, Croatia, Greece, Hungary, Moldova, Montenegro, North Macedonia, Portugal, Romania, Serbia, Slovakia, Spain, Ukraine.
 
 <!-- End of the list made by scripts/list_countries.py -->
 
