@@ -21,7 +21,8 @@ from .const import (
 )
 from .country import CountryProvider, Found
 from .look_up import AT_ONCE
-from .search import failure_reason, station_unique_id
+from .search import station_unique_id
+from .service_api import ServiceFull
 from .station_limit import async_most_stations, count_read_by_service
 from .stations import Station, stations_of
 
@@ -74,13 +75,8 @@ async def async_read_stations(
     try:
         await _async_check_room(hass, [item.country for item in found])
         return await _async_read_together(providers, found)
-    except StationNotFound as err:
-        raise StationRefused("station_no_data") from err
     except TooManyChanges as err:
         raise StationRefused("too_many_changes") from err
-    except WaterlevelError as err:
-        _LOGGER.warning("Failed to add a station: %s", err)
-        raise StationRefused(failure_reason(err)) from err
 
 
 async def _async_read_together(
@@ -91,7 +87,7 @@ async def _async_read_together(
 
     async def _read(item: Found) -> Station:
         async with turns:
-            return await _async_read_station(providers[item.country], item)
+            return await _async_read_or_refuse(providers[item.country], item)
 
     results = await asyncio.gather(*(_read(item) for item in found), return_exceptions=True)
     stations = []
@@ -100,6 +96,24 @@ async def _async_read_together(
             raise result
         stations.append(result)
     return stations
+
+
+async def _async_read_or_refuse(provider: CountryProvider, found: Found) -> Station:
+    """A station that can't be read is named, as several may have been ticked."""
+    name = f"{found.name}, {found.river}" if found.name and found.river else found.name or found.ref
+    try:
+        return await _async_read_station(provider, found)
+    except TooManyChanges:
+        raise
+    except ServiceFull as err:
+        _LOGGER.warning("Failed to add station %s: %s", name, err)
+        raise StationRefused("service_full") from err
+    except StationNotFound as err:
+        _LOGGER.warning("Failed to add station %s: %s", name, err)
+        raise StationRefused("station_no_data", station=name) from err
+    except WaterlevelError as err:
+        _LOGGER.warning("Failed to add station %s: %s", name, err)
+        raise StationRefused("station_unread", station=name) from err
 
 
 async def _async_read_station(provider: CountryProvider, found: Found) -> Station:

@@ -4,6 +4,10 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Fixes**
+- **A station is no longer called silent when its publisher is only slow.** Adding one now says that it could not be read just now, so you can try again. The Environment Agency's server is often slow.
+- When a station can't be added, the message now names it, and the log says why. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
+
 ## v2.1.0b1
 
 The first beta of 2.1. Automations can start from what a river does, a new station's graphs start full, official warnings come in the language of your Home Assistant, and there are new sensors: past floods, sewer overflows, soil, leaf wetness, springs and water in the snow. Most of the new ones appear once the Water Levels service has them.
