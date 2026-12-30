@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Duomenų amžius"
       },
+      "highest_flood": {
+        "name": "Didžiausias potvynis"
+      },
+      "next_flood_level": {
+        "name": "Kitas užliejimo lygis"
+      },
       "station_info": {
         "name": "Stoties informacija",
         "state": {

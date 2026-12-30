@@ -16,6 +16,8 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Daily Min Water Level | m | Lowest level since midnight at the gauge |
 | Daily Max Water Level | m | Highest level since midnight at the gauge |
 | Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `stage_scale`, `gauge_marks`, `flood_stages`, `flood_degrees`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes. The details are what the publisher says of the station, such as its town, catchment, river kilometre, height of the gauge zero, flood stages and who runs it |
+| Highest Flood | m | Diagnostic: the highest level the station has on record. Its attributes have the `date`, the flow (`flow_m3s`), who noted it (`noted_by`) and up to 20 `floods`, the highest first. One nobody has checked yet is marked `preliminary`. In the United States, England, France, Germany and Canada, where the publisher notes them. See [The floods before](#the-floods-before) |
+| Next Flood Level | m | The next level above the river at which the publisher says what the water reached. In the United States only, at about one gauge in three. See [The floods before](#the-floods-before) |
 | Flood Stage | — | Current flood stage: `normal`, `watch`, `alert`, or `serious` |
 | Official Warning Grade | — | The most serious [official warning](official-warnings.md) about water at the station: `none`, `lowest`, `middle` or `highest`. In countries whose warnings the service reads |
 | Water Level Trend | m/h | How fast the level is rising (positive) or falling (negative), fitted over the last 3 hours of readings |
@@ -62,6 +64,19 @@ Not all sensors are present at every station. The integration probes the API on 
 Some stations have no level and no flow, such as a buoy that measures waves, or a place where only the quality of the water is watched. The first thing such a station measures is on by default, and tells whether the station still reports.
 
 Live sensors carry these attributes: `last_reported` (the time of the reading), `week_min` and `week_max` (the range over the last 7 days, on Water Level), and `trend` (`rising`, `steady` or `falling` against the reading from about two hours earlier, on Water Level). Water levels can be shown in other length units from each entity's settings. The recorder keeps the states and not the attributes, so the database stays small: Water Level Trend, Data Stale and Last Reading have a history of their own.
+
+### The floods before
+
+**Next Flood Level** puts the river beside what happened here in earlier floods. Its attributes are:
+
+- `reaches`: what the water reached at that level, in the publisher's own words, such as "Water affects the hospital".
+- `reached_level_m` and `reached`: the same for the highest level the river is above now.
+- `levels`: all of them, the lowest first.
+- `written_by`: who wrote them.
+
+It is unknown while the river is above every level that is described. It says what happened at a height and not what will happen, as a bank may have been raised since. It is not a warning: see [official warnings](official-warnings.md) for those.
+
+Both sensors are looked up after the station is set up, and again when Home Assistant starts, once a week at most.
 
 ### The days before you added a station
 

@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Starost podatkov"
       },
+      "highest_flood": {
+        "name": "Najvišja poplava"
+      },
+      "next_flood_level": {
+        "name": "Naslednja poplavna gladina"
+      },
       "station_info": {
         "name": "Podatki o postaji",
         "state": {

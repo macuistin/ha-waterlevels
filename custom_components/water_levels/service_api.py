@@ -24,6 +24,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import Reading, StationNotFound, WaterlevelError
 from .const import DOMAIN, SERVICE_ACCOUNT_URL, SERVICE_READINGS_URL
+from .past_floods import PastFloods
 
 _LOGGER = logging.getLogger(__name__)
 TIMEOUT = aiohttp.ClientTimeout(total=30)
@@ -279,6 +280,15 @@ class ServiceClient:
             for name, value in details.items()
             if isinstance(value, str | int | float) and not isinstance(value, bool)
         }
+
+    async def past_floods(self, country: str, station: str) -> dict[str, Any]:
+        """The floods the station has recorded, in the form `PastFloods` reads."""
+        document = await self._get(f"/sources/{country}/stations/{station}/floods")
+        try:
+            PastFloods.from_document(document)
+        except (AttributeError, KeyError, TypeError, ValueError) as err:
+            raise WaterlevelError(f"The service's floods have another form: {err!r}") from err
+        return document
 
     async def flow_percentiles(self, country: str, station: str) -> dict[str, float]:
         """The flow exceeded each percent of the time ({"p05": m³/s, ...}), or {} with none."""

@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Stáří dat"
       },
+      "highest_flood": {
+        "name": "Nejvyšší povodeň"
+      },
+      "next_flood_level": {
+        "name": "Další úroveň zaplavení"
+      },
       "station_info": {
         "name": "Informace o stanici",
         "state": {

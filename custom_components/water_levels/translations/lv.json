@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Datu vecums"
       },
+      "highest_flood": {
+        "name": "Augstākie plūdi"
+      },
+      "next_flood_level": {
+        "name": "Nākamais applūšanas līmenis"
+      },
       "station_info": {
         "name": "Stacijas informācija",
         "state": {

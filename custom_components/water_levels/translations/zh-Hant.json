@@ -294,6 +294,12 @@
       "data_age": {
         "name": "距最後讀數的時間"
       },
+      "highest_flood": {
+        "name": "歷來最高洪水"
+      },
+      "next_flood_level": {
+        "name": "下一個淹水水位"
+      },
       "station_info": {
         "name": "測站資訊",
         "state": {

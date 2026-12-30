@@ -49,6 +49,8 @@ CONF_SUGGESTED_THRESHOLDS = "suggested_thresholds"
 CONF_WANTS_PAST_MONTH = "wants_past_month"
 # What is published about the station: its details and reference levels
 CONF_STATION_INFO = "station_info"
+# The floods the station has recorded, and what the water reached at a level
+CONF_PAST_FLOODS = "past_floods"
 # The station's published flow percentiles ({} when it publishes none)
 CONF_FLOW_PERCENTILES = "flow_percentiles"
 

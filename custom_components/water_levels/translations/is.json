@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Aldur gagna"
       },
+      "highest_flood": {
+        "name": "Hæsta flóð"
+      },
+      "next_flood_level": {
+        "name": "Næsta flóðhæð"
+      },
       "station_info": {
         "name": "Upplýsingar um stöð",
         "state": {

@@ -47,14 +47,20 @@ READ_DIRECTLY: tuple[type[CountryProvider], ...] = (
 # what the service offers of each
 THROUGH_SERVICE: dict[type[CountryProvider], ServiceCountry] = {
     IrelandProvider: ServiceCountry("opw", has_levels=True, has_days=True, has_details=True),
-    EnglandProvider: ServiceCountry("ea", has_levels=True, has_details=True),
+    EnglandProvider: ServiceCountry("ea", has_levels=True, has_details=True, has_floods=True),
     ScotlandProvider: ServiceCountry("sepa", has_days=True),
     WalesProvider: ServiceCountry("nrw"),
     NorwayProvider: ServiceCountry("norway", has_levels=True, has_days=True),
-    GermanyProvider: ServiceCountry("pegelonline", has_levels=True, has_details=True),
-    CanadaProvider: ServiceCountry("environment_canada", has_days=True, has_details=True),
-    FranceProvider: ServiceCountry("hubeau", has_days=True, has_details=True),
-    UsaProvider: ServiceCountry("united_states", has_levels=True, has_days=True, has_details=True),
+    GermanyProvider: ServiceCountry(
+        "pegelonline", has_levels=True, has_details=True, has_floods=True
+    ),
+    CanadaProvider: ServiceCountry(
+        "environment_canada", has_days=True, has_details=True, has_floods=True
+    ),
+    FranceProvider: ServiceCountry("hubeau", has_days=True, has_details=True, has_floods=True),
+    UsaProvider: ServiceCountry(
+        "united_states", has_levels=True, has_days=True, has_details=True, has_floods=True
+    ),
     CzechiaProvider: ServiceCountry("czechia", has_levels=True),
     LuxembourgProvider: ServiceCountry("luxembourg"),
     LithuaniaProvider: ServiceCountry("lithuania"),

@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Dataålder"
       },
+      "highest_flood": {
+        "name": "Högsta översvämning"
+      },
+      "next_flood_level": {
+        "name": "Nästa nivå som översvämmar"
+      },
       "station_info": {
         "name": "Stationsinformation",
         "state": {

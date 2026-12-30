@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Âge des données"
       },
+      "highest_flood": {
+        "name": "Plus forte crue"
+      },
+      "next_flood_level": {
+        "name": "Prochain niveau d'inondation"
+      },
       "station_info": {
         "name": "Informations sur la station",
         "state": {

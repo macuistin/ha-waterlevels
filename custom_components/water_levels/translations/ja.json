@@ -294,6 +294,12 @@
       "data_age": {
         "name": "データの経過時間"
       },
+      "highest_flood": {
+        "name": "過去の最高水位"
+      },
+      "next_flood_level": {
+        "name": "次に浸水する水位"
+      },
       "station_info": {
         "name": "観測所情報",
         "state": {

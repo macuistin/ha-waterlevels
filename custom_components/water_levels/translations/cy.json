@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Oed Data"
       },
+      "highest_flood": {
+        "name": "Llifogydd Uchaf"
+      },
+      "next_flood_level": {
+        "name": "Lefel Llifogydd Nesaf"
+      },
       "station_info": {
         "name": "Gwybodaeth am yr Orsaf",
         "state": {

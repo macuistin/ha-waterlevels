@@ -33,6 +33,7 @@ from .entity import LAST_REPORTED, WaterlevelEntity
 from .measurements import SENSOR_DESCRIPTIONS
 from .official_warning_entity import OfficialWarningEntity, async_add_warning_entities
 from .official_warnings import GRADES, OfficialWarnings
+from .past_flood_sensors import async_add_past_flood_sensors
 from .service_station import ServiceStation
 
 # Entities only read the coordinator's data, so updates need no limit
@@ -141,6 +142,7 @@ async def async_setup_entry(
 ) -> None:
     for _, coordinator in station_coordinators(entry):
         async_add_entities(_station_entities(coordinator))
+    async_add_past_flood_sensors(entry, async_add_entities)
     async_add_warning_entities(entry, async_add_entities, OfficialWarningGradeSensor)
 
 
