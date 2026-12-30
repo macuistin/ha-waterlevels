@@ -114,5 +114,28 @@
       "serious_level": { "default": "mdi:alert-octagon" },
       "low_water_level": { "default": "mdi:water-minus" }
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "trigger": "mdi:home-flood"
+    },
+    "fell_below_flood_stage": {
+      "trigger": "mdi:waves-arrow-down"
+    },
+    "rising_fast": {
+      "trigger": "mdi:waves-arrow-up"
+    },
+    "official_warning_issued": {
+      "trigger": "mdi:alert"
+    },
+    "official_warning_ended": {
+      "trigger": "mdi:alert-circle-check-outline"
+    },
+    "water_became_low": {
+      "trigger": "mdi:water-minus"
+    },
+    "station_went_quiet": {
+      "trigger": "mdi:signal-off"
+    }
   }
 }

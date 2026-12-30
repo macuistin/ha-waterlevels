@@ -623,5 +623,100 @@
     "service_full": {
       "message": "Le service Water Levels n'accepte plus de nouveaux foyers pour le moment. Home Assistant réessaiera."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "La rivière a atteint un niveau de crue",
+      "description": "Se déclenche quand une rivière atteint ou dépasse un niveau de crue.",
+      "fields": {
+        "stage": {
+          "name": "Niveau de crue"
+        },
+        "behavior": {
+          "name": "Déclencher quand"
+        },
+        "for": {
+          "name": "Pendant au moins"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "La rivière est repassée sous un niveau de crue",
+      "description": "Se déclenche quand une rivière redescend sous un niveau de crue atteint.",
+      "fields": {
+        "stage": {
+          "name": "Niveau de crue"
+        },
+        "behavior": {
+          "name": "Déclencher quand"
+        },
+        "for": {
+          "name": "Pendant au moins"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "La rivière monte vite",
+      "description": "Se déclenche quand une rivière monte plus vite que la vitesse choisie.",
+      "fields": {
+        "rate": {
+          "name": "Plus vite que"
+        },
+        "behavior": {
+          "name": "Déclencher quand"
+        },
+        "for": {
+          "name": "Pendant au moins"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Vigilance officielle émise",
+      "description": "Se déclenche quand un avertissement officiel entre en vigueur à une station.",
+      "fields": {
+        "behavior": {
+          "name": "Déclencher quand"
+        },
+        "for": {
+          "name": "Pendant au moins"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Vigilance officielle terminée",
+      "description": "Se déclenche quand plus aucun avertissement officiel n'est en vigueur à une station.",
+      "fields": {
+        "behavior": {
+          "name": "Déclencher quand"
+        },
+        "for": {
+          "name": "Pendant au moins"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "L'eau est devenue basse",
+      "description": "Se déclenche quand une rivière descend à votre niveau d'eau basse.",
+      "fields": {
+        "behavior": {
+          "name": "Déclencher quand"
+        },
+        "for": {
+          "name": "Pendant au moins"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "La station ne transmet plus",
+      "description": "Se déclenche quand une station n'a envoyé aucune mesure depuis un moment.",
+      "fields": {
+        "behavior": {
+          "name": "Déclencher quand"
+        },
+        "for": {
+          "name": "Pendant au moins"
+        }
+      }
+    }
   }
 }

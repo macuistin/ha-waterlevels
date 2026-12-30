@@ -623,5 +623,100 @@
     "service_full": {
       "message": "Storitev Water Levels trenutno ne sprejema novih gospodinjstev. Home Assistant bo poskusil znova."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Reka je dosegla poplavno stanje",
+      "description": "Sproži se, ko reka doseže ali preseže poplavno stanje.",
+      "fields": {
+        "stage": {
+          "name": "Poplavno stanje"
+        },
+        "behavior": {
+          "name": "Sproži, ko"
+        },
+        "for": {
+          "name": "Vsaj"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Reka je padla pod poplavno stanje",
+      "description": "Sproži se, ko reka pade pod poplavno stanje, ki ga je dosegla.",
+      "fields": {
+        "stage": {
+          "name": "Poplavno stanje"
+        },
+        "behavior": {
+          "name": "Sproži, ko"
+        },
+        "for": {
+          "name": "Vsaj"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Reka hitro narašča",
+      "description": "Sproži se, ko reka narašča hitreje od izbrane hitrosti.",
+      "fields": {
+        "rate": {
+          "name": "Hitreje kot"
+        },
+        "behavior": {
+          "name": "Sproži, ko"
+        },
+        "for": {
+          "name": "Vsaj"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Izdano uradno opozorilo",
+      "description": "Sproži se, ko na postaji začne veljati uradno opozorilo.",
+      "fields": {
+        "behavior": {
+          "name": "Sproži, ko"
+        },
+        "for": {
+          "name": "Vsaj"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Uradno opozorilo je prenehalo",
+      "description": "Sproži se, ko na postaji ne velja več nobeno uradno opozorilo.",
+      "fields": {
+        "behavior": {
+          "name": "Sproži, ko"
+        },
+        "for": {
+          "name": "Vsaj"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Voda je postala nizka",
+      "description": "Sproži se, ko reka pade na vašo raven nizke vode.",
+      "fields": {
+        "behavior": {
+          "name": "Sproži, ko"
+        },
+        "for": {
+          "name": "Vsaj"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Postaja je utihnila",
+      "description": "Sproži se, ko postaja nekaj časa ni poslala meritve.",
+      "fields": {
+        "behavior": {
+          "name": "Sproži, ko"
+        },
+        "for": {
+          "name": "Vsaj"
+        }
+      }
+    }
   }
 }

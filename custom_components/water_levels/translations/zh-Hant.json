@@ -623,5 +623,100 @@
     "service_full": {
       "message": "Water Levels 服務暫時不再接受更多住家。Home Assistant 會再試一次。"
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "河水達到洪水級別",
+      "description": "當河水達到或超過某個洪水級別時觸發。",
+      "fields": {
+        "stage": {
+          "name": "洪水級別"
+        },
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "河水降到洪水級別以下",
+      "description": "當河水降到先前達到的洪水級別以下時觸發。",
+      "fields": {
+        "stage": {
+          "name": "洪水級別"
+        },
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "河水快速上漲",
+      "description": "當河水上漲速度超過設定值時觸發。",
+      "fields": {
+        "rate": {
+          "name": "快於"
+        },
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "官方警報已發布",
+      "description": "當測站有官方警報生效時觸發。",
+      "fields": {
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "官方警報已結束",
+      "description": "當測站不再有任何官方警報生效時觸發。",
+      "fields": {
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "水位變低",
+      "description": "當河水降到您設定的低水位時觸發。",
+      "fields": {
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "測站停止回報",
+      "description": "當測站一段時間沒有傳送讀數時觸發。",
+      "fields": {
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    }
   }
 }

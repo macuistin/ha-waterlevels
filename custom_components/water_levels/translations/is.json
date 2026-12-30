@@ -623,5 +623,100 @@
     "service_full": {
       "message": "Þjónusta Water Levels tekur ekki við fleiri heimilum í bili. Home Assistant reynir aftur."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Áin náði vatnsþrepi",
+      "description": "Virkjast þegar á nær vatnsþrepi eða fer yfir það.",
+      "fields": {
+        "stage": {
+          "name": "Vatnsþrep"
+        },
+        "behavior": {
+          "name": "Virkja þegar"
+        },
+        "for": {
+          "name": "Í að minnsta kosti"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Áin fór niður fyrir vatnsþrep",
+      "description": "Virkjast þegar á fer niður fyrir vatnsþrep sem hún hafði náð.",
+      "fields": {
+        "stage": {
+          "name": "Vatnsþrep"
+        },
+        "behavior": {
+          "name": "Virkja þegar"
+        },
+        "for": {
+          "name": "Í að minnsta kosti"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Áin hækkar hratt",
+      "description": "Virkjast þegar á hækkar hraðar en valinn hraði.",
+      "fields": {
+        "rate": {
+          "name": "Hraðar en"
+        },
+        "behavior": {
+          "name": "Virkja þegar"
+        },
+        "for": {
+          "name": "Í að minnsta kosti"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Opinber viðvörun gefin út",
+      "description": "Virkjast þegar opinber viðvörun tekur gildi við stöð.",
+      "fields": {
+        "behavior": {
+          "name": "Virkja þegar"
+        },
+        "for": {
+          "name": "Í að minnsta kosti"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Opinberri viðvörun lokið",
+      "description": "Virkjast þegar engin opinber viðvörun er lengur í gildi við stöð.",
+      "fields": {
+        "behavior": {
+          "name": "Virkja þegar"
+        },
+        "for": {
+          "name": "Í að minnsta kosti"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Vatnið varð lágt",
+      "description": "Virkjast þegar á lækkar niður í mörkin þín fyrir lágt vatn.",
+      "fields": {
+        "behavior": {
+          "name": "Virkja þegar"
+        },
+        "for": {
+          "name": "Í að minnsta kosti"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Stöðin þagnaði",
+      "description": "Virkjast þegar stöð hefur ekki sent mælingu um hríð.",
+      "fields": {
+        "behavior": {
+          "name": "Virkja þegar"
+        },
+        "for": {
+          "name": "Í að minnsta kosti"
+        }
+      }
+    }
   }
 }

@@ -623,5 +623,100 @@
     "service_full": {
       "message": "Usługa Water Levels na razie nie przyjmuje kolejnych domów. Home Assistant spróbuje ponownie."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Rzeka osiągnęła stan powodziowy",
+      "description": "Uruchamia się, gdy rzeka osiągnie lub przekroczy stan powodziowy.",
+      "fields": {
+        "stage": {
+          "name": "Stan powodziowy"
+        },
+        "behavior": {
+          "name": "Uruchom, gdy"
+        },
+        "for": {
+          "name": "Przez co najmniej"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Rzeka opadła poniżej stanu powodziowego",
+      "description": "Uruchamia się, gdy rzeka opadnie poniżej osiągniętego stanu powodziowego.",
+      "fields": {
+        "stage": {
+          "name": "Stan powodziowy"
+        },
+        "behavior": {
+          "name": "Uruchom, gdy"
+        },
+        "for": {
+          "name": "Przez co najmniej"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Rzeka szybko się podnosi",
+      "description": "Uruchamia się, gdy rzeka podnosi się szybciej niż podana prędkość.",
+      "fields": {
+        "rate": {
+          "name": "Szybciej niż"
+        },
+        "behavior": {
+          "name": "Uruchom, gdy"
+        },
+        "for": {
+          "name": "Przez co najmniej"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Wydano oficjalne ostrzeżenie",
+      "description": "Uruchamia się, gdy na stacji zacznie obowiązywać oficjalne ostrzeżenie.",
+      "fields": {
+        "behavior": {
+          "name": "Uruchom, gdy"
+        },
+        "for": {
+          "name": "Przez co najmniej"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Oficjalne ostrzeżenie zakończone",
+      "description": "Uruchamia się, gdy na stacji nie obowiązuje już żadne oficjalne ostrzeżenie.",
+      "fields": {
+        "behavior": {
+          "name": "Uruchom, gdy"
+        },
+        "for": {
+          "name": "Przez co najmniej"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Woda opadła do niskiego stanu",
+      "description": "Uruchamia się, gdy rzeka opadnie do twojego poziomu niskiej wody.",
+      "fields": {
+        "behavior": {
+          "name": "Uruchom, gdy"
+        },
+        "for": {
+          "name": "Przez co najmniej"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Stacja zamilkła",
+      "description": "Uruchamia się, gdy stacja od pewnego czasu nie przysłała odczytu.",
+      "fields": {
+        "behavior": {
+          "name": "Uruchom, gdy"
+        },
+        "for": {
+          "name": "Przez co najmniej"
+        }
+      }
+    }
   }
 }

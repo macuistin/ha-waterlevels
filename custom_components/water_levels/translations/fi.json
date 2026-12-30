@@ -623,5 +623,100 @@
     "service_full": {
       "message": "Water Levels -palvelu ei ota toistaiseksi lisää koteja. Home Assistant yrittää uudelleen."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Joki saavutti tulvatason",
+      "description": "Käynnistyy, kun joki nousee vedenkorkeuden tasolle tai sen yli.",
+      "fields": {
+        "stage": {
+          "name": "Vedenkorkeuden taso"
+        },
+        "behavior": {
+          "name": "Käynnistä, kun"
+        },
+        "for": {
+          "name": "Vähintään"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Joki laski tulvatason alle",
+      "description": "Käynnistyy, kun joki laskee saavuttamansa vedenkorkeuden tason alle.",
+      "fields": {
+        "stage": {
+          "name": "Vedenkorkeuden taso"
+        },
+        "behavior": {
+          "name": "Käynnistä, kun"
+        },
+        "for": {
+          "name": "Vähintään"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Joki nousee nopeasti",
+      "description": "Käynnistyy, kun joki nousee valittua nopeutta nopeammin.",
+      "fields": {
+        "rate": {
+          "name": "Nopeammin kuin"
+        },
+        "behavior": {
+          "name": "Käynnistä, kun"
+        },
+        "for": {
+          "name": "Vähintään"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Virallinen varoitus annettu",
+      "description": "Käynnistyy, kun virallinen varoitus tulee voimaan asemalla.",
+      "fields": {
+        "behavior": {
+          "name": "Käynnistä, kun"
+        },
+        "for": {
+          "name": "Vähintään"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Virallinen varoitus päättyi",
+      "description": "Käynnistyy, kun asemalla ei ole enää voimassa virallista varoitusta.",
+      "fields": {
+        "behavior": {
+          "name": "Käynnistä, kun"
+        },
+        "for": {
+          "name": "Vähintään"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Vesi laski matalaksi",
+      "description": "Käynnistyy, kun joki laskee asettamallesi matalan veden rajalle.",
+      "fields": {
+        "behavior": {
+          "name": "Käynnistä, kun"
+        },
+        "for": {
+          "name": "Vähintään"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Asema hiljeni",
+      "description": "Käynnistyy, kun asema ei ole lähettänyt mittausta vähään aikaan.",
+      "fields": {
+        "behavior": {
+          "name": "Käynnistä, kun"
+        },
+        "for": {
+          "name": "Vähintään"
+        }
+      }
+    }
   }
 }

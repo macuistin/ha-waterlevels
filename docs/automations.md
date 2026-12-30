@@ -51,7 +51,43 @@ data:
 ```
 
 
+## Triggers of a station
+
+With Home Assistant 2026.10 or later, a new automation can start from what a river does. Under **Settings → Automations & scenes → Create automation → Add trigger**, search for one of these. Then choose a station, several, or a whole area.
+
+| Trigger | Runs when |
+| --- | --- |
+| **River reached a flood stage** | The river comes up to Watch, Alert or Serious, or past it |
+| **River fell below a flood stage** | The river goes back down below that stage |
+| **River is rising fast** | The river rises faster than a rate, in metres an hour |
+| **Official warning issued** | An official warning comes into force at the station |
+| **Official warning ended** | No official warning is in force there any more |
+| **Water became low** | The river goes down to your low water level |
+| **Station went quiet** | The station has sent no reading for a while |
+
+**For at least** waits until it has lasted that long. With several stations, **Trigger when** says whether each of them runs the automation, only the first, or only once all of them got there.
+
+A trigger never runs because Home Assistant started, or because a reading came back. The flood stages follow the levels you set, and are not official warnings. **Water became low** needs a level in **Low Water Level**.
+
+```yaml
+automation:
+  - alias: River at alert level
+    triggers:
+      - trigger: water_levels.flood_stage_reached
+        target:
+          entity_id: sensor.myriver_flood_stage
+        options:
+          stage: alert
+          for: "00:15:00"
+    actions:
+      - action: notify.notify
+        data:
+          message: The river has been at its alert level for 15 minutes.
+```
+
 ## Automation examples
+
+These work in every version of Home Assistant that the integration supports.
 
 Notify when the river reaches the alert stage:
 

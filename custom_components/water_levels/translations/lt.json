@@ -623,5 +623,100 @@
     "service_full": {
       "message": "„Water Levels“ paslauga kol kas nebepriima daugiau namų. „Home Assistant“ bandys dar kartą."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Upė pasiekė potvynio būseną",
+      "description": "Suveikia, kai upė pasiekia arba viršija potvynio būseną.",
+      "fields": {
+        "stage": {
+          "name": "Potvynio būsena"
+        },
+        "behavior": {
+          "name": "Suveikti, kai"
+        },
+        "for": {
+          "name": "Bent"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Upė nukrito žemiau potvynio būsenos",
+      "description": "Suveikia, kai upė nukrinta žemiau pasiektos potvynio būsenos.",
+      "fields": {
+        "stage": {
+          "name": "Potvynio būsena"
+        },
+        "behavior": {
+          "name": "Suveikti, kai"
+        },
+        "for": {
+          "name": "Bent"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Upė sparčiai kyla",
+      "description": "Suveikia, kai upė kyla greičiau už nurodytą greitį.",
+      "fields": {
+        "rate": {
+          "name": "Greičiau nei"
+        },
+        "behavior": {
+          "name": "Suveikti, kai"
+        },
+        "for": {
+          "name": "Bent"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Paskelbtas oficialus įspėjimas",
+      "description": "Suveikia, kai stotyje įsigalioja oficialus įspėjimas.",
+      "fields": {
+        "behavior": {
+          "name": "Suveikti, kai"
+        },
+        "for": {
+          "name": "Bent"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Oficialus įspėjimas baigėsi",
+      "description": "Suveikia, kai stotyje nebegalioja joks oficialus įspėjimas.",
+      "fields": {
+        "behavior": {
+          "name": "Suveikti, kai"
+        },
+        "for": {
+          "name": "Bent"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Vanduo nuseko",
+      "description": "Suveikia, kai upė nusenka iki jūsų žemo vandens lygio.",
+      "fields": {
+        "behavior": {
+          "name": "Suveikti, kai"
+        },
+        "for": {
+          "name": "Bent"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Stotis nutilo",
+      "description": "Suveikia, kai stotis kurį laiką neatsiuntė matavimo.",
+      "fields": {
+        "behavior": {
+          "name": "Suveikti, kai"
+        },
+        "for": {
+          "name": "Bent"
+        }
+      }
+    }
   }
 }

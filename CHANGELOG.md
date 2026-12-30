@@ -7,6 +7,7 @@ What each release changed, newest first.
 **Added**
 - **A new station's graphs start full.** When you add a station, Home Assistant gets the last 30 days of each of its sensors, where the publisher still has them. Statistics graphs and the river card's gauge show them within minutes. Stations you already have keep the history they built up. See [the days before you added a station](https://github.com/macuistin/ha-waterlevels/blob/main/docs/entities.md#the-days-before-you-added-a-station).
 - **The floods before.** **Highest Flood** is the highest level a station has on record, with its day and the floods below it, in the United States, England, France, Germany and Canada. In the United States, **Next Flood Level** is the next level above the river at which the National Weather Service says what the water reached, in its own words. See [the floods before](https://github.com/macuistin/ha-waterlevels/blob/main/docs/entities.md#the-floods-before).
+- **Triggers for your automations**, with Home Assistant 2026.10 or later. An automation can start when a river reaches a flood stage or falls below it, rises fast or becomes low, when an official warning is issued or ends, and when a station goes quiet. Pick them from the list in the automation editor. See [the triggers of a station](https://github.com/macuistin/ha-waterlevels/blob/main/docs/automations.md#triggers-of-a-station).
 
 ## v2.0.0
 
