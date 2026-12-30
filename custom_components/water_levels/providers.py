@@ -34,8 +34,9 @@ from .countries.wallonia import WalloniaProvider
 from .country import COUNTRY_PROVIDERS, CountryProvider
 from .service_country import ServiceCountry, through_service
 
-# The countries this integration reads itself: their publishers' terms let a user read the data,
-# not a service pass it on
+# The countries this integration reads itself. The publishers of Flanders and Wallonia let a user
+# read the data, not clearly a service pass it on. Poland's now does, but the service leaves out
+# the gauges that IMGW gives no position, and some of those report
 READ_DIRECTLY: tuple[type[CountryProvider], ...] = (
     PolandProvider,
     FlandersProvider,
@@ -76,9 +77,13 @@ NAMED_PROVIDERS: dict[str, type[CountryProvider]] = {
     )
 }
 
+# The service's codes of countries it has too, though they are read directly. Without them here
+# each of their gauges would be found twice
+READ_HERE_ALL_THE_SAME = {"poland"}
+
 # The service's codes of the countries with a provider here. Any other is made from what the
 # service says of it (`service_catalogue.py`), so a new country needs no line in this file.
-CODES_KNOWN = {country.code for country in THROUGH_SERVICE.values()}
+CODES_KNOWN = {country.code for country in THROUGH_SERVICE.values()} | READ_HERE_ALL_THE_SAME
 
 # The countries the service gives no outline of, so the setup picture keeps its own
 WITHOUT_AN_OUTLINE: tuple[type[CountryProvider], ...] = (
