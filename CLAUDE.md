@@ -5,7 +5,7 @@ Rules for AI assistants and contributors working in this repo.
 ## What this is
 
 A Home Assistant custom integration, distributed through HACS, that shows river gauge data of
-more than 30 countries. It reads them through the Water Levels service, and only Poland, Flanders
+more than 30 countries, and satellite levels of large rivers in about 100 more. It reads them through the Water Levels service, and only Poland, Flanders
 and Wallonia from their publishers (`READ_DIRECTLY`). The data is published by, among others, OPW on waterlevel.ie (Ireland), the Environment Agency (England), SEPA (Scotland),
 PEGELONLINE of the WSV (Germany), IMGW-PIB (Poland) and Environment and Climate Change Canada (ECCC).
 It is unofficial: never present it as made or endorsed by waterlevel.ie, the OPW, the Environment
@@ -54,6 +54,7 @@ and don't claim a rule the code doesn't meet.
 | `options_flow.py` | The entry's **Configure**: a menu of the three ways to find a station to add (several at once) and `settings`, the one set of options for all stations |
 | `migration.py` | Moves the stations of earlier versions into the shared entry: a station that is still its own entry goes under its country's, then each country's entry into the shared one, dropping an API key it held, keeping devices, entities and ids. Last, the `station` subentries of the first beta of version 2 become held stations under the same ids (`_async_flatten`), their devices and entities freed from the subentry first, as removing a subentry deletes what still belongs to it. A country whose options differ keeps them on its stations (`kept_options`) until the options are saved. Runs in `async_setup`. A station that can't be moved stays an entry of its own, which isn't read, with the `migration_failed` repair issue |
 | `country_map.py`, `static/backdrop.json` | The overview picture above the map in setup, drawn when it is asked for from the outlines the service gives. It has no names. `backdrop.json` is the land, and the countries the service gives no outline of (`WITHOUT_AN_OUTLINE`); `scripts/draw_country_map.py` makes it, only when one of those joins or leaves [`test_every_country_without_an_outline_is_in_the_overview_picture`] |
+| `scripts/list_countries.py` | Writes **All countries** in `docs/countries.md` from what the service reads (`/v2/sources`, `/v2/coverage`) and `READ_DIRECTLY`. Never edit that list by hand. `.github/workflows/countries.yml` checks it every week and fails when it is out of date: run the script and open a PR |
 | `service_catalogue.py`, `outlines.py` | `Catalogue`: every country as the service describes it (`/v2/sources`, `/v2/coverage`), kept with `Store` and read again once a day. A country with no provider here gets one made from its description, registered in `COUNTRY_PROVIDERS` under the service's code |
 | `entity.py` | `WaterlevelEntity`: unique id, device info, map coordinates |
 | `measurements.py` | `SENSOR_DESCRIPTIONS`: a sensor for each measurement a station may send, keyed by OPW sensor code, summary key or measurement |

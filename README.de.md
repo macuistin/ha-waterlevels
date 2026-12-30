@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Eine Home-Assistant-Integration, die Echtzeit-Pegeldaten von Flüssen aus den öffentlichen Diensten von mehr als 30 Ländern liest, von Irland und dem Vereinigten Königreich bis Japan und Neuseeland. [Unterstützte Stationen](docs/countries.md) nennt, wer die Daten jedes Landes veröffentlicht.
+Eine Home-Assistant-Integration, die Echtzeit-Pegeldaten von Flüssen aus den öffentlichen Diensten von mehr als 30 Ländern liest, von Irland und dem Vereinigten Königreich bis Japan und Neuseeland. In rund 100 weiteren zeigt sie die Pegel großer Flüsse, die ein Satellit misst. Diese sind Tage oder Wochen alt. [Unterstützte Stationen](docs/countries.md#all-countries) nennt, wer die Daten jedes Landes veröffentlicht.
 
 > **Inoffiziell.** Dies ist eine von der Community entwickelte Integration. Sie wird nicht erstellt, unterstützt oder empfohlen von waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; sie liest nur die offenen Daten, die diese Stellen veröffentlichen. Melden Sie Probleme mit der Integration im [Issue-Tracker](https://github.com/macuistin/ha-waterlevels/issues) dieses Repositorys, nicht bei ihnen.
 

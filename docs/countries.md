@@ -6,7 +6,64 @@ This integration reads real-time river gauge data from [waterlevel.ie](https://w
 
 Licences, credit lines and limits are on the [Data & Attribution](attribution.md) page.
 
-Most countries are read through the [Water Levels service](service.md), which also reads [more countries](#more-countries) than those in this table. The sections below say how it or Home Assistant reads each publisher. Poland, Flanders and Wallonia are read by Home Assistant itself, and so is some of Switzerland.
+## All countries
+
+This list is made from what the [Water Levels service](service.md) says it reads, and is checked against it every week. The service gains countries without an update of the integration, so the map in Home Assistant may have one before this page does. A country or a part of one with a link has a section below.
+
+<!-- Made by scripts/list_countries.py: don't edit by hand -->
+
+**33 countries have gauges**, read from who publishes them:
+
+| Country | Published by |
+| --- | --- |
+| Argentina | Sistema Nacional de Información Hídrica (SNIH) |
+| Australia | Australian Capital Territory: ACT Government<br>Queensland: Queensland Government (Water Monitoring Information Portal)<br>Victoria: Victoria's Department of Energy, Environment and Climate Action |
+| Austria | Hydrographic service of Austria and Land Tirol |
+| Belgium | [Flanders](#flanders): Waterinfo.be<br>[Wallonia](#wallonia): Service public de Wallonie |
+| Brazil | Agência Nacional de Águas e Saneamento Básico (ANA) |
+| Bulgaria | Национален институт по метеорология и хидрология (НИМХ) |
+| [Canada](#canada) | British Columbia: Government of British Columbia<br>Grand River (Ontario): Grand River Conservation Authority<br>National network: Environment and Climate Change Canada<br>Quebec: Ministère de la Sécurité intérieure du Québec (Vigilance) |
+| [Colombia](#colombia) | Instituto de Hidrología, Meteorología y Estudios Ambientales (IDEAM) |
+| [Czechia](#czechia) | Český hydrometeorologický ústav (ČHMÚ) |
+| [Denmark](#denmark) | Danmarks Miljøportal (VanDa) |
+| Estonia | Keskkonnaagentuur |
+| [Finland](#finland) | Suomen ympäristökeskus (Syke) |
+| [France](#france) | Service central Vigicrues, through Hub'Eau |
+| [Germany](#germany) | Berlin: Land Berlin, Wasserportal<br>Brandenburg: Landesamt für Umwelt Brandenburg (LfU)<br>Federal waterways: Wasserstraßen- und Schifffahrtsverwaltung des Bundes (WSV)<br>State gauges: NIWIS, Bundesanstalt für Gewässerkunde (BfG) |
+| Iceland | Veðurstofa Íslands |
+| [Ireland](#ireland) | Office of Public Works |
+| Italy | Emilia-Romagna: Arpae Emilia-Romagna<br>Friuli-Venezia Giulia: Protezione Civile della Regione Friuli Venezia Giulia<br>[Lombardy](#lombardy): ARPA Lombardia<br>Piedmont: Arpa Piemonte<br>Regional gauges: Agenzia ItaliaMeteo - CINECA<br>South Tyrol: Autonomous Province of Bolzano, South Tyrol<br>Tuscany: Settore Idrologico e Geologico Regionale (SIR), Regione Toscana<br>Veneto: ARPAV |
+| Japan | Fukui: 福井県 (Fukui Prefecture)<br>Hyōgo: 兵庫県 (Hyōgo Prefecture)<br>Kyoto: 京都府 (Kyoto Prefecture)<br>Tokushima: 徳島県 (Tokushima Prefecture)<br>Tokyo: 東京都建設局 (Tokyo Metropolitan Government, Bureau of Construction) |
+| Latvia | Latvian Environment, Geology and Meteorology Centre (LVĢMC) |
+| [Lithuania](#lithuania) | Lithuanian Hydrometeorological Service |
+| [Luxembourg](#luxembourg) | Administration de la gestion de l'eau (AGE) |
+| [Netherlands](#netherlands) | Rijkswaterstaat |
+| New Zealand | Hawke's Bay: Hawke's Bay Regional Council |
+| Niger | Istituto di BioEconomia (CNR IBE), SLAPIS Sahel |
+| [Norway](#norway) | Norwegian Water Resources and Energy Directorate (NVE) |
+| [Poland](#poland) | IMGW-PIB |
+| [Slovenia](#slovenia) | Slovenian Environment Agency (ARSO) |
+| Spain | Andalusian coast: SAIH Hidrosur, Junta de Andalucía<br>Cantábrico: Confederación Hidrográfica del Cantábrico<br>Catalonia: Agència Catalana de l'Aigua (ACA)<br>Galicia: MeteoGalicia, Augas de Galicia<br>Guadalquivir: Confederación Hidrográfica del Guadalquivir<br>Miño-Sil: Confederación Hidrográfica del Miño-Sil<br>Segura: Confederación Hidrográfica del Segura |
+| [Sweden](#sweden) | Gothenburg: Göteborgs Stad<br>Large lakes: SMHI<br>Rivers: SMHI |
+| [Switzerland](#switzerland) | Federal Office for the Environment (FOEN) |
+| Taiwan | 經濟部水利署 (Water Resources Agency, Taiwan) |
+| United Kingdom | [England](#england): Environment Agency<br>[Scotland](#scotland): Scottish Environment Protection Agency<br>[Wales](#wales): Natural Resources Wales |
+| [United States](#united-states) | Colorado: Colorado Division of Water Resources<br>Geological Survey: U.S. Geological Survey<br>National Weather Service: NOAA National Weather Service |
+
+**106 more countries have levels measured by satellite**, of their large rivers only. So have the parts of a few countries above that have no gauges here:
+
+- **Africa:** Angola, Benin, Botswana, Burkina Faso, Burundi, Cameroon, Central African Republic, Chad, Democratic Republic of the Congo, Egypt, Eritrea, Eswatini, Ethiopia, Gabon, Gambia, Ghana, Guinea, Guinea-Bissau, Ivory Coast, Kenya, Lesotho, Liberia, Madagascar, Malawi, Mali, Mauritania, Morocco, Mozambique, Namibia, Niger, Nigeria, Republic of the Congo, Rwanda, Senegal, Sierra Leone, Somalia, South Africa, South Sudan, Sudan, Tanzania, Togo, Uganda, Zambia, Zimbabwe.
+- **Latin America:** Bolivia, Chile, Costa Rica, Cuba, Dominican Republic, Ecuador, El Salvador, Guatemala, Guyana, Honduras, Mexico, Nicaragua, Paraguay, Peru, Suriname, Uruguay, Venezuela.
+- **Asia and Oceania:** Afghanistan, Armenia, Australia, Azerbaijan, Bangladesh, Bhutan, Cambodia, China, Fiji, Georgia, India, Indonesia, Iran, Iraq, Kazakhstan, Kyrgyzstan, Laos, Malaysia, Mongolia, Myanmar, Nepal, New Zealand, North Korea, Pakistan, Papua New Guinea, Philippines, South Korea, Syria, Tajikistan, Thailand, Turkey, Turkmenistan, Uzbekistan, Vietnam.
+- **Europe:** Albania, Belarus, Belgium, Bosnia and Herzegovina, Croatia, Greece, Hungary, Moldova, Montenegro, North Macedonia, Poland, Portugal, Romania, Serbia, Slovakia, Spain, Ukraine.
+
+<!-- End of the list made by scripts/list_countries.py -->
+
+France includes French Guiana, Guadeloupe, Martinique, Mayotte and Réunion. The United States includes Puerto Rico, the US Virgin Islands and Guam. A satellite passes over a river a few times in three weeks, so its levels are days or weeks old: see [More countries](#more-countries).
+
+## Countries with a section here
+
+Most countries are read through the service. The sections below say how it or Home Assistant reads each publisher. Poland, Flanders and Wallonia are read by Home Assistant itself, and so is some of Switzerland. The other countries are under [More countries](#more-countries).
 
 | Country | Source | Stations | Updates | Default thresholds from | Official flood warnings |
 | --- | --- | --- | --- | --- | --- |
@@ -38,12 +95,13 @@ Every station is a device whose manufacturer is its source. A rain gauge, a bore
 
 ## More countries
 
-The [Water Levels service](service.md) reads more countries than this page describes, and gains new ones without an update of the integration. Among them are Argentina, Austria, Brazil, Bulgaria, Estonia, Iceland, Latvia, Niger and Taiwan, and parts of Australia, Canada, Germany, Italy, Japan, New Zealand and Spain. The picture shown when you add the integration has every area it covers today.
+[All countries](#all-countries) names every country. Those without a section of their own work alike, and so do the further publishers of a country that has one. The picture shown when you add the integration has every area covered today.
 
 - **Stations:** gauges with a level, and with Discharge and other sensors where the publisher gives them. Each station's device names its publisher and links to the publisher's site.
 - **Updates:** at the publisher's own pace, between every 15 minutes and every 3 hours.
 - **Thresholds:** the publisher's flood levels where it has them, else suggestions from the station's record where there is one, else none.
 - **Limits:** levels count from the gauge's own zero or from the sea, as the publisher gives them. The credit each publisher asks for is on every entity.
+- **By satellite:** a station is a stretch of a large river, not a gauge, and its name ends in "(satellite)". NASA's SWOT satellite measures only the level, in metres above sea level. It passes a few times in three weeks and not every pass is good, so a level is days or weeks old. Never use one to be told of a flood.
 
 ## Ireland
 

@@ -4,7 +4,7 @@ All readings come from public services run by others. This integration is unoffi
 
 Most stations are read through the [Water Levels service](service.md), which reads each publisher once for every home and gives the readings in one form: metres, m³/s and °C, with times in UTC. It changes nothing else about them. Poland, Flanders and Wallonia are read by Home Assistant itself. The limits below are the ones each publisher sets. The service keeps to them for the countries it reads, whatever the number of homes, and the integration for the three it reads.
 
-**Other countries.** The service reads [more countries](countries.md#more-countries) and gains new ones without an update. It gives the credit each publisher asks for with the country, and the integration shows it on every entity of the station (the `attribution` attribute). The publisher is the manufacturer on the station's device, which links to the publisher's site. No publisher makes, endorses or supports this integration.
+**Other countries.** The service reads [more countries](countries.md#all-countries) and gains new ones without an update. It gives the credit each publisher asks for with the country, and the integration shows it on every entity of the station (the `attribution` attribute). The publisher is the manufacturer on the station's device, which links to the publisher's site. No publisher makes, endorses or supports this integration.
 
 | Country and provider | Licence | Attribution | Limits |
 | --- | --- | --- | --- |

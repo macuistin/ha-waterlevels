@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Un'integrazione personalizzata per Home Assistant che legge in tempo reale i dati degli idrometri dei fiumi dai servizi pubblici di più di 30 paesi, dall'Irlanda e dal Regno Unito al Giappone e alla Nuova Zelanda. [Stazioni supportate](docs/countries.md) indica chi pubblica i dati di ogni paese.
+Un'integrazione personalizzata per Home Assistant che legge in tempo reale i dati degli idrometri dei fiumi dai servizi pubblici di più di 30 paesi, dall'Irlanda e dal Regno Unito al Giappone e alla Nuova Zelanda. In circa altri 100 mostra i livelli dei grandi fiumi misurati da un satellite, vecchi di giorni o settimane. [Stazioni supportate](docs/countries.md#all-countries) indica chi pubblica i dati di ogni paese.
 
 > **Non ufficiale.** Questa è un'integrazione realizzata dalla community. Non è prodotta, approvata o supportata da waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; legge soltanto i dati aperti che pubblicano. Segnali i problemi dell'integrazione nel [tracker delle segnalazioni](https://github.com/macuistin/ha-waterlevels/issues) di questo repository, non a loro.
 

@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Una integración personalizada de Home Assistant que lee datos de estaciones de aforo de ríos en tiempo real de los servicios públicos de más de 30 países, desde Irlanda y el Reino Unido hasta Japón y Nueva Zelanda. [Estaciones compatibles](docs/countries.md) indica quién publica los datos de cada país.
+Una integración personalizada de Home Assistant que lee datos de estaciones de aforo de ríos en tiempo real de los servicios públicos de más de 30 países, desde Irlanda y el Reino Unido hasta Japón y Nueva Zelanda. En unos 100 más muestra los niveles de grandes ríos que mide un satélite, con días o semanas de antigüedad. [Estaciones compatibles](docs/countries.md#all-countries) indica quién publica los datos de cada país.
 
 > **No oficial.** Esta es una integración creada por la comunidad. No está hecha, respaldada ni mantenida por waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; solo lee los datos abiertos que publican. Informe de los problemas de la integración en el [gestor de incidencias](https://github.com/macuistin/ha-waterlevels/issues) de este repositorio, no a ellos.
 

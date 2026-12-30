@@ -10,6 +10,7 @@ What each release changed, newest first.
 
 **Changed**
 - On **Official Warning**, `headline` and `text` hold the translation where there is one. An automation that looks for a word in another language in them needs the translated word. The new `translated` and `translated_into` say what was translated.
+- The docs name [every country](https://github.com/macuistin/ha-waterlevels/blob/main/docs/countries.md#all-countries) with its publishers, and those whose large rivers are measured by satellite. The list is made from what the service reads.
 
 ## v2.0.0
 
