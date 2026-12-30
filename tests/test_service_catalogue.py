@@ -155,6 +155,16 @@ async def test_a_country_the_integration_knows_keeps_its_own_provider(
     assert len(catalogue.countries) == 1
 
 
+@pytest.mark.usefixtures("every_country")
+async def test_a_country_read_directly_has_no_second_one_from_the_service(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    _describe(service, {**ATLANTIS, "code": "poland", "country": "PL"})
+    await Catalogue(hass).async_refresh()
+    polish = [each for each in COUNTRY_PROVIDERS.values() if each.country_code == "PL"]
+    assert polish == [COUNTRY_PROVIDERS["imgw"]]
+
+
 @pytest.mark.parametrize(
     ("cadence", "interval", "stale_hours"),
     [
