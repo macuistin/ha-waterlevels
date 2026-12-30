@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.0.0b9
+
+The ninth beta of version 2. Your stations show the official flood and weather warnings in force there, and Home Assistant can also show rain gauges, boreholes and weather stations. The rain gauges and the warnings come once the Water Levels service has them, within a day or so of this release.
 
 **Added**
 - Thirteen more languages, for the setup, the entities and the dashboard cards: Brazilian Portuguese, Bulgarian, Catalan, Danish, Estonian, Finnish, Icelandic, Japanese, Latvian, Lithuanian, Norwegian, Slovenian and Traditional Chinese. Latin American Spanish now shows the Spanish texts, where it showed English. All are machine-drafted, and corrections by fluent speakers are welcome.
