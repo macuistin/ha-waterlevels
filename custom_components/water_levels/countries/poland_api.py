@@ -41,7 +41,26 @@ def _reading(value: object, time: object, factor: float = 1.0) -> Reading | None
     return Reading(when, round(number * factor, 3))
 
 
-# What each digit of IMGW's vegetation code means, as a share of the bed or surface covered
+# IMGW's numbers for what its observers see of the ice. The list is in its archive, in
+# dane_hydrologiczne/dobowe/ZJAW_publiczne_format.txt. The archive also has a share of the
+# surface in tenths, a column of its own that the current data doesn't have.
+ICE_BY_CODE = {
+    0: "none",
+    1: "frazil_ice",
+    2: "drifting_ice",
+    3: "bank_ice",
+    4: "ice_cover",
+    5: "ice_jam",
+    6: "bank_ice_and_frazil_ice",
+    7: "bank_ice_and_drifting_ice",
+    8: "frazil_ice_and_drifting_ice",
+    9: "frazil_ice_jam",
+    32: "bay_ice",
+    41: "water_on_ice",
+    42: "floating_ice",
+    43: "rotten_ice",
+}
+# What each digit of IMGW's vegetation code means, as a share of the river's cross-section
 _COVER = {0: 0.0, 1: 33.0, 2: 67.0, 3: 100.0}
 # Sensor keys of the vegetation cover, from the code's hundreds, tens and units digit
 VEGETATION_KEYS = (
@@ -52,9 +71,9 @@ VEGETATION_KEYS = (
 
 
 def parse_ice(value: object, time: object) -> Reading | None:
-    """IMGW's ice code (0 to 10, tenths of the surface) as a reading in per cent."""
-    reading = _reading(value, time, 10)
-    return reading if reading and 0 <= reading.value <= 100 else None
+    """IMGW's code for the kind of ice, or None for one that isn't in its list."""
+    reading = _reading(value, time)
+    return reading if reading and reading.value in ICE_BY_CODE else None
 
 
 def parse_vegetation(value: object, time: object) -> dict[str, Reading]:
@@ -83,8 +102,8 @@ def parse_station(item: object) -> dict[str, Any] | None:
 
     None when it has no id or coordinates. `level` and `flow` are the newest readings
     (None where the station has none), the level in metres and the flow in m³/s.
-    `extras` holds the other measurements by sensor key: water temperature in °C, ice in
-    per cent and the three vegetation covers in per cent, for those the station has.
+    `extras` holds the other measurements by sensor key: water temperature in °C, the
+    code of the ice and the three vegetation covers in per cent, for those the station has.
     """
     if not isinstance(item, dict):
         return None

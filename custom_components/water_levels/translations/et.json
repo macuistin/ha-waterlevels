@@ -184,7 +184,23 @@
         "name": "Vaba kõrgus silla all"
       },
       "ice_cover": {
-        "name": "Jääkate"
+        "name": "Jääkate",
+        "state": {
+          "none": "Jääd ei ole",
+          "frazil_ice": "Lobjakas",
+          "drifting_ice": "Triivjää",
+          "bank_ice": "Kaldajää",
+          "ice_cover": "Jääkate",
+          "ice_jam": "Jääummistus",
+          "bank_ice_and_frazil_ice": "Kaldajää, lobjakas",
+          "bank_ice_and_drifting_ice": "Kaldajää, triivjää",
+          "frazil_ice_and_drifting_ice": "Lobjakas, triivjää",
+          "frazil_ice_jam": "Lobjakaummistus",
+          "bay_ice": "Jää lahesoppides",
+          "water_on_ice": "Vesi jääl",
+          "floating_ice": "Ujuv jää, kallastest lahti",
+          "rotten_ice": "Pude jää"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Veesisese taimestiku katvus"

@@ -184,7 +184,23 @@
         "name": "Altezza libera"
       },
       "ice_cover": {
-        "name": "Copertura di ghiaccio"
+        "name": "Copertura di ghiaccio",
+        "state": {
+          "none": "Nessun ghiaccio",
+          "frazil_ice": "Ghiaccio frazil",
+          "drifting_ice": "Ghiaccio alla deriva",
+          "bank_ice": "Ghiaccio lungo le rive",
+          "ice_cover": "Strato di ghiaccio",
+          "ice_jam": "Ingorgo di ghiaccio",
+          "bank_ice_and_frazil_ice": "Ghiaccio lungo le rive, ghiaccio frazil",
+          "bank_ice_and_drifting_ice": "Ghiaccio lungo le rive, ghiaccio alla deriva",
+          "frazil_ice_and_drifting_ice": "Ghiaccio frazil, ghiaccio alla deriva",
+          "frazil_ice_jam": "Ingorgo di ghiaccio frazil",
+          "bay_ice": "Ghiaccio nelle insenature",
+          "water_on_ice": "Acqua sul ghiaccio",
+          "floating_ice": "Ghiaccio galleggiante, staccato dalle rive",
+          "rotten_ice": "Ghiaccio marcio"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Copertura di vegetazione sommersa"

@@ -184,7 +184,23 @@
         "name": "Brīvais augstums virs ūdens"
       },
       "ice_cover": {
-        "name": "Ledus sega"
+        "name": "Ledus sega",
+        "state": {
+          "none": "Ledus nav",
+          "frazil_ice": "Vižņi",
+          "drifting_ice": "Dreifējošs ledus",
+          "bank_ice": "Ledus gar krastiem",
+          "ice_cover": "Ledus sega",
+          "ice_jam": "Ledus sastrēgums",
+          "bank_ice_and_frazil_ice": "Ledus gar krastiem, vižņi",
+          "bank_ice_and_drifting_ice": "Ledus gar krastiem, dreifējošs ledus",
+          "frazil_ice_and_drifting_ice": "Vižņi, dreifējošs ledus",
+          "frazil_ice_jam": "Vižņu sastrēgums",
+          "bay_ice": "Ledus līčos",
+          "water_on_ice": "Ūdens virs ledus",
+          "floating_ice": "Peldošs ledus, atrauts no krastiem",
+          "rotten_ice": "Irdens ledus"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Zemūdens augu segums"

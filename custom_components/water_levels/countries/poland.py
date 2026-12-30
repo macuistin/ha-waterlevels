@@ -31,14 +31,15 @@ from ..country import CountryProvider, Found
 from ..seen_levels import SeenLevels
 from ..stations import Station
 from ..thresholds import imgw_alarm_thresholds
-from .poland_api import VEGETATION_KEYS, ImgwApi
+from .poland_api import ICE_BY_CODE, VEGETATION_KEYS, ImgwApi
 
 _LOGGER = logging.getLogger(__name__)
 # Ice and vegetation are observations made now and then, not a stream. One that is older than
 # this no longer describes the river, so the sensor shows unknown instead of an old code.
-EXTRA_KEYS = {"water_temperature", "ice_cover", *VEGETATION_KEYS}
+ICE_COVER = "ice_cover"
+EXTRA_KEYS = {"water_temperature", ICE_COVER, *VEGETATION_KEYS}
 OBSERVATION_VALIDITY = {
-    "ice_cover": timedelta(days=2),
+    ICE_COVER: timedelta(days=2),
     "submerged_vegetation_cover": timedelta(days=30),
     "floating_vegetation_cover": timedelta(days=30),
     "emergent_vegetation_cover": timedelta(days=30),
@@ -116,6 +117,9 @@ class ImgwCoordinator(StationCoordinator):
             data["discharge"] = self._keep_reading("discharge", station.get("flow"))
         for key in (k for k in self.available_sensors if k in EXTRA_KEYS):
             data[key] = self._keep_extra(key, fetched)
+        if (ice := data.get(ICE_COVER)) is not None:
+            # A reading kept by an earlier version is a percentage, which is no code: unknown
+            data[ICE_COVER] = ICE_BY_CODE.get(ice)
 
         if self.last_reading_time is None:
             raise self.no_reading()
@@ -167,6 +171,8 @@ class PolandProvider(CountryProvider):
     licence = "IMGW terms of use"
     bounds = ((49.0, 14.1, 54.9, 24.2),)
     coordinator_class = ImgwCoordinator
+    # Codes of ice above 10 used to be dropped, and the station then had no Ice Cover
+    sensors_version = 2
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(hass)

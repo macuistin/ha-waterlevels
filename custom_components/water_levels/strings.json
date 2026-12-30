@@ -184,7 +184,23 @@
         "name": "Clearance Height"
       },
       "ice_cover": {
-        "name": "Ice Cover"
+        "name": "Ice Cover",
+        "state": {
+          "none": "No ice",
+          "frazil_ice": "Frazil ice",
+          "drifting_ice": "Drifting ice",
+          "bank_ice": "Ice along the banks",
+          "ice_cover": "Ice cover",
+          "ice_jam": "Ice jam",
+          "bank_ice_and_frazil_ice": "Ice along the banks, frazil ice",
+          "bank_ice_and_drifting_ice": "Ice along the banks, drifting ice",
+          "frazil_ice_and_drifting_ice": "Frazil ice, drifting ice",
+          "frazil_ice_jam": "Frazil ice jam",
+          "bay_ice": "Ice in the bays",
+          "water_on_ice": "Water on the ice",
+          "floating_ice": "Floating ice, free of the banks",
+          "rotten_ice": "Rotten ice"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Submerged Vegetation Cover"

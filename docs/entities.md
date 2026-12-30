@@ -52,8 +52,8 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Gauge Temperature | °C | Inside the gauge's housing. Diagnostic, disabled by default |
 | Backup Temperature, Backup Battery Voltage | °C, V | Ireland, from a station's back-up logger, where it has one. Disabled by default |
 | Salinity | psu | Ireland, at a tidal station that measures it |
-| Ice Cover | % | How much of the surface IMGW's observer reports as ice, in tenths. Poland. Disabled by default |
-| Submerged, Floating and Emergent Vegetation Cover | % | How much of the river bed, surface and bank edge plants cover, from IMGW's observation code (none, about a third, about two thirds or full). Poland. Disabled by default |
+| Ice Cover | | The kind of ice IMGW's observer saw: `none`, `frazil_ice`, `drifting_ice`, `bank_ice`, `ice_cover`, `ice_jam`, `bank_ice_and_frazil_ice`, `bank_ice_and_drifting_ice`, `frazil_ice_and_drifting_ice`, `frazil_ice_jam`, `bay_ice`, `water_on_ice`, `floating_ice` or `rotten_ice`. Poland. Disabled by default |
+| Submerged, Floating and Emergent Vegetation Cover | % | How much of the river's cross-section plants under the water, on it and standing out of it take, from IMGW's observation code (none, about a third, about two thirds or full). Poland. Disabled by default |
 | Last Reading | — | Time of the station's newest reading from any sensor |
 | Data Age | min | Minutes since that reading. Diagnostic |
 

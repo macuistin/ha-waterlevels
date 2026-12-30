@@ -184,7 +184,23 @@
         "name": "Doorvaarthoogte"
       },
       "ice_cover": {
-        "name": "IJsbedekking"
+        "name": "IJsbedekking",
+        "state": {
+          "none": "Geen ijs",
+          "frazil_ice": "IJsbrij",
+          "drifting_ice": "Drijfijs",
+          "bank_ice": "IJs langs de oevers",
+          "ice_cover": "IJsdek",
+          "ice_jam": "IJsdam",
+          "bank_ice_and_frazil_ice": "IJs langs de oevers, ijsbrij",
+          "bank_ice_and_drifting_ice": "IJs langs de oevers, drijfijs",
+          "frazil_ice_and_drifting_ice": "IJsbrij, drijfijs",
+          "frazil_ice_jam": "Dam van ijsbrij",
+          "bay_ice": "IJs in de inhammen",
+          "water_on_ice": "Water op het ijs",
+          "floating_ice": "Drijvend ijs, los van de oevers",
+          "rotten_ice": "Verweerd ijs"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Bedekking met ondergedoken vegetatie"

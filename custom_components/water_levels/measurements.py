@@ -40,6 +40,25 @@ _FLOW_DEVICE_CLASS = (
 _ANGLE_STATE_CLASS: SensorStateClass | None = getattr(SensorStateClass, "MEASUREMENT_ANGLE", None)
 
 
+# What an observer may see of the ice on a river. A new kind needs its words in strings.json
+KINDS_OF_ICE = [
+    "none",
+    "frazil_ice",
+    "drifting_ice",
+    "bank_ice",
+    "ice_cover",
+    "ice_jam",
+    "bank_ice_and_frazil_ice",
+    "bank_ice_and_drifting_ice",
+    "frazil_ice_and_drifting_ice",
+    "frazil_ice_jam",
+    "bay_ice",
+    "water_on_ice",
+    "floating_ice",
+    "rotten_ice",
+]
+
+
 def _percent(key: str, *, enabled: bool = False) -> SensorEntityDescription:
     """A cover or share in per cent that a source reports now and then."""
     return SensorEntityDescription(
@@ -327,7 +346,13 @@ SENSOR_DESCRIPTIONS: dict[str, SensorEntityDescription] = {
             1,
             device_class=SensorDeviceClass.PRECIPITATION_INTENSITY,
         ),
-        _percent("ice_cover"),
+        SensorEntityDescription(
+            key="ice_cover",
+            translation_key="ice_cover",
+            device_class=SensorDeviceClass.ENUM,
+            options=KINDS_OF_ICE,
+            entity_registry_enabled_default=False,
+        ),
         _percent("submerged_vegetation_cover"),
         _percent("floating_vegetation_cover"),
         _percent("emergent_vegetation_cover"),

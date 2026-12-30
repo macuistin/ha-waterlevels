@@ -184,7 +184,23 @@
         "name": "Alikulkukorkeus"
       },
       "ice_cover": {
-        "name": "Jääpeite"
+        "name": "Jääpeite",
+        "state": {
+          "none": "Ei jäätä",
+          "frazil_ice": "Suppo",
+          "drifting_ice": "Ajojää",
+          "bank_ice": "Rantajää",
+          "ice_cover": "Jääpeite",
+          "ice_jam": "Jääpato",
+          "bank_ice_and_frazil_ice": "Rantajää, suppo",
+          "bank_ice_and_drifting_ice": "Rantajää, ajojää",
+          "frazil_ice_and_drifting_ice": "Suppo, ajojää",
+          "frazil_ice_jam": "Suppopato",
+          "bay_ice": "Jäätä lahdissa",
+          "water_on_ice": "Vettä jään päällä",
+          "floating_ice": "Kelluva jää, irti rannoista",
+          "rotten_ice": "Haurastunut jää"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Uposkasvien peittävyys"

@@ -2,6 +2,14 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Fixes**
+- Ice Cover in Poland says which kind of ice the observer saw, such as "Ice along the banks". It took the publisher's code for a kind of ice as a percentage, so ice along the banks showed as 30%. Stations with ice in the bays, floating ice, rotten ice or water on the ice had no reading at all. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
+
+**Upgrading**
+- Ice Cover in Poland is now a word, such as `bank_ice`, and no longer a number. Change an automation that compares it with a percentage ([every state](docs/entities.md#sensors)). Home Assistant may offer to delete its old statistics, which were wrong.
+
 ## v2.0.0b9
 
 The ninth beta of version 2. Your stations show the official flood and weather warnings in force there, and Home Assistant can also show rain gauges, boreholes and weather stations. The rain gauges and the warnings come once the Water Levels service has them, within a day or so of this release.

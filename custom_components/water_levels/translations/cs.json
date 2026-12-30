@@ -184,7 +184,23 @@
         "name": "Podjezdná výška"
       },
       "ice_cover": {
-        "name": "Ledová pokrývka"
+        "name": "Ledová pokrývka",
+        "state": {
+          "none": "Bez ledu",
+          "frazil_ice": "Ledová tříšť",
+          "drifting_ice": "Plovoucí kry",
+          "bank_ice": "Led u břehů",
+          "ice_cover": "Ledová pokrývka",
+          "ice_jam": "Ledová zácpa",
+          "bank_ice_and_frazil_ice": "Led u břehů, ledová tříšť",
+          "bank_ice_and_drifting_ice": "Led u břehů, plovoucí kry",
+          "frazil_ice_and_drifting_ice": "Ledová tříšť, plovoucí kry",
+          "frazil_ice_jam": "Zácpa z ledové tříště",
+          "bay_ice": "Led v zátokách",
+          "water_on_ice": "Voda na ledu",
+          "floating_ice": "Plovoucí led, oddělený od břehů",
+          "rotten_ice": "Rozbředlý led"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Pokryv ponořenou vegetací"

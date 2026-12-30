@@ -182,7 +182,7 @@ class WaterlevelSensor(WaterlevelEntity, SensorEntity):
             self._attr_entity_registry_enabled_default = True
 
     @property
-    def native_value(self) -> float | None:
+    def native_value(self) -> float | str | None:
         return self.coordinator.data.get(self.entity_description.key)
 
     @property

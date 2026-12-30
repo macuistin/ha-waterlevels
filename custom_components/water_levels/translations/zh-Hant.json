@@ -184,7 +184,23 @@
         "name": "淨空高度"
       },
       "ice_cover": {
-        "name": "冰層覆蓋率"
+        "name": "結冰狀況",
+        "state": {
+          "none": "無冰",
+          "frazil_ice": "水內冰",
+          "drifting_ice": "流冰",
+          "bank_ice": "岸邊冰",
+          "ice_cover": "冰蓋",
+          "ice_jam": "冰塞",
+          "bank_ice_and_frazil_ice": "岸邊冰、水內冰",
+          "bank_ice_and_drifting_ice": "岸邊冰、流冰",
+          "frazil_ice_and_drifting_ice": "水內冰、流冰",
+          "frazil_ice_jam": "水內冰堵塞",
+          "bay_ice": "灣內冰",
+          "water_on_ice": "冰上有水",
+          "floating_ice": "脫離河岸的浮冰",
+          "rotten_ice": "鬆軟的融冰"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "沉水植物覆蓋率"

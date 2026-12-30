@@ -184,7 +184,23 @@
         "name": "Hauteur libre"
       },
       "ice_cover": {
-        "name": "Couverture de glace"
+        "name": "Couverture de glace",
+        "state": {
+          "none": "Pas de glace",
+          "frazil_ice": "Frasil",
+          "drifting_ice": "Glaces dérivantes",
+          "bank_ice": "Glace le long des rives",
+          "ice_cover": "Couche de glace",
+          "ice_jam": "Embâcle",
+          "bank_ice_and_frazil_ice": "Glace le long des rives, frasil",
+          "bank_ice_and_drifting_ice": "Glace le long des rives, glaces dérivantes",
+          "frazil_ice_and_drifting_ice": "Frasil, glaces dérivantes",
+          "frazil_ice_jam": "Embâcle de frasil",
+          "bay_ice": "Glace dans les anses",
+          "water_on_ice": "Eau sur la glace",
+          "floating_ice": "Glace flottante, détachée des rives",
+          "rotten_ice": "Glace pourrie"
+        }
       },
       "submerged_vegetation_cover": {
         "name": "Couverture de végétation immergée"
