@@ -44,7 +44,7 @@ const choose = (device) => click('.line', { device });
 
 test('the list has every station with its last day, and marks the one being looked at', async () => {
   const asked = [];
-  await openedGauge(twoStations(), async ({ entity_ids }) => { asked.push(entity_ids); return {}; });
+  await openedGauge(twoStations(), async ({ entity_ids }) => { if (entity_ids) asked.push(entity_ids); return {}; });
   assert.equal(isListing(), false);
   await click('.stations');
   assert.equal(isListing(), true);

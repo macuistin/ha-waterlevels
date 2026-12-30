@@ -113,6 +113,7 @@ async def test_a_station_is_found_and_added_through_the_service(
         },
         "rloi_id": "7267",
         "sensors_version": added.data["sensors_version"],
+        "wants_past_month": True,
     }
 
 

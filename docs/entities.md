@@ -67,6 +67,17 @@ Some stations have no level and no flow, such as a buoy that measures waves, or 
 
 Live sensors carry these attributes: `last_reported` (the time of the reading), `week_min` and `week_max` (the range over the last 7 days, on Water Level), and `trend` (`rising`, `steady` or `falling` against the reading from about two hours earlier, on Water Level). Water levels can be shown in other length units from each entity's settings. The recorder keeps the states and not the attributes, so the database stays small: Water Level Trend, Data Stale and Last Reading have a history of their own.
 
+### The days before you added a station
+
+When you add a station, the integration also reads the last 30 days of each sensor that is on and writes them to Home Assistant's long-term statistics, as an average, a lowest and a highest value for each hour. A statistics graph and the river card's gauge show them at once. The history graph and the Logbook start on the day you add the station, as they are drawn from states.
+
+- It is done once, for stations added from version 2.1 on. A sensor you turn on later starts empty.
+- Hours Home Assistant already has are never changed, so removing a station and adding it again keeps your own record.
+- Some publishers give only the newest readings or the last few days: Poland, the Netherlands, Denmark, Slovenia, Quebec, northern Spain, the coast of Andalusia, and some regions of Italy and Japan. A station there starts empty.
+- In England it covers the level, and flow only where the agency lists it beside the level.
+- Wind, wave and current directions are left out, as an average of compass directions needs another sum.
+- If the publisher doesn't answer, it is tried again an hour later, six hours after that and at each start.
+
 ## Binary Sensor
 
 | Entity | Description |
