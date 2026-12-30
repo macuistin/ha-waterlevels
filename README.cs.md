@@ -45,7 +45,7 @@ Každá vodoměrná stanice se v Home Assistantu stane **zařízením** a všech
 - Senzory se dotazují každých 15 minut, kde to zdroj umožňuje; pokud zdroj nabízí jeden sdílený soubor nebo požadavek pro všechny vaše stanice, čte se ten, aby počet požadavků zůstal nízký
 - Přidejte až 10 stanic, každá se stane samostatným zařízením. Stanice, které už máte, zůstanou všechny
 - Není potřeba žádná konfigurace v YAML
-- Nastavení a názvy entit v angličtině, irštině, velštině, němčině, polštině, francouzštině, španělštině, italštině, nizozemštině, češtině a švédštině (vše kromě angličtiny je strojově předpřipravené a vyžaduje kontrolu rodilým mluvčím)
+- Nastavení, názvy entit a karty ve 24 jazycích (vše kromě angličtiny je strojově předpřipravené a vyžaduje kontrolu rodilým mluvčím)
 
 ## Dokumentace
 

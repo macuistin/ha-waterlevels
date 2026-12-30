@@ -45,7 +45,7 @@ Jede Pegelstation wird in Home Assistant zu einem **Gerät**, dem alle Sensoren,
 - Die Sensoren werden alle 15 Minuten abgefragt, wo die Quelle es erlaubt; wo möglich wird eine gemeinsame Datei oder Anfrage für alle Ihre Stationen gelesen, damit die Zahl der Anfragen niedrig bleibt
 - Bis zu 10 Stationen hinzufügen, jede wird zu einem eigenen Gerät. Stationen, die Sie schon hatten, bleiben alle erhalten
 - Keine YAML-Konfiguration nötig
-- Einrichtung und Entitätsnamen auf Englisch, Irisch, Walisisch, Deutsch, Polnisch, Französisch, Spanisch, Italienisch, Niederländisch, Tschechisch und Schwedisch (alle außer Englisch sind maschinell vorübersetzt und müssen von Muttersprachlern geprüft werden)
+- Einrichtung, Entitätsnamen und Dashboard-Karten in 24 Sprachen (alle außer Englisch sind maschinell vorübersetzt und müssen von Muttersprachlern geprüft werden)
 
 ## Dokumentation
 

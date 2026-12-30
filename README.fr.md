@@ -45,7 +45,7 @@ Chaque station hydrométrique devient un **appareil** dans Home Assistant, avec 
 - Les capteurs sont interrogés toutes les 15 minutes lorsque la source le permet, en lisant un seul fichier ou une seule requête partagés pour toutes vos stations lorsque la source le propose, afin de limiter les requêtes
 - Ajoutez jusqu'à 10 stations ; chacune devient son propre appareil. Celles que vous aviez déjà sont toutes conservées
 - Aucune configuration YAML requise
-- Configuration et noms d'entités en anglais, irlandais, gallois, allemand, polonais, français, espagnol, italien, néerlandais, tchèque et suédois (tous sauf l'anglais sont des traductions automatiques à faire relire par un locuteur natif)
+- Configuration, noms d'entités et cartes en 24 langues (toutes sauf l'anglais sont des traductions automatiques à faire relire par un locuteur natif)
 
 ## Documentation
 

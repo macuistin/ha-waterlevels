@@ -45,7 +45,7 @@ Ogni stazione idrometrica diventa un **dispositivo** in Home Assistant, con tutt
 - I sensori vengono interrogati ogni 15 minuti dove la fonte lo consente, leggendo un unico file o una sola richiesta condivisa per tutte le tue stazioni quando la fonte lo offre, per ridurre le richieste
 - Aggiungi fino a 10 stazioni, ciascuna diventa un dispositivo a sé. Quelle che avevi già restano tutte
 - Nessuna configurazione YAML necessaria
-- Configurazione e nomi delle entità in inglese, irlandese, gallese, tedesco, polacco, francese, spagnolo, italiano, olandese, ceco e svedese (tutte tranne l'inglese sono bozze automatiche e vanno riviste da un madrelingua)
+- Configurazione, nomi delle entità e schede in 24 lingue (tutte tranne l'inglese sono bozze automatiche e vanno riviste da un madrelingua)
 
 ## Documentazione
 

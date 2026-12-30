@@ -45,7 +45,7 @@ Elk peilstation wordt een **apparaat** in Home Assistant, met al zijn sensoren, 
 - Sensoren worden elke 15 minuten opgevraagd waar de bron dat toelaat, waarbij één gedeeld bestand of één gedeeld verzoek voor al uw stations wordt gelezen als de bron dat biedt, om het aantal verzoeken laag te houden
 - Voeg tot 10 stations toe, elk wordt een eigen apparaat. Stations die u al had blijven allemaal behouden
 - Geen YAML-configuratie nodig
-- Installatie en entiteitsnamen in het Engels, Iers, Welsh, Duits, Pools, Frans, Spaans, Italiaans, Nederlands, Tsjechisch en Zweeds (alles behalve Engels is machinaal opgesteld en moet door een moedertaalspreker worden nagekeken)
+- Installatie, entiteitsnamen en kaarten in 24 talen (alles behalve Engels is machinaal opgesteld en moet door een moedertaalspreker worden nagekeken)
 
 ## Documentatie
 

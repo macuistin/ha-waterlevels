@@ -45,7 +45,7 @@ Każda stacja pomiarowa staje się w Home Assistant **urządzeniem** z wszystkim
 - Czujniki są odpytywane co 15 minut tam, gdzie źródło na to pozwala; gdy źródło to umożliwia, jeden wspólny plik lub zapytanie obsługuje wszystkie twoje stacje, co ogranicza liczbę zapytań
 - Dodaj do 10 stacji, każda staje się osobnym urządzeniem. Stacje, które już masz, pozostają wszystkie
 - Nie wymaga konfiguracji w YAML
-- Konfiguracja i nazwy encji po angielsku, irlandzku, walijsku, niemiecku, polsku, francusku, hiszpańsku, włosku, niderlandzku, czesku i szwedzku (wszystkie poza angielskim to tłumaczenia maszynowe wymagające sprawdzenia przez osobę władającą językiem)
+- Konfiguracja, nazwy encji i karty w 24 językach (wszystkie poza angielskim to tłumaczenia maszynowe wymagające sprawdzenia przez osobę władającą językiem)
 
 ## Dokumentacja
 
