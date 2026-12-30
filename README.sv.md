@@ -45,7 +45,7 @@ Varje mätstation blir en **enhet** i Home Assistant, med alla sina sensorer, ö
 - Sensorerna uppdateras var 15:e minut där källan tillåter det, och en delad fil eller förfrågan läses för alla dina stationer där källan erbjuder det, för att hålla nere antalet anrop
 - Lägg till upp till 10 stationer, varje station blir en egen enhet. Stationer du redan har behålls alla
 - Ingen YAML-konfiguration behövs
-- Inställning och entitetsnamn på engelska, irländska, walesiska, tyska, polska, franska, spanska, italienska, nederländska, tjeckiska och svenska (alla utom engelska är maskinöversatta utkast som behöver granskas av en modersmålstalare)
+- Inställning, entitetsnamn och kort på 24 språk (alla utom engelska är maskinöversatta utkast som behöver granskas av en modersmålstalare)
 
 ## Dokumentation
 

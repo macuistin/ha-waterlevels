@@ -2,14 +2,49 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.0.0
+
+Water Levels now finds rivers in more than 30 countries with one setup, no API key and no country to choose. It shows whatever a station measures and the official warnings in force there, and brings its own dashboard cards. Most stations are read through the Water Levels service, a server run by this integration's author, so read **Upgrading** first.
+
+This lists what changed since 1.0.0. The [betas](https://github.com/macuistin/ha-waterlevels/blob/main/CHANGELOG.md) have the details.
+
+**Added**
+- **Many more countries.** Version 1.0.0 had Ireland, England and Scotland. A country the service gains later is on the map within a day, with no update of the integration. See [all countries](https://github.com/macuistin/ha-waterlevels/blob/main/docs/countries.md).
+- **Dashboard cards**, which come with the integration. The river card draws the last 24 hours up to a staff with your levels, in nine sizes. The list card shows several rivers, a line each. There is a badge for the top of a dashboard. A tap opens a full gauge with a replay, a chart of up to 30 days and all your stations.
+- **Three quick ways to find a station**: nearest to your home, by a river's or place's name, or on the map. You can add several at once.
+- **A sensor for whatever a station measures**, from discharge and temperature to oxygen, nitrate, waves and snow. Those most people won't want are disabled by default.
+- **Official warnings** of floods and severe weather at your stations, in the words of the body that issued them. **Official Warning** is on while one is in force, and **Official Warning Grade** says how serious it is. See [where there are warnings](https://github.com/macuistin/ha-waterlevels/blob/main/docs/official-warnings.md#where-there-are-warnings).
+- **Rain gauges, boreholes and weather stations** in some countries. A search lists the rivers first.
+- **24 languages** for the setup, the entities and the cards. All but English are machine-drafted, and corrections by fluent speakers are welcome.
+- **Low Water**, a fourth alert level beside Watch, Alert and Serious.
+- **More on Station Information**, as far as the publisher has it: the catchment, the gauge zero, the lowest and highest level on record and the day the station opened.
+- **Notices** in **Settings → System → Repairs** for a station that stopped reporting, one the service doesn't have, more stations than the service keeps up to date, and a service with no room for your home.
+- New sensors reach the stations you already have by themselves.
+
+**Changed**
+- **One Water Levels entry** holds every station, whatever its country. Each station is one device. Add stations and change options in **Configure**.
+- **Flood Alert** says "Not reached" where Home Assistant wrote "Safe". A level below your thresholds never says that a river is safe. In an automation it is still `on` and `off`.
+- **The Water Levels service** reads most publishers for you. It needs no account. It sees your home's internet address and the stations you read, and saves neither. [What it does and sees](https://github.com/macuistin/ha-waterlevels/blob/main/docs/service.md). Home Assistant still asks the publishers itself for Poland, Flanders, Wallonia and Switzerland's water quality.
+- You can add up to 10 stations, where version 1 had no limit. Those you already have are kept, and up to 40 are read as before.
+- After a restart during an outage, sensors show their last reading, marked as old.
+- Home Assistant's database grows less, as stages and alerts write a row only when they change.
+- Ireland's Daily Mean, Min and Max Water Level describe today so far. They described yesterday.
+
+**Removed**
+- Choosing a country, and Ireland's **Browse by river** and **Enter a station number**. Search by name or on the map instead.
 
 **Fixes**
-- Ice Cover in Poland says which kind of ice the observer saw, such as "Ice along the banks". It took the publisher's code for a kind of ice as a percentage, so ice along the banks showed as 30%. Stations with ice in the bays, floating ice, rotten ice or water on the ice had no reading at all. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
-- A gauge in Poland is found once, not twice, now that the Water Levels service lists Poland too. Home Assistant goes on reading it from IMGW-PIB itself.
+- Since the last beta: Ice Cover in Poland says which kind of ice was seen, and a gauge in Poland is found once, also when the service lists it too.
 
 **Upgrading**
-- Ice Cover in Poland is now a word, such as `bank_ice`, and no longer a number. Change an automation that compares it with a percentage ([every state](docs/entities.md#sensors)). Home Assistant may offer to delete its old statistics, which were wrong.
+- **Take a backup first.** Going back to version 1 needs it.
+- Your stations move into the one entry when Home Assistant starts. Devices, entities, ids, history, thresholds and automations are kept.
+- The first start can take up to a minute, while each station is looked up in the service. Later starts are quick.
+- Your home starts to read through the Water Levels service. If you don't want that, stay on version 1.
+- Restart Home Assistant and reload the page once to see the cards.
+- Flood Stage, Flood Alert and Flow Percentile no longer have the `last_reported` attribute, and Data Stale no longer has `last_reading`. Use the Last Reading sensor in a template or automation that reads one.
+- A station the service doesn't have is no longer read. A notice names it.
+- From a beta: Ice Cover in Poland is now a word, such as `bank_ice`, and no longer a percentage, which was wrong. Change an automation that reads it as a number.
 
 ## v2.0.0b9
 

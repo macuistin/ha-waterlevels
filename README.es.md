@@ -45,7 +45,7 @@ Cada estación de aforo se convierte en un **dispositivo** en Home Assistant, co
 - Los sensores se consultan cada 15 minutos cuando la fuente lo permite, leyendo un único archivo o solicitud compartido para todas sus estaciones cuando la fuente lo ofrece, para reducir el número de peticiones
 - Añada hasta 10 estaciones; cada una se convierte en su propio dispositivo. Las que ya tenía se conservan todas
 - No requiere configuración YAML
-- Configuración y nombres de entidades en inglés, irlandés, galés, alemán, polaco, francés, español, italiano, neerlandés, checo y sueco (todos menos el inglés son borradores automáticos y necesitan la revisión de un hablante nativo)
+- Configuración, nombres de entidades y tarjetas en 24 idiomas (todos menos el inglés son borradores automáticos que debe revisar un hablante nativo)
 
 ## Documentación
 
