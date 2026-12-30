@@ -27,14 +27,16 @@ from homeassistant.const import (
     UnitOfVolumetricFlux,
 )
 
-# m³/s is a volume flow rate unit only in newer Home Assistant releases; on older ones
-# Discharge has no device class, so the unit isn't rejected
 CUBIC_METERS_PER_SECOND = "m³/s"
-_FLOW_DEVICE_CLASS = (
-    SensorDeviceClass.VOLUME_FLOW_RATE
-    if CUBIC_METERS_PER_SECOND in {unit.value for unit in UnitOfVolumeFlowRate}
-    else None
-)
+LITRES_PER_SECOND = "L/s"
+
+
+def _flow_device_class(unit: str) -> SensorDeviceClass | None:
+    """None where Home Assistant doesn't know the unit of a flow yet, or it would reject it."""
+    known = {each.value for each in UnitOfVolumeFlowRate}
+    return SensorDeviceClass.VOLUME_FLOW_RATE if unit in known else None
+
+
 # An average of directions goes round the compass: 350° and 10° make north and not south. Older
 # Home Assistant releases can't work that out, and then keep no statistics rather than wrong ones
 _ANGLE_STATE_CLASS: SensorStateClass | None = getattr(SensorStateClass, "MEASUREMENT_ANGLE", None)
@@ -313,7 +315,10 @@ SENSOR_DESCRIPTIONS: dict[str, SensorEntityDescription] = {
             entity_category=EntityCategory.DIAGNOSTIC,
         ),
         _rarely_wanted(
-            "flow_without_tide", CUBIC_METERS_PER_SECOND, 2, device_class=_FLOW_DEVICE_CLASS
+            "flow_without_tide",
+            CUBIC_METERS_PER_SECOND,
+            2,
+            device_class=_flow_device_class(CUBIC_METERS_PER_SECOND),
         ),
         _level("gate_opening", "gate_opening", enabled=False),
         _level("ice_thickness", "ice_thickness", enabled=False),
@@ -334,9 +339,9 @@ SENSOR_DESCRIPTIONS: dict[str, SensorEntityDescription] = {
         ),
         _rarely_wanted(
             "spring_flow",
-            UnitOfVolumeFlowRate.LITERS_PER_SECOND,
+            LITRES_PER_SECOND,
             2,
-            device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+            device_class=_flow_device_class(LITRES_PER_SECOND),
         ),
         _level("swell_height", "swell_height", enabled=False),
         _direction("swell_direction"),
@@ -407,7 +412,7 @@ SENSOR_DESCRIPTIONS: dict[str, SensorEntityDescription] = {
             key="discharge",
             translation_key="discharge",
             native_unit_of_measurement=CUBIC_METERS_PER_SECOND,
-            device_class=_FLOW_DEVICE_CLASS,
+            device_class=_flow_device_class(CUBIC_METERS_PER_SECOND),
             state_class=SensorStateClass.MEASUREMENT,
             suggested_display_precision=2,
         ),
