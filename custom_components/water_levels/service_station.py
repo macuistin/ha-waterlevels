@@ -193,6 +193,14 @@ class ServiceStation(StationCoordinator):
         self._apply_default_thresholds()
         self.async_update_listeners()
 
+    async def async_past_month(self, key: str) -> list[Reading]:
+        if (measurement := self._measurements.get(key)) is None:
+            return await super().async_past_month(key)
+        readings = await self.provider.client.past_month(
+            self.provider.service_code, self._service_station, measurement
+        )
+        return in_our_unit(measurement, readings)
+
     async def _async_update_data(self) -> dict[str, Any]:
         shared = self.provider.readings
         newest = {

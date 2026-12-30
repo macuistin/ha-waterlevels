@@ -293,6 +293,11 @@ class ServiceClient:
         """A level for each day of the last ten years."""
         return await self.series(f"/sources/{country}/stations/{station}/days")
 
+    async def past_month(self, country: str, station: str, sensor: str) -> list[Reading]:
+        """A reading for each hour of the last month."""
+        path = f"/sources/{country}/stations/{station}/series"
+        return await self.series(f"{path}?sensor={sensor}&span=month")
+
     async def station_limits(self) -> StationLimits:
         """How many stations the service reads for one home."""
         now = dt_util.utcnow()

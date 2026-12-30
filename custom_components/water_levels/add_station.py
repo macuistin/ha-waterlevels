@@ -15,6 +15,7 @@ from .const import (
     CONF_SENSORS_VERSION,
     CONF_SOURCE,
     CONF_STATION_NAME,
+    CONF_WANTS_PAST_MONTH,
     DOMAIN,
     SHARED_ENTRY_UNIQUE_ID,
 )
@@ -110,5 +111,6 @@ async def _async_read_station(provider: CountryProvider, found: Found) -> Statio
             **data,
             CONF_SOURCE: provider.source,
             CONF_SENSORS_VERSION: provider.sensors_version,
+            CONF_WANTS_PAST_MONTH: True,
         },
     )

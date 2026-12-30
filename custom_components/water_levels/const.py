@@ -45,6 +45,8 @@ CONF_LATITUDE = "latitude"
 CONF_LONGITUDE = "longitude"
 # Flood thresholds suggested from the station's own history (see thresholds.py)
 CONF_SUGGESTED_THRESHOLDS = "suggested_thresholds"
+# Set on a station just added, until the days before it are in Home Assistant's statistics
+CONF_WANTS_PAST_MONTH = "wants_past_month"
 # What is published about the station: its details and reference levels
 CONF_STATION_INFO = "station_info"
 # The station's published flow percentiles ({} when it publishes none)

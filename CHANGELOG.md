@@ -2,6 +2,11 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Added**
+- **A new station's graphs start full.** When you add a station, Home Assistant gets the last 30 days of each of its sensors, where the publisher still has them. Statistics graphs and the river card's gauge show them within minutes. Stations you already have keep the history they built up. See [the days before you added a station](https://github.com/macuistin/ha-waterlevels/blob/main/docs/entities.md#the-days-before-you-added-a-station).
+
 ## v2.0.0
 
 Water Levels now finds rivers in more than 30 countries with one setup, no API key and no country to choose. It shows whatever a station measures and the official warnings in force there, and brings its own dashboard cards. Most stations are read through the Water Levels service, a server run by this integration's author, so read **Upgrading** first.

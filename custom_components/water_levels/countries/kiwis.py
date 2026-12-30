@@ -24,6 +24,7 @@ from ..coordinator import StationCoordinator, trend_rate
 from ..country import CountryProvider, Found
 
 _LOGGER = logging.getLogger(__name__)
+PAST_MONTH_PERIOD = "P30D"
 
 
 class KiwisApi(Protocol):
@@ -31,7 +32,9 @@ class KiwisApi(Protocol):
 
     async def stations(self, now: datetime) -> list[dict[str, Any]]: ...
 
-    async def readings(self, series: dict[str, int]) -> dict[str, list[Reading]]: ...
+    async def readings(
+        self, series: dict[str, int], period: str = ...
+    ) -> dict[str, list[Reading]]: ...
 
     async def sensors(self, series: dict[str, int]) -> dict[str, int]: ...
 
@@ -54,6 +57,11 @@ class KiwisCoordinator(StationCoordinator):
         if (thresholds := self.thresholds_from(levels)) is not None:
             return thresholds, "alarm_levels"
         return super().default_thresholds()
+
+    async def async_past_month(self, key: str) -> list[Reading]:
+        if (series := self.entry_data.get(CONF_SERIES, {}).get(key)) is None:
+            return await super().async_past_month(key)
+        return (await self.provider.api.readings({key: series}, PAST_MONTH_PERIOD))[key]
 
     async def _async_update_data(self) -> dict[str, Any]:
         series = {

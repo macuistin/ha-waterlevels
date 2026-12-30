@@ -2,7 +2,8 @@
   "domain": "water_levels",
   "name": "Water Levels",
   "after_dependencies": [
-    "lovelace"
+    "lovelace",
+    "recorder"
   ],
   "categories": [
     "weather_alerts.public_warnings"

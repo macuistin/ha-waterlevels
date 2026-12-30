@@ -27,7 +27,7 @@ It isn't sent your name, an account, your location, the name of your home, your 
 - You can have up to 20 stations for a while. The ones past 10 show the reading they were added with and are then read at most twice a day, and a notice in **Settings → System → Repairs** names them.
 - Stations you had before the limit are all kept, up to 40.
 - The service takes a limited number of homes. When it is full, adding a station says so. Stations you already have can't be read either, until your home has a pass, and a notice in **Settings → System → Repairs** says why. Home Assistant tries again by itself.
-- Home Assistant asks for all its stations in one request, about every 15 minutes, and leaves out sensors you have disabled. A second one asks for their official warnings. When you add a station only the new one is read, and removing one reads nothing.
+- Home Assistant asks for all its stations in one request, about every 15 minutes, and leaves out sensors you have disabled. A second one asks for their official warnings. When you add a station only the new one is read, with [its last 30 days](entities.md#the-days-before-you-added-a-station) once, and removing one reads nothing.
 
 ## Stations read directly from the publisher
 

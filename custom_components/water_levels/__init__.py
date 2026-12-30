@@ -48,6 +48,7 @@ from .kept_readings import async_get_kept_readings
 from .look_up import WaitingStations, async_look_up, of_no_country
 from .migration import async_migrate_entries
 from .official_warnings import OfficialWarnings
+from .past_month import async_fill_past_month
 from .service_api import async_get_service
 from .service_catalogue import async_get_catalogue, async_know_countries
 from .service_country import ServiceCountryProvider
@@ -114,6 +115,11 @@ def _async_watch_station(
     entry.async_on_unload(coordinator.async_add_listener(_async_check))
     entry.async_create_background_task(
         hass, coordinator.async_load_background(), f"{DOMAIN} history {coordinator.device_key}"
+    )
+    entry.async_create_background_task(
+        hass,
+        async_fill_past_month(hass, coordinator),
+        f"{DOMAIN} past month {coordinator.device_key}",
     )
 
 
