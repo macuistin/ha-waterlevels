@@ -23,9 +23,7 @@ rules:
   docs-high-level-description: done  # README: Water Levels for Home Assistant
   docs-installation-instructions: done  # README: Installation
   docs-removal-instructions: done  # README: Removing the integration
-  docs-triggers:
-    status: exempt
-    comment: The integration provides no triggers
+  docs-triggers: done  # docs/automations.md: Triggers of a station
   entity-event-setup:
     status: exempt
     comment: No entity subscribes to events; the number entities only restore their last value

@@ -638,5 +638,100 @@
     "service_full": {
       "message": "Water Levels-tjenesten tar ikke imot flere hjem foreløpig. Home Assistant prøver igjen."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Elva nådde en flomstatus",
+      "description": "Utløses når en elv når eller passerer en flomstatus.",
+      "fields": {
+        "stage": {
+          "name": "Flomstatus"
+        },
+        "behavior": {
+          "name": "Utløs når"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Elva falt under en flomstatus",
+      "description": "Utløses når en elv faller under en flomstatus den hadde nådd.",
+      "fields": {
+        "stage": {
+          "name": "Flomstatus"
+        },
+        "behavior": {
+          "name": "Utløs når"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Elva stiger raskt",
+      "description": "Utløses når en elv stiger raskere enn den valgte farten.",
+      "fields": {
+        "rate": {
+          "name": "Raskere enn"
+        },
+        "behavior": {
+          "name": "Utløs når"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Offisielt varsel sendt ut",
+      "description": "Utløses når et offisielt varsel trer i kraft ved en stasjon.",
+      "fields": {
+        "behavior": {
+          "name": "Utløs når"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Offisielt varsel opphørt",
+      "description": "Utløses når det ikke lenger gjelder noe offisielt varsel ved en stasjon.",
+      "fields": {
+        "behavior": {
+          "name": "Utløs når"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Vannet ble lavt",
+      "description": "Utløses når en elv faller til nivået ditt for lavt vann.",
+      "fields": {
+        "behavior": {
+          "name": "Utløs når"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Stasjonen ble taus",
+      "description": "Utløses når en stasjon ikke har sendt en måling på en stund.",
+      "fields": {
+        "behavior": {
+          "name": "Utløs når"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    }
   }
 }

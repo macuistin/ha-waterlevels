@@ -62,6 +62,7 @@ and don't claim a rule the code doesn't meet.
 | `measurements.py` | `SENSOR_DESCRIPTIONS`: a sensor for each measurement a station may send, keyed by OPW sensor code, summary key or measurement |
 | `sensor.py` | The sensor entities, and those worked out from the readings |
 | `official_warnings.py`, `issuers.py`, `official_warning_entity.py` | The official warnings of each station (`OfficialWarnings`, one request for all of them every 15 minutes, `POST /v2/home-assistant/warnings`), who issues them (from the service's description, in `Catalogue.issuer`) and what their two entities share. The service picks them: no rule of any issuer goes here. Never change or shorten an issuer's words. One in another language comes with the service's machine translation, which is shown in its place and always marked (`translated`, "(Translated)" on the cards): the service decides into what, and nothing is translated here. Never mix them with the Flood Alert, and never show "not known" as "none": an odd answer makes the station not known. What was checked outlives a reload (`DATA_CHECKED`), so adding a station sets off no automation. The entities come once an issuer is known, which needs no new version |
+| `trigger.py`, `station_triggers.py`, `triggers.yaml` | The triggers in the automation editor. Each only watches an entity we already have, by its translation key. They need Home Assistant 2026.10, so `trigger.py` offers none on an older one: import nothing of `station_triggers.py` elsewhere |
 | `binary_sensor.py`, `number.py` | Flood Alert and the three threshold numbers |
 | `flow.py` | `flow_percentile()`: a discharge's percentile from the station's published flow percentiles (pure function) |
 | `thresholds.py` | Threshold suggestions from a station's Hydro-Data history (pure functions) |
@@ -165,7 +166,7 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
   package built in CI [`test_requirements_are_pinned_pypi_packages`].
 - There are no actions. Adding one means registering it in `async_setup`, documenting it in
   the README, raising `ServiceValidationError` or `HomeAssistantError` for bad input, and
-  moving action-setup, docs-actions and action-exceptions from exempt to done. There are no triggers or conditions either; adding one moves docs-triggers or docs-conditions from exempt to done. Check the rule list at https://contributors.home-assistant.io/core/quality-scale/ now and then, as Home Assistant adds rules (these two were added in late 2026) and `TIERS` in `tests/test_standards.py` must match it.
+  moving action-setup, docs-actions and action-exceptions from exempt to done. The triggers (`station_triggers.py`) are each a row in `docs/automations.md`, with a name, a description and an icon [`tests/test_triggers.py`]. There are no conditions; adding one moves docs-conditions from exempt to done. Check the rule list at https://contributors.home-assistant.io/core/quality-scale/ now and then, as Home Assistant adds rules (these two were added in late 2026) and `TIERS` in `tests/test_standards.py` must match it.
 - A source whose terms require a credit shows it: its coordinator sets `attribution` (IMGW-PIB's
   required sentence is `IMGW_ATTRIBUTION`), every entity carries it, and `docs/attribution.md`
   says so. Say in that page when the integration processes the data.

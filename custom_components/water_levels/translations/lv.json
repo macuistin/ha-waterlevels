@@ -638,5 +638,100 @@
     "service_full": {
       "message": "„Water Levels” pakalpojums pagaidām neuzņem vairāk mājsaimniecību. „Home Assistant” mēģinās vēlreiz."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Upe sasniedza plūdu stāvokli",
+      "description": "Iedarbojas, kad upe sasniedz vai pārsniedz plūdu stāvokli.",
+      "fields": {
+        "stage": {
+          "name": "Plūdu stāvoklis"
+        },
+        "behavior": {
+          "name": "Iedarboties, kad"
+        },
+        "for": {
+          "name": "Vismaz"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Upe nokritās zem plūdu stāvokļa",
+      "description": "Iedarbojas, kad upe nokrītas zem sasniegtā plūdu stāvokļa.",
+      "fields": {
+        "stage": {
+          "name": "Plūdu stāvoklis"
+        },
+        "behavior": {
+          "name": "Iedarboties, kad"
+        },
+        "for": {
+          "name": "Vismaz"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Upe strauji ceļas",
+      "description": "Iedarbojas, kad upe ceļas ātrāk par norādīto ātrumu.",
+      "fields": {
+        "rate": {
+          "name": "Ātrāk nekā"
+        },
+        "behavior": {
+          "name": "Iedarboties, kad"
+        },
+        "for": {
+          "name": "Vismaz"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Izdots oficiāls brīdinājums",
+      "description": "Iedarbojas, kad stacijā stājas spēkā oficiāls brīdinājums.",
+      "fields": {
+        "behavior": {
+          "name": "Iedarboties, kad"
+        },
+        "for": {
+          "name": "Vismaz"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Oficiālais brīdinājums beidzies",
+      "description": "Iedarbojas, kad stacijā vairs nav spēkā neviena oficiāla brīdinājuma.",
+      "fields": {
+        "behavior": {
+          "name": "Iedarboties, kad"
+        },
+        "for": {
+          "name": "Vismaz"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Ūdens kļuva zems",
+      "description": "Iedarbojas, kad upe nokrītas līdz jūsu zema ūdens līmenim.",
+      "fields": {
+        "behavior": {
+          "name": "Iedarboties, kad"
+        },
+        "for": {
+          "name": "Vismaz"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Stacija apklusa",
+      "description": "Iedarbojas, kad stacija kādu laiku nav nosūtījusi mērījumu.",
+      "fields": {
+        "behavior": {
+          "name": "Iedarboties, kad"
+        },
+        "for": {
+          "name": "Vismaz"
+        }
+      }
+    }
   }
 }

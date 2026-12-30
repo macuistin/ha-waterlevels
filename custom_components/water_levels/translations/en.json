@@ -638,5 +638,100 @@
     "service_full": {
       "message": "The Water Levels service takes no more homes for now. Home Assistant will try again."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "River reached a flood stage",
+      "description": "Triggers when a river comes up to a flood stage, or past it.",
+      "fields": {
+        "stage": {
+          "name": "Flood stage"
+        },
+        "behavior": {
+          "name": "Trigger when"
+        },
+        "for": {
+          "name": "For at least"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "River fell below a flood stage",
+      "description": "Triggers when a river goes down below a flood stage it had reached.",
+      "fields": {
+        "stage": {
+          "name": "Flood stage"
+        },
+        "behavior": {
+          "name": "Trigger when"
+        },
+        "for": {
+          "name": "For at least"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "River is rising fast",
+      "description": "Triggers when a river rises faster than a rate.",
+      "fields": {
+        "rate": {
+          "name": "Faster than"
+        },
+        "behavior": {
+          "name": "Trigger when"
+        },
+        "for": {
+          "name": "For at least"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Official warning issued",
+      "description": "Triggers when an official warning comes into force at a station.",
+      "fields": {
+        "behavior": {
+          "name": "Trigger when"
+        },
+        "for": {
+          "name": "For at least"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Official warning ended",
+      "description": "Triggers when no official warning is in force at a station any more.",
+      "fields": {
+        "behavior": {
+          "name": "Trigger when"
+        },
+        "for": {
+          "name": "For at least"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Water became low",
+      "description": "Triggers when a river goes down to your low water level.",
+      "fields": {
+        "behavior": {
+          "name": "Trigger when"
+        },
+        "for": {
+          "name": "For at least"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Station went quiet",
+      "description": "Triggers when a station has sent no reading for a while.",
+      "fields": {
+        "behavior": {
+          "name": "Trigger when"
+        },
+        "for": {
+          "name": "For at least"
+        }
+      }
+    }
   }
 }

@@ -1,0 +1,84 @@
+.behavior: &behavior
+  required: true
+  default: each
+  selector:
+    automation_behavior:
+      mode: trigger
+
+.for: &for
+  required: true
+  default: 00:00:00
+  selector:
+    duration:
+
+.stage: &stage
+  required: true
+  default: watch
+  selector:
+    select:
+      options:
+        - watch
+        - alert
+        - serious
+      translation_key: alert_stage
+
+.sensors: &sensors
+  entity:
+    - integration: water_levels
+      domain: sensor
+
+.binary_sensors: &binary_sensors
+  entity:
+    - integration: water_levels
+      domain: binary_sensor
+
+.on_or_off: &on_or_off
+  target: *binary_sensors
+  fields:
+    behavior: *behavior
+    for: *for
+
+flood_stage_reached:
+  target: *sensors
+  fields:
+    stage: *stage
+    behavior: *behavior
+    for: *for
+
+fell_below_flood_stage:
+  target: *sensors
+  fields:
+    stage: *stage
+    behavior: *behavior
+    for: *for
+
+rising_fast:
+  target: *sensors
+  fields:
+    rate:
+      required: true
+      default: 0.1
+      selector:
+        number:
+          min: 0
+          max: 5
+          step: 0.01
+          mode: box
+          unit_of_measurement: m/h
+    behavior: *behavior
+    for: *for
+
+official_warning_issued: *on_or_off
+official_warning_ended: *on_or_off
+water_became_low: *on_or_off
+
+station_went_quiet:
+  target:
+    entity:
+      - integration: water_levels
+        domain: binary_sensor
+        device_class: problem
+    primary_entities_only: false
+  fields:
+    behavior: *behavior
+    for: *for

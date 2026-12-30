@@ -638,5 +638,100 @@
     "service_full": {
       "message": "Ní ghlacann seirbhís Water Levels le níos mó tithe faoi láthair. Bainfidh Home Assistant triail eile as."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Shroich an abhainn céim tuile",
+      "description": "Tosaíonn sé nuair a shroicheann abhainn céim tuile, nó nuair a théann sí thairis.",
+      "fields": {
+        "stage": {
+          "name": "Céim tuile"
+        },
+        "behavior": {
+          "name": "Tosaigh nuair"
+        },
+        "for": {
+          "name": "Ar feadh ar a laghad"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Thit an abhainn faoi chéim tuile",
+      "description": "Tosaíonn sé nuair a thiteann abhainn faoi chéim tuile a bhí sroichte aici.",
+      "fields": {
+        "stage": {
+          "name": "Céim tuile"
+        },
+        "behavior": {
+          "name": "Tosaigh nuair"
+        },
+        "for": {
+          "name": "Ar feadh ar a laghad"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Tá an abhainn ag ardú go tapa",
+      "description": "Tosaíonn sé nuair a ardaíonn abhainn níos tapúla ná ráta.",
+      "fields": {
+        "rate": {
+          "name": "Níos tapúla ná"
+        },
+        "behavior": {
+          "name": "Tosaigh nuair"
+        },
+        "for": {
+          "name": "Ar feadh ar a laghad"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Eisíodh rabhadh oifigiúil",
+      "description": "Tosaíonn sé nuair a thagann rabhadh oifigiúil i bhfeidhm ag stáisiún.",
+      "fields": {
+        "behavior": {
+          "name": "Tosaigh nuair"
+        },
+        "for": {
+          "name": "Ar feadh ar a laghad"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Tháinig deireadh le rabhadh oifigiúil",
+      "description": "Tosaíonn sé nuair nach bhfuil aon rabhadh oifigiúil i bhfeidhm ag stáisiún a thuilleadh.",
+      "fields": {
+        "behavior": {
+          "name": "Tosaigh nuair"
+        },
+        "for": {
+          "name": "Ar feadh ar a laghad"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "D'éirigh an t-uisce íseal",
+      "description": "Tosaíonn sé nuair a thiteann abhainn go dtí do leibhéal uisce ísil.",
+      "fields": {
+        "behavior": {
+          "name": "Tosaigh nuair"
+        },
+        "for": {
+          "name": "Ar feadh ar a laghad"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Chuaigh an stáisiún ina thost",
+      "description": "Tosaíonn sé nuair nár sheol stáisiún aon léamh le tamall.",
+      "fields": {
+        "behavior": {
+          "name": "Tosaigh nuair"
+        },
+        "for": {
+          "name": "Ar feadh ar a laghad"
+        }
+      }
+    }
   }
 }

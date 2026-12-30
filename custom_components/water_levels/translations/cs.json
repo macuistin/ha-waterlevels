@@ -638,5 +638,100 @@
     "service_full": {
       "message": "Služba Water Levels zatím nepřijímá další domácnosti. Home Assistant to zkusí znovu."
     }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Řeka dosáhla povodňového stupně",
+      "description": "Spustí se, když řeka dosáhne povodňového stupně nebo ho překročí.",
+      "fields": {
+        "stage": {
+          "name": "Povodňový stupeň"
+        },
+        "behavior": {
+          "name": "Spustit, když"
+        },
+        "for": {
+          "name": "Po dobu alespoň"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Řeka klesla pod povodňový stupeň",
+      "description": "Spustí se, když řeka klesne pod povodňový stupeň, kterého dosáhla.",
+      "fields": {
+        "stage": {
+          "name": "Povodňový stupeň"
+        },
+        "behavior": {
+          "name": "Spustit, když"
+        },
+        "for": {
+          "name": "Po dobu alespoň"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Řeka rychle stoupá",
+      "description": "Spustí se, když řeka stoupá rychleji než zadaná rychlost.",
+      "fields": {
+        "rate": {
+          "name": "Rychleji než"
+        },
+        "behavior": {
+          "name": "Spustit, když"
+        },
+        "for": {
+          "name": "Po dobu alespoň"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Vydána úřední výstraha",
+      "description": "Spustí se, když ve stanici začne platit úřední výstraha.",
+      "fields": {
+        "behavior": {
+          "name": "Spustit, když"
+        },
+        "for": {
+          "name": "Po dobu alespoň"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Úřední výstraha skončila",
+      "description": "Spustí se, když ve stanici už neplatí žádná úřední výstraha.",
+      "fields": {
+        "behavior": {
+          "name": "Spustit, když"
+        },
+        "for": {
+          "name": "Po dobu alespoň"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Voda klesla na nízký stav",
+      "description": "Spustí se, když řeka klesne na vaši úroveň nízké vody.",
+      "fields": {
+        "behavior": {
+          "name": "Spustit, když"
+        },
+        "for": {
+          "name": "Po dobu alespoň"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Stanice se odmlčela",
+      "description": "Spustí se, když stanice nějakou dobu neposlala měření.",
+      "fields": {
+        "behavior": {
+          "name": "Spustit, když"
+        },
+        "for": {
+          "name": "Po dobu alespoň"
+        }
+      }
+    }
   }
 }
