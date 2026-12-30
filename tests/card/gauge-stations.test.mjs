@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DEVICE, entity, fakeHass, state } from './fake-home-assistant.mjs';
-import { clearPage, fakeHistory, partNamed, wait } from './fake-page.mjs';
+import { clearPage, fakeHistory, partNamed, wait, waitUntil } from './fake-page.mjs';
 
 const { Gauge } = await import('../../custom_components/water_levels/card/gauge.js');
 
@@ -89,14 +89,14 @@ test('closing takes back every step that was added to the history, a pending one
   const { gauge, steps } = await openedGauge(twoStations());
   await click('.stations');
   partNamed('dialog').close();
-  await wait();
+  await waitUntil(() => !gauge.isConnected);
   assert.deepEqual([gauge.isConnected, steps.steps, steps.listeners], [false, 0, 0]);
 
   const again = await openedGauge(twoStations());
   await click('.stations');
   choose(OTHER);
   partNamed('dialog').close();
-  await wait();
+  await waitUntil(() => !again.gauge.isConnected);
   assert.deepEqual([again.gauge.isConnected, again.steps.steps], [false, 0]);
 });
 

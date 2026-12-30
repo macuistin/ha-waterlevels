@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Adicionar estações de rios",
+        "description": "![Mapa das áreas com estações, em cor escura]({country_map})\n\nA maioria das estações é lida pelo serviço do Water Levels, que vê seu endereço de internet e as estações que você lê.\n\nO Water Levels é uma integração não oficial da comunidade. Não foi feita nem é endossada pelos órgãos que publicam as leituras. Não dependa dela para alertas de enchente nem para decisões de segurança.\n\nComo você quer encontrar uma estação?",
+        "menu_options": {
+          "nearby": "As mais próximas da minha casa",
+          "name": "Buscar por nome de rio ou lugar",
+          "map": "Escolher no mapa"
+        }
+      },
+      "name": {
+        "title": "Buscar por nome",
+        "description": "Digite o nome de um rio ou de um lugar. Aparecem todas as estações que têm essas palavras no nome ou no nome do rio, começando pelas mais próximas da sua casa.",
+        "data": {
+          "name": "Rio ou lugar",
+          "country": "Países"
+        },
+        "data_description": {
+          "name": "Por exemplo, um rio, uma cidade ou uma ponte. Acentos e maiúsculas não fazem diferença.",
+          "country": "Onde buscar. A lista começa com os países da localização da sua casa, e você pode adicionar qualquer outro."
+        }
+      },
+      "map": {
+        "title": "Escolher no mapa",
+        "description": "Escolha uma localização e um raio de busca. Todos os países que o círculo alcança são pesquisados de uma vez, então uma fronteira não é problema. O mapa começa na localização da sua casa.",
+        "data": {
+          "location": "Localização"
+        },
+        "data_description": {
+          "location": "Arraste o marcador ou mude o círculo para buscar em outra área."
+        }
+      },
+      "stations": {
+        "title": "Escolher estações",
+        "description": "As estações encontradas: primeiro as de rios e depois os pluviômetros, os poços de monitoramento e as estações meteorológicas, da mais próxima à mais distante, cada uma com a distância e o país. Marque as que você quer. As estações que você já adicionou não aparecem.",
+        "data": {
+          "stations": "Estações"
+        },
+        "data_description": {
+          "stations": "As estações que serão adicionadas."
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "Nenhuma estação que você ainda não tenha adicionado foi encontrada nessa área. Mova o marcador ou tente um raio maior.",
+      "nearest_station": "Não há nessa área nenhuma estação que você ainda não tenha adicionado. A mais próxima é {nearest}, a {distance} km do marcador. O mapa foi até lá: selecione Enviar para buscar ao redor dela, ou mova o marcador antes.",
+      "country_unreachable": "Não foi possível conectar à fonte de dados do país. Verifique sua conexão com a internet e tente de novo.",
+      "no_stations_selected": "Escolha pelo menos uma estação.",
+      "station_no_data": "Nenhuma leitura recente dessa estação foi encontrada. Ela pode estar fora de serviço, então escolha outra.",
+      "too_many_stations": "Você pode ter até {limit} estações. Escolha menos ou remova uma de que não precisa mais.",
+      "too_many_changes": "Hoje você já fez tantas alterações nas suas estações quanto o serviço do Water Levels permite. Remova uma estação e tente de novo em uma hora, ou tente de novo amanhã.",
+      "service_full": "O serviço do Water Levels não pode aceitar mais casas no momento. Tente de novo em alguns dias.",
+      "no_station_named": "Nenhuma estação com “{name}” no nome ou no nome do rio foi encontrada nesses países. Confira a grafia, adicione um país, ou volte e escolha no mapa.",
+      "name_needed": "Digite um nome e escolha pelo menos um país."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "Escolha como encontrar uma estação para adicionar, ou mude as configurações de todas as suas estações. Para remover uma estação, remova o dispositivo dela.",
+        "menu_options": {
+          "nearby": "As mais próximas da minha casa",
+          "name": "Buscar por nome de rio ou lugar",
+          "map": "Escolher no mapa",
+          "settings": "Opções das estações"
+        }
+      },
+      "name": {
+        "title": "Buscar por nome",
+        "description": "Digite o nome de um rio ou de um lugar. Aparecem todas as estações que têm essas palavras no nome ou no nome do rio, começando pelas mais próximas da sua casa.",
+        "data": {
+          "name": "Rio ou lugar",
+          "country": "Países"
+        },
+        "data_description": {
+          "name": "Por exemplo, um rio, uma cidade ou uma ponte. Acentos e maiúsculas não fazem diferença.",
+          "country": "Onde buscar. A lista começa com os países da localização da sua casa, e você pode adicionar qualquer outro."
+        }
+      },
+      "map": {
+        "title": "Escolher no mapa",
+        "description": "Escolha uma localização e um raio de busca. Todos os países que o círculo alcança são pesquisados de uma vez, então uma fronteira não é problema. O mapa começa na localização da sua casa.",
+        "data": {
+          "location": "Localização"
+        },
+        "data_description": {
+          "location": "Arraste o marcador ou mude o círculo para buscar em outra área."
+        }
+      },
+      "stations": {
+        "title": "Escolher estações",
+        "description": "As estações encontradas: primeiro as de rios e depois os pluviômetros, os poços de monitoramento e as estações meteorológicas, da mais próxima à mais distante, cada uma com a distância e o país. Marque as que você quer. As estações que você já adicionou não aparecem.",
+        "data": {
+          "stations": "Estações"
+        },
+        "data_description": {
+          "stations": "As estações que serão adicionadas."
+        }
+      },
+      "settings": {
+        "title": "Opções das estações",
+        "description": "Estas configurações valem para todas as suas estações. Se o órgão de uma estação atualiza os dados com menos frequência, ela só é lida quando há atualização.",
+        "data": {
+          "scan_interval": "Intervalo de atualização",
+          "stale_hours": "Marcar os dados como antigos após",
+          "alert_stage": "Ligar “Aviso de enchente” a partir de",
+          "redetect_sensors": "Procurar sensores novos na estação"
+        },
+        "data_description": {
+          "scan_interval": "De quanto em quanto tempo buscar novas leituras. O mínimo permitido é 15 minutos.",
+          "stale_hours": "Quando a estação fica esse tempo sem enviar uma leitura, “Dados antigos” é ligado. As outras entidades continuam mostrando a última leitura, com o atributo stale.",
+          "alert_stage": "O estágio de enchente mais baixo que liga o sensor binário “Aviso de enchente”.",
+          "redetect_sensors": "Verifica quais sensores a estação tem agora e adiciona os novos."
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "Não foi possível conectar à fonte de dados do país. Verifique sua conexão com a internet e tente de novo.",
+      "no_nearby_stations": "Nenhuma estação que você ainda não tenha adicionado foi encontrada nessa área. Mova o marcador ou tente um raio maior.",
+      "nearest_station": "Não há nessa área nenhuma estação que você ainda não tenha adicionado. A mais próxima é {nearest}, a {distance} km do marcador. O mapa foi até lá: selecione Enviar para buscar ao redor dela, ou mova o marcador antes.",
+      "station_no_data": "Nenhuma leitura recente dessa estação foi encontrada. Ela pode estar fora de serviço, então escolha outra.",
+      "too_many_stations": "Você pode ter até {limit} estações. Escolha menos ou remova uma de que não precisa mais.",
+      "too_many_changes": "Hoje você já fez tantas alterações nas suas estações quanto o serviço do Water Levels permite. Remova uma estação e tente de novo em uma hora, ou tente de novo amanhã.",
+      "service_full": "O serviço do Water Levels não pode aceitar mais casas no momento. Tente de novo em alguns dias.",
+      "no_station_named": "Nenhuma estação com “{name}” no nome ou no nome do rio foi encontrada nesses países. Confira a grafia, adicione um país, ou volte e escolha no mapa.",
+      "name_needed": "Digite um nome e escolha pelo menos um país.",
+      "no_stations_selected": "Escolha pelo menos uma estação."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Nível da água"
+      },
+      "backup_water_level": {
+        "name": "Nível da água (sensor reserva)"
+      },
+      "water_level_od": {
+        "name": "Nível acima do datum"
+      },
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "battery_voltage": {
+        "name": "Tensão da bateria"
+      },
+      "signal_strength": {
+        "name": "Força do sinal"
+      },
+      "daily_mean_water_level": {
+        "name": "Nível médio diário da água"
+      },
+      "daily_min_water_level": {
+        "name": "Nível mínimo diário da água"
+      },
+      "daily_max_water_level": {
+        "name": "Nível máximo diário da água"
+      },
+      "water_level_trend": {
+        "name": "Tendência do nível da água"
+      },
+      "discharge": {
+        "name": "Vazão"
+      },
+      "water_temperature": {
+        "name": "Temperatura da água"
+      },
+      "air_temperature": {
+        "name": "Temperatura do ar"
+      },
+      "oxygen": {
+        "name": "Oxigênio dissolvido"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Velocidade da água"
+      },
+      "clearance_height": {
+        "name": "Altura livre"
+      },
+      "ice_cover": {
+        "name": "Cobertura de gelo"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Cobertura de vegetação submersa"
+      },
+      "floating_vegetation_cover": {
+        "name": "Cobertura de vegetação flutuante"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Cobertura de vegetação emergente"
+      },
+      "downstream_water_level": {
+        "name": "Nível da água a jusante"
+      },
+      "groundwater_level": {
+        "name": "Nível da água subterrânea"
+      },
+      "conductivity": {
+        "name": "Condutividade"
+      },
+      "turbidity": {
+        "name": "Turbidez"
+      },
+      "wind_speed": {
+        "name": "Velocidade do vento"
+      },
+      "wind_bearing": {
+        "name": "Direção do vento"
+      },
+      "humidity": {
+        "name": "Umidade"
+      },
+      "rainfall": {
+        "name": "Chuva"
+      },
+      "visibility": {
+        "name": "Visibilidade"
+      },
+      "stored_volume": {
+        "name": "Volume armazenado"
+      },
+      "significant_wave_height": {
+        "name": "Altura significativa das ondas"
+      },
+      "max_wave_height": {
+        "name": "Altura máxima das ondas"
+      },
+      "wave_period": {
+        "name": "Período das ondas"
+      },
+      "backup_temperature": {
+        "name": "Temperatura (sensor reserva)"
+      },
+      "backup_battery_voltage": {
+        "name": "Tensão da bateria reserva"
+      },
+      "salinity": {
+        "name": "Salinidade"
+      },
+      "flow_percentile": {
+        "name": "Percentil da vazão"
+      },
+      "flood_stage": {
+        "name": "Estágio de enchente",
+        "state": {
+          "normal": "Normal",
+          "watch": "A vigiar",
+          "alert": "Elevado",
+          "serious": "Crítico"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Nível “A vigiar”"
+          },
+          "alert_level_m": {
+            "name": "Nível “Elevado”"
+          },
+          "serious_level_m": {
+            "name": "Nível “Crítico”"
+          },
+          "typical_level_m": {
+            "name": "Nível habitual"
+          },
+          "record_daily_mean_m": {
+            "name": "Maior média diária registrada"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Última leitura"
+      },
+      "data_age": {
+        "name": "Idade dos dados"
+      },
+      "station_info": {
+        "name": "Informações da estação",
+        "state": {
+          "alarm_levels": "Níveis de alarme",
+          "history": "Histórico da estação",
+          "fallback": "Valores de reserva",
+          "stage_scale": "Escala de níveis",
+          "flood_stages": "Níveis de enchente",
+          "gauge_marks": "Marcas da estação",
+          "flood_degrees": "Graus de enchente"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Nível superado em 1% do tempo"
+          },
+          "median_annual_maximum_m": {
+            "name": "Mediana das máximas anuais"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Maior máxima anual"
+          },
+          "default_watch_level_m": {
+            "name": "Nível “A vigiar” padrão"
+          },
+          "default_alert_level_m": {
+            "name": "Nível “Elevado” padrão"
+          },
+          "default_serious_level_m": {
+            "name": "Nível “Crítico” padrão"
+          },
+          "action_stage_m": {
+            "name": "Nível de ação"
+          },
+          "minor_stage_m": {
+            "name": "Nível de enchente leve"
+          },
+          "moderate_stage_m": {
+            "name": "Nível de enchente moderada"
+          },
+          "major_stage_m": {
+            "name": "Nível de enchente grave"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Nível do grau de enchente 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Nível do grau de enchente 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Nível do grau de enchente 3"
+          },
+          "warning_level_m": {
+            "name": "Nível de advertência"
+          },
+          "alarm_level_m": {
+            "name": "Nível de alarme"
+          },
+          "mean_high_water_level_m": {
+            "name": "Nível médio das águas altas"
+          },
+          "mark_i_level_m": {
+            "name": "Nível da marca I"
+          },
+          "mark_ii_level_m": {
+            "name": "Nível da marca II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Maior nível navegável"
+          },
+          "highest_recorded_level_m": {
+            "name": "Nível máximo registrado"
+          },
+          "mean_low_water_level_m": {
+            "name": "Nível médio das águas baixas"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "Segunda temperatura da água"
+      },
+      "oxygen_saturation": {
+        "name": "Saturação de oxigênio"
+      },
+      "ammonium": {
+        "name": "Amônio"
+      },
+      "nitrate": {
+        "name": "Nitrato"
+      },
+      "total_nitrogen": {
+        "name": "Nitrogênio total"
+      },
+      "phosphorus": {
+        "name": "Fósforo"
+      },
+      "phosphate": {
+        "name": "Fosfato"
+      },
+      "chloride": {
+        "name": "Cloreto"
+      },
+      "chlorophyll": {
+        "name": "Clorofila"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Clorofila (fluorescência)"
+      },
+      "phycocyanin": {
+        "name": "Algas azuis"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Algas azuis (fluorescência)"
+      },
+      "dissolved_organic_matter": {
+        "name": "Matéria orgânica dissolvida"
+      },
+      "organic_matter": {
+        "name": "Matéria orgânica"
+      },
+      "e_coli": {
+        "name": "Bactérias E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Gás dissolvido"
+      },
+      "water_density": {
+        "name": "Densidade da água"
+      },
+      "suspended_sediment": {
+        "name": "Sedimento em suspensão"
+      },
+      "backscatter_turbidity": {
+        "name": "Turbidez (retroespalhamento)"
+      },
+      "flow_without_tide": {
+        "name": "Vazão sem a maré"
+      },
+      "gate_opening": {
+        "name": "Abertura da comporta"
+      },
+      "ice_thickness": {
+        "name": "Espessura do gelo"
+      },
+      "snow_depth": {
+        "name": "Espessura da neve"
+      },
+      "air_pressure": {
+        "name": "Pressão atmosférica"
+      },
+      "wind_gust": {
+        "name": "Rajada de vento"
+      },
+      "solar_radiation": {
+        "name": "Radiação solar"
+      },
+      "gauge_temperature": {
+        "name": "Temperatura do equipamento"
+      },
+      "rain_intensity": {
+        "name": "Intensidade da chuva"
+      },
+      "swell_height": {
+        "name": "Altura da ondulação"
+      },
+      "swell_direction": {
+        "name": "Direção da ondulação"
+      },
+      "wave_direction": {
+        "name": "Direção das ondas"
+      },
+      "water_direction": {
+        "name": "Direção da corrente"
+      },
+      "official_warning_grade": {
+        "name": "Grau do alerta oficial",
+        "state": {
+          "none": "Nenhum",
+          "lowest": "O mais baixo",
+          "middle": "Médio",
+          "highest": "O mais alto"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Emitido por"
+          },
+          "watches": {
+            "name": "Alerta sobre",
+            "state": {
+              "rivers": "Rios",
+              "larger_rivers": "Só os rios maiores",
+              "rain": "Chuva, não enchentes de rios"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Aviso de enchente",
+        "state": {
+          "on": "Atingido",
+          "off": "Não atingido"
+        }
+      },
+      "data_stale": {
+        "name": "Dados antigos",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Última leitura"
+          }
+        }
+      },
+      "low_water": {
+        "name": "Águas baixas"
+      },
+      "official_warning": {
+        "name": "Alerta oficial",
+        "state": {
+          "on": "Em vigor",
+          "off": "Nenhum"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Título do alerta"
+          },
+          "issued_by": {
+            "name": "Emitido por"
+          },
+          "watches": {
+            "name": "Alerta sobre",
+            "state": {
+              "rivers": "Rios",
+              "larger_rivers": "Só os rios maiores",
+              "rain": "Chuva, não enchentes de rios"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Nível “A vigiar”",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Valor sugerido"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Nível “Elevado”",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Valor sugerido"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Nível “Crítico”",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Valor sugerido"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "Nível “Águas baixas”"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "A vigiar",
+        "alert": "Elevado",
+        "serious": "Crítico"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} parou de enviar dados",
+      "description": "A estação {station} não envia uma leitura há {days} dias, então o mais provável é que tenha sido desativada ou mudada de lugar. Os sensores dela ainda mostram a última leitura enviada. Se a estação não vai mais voltar, remova-a do Water Levels em Configurações, Dispositivos & Serviços. Este problema desaparece sozinho se a estação voltar a enviar dados."
+    },
+    "migration_failed": {
+      "title": "Não foi possível mover {station} para a entrada compartilhada",
+      "description": "O Water Levels agora mantém todas as estações em uma única entrada. A estação {station} não pôde ser movida automaticamente, então não é mais lida. Para tê-la de volta, remova-a em Configurações, Dispositivos & Serviços e adicione-a de novo. Os logs do Home Assistant dizem por que ela não pôde ser movida."
+    },
+    "station_not_in_service": {
+      "title": "{station} não está no serviço do Water Levels",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} não está no serviço do Water Levels",
+            "description": "O serviço do Water Levels não tem a estação {station}, então os sensores dela estão indisponíveis. O órgão pode ter fechado a estação ou dado um novo número a ela. Selecione Enviar para removê-la do Home Assistant, com as entidades e o histórico dela, ou feche isto e adicione antes outra estação próxima. O Water Levels procura por ela de novo sempre que o Home Assistant inicia."
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "Mais estações do que o serviço lê",
+      "description": "O serviço do Water Levels mantém atualizadas {limit} estações de cada casa. Estas passam desse número e são lidas no máximo duas vezes por dia: {stations}. Para manter todas atualizadas, remova aquelas de que você não precisa mais: abra o menu **⋮** de uma estação na página da integração e escolha **Remover dispositivo**."
+    },
+    "service_full": {
+      "title": "O serviço do Water Levels está lotado",
+      "description": "Por enquanto, o serviço do Water Levels não aceita mais casas, então não envia leituras a este Home Assistant. As estações lidas pelo serviço mostram a última leitura, ou ficam indisponíveis se não tiverem nenhuma. Não há nada de errado com a sua configuração, nem nada para mudar. O Home Assistant continua tentando, e esta mensagem some quando houver vaga."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Não foi possível ler dados recentes da estação {station} na fonte de dados dela: {error}"
+    },
+    "unknown_country": {
+      "message": "O Water Levels não tem fonte para este país: {country}. Reinstale ou atualize a integração."
+    },
+    "station_not_moved": {
+      "message": "Não foi possível mover a entrada para a entrada compartilhada do Water Levels. Remova-a e adicione a estação dela de novo."
+    },
+    "not_looked_up": {
+      "message": "Não foi possível consultar nenhuma das suas estações no serviço do Water Levels. O Home Assistant vai tentar de novo."
+    },
+    "service_full": {
+      "message": "Por enquanto, o serviço do Water Levels não aceita mais casas. O Home Assistant vai tentar de novo."
+    }
+  }
+}

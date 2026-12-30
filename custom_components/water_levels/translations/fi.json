@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lisää jokien mittausasemia",
+        "description": "![Kartta alueista, joilla on mittausasemia, tummennettuina]({country_map})\n\nUseimmat asemat luetaan Water Levels -palvelun kautta. Palvelu näkee internetosoitteesi ja sen, mitä asemia luet.\n\nWater Levels on epävirallinen yhteisön tekemä integraatio. Lukemien julkaisijat eivät ole tehneet eivätkä hyväksyneet sitä. Älä luota siihen tulvavaroituksissa tai turvallisuutta koskevissa päätöksissä.\n\nMiten haluat etsiä mittausaseman?",
+        "menu_options": {
+          "nearby": "Lähimpänä kotiani",
+          "name": "Hae joen tai paikan nimellä",
+          "map": "Valitse kartalta"
+        }
+      },
+      "name": {
+        "title": "Hae nimellä",
+        "description": "Kirjoita joen tai paikan nimi. Luettelossa näkyvät kaikki asemat, joiden nimessä tai joen nimessä on nämä sanat, kotiasi lähimmät ensin.",
+        "data": {
+          "name": "Joki tai paikka",
+          "country": "Maat"
+        },
+        "data_description": {
+          "name": "Esimerkiksi joki, kaupunki tai silta. Tarkkeilla ja isoilla kirjaimilla ei ole väliä.",
+          "country": "Mistä haetaan. Aluksi valittuina ovat kotisijaintisi maat, ja voit lisätä muita."
+        }
+      },
+      "map": {
+        "title": "Valitse kartalta",
+        "description": "Valitse sijainti ja hakusäde. Kaikista maista, joihin ympyrä ulottuu, haetaan samalla kertaa, joten raja ei haittaa. Aluksi sijaintina on kotisi.",
+        "data": {
+          "location": "Sijainti"
+        },
+        "data_description": {
+          "location": "Hae toiselta alueelta vetämällä merkkiä tai muuttamalla ympyrää."
+        }
+      },
+      "stations": {
+        "title": "Valitse asemat",
+        "description": "Löydetyt mittausasemat: ensin joet, sitten sademittarit, pohjavesiputket ja sääasemat, lähimmät ensin. Jokaisesta näkyy etäisyys ja maa. Valitse haluamasi. Jo lisäämäsi asemat eivät näy luettelossa.",
+        "data": {
+          "stations": "Asemat"
+        },
+        "data_description": {
+          "stations": "Lisättävät mittausasemat."
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "Alueelta ei löytynyt asemia, joita et ole jo lisännyt. Siirrä merkkiä tai kokeile suurempaa sädettä.",
+      "nearest_station": "Alueella ei ole asemia, joita et ole jo lisännyt. Lähin on {nearest}, {distance} km merkistä. Kartta on siirretty sinne, joten hae sen ympäriltä valitsemalla Lähetä tai siirrä ensin merkkiä.",
+      "country_unreachable": "Maan tietolähteeseen ei saatu yhteyttä. Tarkista internetyhteytesi ja yritä uudelleen.",
+      "no_stations_selected": "Valitse vähintään yksi asema.",
+      "station_no_data": "Asemalta ei löytynyt tuoretta lukemaa. Mittari voi olla poissa käytöstä, joten valitse toinen asema.",
+      "too_many_stations": "Sinulla voi olla enintään {limit} asemaa. Valitse vähemmän tai poista asema, jota et enää tarvitse.",
+      "too_many_changes": "Olet vaihtanut asemia niin usein kuin Water Levels -palvelu tänään sallii. Poista asema ja yritä uudelleen tunnin kuluttua, tai yritä uudelleen huomenna.",
+      "service_full": "Water Levels -palvelu ei voi juuri nyt ottaa lisää koteja. Yritä uudelleen muutaman päivän kuluttua.",
+      "no_station_named": "Näistä maista ei löytynyt asemaa, jonka nimessä tai joen nimessä on ”{name}”. Tarkista oikeinkirjoitus, lisää maa tai palaa takaisin ja valitse kartalta.",
+      "name_needed": "Kirjoita nimi ja valitse vähintään yksi maa."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "Valitse, miten etsit lisättävän aseman, tai muuta kaikkien asemiesi asetuksia. Voit poistaa aseman poistamalla sen laitteen.",
+        "menu_options": {
+          "nearby": "Lähimpänä kotiani",
+          "name": "Hae joen tai paikan nimellä",
+          "map": "Valitse kartalta",
+          "settings": "Asemien asetukset"
+        }
+      },
+      "name": {
+        "title": "Hae nimellä",
+        "description": "Kirjoita joen tai paikan nimi. Luettelossa näkyvät kaikki asemat, joiden nimessä tai joen nimessä on nämä sanat, kotiasi lähimmät ensin.",
+        "data": {
+          "name": "Joki tai paikka",
+          "country": "Maat"
+        },
+        "data_description": {
+          "name": "Esimerkiksi joki, kaupunki tai silta. Tarkkeilla ja isoilla kirjaimilla ei ole väliä.",
+          "country": "Mistä haetaan. Aluksi valittuina ovat kotisijaintisi maat, ja voit lisätä muita."
+        }
+      },
+      "map": {
+        "title": "Valitse kartalta",
+        "description": "Valitse sijainti ja hakusäde. Kaikista maista, joihin ympyrä ulottuu, haetaan samalla kertaa, joten raja ei haittaa. Aluksi sijaintina on kotisi.",
+        "data": {
+          "location": "Sijainti"
+        },
+        "data_description": {
+          "location": "Hae toiselta alueelta vetämällä merkkiä tai muuttamalla ympyrää."
+        }
+      },
+      "stations": {
+        "title": "Valitse asemat",
+        "description": "Löydetyt mittausasemat: ensin joet, sitten sademittarit, pohjavesiputket ja sääasemat, lähimmät ensin. Jokaisesta näkyy etäisyys ja maa. Valitse haluamasi. Jo lisäämäsi asemat eivät näy luettelossa.",
+        "data": {
+          "stations": "Asemat"
+        },
+        "data_description": {
+          "stations": "Lisättävät mittausasemat."
+        }
+      },
+      "settings": {
+        "title": "Asemien asetukset",
+        "description": "Nämä asetukset koskevat kaikkia asemiasi. Jos aseman julkaisija päivittää tietoja harvemmin, asema luetaan vain niin usein kuin se päivittyy.",
+        "data": {
+          "scan_interval": "Päivitysväli",
+          "stale_hours": "Merkitse tiedot vanhentuneiksi, kun on kulunut",
+          "alert_stage": "Korkean veden hälytys päälle tasosta",
+          "redetect_sensors": "Tarkista, onko asemalla uusia antureita"
+        },
+        "data_description": {
+          "scan_interval": "Kuinka usein uudet lukemat luetaan. Lyhin sallittu väli on 15 minuuttia.",
+          "stale_hours": "Kun asema ei ole lähettänyt lukemaa näin pitkään aikaan, Tiedot vanhentuneet kytkeytyy päälle. Muut entiteetit näyttävät edelleen viimeisimmän lukeman, ja niillä on stale-attribuutti.",
+          "alert_stage": "Alin vedenkorkeuden taso, joka kytkee binäärianturin Korkean veden hälytys päälle.",
+          "redetect_sensors": "Selvittää, mitä antureita asemalla on nyt, ja lisää uudet."
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "Maan tietolähteeseen ei saatu yhteyttä. Tarkista internetyhteytesi ja yritä uudelleen.",
+      "no_nearby_stations": "Alueelta ei löytynyt asemia, joita et ole jo lisännyt. Siirrä merkkiä tai kokeile suurempaa sädettä.",
+      "nearest_station": "Alueella ei ole asemia, joita et ole jo lisännyt. Lähin on {nearest}, {distance} km merkistä. Kartta on siirretty sinne, joten hae sen ympäriltä valitsemalla Lähetä tai siirrä ensin merkkiä.",
+      "station_no_data": "Asemalta ei löytynyt tuoretta lukemaa. Mittari voi olla poissa käytöstä, joten valitse toinen asema.",
+      "too_many_stations": "Sinulla voi olla enintään {limit} asemaa. Valitse vähemmän tai poista asema, jota et enää tarvitse.",
+      "too_many_changes": "Olet vaihtanut asemia niin usein kuin Water Levels -palvelu tänään sallii. Poista asema ja yritä uudelleen tunnin kuluttua, tai yritä uudelleen huomenna.",
+      "service_full": "Water Levels -palvelu ei voi juuri nyt ottaa lisää koteja. Yritä uudelleen muutaman päivän kuluttua.",
+      "no_station_named": "Näistä maista ei löytynyt asemaa, jonka nimessä tai joen nimessä on ”{name}”. Tarkista oikeinkirjoitus, lisää maa tai palaa takaisin ja valitse kartalta.",
+      "name_needed": "Kirjoita nimi ja valitse vähintään yksi maa.",
+      "no_stations_selected": "Valitse vähintään yksi asema."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Vedenkorkeus"
+      },
+      "backup_water_level": {
+        "name": "Vedenkorkeus (varamittari)"
+      },
+      "water_level_od": {
+        "name": "Vedenkorkeus (OD)"
+      },
+      "temperature": {
+        "name": "Lämpötila"
+      },
+      "battery_voltage": {
+        "name": "Akun jännite"
+      },
+      "signal_strength": {
+        "name": "Signaalin voimakkuus"
+      },
+      "daily_mean_water_level": {
+        "name": "Vuorokauden keskivedenkorkeus"
+      },
+      "daily_min_water_level": {
+        "name": "Vuorokauden alin vedenkorkeus"
+      },
+      "daily_max_water_level": {
+        "name": "Vuorokauden ylin vedenkorkeus"
+      },
+      "water_level_trend": {
+        "name": "Vedenkorkeuden suunta"
+      },
+      "discharge": {
+        "name": "Virtaama"
+      },
+      "water_temperature": {
+        "name": "Veden lämpötila"
+      },
+      "air_temperature": {
+        "name": "Ilman lämpötila"
+      },
+      "oxygen": {
+        "name": "Happi"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Veden nopeus"
+      },
+      "clearance_height": {
+        "name": "Alikulkukorkeus"
+      },
+      "ice_cover": {
+        "name": "Jääpeite"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Uposkasvien peittävyys"
+      },
+      "floating_vegetation_cover": {
+        "name": "Kelluvien kasvien peittävyys"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Ilmaversoisten kasvien peittävyys"
+      },
+      "downstream_water_level": {
+        "name": "Vedenkorkeus alapuolella"
+      },
+      "groundwater_level": {
+        "name": "Pohjaveden korkeus"
+      },
+      "conductivity": {
+        "name": "Sähkönjohtavuus"
+      },
+      "turbidity": {
+        "name": "Sameus"
+      },
+      "wind_speed": {
+        "name": "Tuulen nopeus"
+      },
+      "wind_bearing": {
+        "name": "Tuulen suunta"
+      },
+      "humidity": {
+        "name": "Ilmankosteus"
+      },
+      "rainfall": {
+        "name": "Sademäärä"
+      },
+      "visibility": {
+        "name": "Näkyvyys"
+      },
+      "stored_volume": {
+        "name": "Varastoitunut vesimäärä"
+      },
+      "significant_wave_height": {
+        "name": "Merkitsevä aallonkorkeus"
+      },
+      "max_wave_height": {
+        "name": "Suurin aallonkorkeus"
+      },
+      "wave_period": {
+        "name": "Aallon jakso"
+      },
+      "backup_temperature": {
+        "name": "Lämpötila (varamittari)"
+      },
+      "backup_battery_voltage": {
+        "name": "Vara-akun jännite"
+      },
+      "salinity": {
+        "name": "Suolaisuus"
+      },
+      "flow_percentile": {
+        "name": "Virtaaman persentiili"
+      },
+      "flood_stage": {
+        "name": "Vedenkorkeuden taso",
+        "state": {
+          "normal": "Normaali",
+          "watch": "Koholla",
+          "alert": "Korkea",
+          "serious": "Kriittinen"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Raja ”Koholla”"
+          },
+          "alert_level_m": {
+            "name": "Raja ”Korkea”"
+          },
+          "serious_level_m": {
+            "name": "Raja ”Kriittinen”"
+          },
+          "typical_level_m": {
+            "name": "Tyypillinen vedenkorkeus"
+          },
+          "record_daily_mean_m": {
+            "name": "Ennätyksellinen vuorokausikeskiarvo"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Viimeisin lukema"
+      },
+      "data_age": {
+        "name": "Tietojen ikä"
+      },
+      "station_info": {
+        "name": "Aseman tiedot",
+        "state": {
+          "alarm_levels": "Hälytysrajat",
+          "history": "Aseman historia",
+          "fallback": "Vara-arvot",
+          "stage_scale": "Tasoasteikko",
+          "flood_stages": "Tulvatasot",
+          "gauge_marks": "Mitta-asteikon merkit",
+          "flood_degrees": "Tulva-asteet"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Korkeus, joka ylittyy 1 % ajasta"
+          },
+          "median_annual_maximum_m": {
+            "name": "Vuosimaksimien mediaani"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Suurin vuosimaksimi"
+          },
+          "default_watch_level_m": {
+            "name": "Oletusraja ”Koholla”"
+          },
+          "default_alert_level_m": {
+            "name": "Oletusraja ”Korkea”"
+          },
+          "default_serious_level_m": {
+            "name": "Oletusraja ”Kriittinen”"
+          },
+          "action_stage_m": {
+            "name": "Toimenpideraja"
+          },
+          "minor_stage_m": {
+            "name": "Vähäisen tulvan raja"
+          },
+          "moderate_stage_m": {
+            "name": "Kohtalaisen tulvan raja"
+          },
+          "major_stage_m": {
+            "name": "Suuren tulvan raja"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Tulva-asteen 1 raja"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Tulva-asteen 2 raja"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Tulva-asteen 3 raja"
+          },
+          "warning_level_m": {
+            "name": "Varoitusraja"
+          },
+          "alarm_level_m": {
+            "name": "Hälytysraja"
+          },
+          "mean_high_water_level_m": {
+            "name": "Keskiylivedenkorkeus"
+          },
+          "mark_i_level_m": {
+            "name": "Merkin I korkeus"
+          },
+          "mark_ii_level_m": {
+            "name": "Merkin II korkeus"
+          },
+          "highest_navigable_level_m": {
+            "name": "Ylin purjehduskelpoinen vedenkorkeus"
+          },
+          "highest_recorded_level_m": {
+            "name": "Ylin mitattu vedenkorkeus"
+          },
+          "mean_low_water_level_m": {
+            "name": "Keskialivedenkorkeus"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "Veden toinen lämpötila"
+      },
+      "oxygen_saturation": {
+        "name": "Hapen kyllästysaste"
+      },
+      "ammonium": {
+        "name": "Ammonium"
+      },
+      "nitrate": {
+        "name": "Nitraatti"
+      },
+      "total_nitrogen": {
+        "name": "Kokonaistyppi"
+      },
+      "phosphorus": {
+        "name": "Fosfori"
+      },
+      "phosphate": {
+        "name": "Fosfaatti"
+      },
+      "chloride": {
+        "name": "Kloridi"
+      },
+      "chlorophyll": {
+        "name": "Klorofylli"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Klorofyllin fluoresenssi"
+      },
+      "phycocyanin": {
+        "name": "Sinilevä"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Sinilevän fluoresenssi"
+      },
+      "dissolved_organic_matter": {
+        "name": "Liuennut orgaaninen aines"
+      },
+      "organic_matter": {
+        "name": "Orgaaninen aines"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Liuennut kaasu"
+      },
+      "water_density": {
+        "name": "Veden tiheys"
+      },
+      "suspended_sediment": {
+        "name": "Kiintoaine"
+      },
+      "backscatter_turbidity": {
+        "name": "Sameus (takaisinsironta)"
+      },
+      "flow_without_tide": {
+        "name": "Virtaama ilman vuorovettä"
+      },
+      "gate_opening": {
+        "name": "Luukun avauma"
+      },
+      "ice_thickness": {
+        "name": "Jään paksuus"
+      },
+      "snow_depth": {
+        "name": "Lumen syvyys"
+      },
+      "air_pressure": {
+        "name": "Ilmanpaine"
+      },
+      "wind_gust": {
+        "name": "Tuulenpuuska"
+      },
+      "solar_radiation": {
+        "name": "Auringonsäteily"
+      },
+      "gauge_temperature": {
+        "name": "Mittarin lämpötila"
+      },
+      "rain_intensity": {
+        "name": "Sateen voimakkuus"
+      },
+      "swell_height": {
+        "name": "Mainingin korkeus"
+      },
+      "swell_direction": {
+        "name": "Mainingin suunta"
+      },
+      "wave_direction": {
+        "name": "Aaltojen suunta"
+      },
+      "water_direction": {
+        "name": "Veden suunta"
+      },
+      "official_warning_grade": {
+        "name": "Virallisen varoituksen aste",
+        "state": {
+          "none": "Ei varoitusta",
+          "lowest": "Alin",
+          "middle": "Keskimmäinen",
+          "highest": "Ylin"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Antaja"
+          },
+          "watches": {
+            "name": "Varoituksen aihe",
+            "state": {
+              "rivers": "Joet",
+              "larger_rivers": "Vain suuremmat joet",
+              "rain": "Sade, ei jokien tulvat"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Korkean veden hälytys",
+        "state": {
+          "on": "Raja saavutettu",
+          "off": "Rajaa ei saavutettu"
+        }
+      },
+      "data_stale": {
+        "name": "Tiedot vanhentuneet",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Viimeisin lukema"
+          }
+        }
+      },
+      "low_water": {
+        "name": "Alhainen vedenkorkeus"
+      },
+      "official_warning": {
+        "name": "Virallinen varoitus",
+        "state": {
+          "on": "Voimassa",
+          "off": "Ei varoitusta"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Otsikko"
+          },
+          "issued_by": {
+            "name": "Antaja"
+          },
+          "watches": {
+            "name": "Varoituksen aihe",
+            "state": {
+              "rivers": "Joet",
+              "larger_rivers": "Vain suuremmat joet",
+              "rain": "Sade, ei jokien tulvat"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Raja ”Koholla”",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Ehdotettu arvo"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Raja ”Korkea”",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Ehdotettu arvo"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Raja ”Kriittinen”",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Ehdotettu arvo"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "Raja ”Alhainen”"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Koholla",
+        "alert": "Korkea",
+        "serious": "Kriittinen"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} ei enää lähetä lukemia",
+      "description": "Asema {station} ei ole lähettänyt lukemia {days} päivään, joten se on todennäköisesti poistettu käytöstä tai siirretty. Sen anturit näyttävät yhä viimeisimmän lähetetyn lukeman. Jos asema on poistunut pysyvästi, poista se Water Levelsistä kohdassa Asetukset, Laitteet & palvelut. Tämä ilmoitus poistuu itsestään, jos asema alkaa taas lähettää lukemia."
+    },
+    "migration_failed": {
+      "title": "Aseman siirto yhteiseen merkintään ei onnistunut: {station}",
+      "description": "Water Levels pitää nyt kaikki asemat yhdessä merkinnässä. Asemaa {station} ei voitu siirtää automaattisesti, joten sitä ei enää lueta. Saat sen takaisin poistamalla sen kohdassa Asetukset, Laitteet & palvelut ja lisäämällä sen uudelleen. Home Assistantin lokeista näet, miksi siirto ei onnistunut."
+    },
+    "station_not_in_service": {
+      "title": "{station} ei ole Water Levels -palvelussa",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} ei ole Water Levels -palvelussa",
+            "description": "Water Levels -palvelussa ei ole asemaa {station}, joten sen anturit eivät ole käytettävissä. Julkaisija on voinut sulkea aseman tai antaa sille uuden numeron. Valitsemalla Lähetä poistat sen Home Assistantista entiteetteineen ja historioineen. Voit myös sulkea tämän ja lisätä ensin toisen lähellä olevan aseman. Water Levels etsii asemaa uudelleen aina, kun Home Assistant käynnistyy."
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "Enemmän asemia kuin palvelu lukee",
+      "description": "Water Levels -palvelu pitää kotia kohti ajan tasalla enintään {limit} asemaa. Nämä ylittävät määrän, ja ne luetaan enintään kaksi kertaa päivässä: {stations}. Jos haluat kaikki asemat ajan tasalle, poista ne, joita et enää tarvitse: avaa aseman **⋮**-valikko integraation sivulla ja valitse **Poista laite**."
+    },
+    "service_full": {
+      "title": "Water Levels -palvelu on täynnä",
+      "description": "Water Levels -palvelu ei ota toistaiseksi lisää koteja, joten tämä Home Assistant ei saa siltä lukemia. Palvelun kautta luettavat asemat näyttävät viimeisimmän lukemansa tai eivät ole käytettävissä, jos lukemaa ei ole. Asetuksissasi ei ole vikaa, eikä sinun tarvitse muuttaa mitään. Home Assistant yrittää jatkuvasti uudelleen, ja tämä ilmoitus poistuu, kun tilaa vapautuu."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Aseman {station} tietolähteestä ei voitu lukea tuoreita tietoja: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levelsillä ei ole lähdettä tälle maalle: {country}. Asenna integraatio uudelleen tai päivitä se."
+    },
+    "station_not_moved": {
+      "message": "Merkintää ei voitu siirtää Water Levelsin yhteiseen merkintään. Poista se ja lisää sen asema uudelleen."
+    },
+    "not_looked_up": {
+      "message": "Water Levels -palvelusta ei voitu kysyä yhdenkään asemasi tietoja. Home Assistant yrittää uudelleen."
+    },
+    "service_full": {
+      "message": "Water Levels -palvelu ei ota toistaiseksi lisää koteja. Home Assistant yrittää uudelleen."
+    }
+  }
+}

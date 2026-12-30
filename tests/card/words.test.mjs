@@ -30,7 +30,10 @@ test('the cards speak every language of the integration, with the same words in 
 
 test('a regional language uses its own words, and an unknown one English', () => {
   assert.equal(word({ locale: { language: 'de-CH' } }, 'rising'), 'Steigend');
-  assert.equal(word({ locale: { language: 'ja' } }, 'rising'), 'Rising');
+  assert.notEqual(word({ locale: { language: 'pt-BR' } }, 'rising'), 'Rising');
+  assert.notEqual(word({ locale: { language: 'zh-Hant' } }, 'rising'), 'Rising');
+  assert.equal(word({ locale: { language: 'es-419' } }, 'rising'), word({ locale: { language: 'es' } }, 'rising'));
+  assert.equal(word({ locale: { language: 'ko' } }, 'rising'), 'Rising');
 });
 
 test('a name can never become markup', () => {

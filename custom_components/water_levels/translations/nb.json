@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Legg til målestasjoner i elver",
+        "description": "![Kart over områdene med målestasjoner, i mørkt]({country_map})\n\nDe fleste stasjonene leses gjennom Water Levels-tjenesten, som ser internettadressen din og hvilke stasjoner du leser.\n\nWater Levels er en uoffisiell integrasjon fra fellesskapet. Den er ikke laget eller godkjent av dem som publiserer målingene. Ikke stol på den for flomvarsler eller avgjørelser om sikkerhet.\n\nHvordan vil du finne en målestasjon?",
+        "menu_options": {
+          "nearby": "Nærmest hjemmet mitt",
+          "name": "Søk etter navn på elv eller sted",
+          "map": "Velg på kartet"
+        }
+      },
+      "name": {
+        "title": "Søk etter navn",
+        "description": "Skriv navnet på en elv eller et sted. Alle stasjoner som har ordene i navnet sitt eller i navnet på elva, vises, nærmest hjemmet ditt først.",
+        "data": {
+          "name": "Elv eller sted",
+          "country": "Land"
+        },
+        "data_description": {
+          "name": "For eksempel en elv, en by eller en bro. Aksenter og store bokstaver spiller ingen rolle.",
+          "country": "Hvor det skal søkes. Det begynner med landene ved hjemstedet ditt, og du kan legge til andre."
+        }
+      },
+      "map": {
+        "title": "Velg på kartet",
+        "description": "Velg et sted og en søkeradius. Det søkes i alle land som sirkelen når, samtidig, så en grense er ikke noe problem. Det begynner ved hjemstedet ditt.",
+        "data": {
+          "location": "Sted"
+        },
+        "data_description": {
+          "location": "Dra nålen eller endre sirkelen for å søke i et annet område."
+        }
+      },
+      "stations": {
+        "title": "Velg stasjoner",
+        "description": "Stasjonene som ble funnet, elver først og deretter nedbørmålere, borehull og værstasjoner, de nærmeste først, hver med avstand og land. Kryss av for dem du vil ha. Stasjoner du allerede har lagt til, vises ikke.",
+        "data": {
+          "stations": "Stasjoner"
+        },
+        "data_description": {
+          "stations": "Målestasjonene som skal legges til."
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "Det ble ikke funnet noen stasjoner i området som du ikke allerede har lagt til. Flytt nålen eller prøv en større radius.",
+      "nearest_station": "Det er ingen stasjoner i området som du ikke allerede har lagt til. Den nærmeste er {nearest}, {distance} km fra nålen. Kartet er flyttet dit, så velg Send inn for å søke rundt den, eller flytt nålen først.",
+      "country_unreachable": "Fikk ikke kontakt med landets datakilde. Sjekk internettforbindelsen og prøv igjen.",
+      "no_stations_selected": "Velg minst én stasjon.",
+      "station_no_data": "Det ble ikke funnet noen ny måling for denne stasjonen. Den kan være ute av drift, så velg en annen.",
+      "too_many_stations": "Du kan ha opptil {limit} stasjoner. Velg færre, eller fjern en du ikke lenger trenger.",
+      "too_many_changes": "Du har endret stasjoner så ofte som Water Levels-tjenesten tillater i dag. Fjern en stasjon og prøv igjen om en time, eller prøv igjen i morgen.",
+      "service_full": "Water Levels-tjenesten kan ikke ta imot flere hjem akkurat nå. Prøv igjen om noen dager.",
+      "no_station_named": "Det ble ikke funnet noen stasjon med «{name}» i navnet sitt eller i navnet på elva i disse landene. Sjekk stavemåten, legg til et land, eller gå tilbake og velg på kartet.",
+      "name_needed": "Skriv et navn og velg minst ett land."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "Velg hvordan du vil finne en stasjon å legge til, eller endre innstillingene for alle stasjonene dine. Fjern enheten til en stasjon for å fjerne stasjonen.",
+        "menu_options": {
+          "nearby": "Nærmest hjemmet mitt",
+          "name": "Søk etter navn på elv eller sted",
+          "map": "Velg på kartet",
+          "settings": "Alternativer for stasjonene"
+        }
+      },
+      "name": {
+        "title": "Søk etter navn",
+        "description": "Skriv navnet på en elv eller et sted. Alle stasjoner som har ordene i navnet sitt eller i navnet på elva, vises, nærmest hjemmet ditt først.",
+        "data": {
+          "name": "Elv eller sted",
+          "country": "Land"
+        },
+        "data_description": {
+          "name": "For eksempel en elv, en by eller en bro. Aksenter og store bokstaver spiller ingen rolle.",
+          "country": "Hvor det skal søkes. Det begynner med landene ved hjemstedet ditt, og du kan legge til andre."
+        }
+      },
+      "map": {
+        "title": "Velg på kartet",
+        "description": "Velg et sted og en søkeradius. Det søkes i alle land som sirkelen når, samtidig, så en grense er ikke noe problem. Det begynner ved hjemstedet ditt.",
+        "data": {
+          "location": "Sted"
+        },
+        "data_description": {
+          "location": "Dra nålen eller endre sirkelen for å søke i et annet område."
+        }
+      },
+      "stations": {
+        "title": "Velg stasjoner",
+        "description": "Stasjonene som ble funnet, elver først og deretter nedbørmålere, borehull og værstasjoner, de nærmeste først, hver med avstand og land. Kryss av for dem du vil ha. Stasjoner du allerede har lagt til, vises ikke.",
+        "data": {
+          "stations": "Stasjoner"
+        },
+        "data_description": {
+          "stations": "Målestasjonene som skal legges til."
+        }
+      },
+      "settings": {
+        "title": "Alternativer for stasjonene",
+        "description": "Disse innstillingene gjelder for alle stasjonene dine. En stasjon der utgiveren oppdaterer sjeldnere, leses bare så ofte som den oppdateres.",
+        "data": {
+          "scan_interval": "Oppdateringsintervall",
+          "stale_hours": "Merk data som utdaterte etter",
+          "alert_stage": "Slå på Flomalarm fra og med",
+          "redetect_sensors": "Se etter nye sensorer på stasjonen"
+        },
+        "data_description": {
+          "scan_interval": "Hvor ofte nye målinger skal leses. Det korteste som er tillatt, er 15 minutter.",
+          "stale_hours": "Når stasjonen ikke har sendt noen måling på så lang tid, slås Utdaterte data på. De andre entitetene viser fortsatt den siste målingen, med attributtet stale.",
+          "alert_stage": "Den laveste flomstatusen som slår på den binære sensoren Flomalarm.",
+          "redetect_sensors": "Slår opp hvilke sensorer stasjonen har nå, og legger til nye."
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "Fikk ikke kontakt med landets datakilde. Sjekk internettforbindelsen og prøv igjen.",
+      "no_nearby_stations": "Det ble ikke funnet noen stasjoner i området som du ikke allerede har lagt til. Flytt nålen eller prøv en større radius.",
+      "nearest_station": "Det er ingen stasjoner i området som du ikke allerede har lagt til. Den nærmeste er {nearest}, {distance} km fra nålen. Kartet er flyttet dit, så velg Send inn for å søke rundt den, eller flytt nålen først.",
+      "station_no_data": "Det ble ikke funnet noen ny måling for denne stasjonen. Den kan være ute av drift, så velg en annen.",
+      "too_many_stations": "Du kan ha opptil {limit} stasjoner. Velg færre, eller fjern en du ikke lenger trenger.",
+      "too_many_changes": "Du har endret stasjoner så ofte som Water Levels-tjenesten tillater i dag. Fjern en stasjon og prøv igjen om en time, eller prøv igjen i morgen.",
+      "service_full": "Water Levels-tjenesten kan ikke ta imot flere hjem akkurat nå. Prøv igjen om noen dager.",
+      "no_station_named": "Det ble ikke funnet noen stasjon med «{name}» i navnet sitt eller i navnet på elva i disse landene. Sjekk stavemåten, legg til et land, eller gå tilbake og velg på kartet.",
+      "name_needed": "Skriv et navn og velg minst ett land.",
+      "no_stations_selected": "Velg minst én stasjon."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Vannstand"
+      },
+      "backup_water_level": {
+        "name": "Vannstand (reserve)"
+      },
+      "water_level_od": {
+        "name": "Vannstand OD"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "battery_voltage": {
+        "name": "Batterispenning"
+      },
+      "signal_strength": {
+        "name": "Signalstyrke"
+      },
+      "daily_mean_water_level": {
+        "name": "Døgnets middelvannstand"
+      },
+      "daily_min_water_level": {
+        "name": "Døgnets laveste vannstand"
+      },
+      "daily_max_water_level": {
+        "name": "Døgnets høyeste vannstand"
+      },
+      "water_level_trend": {
+        "name": "Vannstandstrend"
+      },
+      "discharge": {
+        "name": "Vannføring"
+      },
+      "water_temperature": {
+        "name": "Vanntemperatur"
+      },
+      "air_temperature": {
+        "name": "Lufttemperatur"
+      },
+      "oxygen": {
+        "name": "Oksygen"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Vannhastighet"
+      },
+      "clearance_height": {
+        "name": "Fri høyde"
+      },
+      "ice_cover": {
+        "name": "Isdekke"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Dekning av undervannsvegetasjon"
+      },
+      "floating_vegetation_cover": {
+        "name": "Dekning av flytevegetasjon"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Dekning av overvannsvegetasjon"
+      },
+      "downstream_water_level": {
+        "name": "Vannstand nedstrøms"
+      },
+      "groundwater_level": {
+        "name": "Grunnvannstand"
+      },
+      "conductivity": {
+        "name": "Ledningsevne"
+      },
+      "turbidity": {
+        "name": "Turbiditet"
+      },
+      "wind_speed": {
+        "name": "Vindhastighet"
+      },
+      "wind_bearing": {
+        "name": "Vindretning"
+      },
+      "humidity": {
+        "name": "Luftfuktighet"
+      },
+      "rainfall": {
+        "name": "Nedbør"
+      },
+      "visibility": {
+        "name": "Sikt"
+      },
+      "stored_volume": {
+        "name": "Magasinert volum"
+      },
+      "significant_wave_height": {
+        "name": "Signifikant bølgehøyde"
+      },
+      "max_wave_height": {
+        "name": "Maksimal bølgehøyde"
+      },
+      "wave_period": {
+        "name": "Bølgeperiode"
+      },
+      "backup_temperature": {
+        "name": "Temperatur (reserve)"
+      },
+      "backup_battery_voltage": {
+        "name": "Batterispenning (reserve)"
+      },
+      "salinity": {
+        "name": "Saltinnhold"
+      },
+      "flow_percentile": {
+        "name": "Persentil for vannføring"
+      },
+      "flood_stage": {
+        "name": "Flomstatus",
+        "state": {
+          "normal": "Normal",
+          "watch": "Forhøyet",
+          "alert": "Høy",
+          "serious": "Kritisk"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Nivå for «Forhøyet»"
+          },
+          "alert_level_m": {
+            "name": "Nivå for «Høy»"
+          },
+          "serious_level_m": {
+            "name": "Nivå for «Kritisk»"
+          },
+          "typical_level_m": {
+            "name": "Typisk vannstand"
+          },
+          "record_daily_mean_m": {
+            "name": "Høyeste registrerte døgnmiddel"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Siste måling"
+      },
+      "data_age": {
+        "name": "Dataenes alder"
+      },
+      "station_info": {
+        "name": "Stasjonsinformasjon",
+        "state": {
+          "alarm_levels": "Alarmnivåer",
+          "history": "Stasjonens historikk",
+          "fallback": "Reserveverdier",
+          "stage_scale": "Vannstandsskala",
+          "flood_stages": "Flomtrinn",
+          "gauge_marks": "Merker på målestasjonen",
+          "flood_degrees": "Flomgrader"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Vannstand overskredet 1 % av tiden"
+          },
+          "median_annual_maximum_m": {
+            "name": "Median av årets høyeste"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Høyeste årsmaksimum"
+          },
+          "default_watch_level_m": {
+            "name": "Standardnivå for «Forhøyet»"
+          },
+          "default_alert_level_m": {
+            "name": "Standardnivå for «Høy»"
+          },
+          "default_serious_level_m": {
+            "name": "Standardnivå for «Kritisk»"
+          },
+          "action_stage_m": {
+            "name": "Tiltaksnivå"
+          },
+          "minor_stage_m": {
+            "name": "Nivå for mindre flom"
+          },
+          "moderate_stage_m": {
+            "name": "Nivå for moderat flom"
+          },
+          "major_stage_m": {
+            "name": "Nivå for stor flom"
+          },
+          "flood_degree_1_level_m": {
+            "name": "Nivå for flomgrad 1"
+          },
+          "flood_degree_2_level_m": {
+            "name": "Nivå for flomgrad 2"
+          },
+          "flood_degree_3_level_m": {
+            "name": "Nivå for flomgrad 3"
+          },
+          "warning_level_m": {
+            "name": "Varselnivå"
+          },
+          "alarm_level_m": {
+            "name": "Alarmnivå"
+          },
+          "mean_high_water_level_m": {
+            "name": "Midlere høyvannstand"
+          },
+          "mark_i_level_m": {
+            "name": "Nivå for merke I"
+          },
+          "mark_ii_level_m": {
+            "name": "Nivå for merke II"
+          },
+          "highest_navigable_level_m": {
+            "name": "Høyeste farbare vannstand"
+          },
+          "highest_recorded_level_m": {
+            "name": "Høyeste registrerte vannstand"
+          },
+          "mean_low_water_level_m": {
+            "name": "Midlere lavvannstand"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "Vanntemperatur 2"
+      },
+      "oxygen_saturation": {
+        "name": "Oksygenmetning"
+      },
+      "ammonium": {
+        "name": "Ammonium"
+      },
+      "nitrate": {
+        "name": "Nitrat"
+      },
+      "total_nitrogen": {
+        "name": "Totalnitrogen"
+      },
+      "phosphorus": {
+        "name": "Fosfor"
+      },
+      "phosphate": {
+        "name": "Fosfat"
+      },
+      "chloride": {
+        "name": "Klorid"
+      },
+      "chlorophyll": {
+        "name": "Klorofyll"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Klorofyllfluorescens"
+      },
+      "phycocyanin": {
+        "name": "Blågrønnalger"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Blågrønnalger, fluorescens"
+      },
+      "dissolved_organic_matter": {
+        "name": "Oppløst organisk materiale"
+      },
+      "organic_matter": {
+        "name": "Organisk materiale"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Oppløst gass"
+      },
+      "water_density": {
+        "name": "Vannets tetthet"
+      },
+      "suspended_sediment": {
+        "name": "Svevende sedimenter"
+      },
+      "backscatter_turbidity": {
+        "name": "Turbiditet (tilbakespredning)"
+      },
+      "flow_without_tide": {
+        "name": "Vannføring uten tidevann"
+      },
+      "gate_opening": {
+        "name": "Lukeåpning"
+      },
+      "ice_thickness": {
+        "name": "Istykkelse"
+      },
+      "snow_depth": {
+        "name": "Snødybde"
+      },
+      "air_pressure": {
+        "name": "Lufttrykk"
+      },
+      "wind_gust": {
+        "name": "Vindkast"
+      },
+      "solar_radiation": {
+        "name": "Solstråling"
+      },
+      "gauge_temperature": {
+        "name": "Målestasjonens temperatur"
+      },
+      "rain_intensity": {
+        "name": "Regnintensitet"
+      },
+      "swell_height": {
+        "name": "Dønningshøyde"
+      },
+      "swell_direction": {
+        "name": "Dønningsretning"
+      },
+      "wave_direction": {
+        "name": "Bølgeretning"
+      },
+      "water_direction": {
+        "name": "Strømretning"
+      },
+      "official_warning_grade": {
+        "name": "Grad av offisielt farevarsel",
+        "state": {
+          "none": "Ingen",
+          "lowest": "Laveste",
+          "middle": "Midterste",
+          "highest": "Høyeste"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Utstedt av"
+          },
+          "watches": {
+            "name": "Varsler om",
+            "state": {
+              "rivers": "Elver",
+              "larger_rivers": "Bare større elver",
+              "rain": "Regn, ikke flom i elver"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Flomalarm",
+        "state": {
+          "on": "Nådd",
+          "off": "Ikke nådd"
+        }
+      },
+      "data_stale": {
+        "name": "Utdaterte data",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Siste måling"
+          }
+        }
+      },
+      "low_water": {
+        "name": "Lav vannstand"
+      },
+      "official_warning": {
+        "name": "Offisielt farevarsel",
+        "state": {
+          "on": "I kraft",
+          "off": "Ingen"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Overskrift"
+          },
+          "issued_by": {
+            "name": "Utstedt av"
+          },
+          "watches": {
+            "name": "Varsler om",
+            "state": {
+              "rivers": "Elver",
+              "larger_rivers": "Bare større elver",
+              "rain": "Regn, ikke flom i elver"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Nivå for «Forhøyet»",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Foreslått verdi"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Nivå for «Høy»",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Foreslått verdi"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Nivå for «Kritisk»",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Foreslått verdi"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "Nivå for «Lav vannstand»"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Forhøyet",
+        "alert": "Høy",
+        "serious": "Kritisk"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} har sluttet å sende",
+      "description": "Stasjonen {station} har ikke sendt noen måling på {days} dager, så den er mest sannsynlig lagt ned eller flyttet. Sensorene viser fortsatt den siste målingen den sendte. Hvis stasjonen er borte for godt, fjerner du den fra Water Levels under Innstillinger, Enheter og tjenester. Denne meldingen forsvinner av seg selv hvis stasjonen begynner å sende igjen."
+    },
+    "migration_failed": {
+      "title": "{station} kunne ikke flyttes til den felles oppføringen",
+      "description": "Water Levels samler nå alle stasjoner under én oppføring. Stasjonen {station} kunne ikke flyttes automatisk, så den leses ikke lenger. For å få den tilbake fjerner du den under Innstillinger, Enheter og tjenester, og legger den til på nytt. Loggene i Home Assistant sier hvorfor den ikke kunne flyttes."
+    },
+    "station_not_in_service": {
+      "title": "{station} finnes ikke i Water Levels-tjenesten",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} finnes ikke i Water Levels-tjenesten",
+            "description": "Water Levels-tjenesten har ingen stasjon {station}, så sensorene er utilgjengelige. Utgiveren kan ha lagt ned målestasjonen eller gitt den et nytt nummer. Velg Send inn for å fjerne den fra Home Assistant, med entitetene og historikken, eller lukk dette og legg først til en annen stasjon i nærheten. Water Levels ser etter den på nytt hver gang Home Assistant starter."
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "Flere stasjoner enn tjenesten leser",
+      "description": "Water Levels-tjenesten holder {limit} stasjoner per hjem oppdatert. Disse er over dette antallet og leses høyst to ganger om dagen: {stations}. For å holde alle stasjoner oppdatert fjerner du dem du ikke lenger trenger: Åpne menyen **⋮** for en stasjon på siden til integrasjonen, og velg **Fjern enhet**."
+    },
+    "service_full": {
+      "title": "Water Levels-tjenesten er full",
+      "description": "Water Levels-tjenesten tar ikke imot flere hjem foreløpig, så den gir ingen målinger til denne Home Assistant-installasjonen. Stasjoner som leses gjennom tjenesten, viser den siste målingen sin, eller er utilgjengelige hvis de ikke har noen. Det er ingenting galt med oppsettet ditt, og det er ingenting å endre. Home Assistant fortsetter å spørre, og denne meldingen forsvinner når det blir plass."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Kunne ikke lese noen nye data for stasjonen {station} fra datakilden: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levels har ingen kilde for landet {country}. Installer integrasjonen på nytt, eller oppdater den."
+    },
+    "station_not_moved": {
+      "message": "Oppføringen kunne ikke flyttes til den felles Water Levels-oppføringen. Fjern den og legg til stasjonen på nytt."
+    },
+    "not_looked_up": {
+      "message": "Water Levels-tjenesten kunne ikke spørres om noen av stasjonene dine. Home Assistant prøver igjen."
+    },
+    "service_full": {
+      "message": "Water Levels-tjenesten tar ikke imot flere hjem foreløpig. Home Assistant prøver igjen."
+    }
+  }
+}

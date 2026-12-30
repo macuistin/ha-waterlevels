@@ -22,6 +22,12 @@ def test_english_translation_is_a_copy_of_strings() -> None:
     assert (PKG / "translations" / "en.json").read_bytes() == (PKG / "strings.json").read_bytes()
 
 
+def test_latin_american_spanish_is_a_copy_of_spanish() -> None:
+    # Home Assistant has a language of its own for it, and would show English without this file.
+    translations = PKG / "translations"
+    assert (translations / "es-419.json").read_bytes() == (translations / "es.json").read_bytes()
+
+
 def _shape(node: object, path: str = "") -> dict[str, frozenset[str]]:
     """Map each string's key path to the {placeholders} it uses."""
     if isinstance(node, dict):

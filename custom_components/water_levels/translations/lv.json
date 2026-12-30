@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pievienot upju ūdens līmeņa stacijas",
+        "description": "![Karte, kurā apgabali ar stacijām ir iekrāsoti tumši]({country_map})\n\nLielākā daļa staciju tiek nolasīta ar „Water Levels” pakalpojuma starpniecību. Tas redz jūsu interneta adresi un stacijas, kuras lasāt.\n\n„Water Levels” ir neoficiāla kopienas integrācija. Mērījumu publicētāji to nav ne izveidojuši, ne apstiprinājuši. Nepaļaujieties uz to kā uz plūdu brīdinājumu avotu vai lēmumos par drošību.\n\nKā vēlaties atrast staciju?",
+        "menu_options": {
+          "nearby": "Tuvākās manām mājām",
+          "name": "Meklēt pēc upes vai vietas nosaukuma",
+          "map": "Izvēlēties kartē"
+        }
+      },
+      "name": {
+        "title": "Meklēšana pēc nosaukuma",
+        "description": "Ierakstiet upes vai vietas nosaukumu. Tiks parādītas visas stacijas, kuru nosaukumā vai kuru upes nosaukumā ir šie vārdi, vispirms jūsu mājām tuvākās.",
+        "data": {
+          "name": "Upe vai vieta",
+          "country": "Valstis"
+        },
+        "data_description": {
+          "name": "Piemēram, upe, pilsēta vai tilts. Diakritiskajām zīmēm un lielajiem burtiem nav nozīmes.",
+          "country": "Kur meklēt. Sākumā ir izvēlētas jūsu mājas atrašanās vietas valstis, un varat pievienot jebkuru citu."
+        }
+      },
+      "map": {
+        "title": "Izvēle kartē",
+        "description": "Izvēlieties atrašanās vietu un meklēšanas rādiusu. Vienlaikus tiek meklēts visās valstīs, kuras aplis skar, tāpēc robeža netraucē. Sākumpunkts ir jūsu mājas atrašanās vieta.",
+        "data": {
+          "location": "Atrašanās vieta"
+        },
+        "data_description": {
+          "location": "Lai meklētu citur, pārvelciet kartes spraudīti vai mainiet apli."
+        }
+      },
+      "stations": {
+        "title": "Izvēlieties stacijas",
+        "description": "Atrastās stacijas: vispirms upju stacijas, pēc tam nokrišņu mērītāji, pazemes ūdeņu urbumi un meteoroloģiskās stacijas. Tuvākās ir pirmās, un katrai norādīts attālums un valsts. Atzīmējiet vajadzīgās. Jau pievienotās stacijas sarakstā nav redzamas.",
+        "data": {
+          "stations": "Stacijas"
+        },
+        "data_description": {
+          "stations": "Stacijas, ko pievienot."
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "Šajā apgabalā nav atrasta neviena stacija, kas vēl nav pievienota. Pārvietojiet spraudīti vai izmēģiniet lielāku rādiusu.",
+      "nearest_station": "Šajā apgabalā nav nevienas vēl nepievienotas stacijas. Tuvākā ir {nearest}, {distance} km no spraudītes. Karte ir pārvietota uz turieni: nospiediet „Iesniegt”, lai meklētu tās apkārtnē, vai vispirms pārvietojiet spraudīti.",
+      "country_unreachable": "Neizdevās sazināties ar valsts datu avotu. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
+      "no_stations_selected": "Izvēlieties vismaz vienu staciju.",
+      "station_no_data": "Šai stacijai nav atrasts nesens mērījums. Iespējams, tā nedarbojas, tāpēc izvēlieties citu.",
+      "too_many_stations": "Lielākais atļautais staciju skaits: {limit}. Izvēlieties mazāk vai noņemiet kādu, kas vairs nav vajadzīga.",
+      "too_many_changes": "Šodien stacijas jau ir mainītas tik reižu, cik „Water Levels” pakalpojums atļauj. Noņemiet kādu staciju un mēģiniet vēlreiz pēc stundas vai mēģiniet rīt.",
+      "service_full": "„Water Levels” pakalpojums pašlaik nevar uzņemt vairāk mājsaimniecību. Mēģiniet vēlreiz pēc dažām dienām.",
+      "no_station_named": "Šajās valstīs nav atrasta stacija, kuras nosaukumā vai kuras upes nosaukumā būtu „{name}”. Pārbaudiet pareizrakstību, pievienojiet valsti vai dodieties atpakaļ un izvēlieties kartē.",
+      "name_needed": "Ierakstiet nosaukumu un izvēlieties vismaz vienu valsti."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "Izvēlieties, kā atrast pievienojamo staciju, vai mainiet visu savu staciju iestatījumus. Lai noņemtu staciju, noņemiet tās ierīci.",
+        "menu_options": {
+          "nearby": "Tuvākās manām mājām",
+          "name": "Meklēt pēc upes vai vietas nosaukuma",
+          "map": "Izvēlēties kartē",
+          "settings": "Staciju opcijas"
+        }
+      },
+      "name": {
+        "title": "Meklēšana pēc nosaukuma",
+        "description": "Ierakstiet upes vai vietas nosaukumu. Tiks parādītas visas stacijas, kuru nosaukumā vai kuru upes nosaukumā ir šie vārdi, vispirms jūsu mājām tuvākās.",
+        "data": {
+          "name": "Upe vai vieta",
+          "country": "Valstis"
+        },
+        "data_description": {
+          "name": "Piemēram, upe, pilsēta vai tilts. Diakritiskajām zīmēm un lielajiem burtiem nav nozīmes.",
+          "country": "Kur meklēt. Sākumā ir izvēlētas jūsu mājas atrašanās vietas valstis, un varat pievienot jebkuru citu."
+        }
+      },
+      "map": {
+        "title": "Izvēle kartē",
+        "description": "Izvēlieties atrašanās vietu un meklēšanas rādiusu. Vienlaikus tiek meklēts visās valstīs, kuras aplis skar, tāpēc robeža netraucē. Sākumpunkts ir jūsu mājas atrašanās vieta.",
+        "data": {
+          "location": "Atrašanās vieta"
+        },
+        "data_description": {
+          "location": "Lai meklētu citur, pārvelciet kartes spraudīti vai mainiet apli."
+        }
+      },
+      "stations": {
+        "title": "Izvēlieties stacijas",
+        "description": "Atrastās stacijas: vispirms upju stacijas, pēc tam nokrišņu mērītāji, pazemes ūdeņu urbumi un meteoroloģiskās stacijas. Tuvākās ir pirmās, un katrai norādīts attālums un valsts. Atzīmējiet vajadzīgās. Jau pievienotās stacijas sarakstā nav redzamas.",
+        "data": {
+          "stations": "Stacijas"
+        },
+        "data_description": {
+          "stations": "Stacijas, ko pievienot."
+        }
+      },
+      "settings": {
+        "title": "Staciju opcijas",
+        "description": "Šie iestatījumi attiecas uz visām jūsu stacijām. Ja publicētājs stacijas datus atjaunina retāk, tā tiek nolasīta tikai tik bieži, cik tie tiek atjaunināti.",
+        "data": {
+          "scan_interval": "Atjaunināšanas intervāls",
+          "stale_hours": "Uzskatīt datus par novecojušiem pēc",
+          "alert_stage": "Ieslēgt „Paziņojums par plūdiem” no stāvokļa",
+          "redetect_sensors": "Pārbaudīt, vai stacijai ir jauni sensori"
+        },
+        "data_description": {
+          "scan_interval": "Cik bieži nolasīt jaunus mērījumus. Īsākais atļautais intervāls ir 15 minūtes.",
+          "stale_hours": "Ja stacija tik ilgi nav nosūtījusi mērījumu, ieslēdzas „Novecojuši dati”. Pārējās vienības turpina rādīt pēdējo mērījumu ar atribūtu „stale”.",
+          "alert_stage": "Zemākais plūdu stāvoklis, kas ieslēdz bināro sensoru „Paziņojums par plūdiem”.",
+          "redetect_sensors": "Pārbauda, kādi sensori stacijai ir tagad, un pievieno jaunos."
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "Neizdevās sazināties ar valsts datu avotu. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
+      "no_nearby_stations": "Šajā apgabalā nav atrasta neviena stacija, kas vēl nav pievienota. Pārvietojiet spraudīti vai izmēģiniet lielāku rādiusu.",
+      "nearest_station": "Šajā apgabalā nav nevienas vēl nepievienotas stacijas. Tuvākā ir {nearest}, {distance} km no spraudītes. Karte ir pārvietota uz turieni: nospiediet „Iesniegt”, lai meklētu tās apkārtnē, vai vispirms pārvietojiet spraudīti.",
+      "station_no_data": "Šai stacijai nav atrasts nesens mērījums. Iespējams, tā nedarbojas, tāpēc izvēlieties citu.",
+      "too_many_stations": "Lielākais atļautais staciju skaits: {limit}. Izvēlieties mazāk vai noņemiet kādu, kas vairs nav vajadzīga.",
+      "too_many_changes": "Šodien stacijas jau ir mainītas tik reižu, cik „Water Levels” pakalpojums atļauj. Noņemiet kādu staciju un mēģiniet vēlreiz pēc stundas vai mēģiniet rīt.",
+      "service_full": "„Water Levels” pakalpojums pašlaik nevar uzņemt vairāk mājsaimniecību. Mēģiniet vēlreiz pēc dažām dienām.",
+      "no_station_named": "Šajās valstīs nav atrasta stacija, kuras nosaukumā vai kuras upes nosaukumā būtu „{name}”. Pārbaudiet pareizrakstību, pievienojiet valsti vai dodieties atpakaļ un izvēlieties kartē.",
+      "name_needed": "Ierakstiet nosaukumu un izvēlieties vismaz vienu valsti.",
+      "no_stations_selected": "Izvēlieties vismaz vienu staciju."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Ūdens līmenis"
+      },
+      "backup_water_level": {
+        "name": "Rezerves ūdens līmenis"
+      },
+      "water_level_od": {
+        "name": "Līmenis virs atskaites līmeņa"
+      },
+      "temperature": {
+        "name": "Temperatūra"
+      },
+      "battery_voltage": {
+        "name": "Akumulatora spriegums"
+      },
+      "signal_strength": {
+        "name": "Signāla stiprums"
+      },
+      "daily_mean_water_level": {
+        "name": "Diennakts vidējais ūdens līmenis"
+      },
+      "daily_min_water_level": {
+        "name": "Diennakts zemākais ūdens līmenis"
+      },
+      "daily_max_water_level": {
+        "name": "Diennakts augstākais ūdens līmenis"
+      },
+      "water_level_trend": {
+        "name": "Ūdens līmeņa tendence"
+      },
+      "discharge": {
+        "name": "Caurplūdums"
+      },
+      "water_temperature": {
+        "name": "Ūdens temperatūra"
+      },
+      "air_temperature": {
+        "name": "Gaisa temperatūra"
+      },
+      "oxygen": {
+        "name": "Izšķīdušais skābeklis"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Straumes ātrums"
+      },
+      "clearance_height": {
+        "name": "Brīvais augstums virs ūdens"
+      },
+      "ice_cover": {
+        "name": "Ledus sega"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Zemūdens augu segums"
+      },
+      "floating_vegetation_cover": {
+        "name": "Peldošo augu segums"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Virsūdens augu segums"
+      },
+      "downstream_water_level": {
+        "name": "Līmenis lejpus aizsprosta"
+      },
+      "groundwater_level": {
+        "name": "Pazemes ūdens līmenis"
+      },
+      "conductivity": {
+        "name": "Elektrovadītspēja"
+      },
+      "turbidity": {
+        "name": "Duļķainība"
+      },
+      "wind_speed": {
+        "name": "Vēja ātrums"
+      },
+      "wind_bearing": {
+        "name": "Vēja virziens"
+      },
+      "humidity": {
+        "name": "Gaisa mitrums"
+      },
+      "rainfall": {
+        "name": "Nokrišņu daudzums"
+      },
+      "visibility": {
+        "name": "Redzamība"
+      },
+      "stored_volume": {
+        "name": "Uzkrātā ūdens tilpums"
+      },
+      "significant_wave_height": {
+        "name": "Nozīmīgais viļņu augstums"
+      },
+      "max_wave_height": {
+        "name": "Lielākais viļņu augstums"
+      },
+      "wave_period": {
+        "name": "Viļņu periods"
+      },
+      "backup_temperature": {
+        "name": "Rezerves temperatūra"
+      },
+      "backup_battery_voltage": {
+        "name": "Rezerves akumulatora spriegums"
+      },
+      "salinity": {
+        "name": "Sāļums"
+      },
+      "flow_percentile": {
+        "name": "Caurplūduma procentile"
+      },
+      "flood_stage": {
+        "name": "Plūdu stāvoklis",
+        "state": {
+          "normal": "Normāls",
+          "watch": "Vērot",
+          "alert": "Augsts",
+          "serious": "Ļoti augsts"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Līmenis „Vērot”"
+          },
+          "alert_level_m": {
+            "name": "Līmenis „Augsts”"
+          },
+          "serious_level_m": {
+            "name": "Līmenis „Ļoti augsts”"
+          },
+          "typical_level_m": {
+            "name": "Parastais līmenis"
+          },
+          "record_daily_mean_m": {
+            "name": "Augstākais reģistrētais diennakts vidējais"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Pēdējais mērījums"
+      },
+      "data_age": {
+        "name": "Datu vecums"
+      },
+      "station_info": {
+        "name": "Stacijas informācija",
+        "state": {
+          "alarm_levels": "Trauksmes līmeņi",
+          "history": "Stacijas vēsture",
+          "fallback": "Rezerves vērtības",
+          "stage_scale": "Ūdens līmeņa skala",
+          "flood_stages": "Plūdu līmeņi",
+          "gauge_marks": "Stacijas atzīmes",
+          "flood_degrees": "Plūdu pakāpes"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Līmenis, kas pārsniegts 1% laika"
+          },
+          "median_annual_maximum_m": {
+            "name": "Gada maksimumu mediāna"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Augstākais gada maksimums"
+          },
+          "default_watch_level_m": {
+            "name": "Noklusējuma līmenis „Vērot”"
+          },
+          "default_alert_level_m": {
+            "name": "Noklusējuma līmenis „Augsts”"
+          },
+          "default_serious_level_m": {
+            "name": "Noklusējuma līmenis „Ļoti augsts”"
+          },
+          "action_stage_m": {
+            "name": "Gatavošanās līmenis"
+          },
+          "minor_stage_m": {
+            "name": "Nelielu plūdu līmenis"
+          },
+          "moderate_stage_m": {
+            "name": "Mērenu plūdu līmenis"
+          },
+          "major_stage_m": {
+            "name": "Lielu plūdu līmenis"
+          },
+          "flood_degree_1_level_m": {
+            "name": "1. plūdu pakāpes līmenis"
+          },
+          "flood_degree_2_level_m": {
+            "name": "2. plūdu pakāpes līmenis"
+          },
+          "flood_degree_3_level_m": {
+            "name": "3. plūdu pakāpes līmenis"
+          },
+          "warning_level_m": {
+            "name": "Brīdinājuma līmenis"
+          },
+          "alarm_level_m": {
+            "name": "Trauksmes līmenis"
+          },
+          "mean_high_water_level_m": {
+            "name": "Vidējais augstais ūdens līmenis"
+          },
+          "mark_i_level_m": {
+            "name": "I atzīmes līmenis"
+          },
+          "mark_ii_level_m": {
+            "name": "II atzīmes līmenis"
+          },
+          "highest_navigable_level_m": {
+            "name": "Augstākais kuģojamais līmenis"
+          },
+          "highest_recorded_level_m": {
+            "name": "Augstākais reģistrētais līmenis"
+          },
+          "mean_low_water_level_m": {
+            "name": "Vidējais zemais ūdens līmenis"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "Otra ūdens temperatūra"
+      },
+      "oxygen_saturation": {
+        "name": "Skābekļa piesātinājums"
+      },
+      "ammonium": {
+        "name": "Amonijs"
+      },
+      "nitrate": {
+        "name": "Nitrāti"
+      },
+      "total_nitrogen": {
+        "name": "Kopējais slāpeklis"
+      },
+      "phosphorus": {
+        "name": "Fosfors"
+      },
+      "phosphate": {
+        "name": "Fosfāti"
+      },
+      "chloride": {
+        "name": "Hlorīdi"
+      },
+      "chlorophyll": {
+        "name": "Hlorofils"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Hlorofila fluorescence"
+      },
+      "phycocyanin": {
+        "name": "Zilaļģes"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Zilaļģu fluorescence"
+      },
+      "dissolved_organic_matter": {
+        "name": "Izšķīdušās organiskās vielas"
+      },
+      "organic_matter": {
+        "name": "Organiskās vielas"
+      },
+      "e_coli": {
+        "name": "E. coli baktērijas"
+      },
+      "dissolved_gas": {
+        "name": "Izšķīdušās gāzes"
+      },
+      "water_density": {
+        "name": "Ūdens blīvums"
+      },
+      "suspended_sediment": {
+        "name": "Suspendētās sanesas"
+      },
+      "backscatter_turbidity": {
+        "name": "Duļķainība (atpakaļizkliede)"
+      },
+      "flow_without_tide": {
+        "name": "Caurplūdums bez paisuma"
+      },
+      "gate_opening": {
+        "name": "Aizvara atvērums"
+      },
+      "ice_thickness": {
+        "name": "Ledus biezums"
+      },
+      "snow_depth": {
+        "name": "Sniega dziļums"
+      },
+      "air_pressure": {
+        "name": "Gaisa spiediens"
+      },
+      "wind_gust": {
+        "name": "Vēja brāzmas"
+      },
+      "solar_radiation": {
+        "name": "Saules radiācija"
+      },
+      "gauge_temperature": {
+        "name": "Mēriekārtas temperatūra"
+      },
+      "rain_intensity": {
+        "name": "Lietus intensitāte"
+      },
+      "swell_height": {
+        "name": "Tālo viļņu augstums"
+      },
+      "swell_direction": {
+        "name": "Tālo viļņu virziens"
+      },
+      "wave_direction": {
+        "name": "Viļņu virziens"
+      },
+      "water_direction": {
+        "name": "Straumes virziens"
+      },
+      "official_warning_grade": {
+        "name": "Oficiālā brīdinājuma pakāpe",
+        "state": {
+          "none": "Nav",
+          "lowest": "Zemākā",
+          "middle": "Vidējā",
+          "highest": "Augstākā"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Izdevējs"
+          },
+          "watches": {
+            "name": "Par ko brīdina",
+            "state": {
+              "rivers": "Upes",
+              "larger_rivers": "Tikai lielākas upes",
+              "rain": "Lietus, nevis upju plūdi"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Paziņojums par plūdiem",
+        "state": {
+          "on": "Sasniegts",
+          "off": "Nav sasniegts"
+        }
+      },
+      "data_stale": {
+        "name": "Novecojuši dati",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Pēdējais mērījums"
+          }
+        }
+      },
+      "low_water": {
+        "name": "Zems ūdens"
+      },
+      "official_warning": {
+        "name": "Oficiāls brīdinājums",
+        "state": {
+          "on": "Spēkā",
+          "off": "Nav"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Virsraksts"
+          },
+          "issued_by": {
+            "name": "Izdevējs"
+          },
+          "watches": {
+            "name": "Par ko brīdina",
+            "state": {
+              "rivers": "Upes",
+              "larger_rivers": "Tikai lielākas upes",
+              "rain": "Lietus, nevis upju plūdi"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Līmenis „Vērot”",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Ieteiktā vērtība"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Līmenis „Augsts”",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Ieteiktā vērtība"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Līmenis „Ļoti augsts”",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Ieteiktā vērtība"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "Līmenis „Zems ūdens”"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Vērot",
+        "alert": "Augsts",
+        "serious": "Ļoti augsts"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station} vairs nesūta datus",
+      "description": "Stacija {station} vairs nesūta mērījumus. Dienu skaits bez mērījumiem: {days}. Visticamāk, tā ir slēgta vai pārvietota. Tās sensori joprojām rāda pēdējo nosūtīto mērījumu. Ja stacija ir slēgta pavisam, noņemiet to no „Water Levels” sadaļā „Konfigurācija”, „Ierīces un pakalpojumi”. Ja stacija atkal sūtīs datus, šis paziņojums pazudīs pats."
+    },
+    "migration_failed": {
+      "title": "{station}: neizdevās pārvietot uz kopīgo ierakstu",
+      "description": "„Water Levels” tagad visas stacijas glabā vienā ierakstā. Staciju {station} neizdevās pārvietot automātiski, tāpēc tā vairs netiek nolasīta. Lai to atgūtu, noņemiet to sadaļā „Konfigurācija”, „Ierīces un pakalpojumi” un pievienojiet vēlreiz. „Home Assistant” žurnālos ir norādīts, kāpēc to neizdevās pārvietot."
+    },
+    "station_not_in_service": {
+      "title": "{station}: stacijas nav „Water Levels” pakalpojumā",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station}: stacijas nav „Water Levels” pakalpojumā",
+            "description": "„Water Levels” pakalpojumā nav stacijas {station}, tāpēc tās sensori nav pieejami. Iespējams, publicētājs staciju ir slēdzis vai piešķīris tai jaunu numuru. Nospiediet „Iesniegt”, lai to noņemtu no „Home Assistant” kopā ar tās vienībām un vēsturi, vai aizveriet šo logu un vispirms pievienojiet citu tuvumā esošu staciju. „Water Levels” to meklē no jauna katru reizi, kad „Home Assistant” tiek palaists."
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "Vairāk staciju, nekā pakalpojums nolasa",
+      "description": "„Water Levels” pakalpojums vienai mājsaimniecībai pastāvīgi atjaunina ierobežotu staciju skaitu: {limit}. Šīs stacijas pārsniedz šo skaitu un tiek nolasītas ne biežāk kā divas reizes dienā: {stations}. Lai visas stacijas tiktu atjauninātas, noņemiet nevajadzīgās: integrācijas lapā atveriet stacijas izvēlni **⋮** un izvēlieties **Noņemt ierīci**."
+    },
+    "service_full": {
+      "title": "„Water Levels” pakalpojums ir pilns",
+      "description": "„Water Levels” pakalpojums pagaidām neuzņem vairāk mājsaimniecību, tāpēc šim „Home Assistant” mērījumus nesniedz. Stacijas, ko nolasa ar pakalpojuma starpniecību, rāda pēdējo mērījumu vai nav pieejamas, ja tāda nav. Jūsu iestatījumos nekas nav nepareizi, un nekas nav jāmaina. „Home Assistant” turpina mēģināt, un šis paziņojums pazudīs, tiklīdz būs vieta."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "No datu avota neizdevās nolasīt nesenus datus stacijai {station}: {error}"
+    },
+    "unknown_country": {
+      "message": "„Water Levels” nav avota šai valstij: {country}. Pārinstalējiet vai atjauniniet integrāciju."
+    },
+    "station_not_moved": {
+      "message": "Ierakstu neizdevās pārvietot uz kopīgo „Water Levels” ierakstu. Noņemiet to un pievienojiet staciju vēlreiz."
+    },
+    "not_looked_up": {
+      "message": "„Water Levels” pakalpojumam neizdevās pieprasīt datus ne par vienu no jūsu stacijām. „Home Assistant” mēģinās vēlreiz."
+    },
+    "service_full": {
+      "message": "„Water Levels” pakalpojums pagaidām neuzņem vairāk mājsaimniecību. „Home Assistant” mēģinās vēlreiz."
+    }
+  }
+}

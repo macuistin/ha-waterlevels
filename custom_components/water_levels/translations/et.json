@@ -1,0 +1,605 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lisa jõgede mõõtejaamu",
+        "description": "![Mõõtejaamadega alade kaart, alad on tumedad]({country_map})\n\nEnamikku jaamu loetakse Water Levelsi teenuse kaudu, mis näeb sinu internetiaadressi ja jaamu, mida sa loed.\n\nWater Levels on mitteametlik kogukonna loodud sidumine. Näitude avaldajad ei ole seda loonud ega heaks kiitnud. Ära toetu sellele üleujutushoiatuste ega ohutust puudutavate otsuste puhul.\n\nKuidas soovid mõõtejaama leida?",
+        "menu_options": {
+          "nearby": "Minu kodule lähimad",
+          "name": "Otsi jõe või koha nime järgi",
+          "map": "Vali kaardilt"
+        }
+      },
+      "name": {
+        "title": "Otsi nime järgi",
+        "description": "Sisesta jõe või koha nimi. Loendis on kõik jaamad, mille nimes või jõe nimes need sõnad esinevad, kodule lähimad eespool.",
+        "data": {
+          "name": "Jõgi või koht",
+          "country": "Riigid"
+        },
+        "data_description": {
+          "name": "Näiteks jõgi, linn või sild. Täpitähed ja suurtähed ei ole olulised.",
+          "country": "Kust otsida. Alguses on valitud sinu kodu asukoha riigid ja sa võid lisada mis tahes muu riigi."
+        }
+      },
+      "map": {
+        "title": "Vali kaardilt",
+        "description": "Vali asukoht ja otsinguraadius. Otsitakse korraga kõigist riikidest, kuhu ring ulatub, nii et riigipiir ei sega. Alguses on valitud sinu kodu asukoht.",
+        "data": {
+          "location": "Asukoht"
+        },
+        "data_description": {
+          "location": "Muust piirkonnast otsimiseks lohista nööpnõela või muuda ringi."
+        }
+      },
+      "stations": {
+        "title": "Vali jaamad",
+        "description": "Leitud mõõtejaamad: kõigepealt jõed, seejärel sademejaamad, puurkaevud ja ilmajaamad, lähimad eespool, igaühe juures kaugus ja riik. Märgi need, mida soovid. Juba lisatud jaamu loendis ei ole.",
+        "data": {
+          "stations": "Jaamad"
+        },
+        "data_description": {
+          "stations": "Lisatavad mõõtejaamad."
+        }
+      }
+    },
+    "error": {
+      "no_nearby_stations": "Sellest piirkonnast ei leitud jaamu, mida sa ei oleks juba lisanud. Liiguta nööpnõela või proovi suuremat raadiust.",
+      "nearest_station": "Selles piirkonnas ei ole jaamu, mida sa ei oleks juba lisanud. Lähim on {nearest}, nööpnõelast {distance} km kaugusel. Kaart on sinna liigutatud. Selle ümbrusest otsimiseks vali Esita või liiguta enne nööpnõela.",
+      "country_unreachable": "Riigi andmeallikaga ei saadud ühendust. Kontrolli internetiühendust ja proovi uuesti.",
+      "no_stations_selected": "Vali vähemalt üks jaam.",
+      "station_no_data": "Selle jaama kohta ei leitud ühtegi hiljutist näitu. Mõõtejaam võib olla kasutusest väljas, seega vali mõni muu.",
+      "too_many_stations": "Jaamade suurim lubatud arv on {limit}. Vali vähem jaamu või eemalda mõni, mida sa enam ei vaja.",
+      "too_many_changes": "Oled täna jaamu muutnud nii palju kordi, kui Water Levelsi teenus lubab. Eemalda mõni jaam ja proovi tunni aja pärast uuesti või proovi uuesti homme.",
+      "service_full": "Water Levelsi teenus ei saa praegu rohkem kodusid vastu võtta. Proovi mõne päeva pärast uuesti.",
+      "no_station_named": "Nendest riikidest ei leitud ühtegi jaama, mille nimes või jõe nimes oleks „{name}“. Kontrolli kirjapilti, lisa mõni riik või mine tagasi ja vali kaardilt.",
+      "name_needed": "Sisesta nimi ja vali vähemalt üks riik."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Water Levels",
+        "description": "Vali, kuidas lisatavat jaama leida, või muuda kõigi oma jaamade seadeid. Jaama eemaldamiseks eemalda selle seade.",
+        "menu_options": {
+          "nearby": "Minu kodule lähimad",
+          "name": "Otsi jõe või koha nime järgi",
+          "map": "Vali kaardilt",
+          "settings": "Jaamade valikud"
+        }
+      },
+      "name": {
+        "title": "Otsi nime järgi",
+        "description": "Sisesta jõe või koha nimi. Loendis on kõik jaamad, mille nimes või jõe nimes need sõnad esinevad, kodule lähimad eespool.",
+        "data": {
+          "name": "Jõgi või koht",
+          "country": "Riigid"
+        },
+        "data_description": {
+          "name": "Näiteks jõgi, linn või sild. Täpitähed ja suurtähed ei ole olulised.",
+          "country": "Kust otsida. Alguses on valitud sinu kodu asukoha riigid ja sa võid lisada mis tahes muu riigi."
+        }
+      },
+      "map": {
+        "title": "Vali kaardilt",
+        "description": "Vali asukoht ja otsinguraadius. Otsitakse korraga kõigist riikidest, kuhu ring ulatub, nii et riigipiir ei sega. Alguses on valitud sinu kodu asukoht.",
+        "data": {
+          "location": "Asukoht"
+        },
+        "data_description": {
+          "location": "Muust piirkonnast otsimiseks lohista nööpnõela või muuda ringi."
+        }
+      },
+      "stations": {
+        "title": "Vali jaamad",
+        "description": "Leitud mõõtejaamad: kõigepealt jõed, seejärel sademejaamad, puurkaevud ja ilmajaamad, lähimad eespool, igaühe juures kaugus ja riik. Märgi need, mida soovid. Juba lisatud jaamu loendis ei ole.",
+        "data": {
+          "stations": "Jaamad"
+        },
+        "data_description": {
+          "stations": "Lisatavad mõõtejaamad."
+        }
+      },
+      "settings": {
+        "title": "Jaamade valikud",
+        "description": "Need seaded kehtivad kõigi sinu jaamade kohta. Jaama, mille avaldaja uuendab andmeid harvem, loetakse ainult nii tihti, kui seda uuendatakse.",
+        "data": {
+          "scan_interval": "Uuendamise intervall",
+          "stale_hours": "Aeg, mille järel märkida andmed aegunuks",
+          "alert_stage": "Üleujutusteavitus lülitub sisse alates tasemest",
+          "redetect_sensors": "Kontrolli, kas jaamal on uusi andureid"
+        },
+        "data_description": {
+          "scan_interval": "Kui tihti uusi näite lugeda. Lühim lubatud intervall on 15 minutit.",
+          "stale_hours": "Kui jaam ei ole nii kaua näitu saatnud, lülitub sisse olem „Andmed aegunud“. Teised olemid näitavad edasi viimast näitu koos aegumist märkiva atribuudiga.",
+          "alert_stage": "Madalaim üleujutuse tase, mille juures lülitub sisse binaarne andur „Üleujutusteavitus“.",
+          "redetect_sensors": "Vaatab järele, millised andurid jaamal praegu on, ja lisab uued."
+        }
+      }
+    },
+    "error": {
+      "country_unreachable": "Riigi andmeallikaga ei saadud ühendust. Kontrolli internetiühendust ja proovi uuesti.",
+      "no_nearby_stations": "Sellest piirkonnast ei leitud jaamu, mida sa ei oleks juba lisanud. Liiguta nööpnõela või proovi suuremat raadiust.",
+      "nearest_station": "Selles piirkonnas ei ole jaamu, mida sa ei oleks juba lisanud. Lähim on {nearest}, nööpnõelast {distance} km kaugusel. Kaart on sinna liigutatud. Selle ümbrusest otsimiseks vali Esita või liiguta enne nööpnõela.",
+      "station_no_data": "Selle jaama kohta ei leitud ühtegi hiljutist näitu. Mõõtejaam võib olla kasutusest väljas, seega vali mõni muu.",
+      "too_many_stations": "Jaamade suurim lubatud arv on {limit}. Vali vähem jaamu või eemalda mõni, mida sa enam ei vaja.",
+      "too_many_changes": "Oled täna jaamu muutnud nii palju kordi, kui Water Levelsi teenus lubab. Eemalda mõni jaam ja proovi tunni aja pärast uuesti või proovi uuesti homme.",
+      "service_full": "Water Levelsi teenus ei saa praegu rohkem kodusid vastu võtta. Proovi mõne päeva pärast uuesti.",
+      "no_station_named": "Nendest riikidest ei leitud ühtegi jaama, mille nimes või jõe nimes oleks „{name}“. Kontrolli kirjapilti, lisa mõni riik või mine tagasi ja vali kaardilt.",
+      "name_needed": "Sisesta nimi ja vali vähemalt üks riik.",
+      "no_stations_selected": "Vali vähemalt üks jaam."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "water_level": {
+        "name": "Veetase"
+      },
+      "backup_water_level": {
+        "name": "Varuanduri veetase"
+      },
+      "water_level_od": {
+        "name": "Veetase (OD)"
+      },
+      "temperature": {
+        "name": "Temperatuur"
+      },
+      "battery_voltage": {
+        "name": "Aku pinge"
+      },
+      "signal_strength": {
+        "name": "Signaali tugevus"
+      },
+      "daily_mean_water_level": {
+        "name": "Ööpäeva keskmine veetase"
+      },
+      "daily_min_water_level": {
+        "name": "Ööpäeva madalaim veetase"
+      },
+      "daily_max_water_level": {
+        "name": "Ööpäeva kõrgeim veetase"
+      },
+      "water_level_trend": {
+        "name": "Veetaseme muutumise suund"
+      },
+      "discharge": {
+        "name": "Vooluhulk"
+      },
+      "water_temperature": {
+        "name": "Veetemperatuur"
+      },
+      "air_temperature": {
+        "name": "Õhutemperatuur"
+      },
+      "oxygen": {
+        "name": "Hapnik"
+      },
+      "ph": {
+        "name": "pH"
+      },
+      "water_speed": {
+        "name": "Voolukiirus"
+      },
+      "clearance_height": {
+        "name": "Vaba kõrgus silla all"
+      },
+      "ice_cover": {
+        "name": "Jääkate"
+      },
+      "submerged_vegetation_cover": {
+        "name": "Veesisese taimestiku katvus"
+      },
+      "floating_vegetation_cover": {
+        "name": "Ujutaimestiku katvus"
+      },
+      "emergent_vegetation_cover": {
+        "name": "Kaldaveetaimestiku katvus"
+      },
+      "downstream_water_level": {
+        "name": "Veetase allavoolu"
+      },
+      "groundwater_level": {
+        "name": "Põhjaveetase"
+      },
+      "conductivity": {
+        "name": "Elektrijuhtivus"
+      },
+      "turbidity": {
+        "name": "Hägusus"
+      },
+      "wind_speed": {
+        "name": "Tuule kiirus"
+      },
+      "wind_bearing": {
+        "name": "Tuule suund"
+      },
+      "humidity": {
+        "name": "Õhuniiskus"
+      },
+      "rainfall": {
+        "name": "Sademed"
+      },
+      "visibility": {
+        "name": "Nähtavus"
+      },
+      "stored_volume": {
+        "name": "Veehoidla veemaht"
+      },
+      "significant_wave_height": {
+        "name": "Oluline lainekõrgus"
+      },
+      "max_wave_height": {
+        "name": "Suurim lainekõrgus"
+      },
+      "wave_period": {
+        "name": "Laineperiood"
+      },
+      "backup_temperature": {
+        "name": "Varuanduri temperatuur"
+      },
+      "backup_battery_voltage": {
+        "name": "Varuaku pinge"
+      },
+      "salinity": {
+        "name": "Soolsus"
+      },
+      "flow_percentile": {
+        "name": "Vooluhulga protsentiil"
+      },
+      "flood_stage": {
+        "name": "Üleujutuse tase",
+        "state": {
+          "normal": "Tavaline",
+          "watch": "Kõrgenenud",
+          "alert": "Kõrge",
+          "serious": "Väga kõrge"
+        },
+        "state_attributes": {
+          "watch_level_m": {
+            "name": "Tase „Kõrgenenud“"
+          },
+          "alert_level_m": {
+            "name": "Tase „Kõrge“"
+          },
+          "serious_level_m": {
+            "name": "Tase „Väga kõrge“"
+          },
+          "typical_level_m": {
+            "name": "Tüüpiline veetase"
+          },
+          "record_daily_mean_m": {
+            "name": "Rekordiline ööpäeva keskmine"
+          }
+        }
+      },
+      "last_reading": {
+        "name": "Viimane näit"
+      },
+      "data_age": {
+        "name": "Andmete vanus"
+      },
+      "station_info": {
+        "name": "Jaama teave",
+        "state": {
+          "alarm_levels": "Häiretasemed",
+          "history": "Jaama ajalugu",
+          "fallback": "Varuväärtused",
+          "stage_scale": "Veetasemete skaala",
+          "flood_stages": "Üleujutuse tasemed",
+          "gauge_marks": "Mõõtejaama tähised",
+          "flood_degrees": "Üleujutuse astmed"
+        },
+        "state_attributes": {
+          "exceeded_1_percent_level_m": {
+            "name": "Tase, mida ületatakse 1% ajast"
+          },
+          "median_annual_maximum_m": {
+            "name": "Aasta maksimumide mediaan"
+          },
+          "highest_annual_maximum_m": {
+            "name": "Kõrgeim aasta maksimum"
+          },
+          "default_watch_level_m": {
+            "name": "Taseme „Kõrgenenud“ vaikeväärtus"
+          },
+          "default_alert_level_m": {
+            "name": "Taseme „Kõrge“ vaikeväärtus"
+          },
+          "default_serious_level_m": {
+            "name": "Taseme „Väga kõrge“ vaikeväärtus"
+          },
+          "action_stage_m": {
+            "name": "Tegutsemistase"
+          },
+          "minor_stage_m": {
+            "name": "Väikese üleujutuse tase"
+          },
+          "moderate_stage_m": {
+            "name": "Mõõduka üleujutuse tase"
+          },
+          "major_stage_m": {
+            "name": "Suure üleujutuse tase"
+          },
+          "flood_degree_1_level_m": {
+            "name": "1. üleujutusastme tase"
+          },
+          "flood_degree_2_level_m": {
+            "name": "2. üleujutusastme tase"
+          },
+          "flood_degree_3_level_m": {
+            "name": "3. üleujutusastme tase"
+          },
+          "warning_level_m": {
+            "name": "Hoiatustase"
+          },
+          "alarm_level_m": {
+            "name": "Häiretase"
+          },
+          "mean_high_water_level_m": {
+            "name": "Keskmine kõrgveetase"
+          },
+          "mark_i_level_m": {
+            "name": "I tähise tase"
+          },
+          "mark_ii_level_m": {
+            "name": "II tähise tase"
+          },
+          "highest_navigable_level_m": {
+            "name": "Kõrgeim laevatatav veetase"
+          },
+          "highest_recorded_level_m": {
+            "name": "Kõrgeim registreeritud veetase"
+          },
+          "mean_low_water_level_m": {
+            "name": "Keskmine madalveetase"
+          }
+        }
+      },
+      "second_water_temperature": {
+        "name": "Teine veetemperatuur"
+      },
+      "oxygen_saturation": {
+        "name": "Hapnikuküllastus"
+      },
+      "ammonium": {
+        "name": "Ammoonium"
+      },
+      "nitrate": {
+        "name": "Nitraat"
+      },
+      "total_nitrogen": {
+        "name": "Üldlämmastik"
+      },
+      "phosphorus": {
+        "name": "Fosfor"
+      },
+      "phosphate": {
+        "name": "Fosfaat"
+      },
+      "chloride": {
+        "name": "Kloriid"
+      },
+      "chlorophyll": {
+        "name": "Klorofüll"
+      },
+      "chlorophyll_fluorescence": {
+        "name": "Klorofülli fluorestsents"
+      },
+      "phycocyanin": {
+        "name": "Sinivetikad"
+      },
+      "phycocyanin_fluorescence": {
+        "name": "Sinivetikate fluorestsents"
+      },
+      "dissolved_organic_matter": {
+        "name": "Lahustunud orgaaniline aine"
+      },
+      "organic_matter": {
+        "name": "Orgaaniline aine"
+      },
+      "e_coli": {
+        "name": "E. coli"
+      },
+      "dissolved_gas": {
+        "name": "Lahustunud gaas"
+      },
+      "water_density": {
+        "name": "Vee tihedus"
+      },
+      "suspended_sediment": {
+        "name": "Heljum"
+      },
+      "backscatter_turbidity": {
+        "name": "Hägusus (tagasihajumine)"
+      },
+      "flow_without_tide": {
+        "name": "Vooluhulk ilma tõusu-mõõnata"
+      },
+      "gate_opening": {
+        "name": "Lüüsivärava ava"
+      },
+      "ice_thickness": {
+        "name": "Jää paksus"
+      },
+      "snow_depth": {
+        "name": "Lume paksus"
+      },
+      "air_pressure": {
+        "name": "Õhurõhk"
+      },
+      "wind_gust": {
+        "name": "Tuulepuhang"
+      },
+      "solar_radiation": {
+        "name": "Päikesekiirgus"
+      },
+      "gauge_temperature": {
+        "name": "Mõõteseadme temperatuur"
+      },
+      "rain_intensity": {
+        "name": "Vihma intensiivsus"
+      },
+      "swell_height": {
+        "name": "Ummiklaine kõrgus"
+      },
+      "swell_direction": {
+        "name": "Ummiklaine suund"
+      },
+      "wave_direction": {
+        "name": "Laine suund"
+      },
+      "water_direction": {
+        "name": "Voolu suund"
+      },
+      "official_warning_grade": {
+        "name": "Ametliku hoiatuse aste",
+        "state": {
+          "none": "Puudub",
+          "lowest": "Madalaim",
+          "middle": "Keskmine",
+          "highest": "Kõrgeim"
+        },
+        "state_attributes": {
+          "issued_by": {
+            "name": "Väljaandja"
+          },
+          "watches": {
+            "name": "Mille eest hoiatab",
+            "state": {
+              "rivers": "Jõed",
+              "larger_rivers": "Ainult suuremad jõed",
+              "rain": "Vihm, mitte jõgede üleujutused"
+            }
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "flood_alert": {
+        "name": "Üleujutusteavitus",
+        "state": {
+          "on": "Saavutatud",
+          "off": "Saavutamata"
+        }
+      },
+      "data_stale": {
+        "name": "Andmed aegunud",
+        "state_attributes": {
+          "last_reading": {
+            "name": "Viimane näit"
+          }
+        }
+      },
+      "low_water": {
+        "name": "Madal vesi"
+      },
+      "official_warning": {
+        "name": "Ametlik hoiatus",
+        "state": {
+          "on": "Kehtib",
+          "off": "Puudub"
+        },
+        "state_attributes": {
+          "headline": {
+            "name": "Pealkiri"
+          },
+          "issued_by": {
+            "name": "Väljaandja"
+          },
+          "watches": {
+            "name": "Mille eest hoiatab",
+            "state": {
+              "rivers": "Jõed",
+              "larger_rivers": "Ainult suuremad jõed",
+              "rain": "Vihm, mitte jõgede üleujutused"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "watch_level": {
+        "name": "Tase „Kõrgenenud“",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Soovitatud väärtus"
+          }
+        }
+      },
+      "alert_level": {
+        "name": "Tase „Kõrge“",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Soovitatud väärtus"
+          }
+        }
+      },
+      "serious_level": {
+        "name": "Tase „Väga kõrge“",
+        "state_attributes": {
+          "suggested_value": {
+            "name": "Soovitatud väärtus"
+          }
+        }
+      },
+      "low_water_level": {
+        "name": "Tase „Madal vesi“"
+      }
+    }
+  },
+  "selector": {
+    "alert_stage": {
+      "options": {
+        "watch": "Kõrgenenud",
+        "alert": "Kõrge",
+        "serious": "Väga kõrge"
+      }
+    }
+  },
+  "issues": {
+    "station_not_reporting": {
+      "title": "{station}: jaam on lõpetanud näitude saatmise",
+      "description": "Jaam {station} ei ole {days} päeva jooksul ühtegi näitu saatnud, seega on see tõenäoliselt suletud või mujale viidud. Selle andurid näitavad endiselt viimast saadetud näitu. Kui jaama enam ei ole, eemalda see Water Levelsist: Seaded, Seadmed ja teenused. Kui jaam hakkab uuesti näite saatma, kaob see teade ise."
+    },
+    "migration_failed": {
+      "title": "{station}: jaama ei saanud ühisesse kirjesse viia",
+      "description": "Water Levels hoiab nüüd kõiki jaamu ühes kirjes. Jaama {station} ei saanud automaatselt üle viia, seega seda enam ei loeta. Selle tagasisaamiseks eemalda see (Seaded, Seadmed ja teenused) ja lisa uuesti. Home Assistanti logidest näeb, miks seda üle viia ei saanud."
+    },
+    "station_not_in_service": {
+      "title": "{station}: jaama ei ole Water Levelsi teenuses",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station}: jaama ei ole Water Levelsi teenuses",
+            "description": "Water Levelsi teenuses ei ole jaama {station}, seega ei ole selle andurid saadaval. Avaldaja võib olla mõõtejaama sulgenud või sellele uue numbri andnud. Vali Esita, et eemaldada jaam Home Assistantist koos olemite ja ajalooga, või sulge see aken ja lisa enne mõni lähedal asuv jaam. Water Levels otsib seda jaama uuesti iga kord, kui Home Assistant käivitub."
+          }
+        }
+      }
+    },
+    "too_many_stations": {
+      "title": "Jaamu on rohkem, kui teenus loeb",
+      "description": "Water Levelsi teenus hoiab ühe kodu kohta ajakohasena piiratud arvu jaamu: {limit}. Järgmised jaamad jäävad sellest arvust välja ja neid loetakse kõige rohkem kaks korda päevas: {stations}. Et kõik jaamad oleksid ajakohased, eemalda need, mida sa enam ei vaja: ava sidumise lehel jaama menüü **⋮** ja vali **Eemalda seade**."
+    },
+    "service_full": {
+      "title": "Water Levelsi teenus on täis",
+      "description": "Water Levelsi teenus ei võta praegu rohkem kodusid vastu, seega ei anna see sellele Home Assistantile näite. Teenuse kaudu loetavad jaamad näitavad oma viimast näitu või ei ole saadaval, kui neil näitu ei ole. Sinu seadistuses ei ole midagi valesti ja midagi ei ole vaja muuta. Home Assistant küsib edasi ja see teade kaob, kui ruumi tekib."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Jaama {station} andmeallikast ei saanud lugeda ühtegi hiljutist näitu: {error}"
+    },
+    "unknown_country": {
+      "message": "Water Levelsil ei ole selle riigi jaoks allikat: {country}. Paigalda sidumine uuesti või uuenda seda."
+    },
+    "station_not_moved": {
+      "message": "Kirjet ei saanud viia Water Levelsi ühisesse kirjesse. Eemalda see ja lisa selle jaam uuesti."
+    },
+    "not_looked_up": {
+      "message": "Water Levelsi teenuselt ei saanud ühegi sinu jaama kohta küsida. Home Assistant proovib uuesti."
+    },
+    "service_full": {
+      "message": "Water Levelsi teenus ei võta praegu rohkem kodusid vastu. Home Assistant proovib uuesti."
+    }
+  }
+}
