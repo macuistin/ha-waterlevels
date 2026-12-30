@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Aois na Sonraí"
       },
+      "highest_flood": {
+        "name": "An Tuile is Airde"
+      },
+      "next_flood_level": {
+        "name": "An Chéad Leibhéal Tuile Eile"
+      },
       "station_info": {
         "name": "Eolas na Stáisiún",
         "state": {

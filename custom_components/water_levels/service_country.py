@@ -64,6 +64,8 @@ class ServiceCountry:
     has_days: bool = False
     # Whether it passes on what the publisher says of a station itself, such as its town
     has_details: bool = False
+    # Whether it tells of the floods before
+    has_floods: bool = False
     # Whether it is among the countries the service describes and outlines
     is_described: bool = True
 
@@ -75,6 +77,7 @@ class ServiceCountryProvider(CountryProvider):
     has_levels: ClassVar[bool]
     has_days: ClassVar[bool]
     has_details: ClassVar[bool]
+    has_floods: ClassVar[bool]
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(hass)
@@ -286,6 +289,7 @@ def through_service(
             "has_levels": country.has_levels,
             "has_days": country.has_days,
             "has_details": country.has_details,
+            "has_floods": country.has_floods,
             "coordinator_class": coordinator,
             # Raised for the service itself, and again when it began to read everything that is
             # published, so that each station is looked up in it once more

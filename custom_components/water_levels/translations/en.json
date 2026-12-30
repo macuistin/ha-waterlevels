@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Data Age"
       },
+      "highest_flood": {
+        "name": "Highest Flood"
+      },
+      "next_flood_level": {
+        "name": "Next Flood Level"
+      },
       "station_info": {
         "name": "Station Information",
         "state": {

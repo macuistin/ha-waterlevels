@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Dataenes alder"
       },
+      "highest_flood": {
+        "name": "Høyeste flom"
+      },
+      "next_flood_level": {
+        "name": "Neste oversvømmelsesnivå"
+      },
       "station_info": {
         "name": "Stasjonsinformasjon",
         "state": {

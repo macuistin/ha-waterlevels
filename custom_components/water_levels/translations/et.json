@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Andmete vanus"
       },
+      "highest_flood": {
+        "name": "Kõrgeim üleujutus"
+      },
+      "next_flood_level": {
+        "name": "Järgmine üleujutav tase"
+      },
       "station_info": {
         "name": "Jaama teave",
         "state": {

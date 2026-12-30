@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Tietojen ikä"
       },
+      "highest_flood": {
+        "name": "Korkein tulva"
+      },
+      "next_flood_level": {
+        "name": "Seuraava tulviva korkeus"
+      },
       "station_info": {
         "name": "Aseman tiedot",
         "state": {

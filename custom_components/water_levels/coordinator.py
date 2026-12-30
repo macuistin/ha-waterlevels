@@ -23,6 +23,7 @@ from .const import (
     CONF_KEPT_OPTIONS,
     CONF_LATITUDE,
     CONF_LONGITUDE,
+    CONF_PAST_FLOODS,
     CONF_SCAN_INTERVAL,
     CONF_STALE_HOURS,
     CONF_STATION,
@@ -42,6 +43,7 @@ from .const import (
     WATER_LEVEL,
 )
 from .kept_readings import async_get_kept_readings
+from .past_floods import PastFloods
 from .service_sensors import SERVICE_SENSORS
 from .stations import Station, async_store_in_station, station_of
 
@@ -164,6 +166,9 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # What the source publishes about the station, None until looked up: its
         # details, and reference levels in the same units as the Water Level sensor
         self.station_info: dict[str, Any] | None = data.get(CONF_STATION_INFO)
+        self.past_floods = PastFloods.from_document(
+            data.get(CONF_PAST_FLOODS) or {"floods": [], "impacts": []}
+        )
         # The station's flow percentiles ({"p50": m³/s, ...}): None until looked up,
         # {} when the source publishes none
         self.flow_percentiles: dict[str, float] | None = data.get(CONF_FLOW_PERCENTILES)

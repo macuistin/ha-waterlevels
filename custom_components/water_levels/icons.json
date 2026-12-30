@@ -78,6 +78,8 @@
       "flow_percentile": { "default": "mdi:chart-bell-curve-cumulative" },
       "last_reading": { "default": "mdi:clock-outline" },
       "data_age": { "default": "mdi:clock-alert-outline" },
+      "highest_flood": { "default": "mdi:home-flood" },
+      "next_flood_level": { "default": "mdi:waves-arrow-up" },
       "station_info": { "default": "mdi:information-outline" },
       "flood_stage": {
         "default": "mdi:waves",

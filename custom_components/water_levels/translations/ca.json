@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Antiguitat de les dades"
       },
+      "highest_flood": {
+        "name": "Riuada més alta"
+      },
+      "next_flood_level": {
+        "name": "Següent nivell d'inundació"
+      },
       "station_info": {
         "name": "Informació de l'estació",
         "state": {

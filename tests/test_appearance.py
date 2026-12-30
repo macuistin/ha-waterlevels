@@ -17,6 +17,7 @@ import pytest
 from custom_components.water_levels import sensor
 from custom_components.water_levels.coordinator import StationCoordinator
 from custom_components.water_levels.country import make_provider
+from custom_components.water_levels.past_floods import PastFloods
 from custom_components.water_levels.providers import READ_DIRECTLY, THROUGH_SERVICE
 
 from .common import station
@@ -170,6 +171,7 @@ async def test_a_countrys_own_sensors_are_added() -> None:
     coordinator = MagicMock()
     coordinator.available_sensors = []
     coordinator.main_sensor = None
+    coordinator.past_floods = PastFloods()
     coordinator.extra_sensors.return_value = [extra]
     entry = MagicMock()
     entry.runtime_data.coordinators = {"station": coordinator}

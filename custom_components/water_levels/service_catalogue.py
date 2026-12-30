@@ -151,6 +151,7 @@ def described_provider(country: dict[str, Any]) -> type[CountryProvider]:
             has_levels="levels" in offers,
             has_days="days" in offers,
             has_details="details" in offers,
+            has_floods="floods" in offers,
         ),
     )
 
