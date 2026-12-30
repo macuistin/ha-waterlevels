@@ -64,6 +64,8 @@
       "soil_moisture": { "default": "mdi:sprout" },
       "soil_temperature": { "default": "mdi:thermometer" },
       "leaf_wetness": { "default": "mdi:leaf" },
+      "snow_water_equivalent": { "default": "mdi:snowflake-melt" },
+      "spring_flow": { "default": "mdi:waves-arrow-up" },
       "air_pressure": { "default": "mdi:gauge" },
       "wind_gust": { "default": "mdi:weather-windy-variant" },
       "solar_radiation": { "default": "mdi:white-balance-sunny" },

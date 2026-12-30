@@ -326,6 +326,18 @@ SENSOR_DESCRIPTIONS: dict[str, SensorEntityDescription] = {
             device_class=SensorDeviceClass.TEMPERATURE,
         ),
         _rarely_wanted("leaf_wetness", PERCENTAGE, 0),
+        _rarely_wanted(
+            "snow_water_equivalent",
+            UnitOfLength.MILLIMETERS,
+            0,
+            device_class=SensorDeviceClass.DISTANCE,
+        ),
+        _rarely_wanted(
+            "spring_flow",
+            UnitOfVolumeFlowRate.LITERS_PER_SECOND,
+            2,
+            device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
+        ),
         _level("swell_height", "swell_height", enabled=False),
         _direction("swell_direction"),
         _direction("wave_direction"),

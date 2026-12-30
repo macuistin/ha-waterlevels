@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Fliuchras Duilleog"
       },
+      "snow_water_equivalent": {
+        "name": "Uisce sa sneachta"
+      },
+      "spring_flow": {
+        "name": "Sreabhadh an tobair"
+      },
       "air_pressure": {
         "name": "Brú an Aeir"
       },

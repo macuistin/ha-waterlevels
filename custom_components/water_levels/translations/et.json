@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Lehtede märgus"
       },
+      "snow_water_equivalent": {
+        "name": "Vesi lumes"
+      },
+      "spring_flow": {
+        "name": "Allika vooluhulk"
+      },
       "air_pressure": {
         "name": "Õhurõhk"
       },

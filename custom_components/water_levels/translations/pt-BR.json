@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Molhamento foliar"
       },
+      "snow_water_equivalent": {
+        "name": "Água na neve"
+      },
+      "spring_flow": {
+        "name": "Vazão da nascente"
+      },
       "air_pressure": {
         "name": "Pressão atmosférica"
       },

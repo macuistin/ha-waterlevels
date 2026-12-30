@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Omočenost listov"
       },
+      "snow_water_equivalent": {
+        "name": "Voda v snegu"
+      },
+      "spring_flow": {
+        "name": "Izdatnost izvira"
+      },
       "air_pressure": {
         "name": "Zračni tlak"
       },

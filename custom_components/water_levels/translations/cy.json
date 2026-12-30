@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Gwlybaniaeth Dail"
       },
+      "snow_water_equivalent": {
+        "name": "Dŵr yn yr Eira"
+      },
+      "spring_flow": {
+        "name": "Llif y Ffynnon"
+      },
       "air_pressure": {
         "name": "Gwasgedd Aer"
       },

@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Blattnässe"
       },
+      "snow_water_equivalent": {
+        "name": "Wassergehalt des Schnees"
+      },
+      "spring_flow": {
+        "name": "Quellschüttung"
+      },
       "air_pressure": {
         "name": "Luftdruck"
       },

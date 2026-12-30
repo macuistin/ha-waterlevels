@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Bladnat"
       },
+      "snow_water_equivalent": {
+        "name": "Water in de sneeuw"
+      },
+      "spring_flow": {
+        "name": "Afvoer van de bron"
+      },
       "air_pressure": {
         "name": "Luchtdruk"
       },

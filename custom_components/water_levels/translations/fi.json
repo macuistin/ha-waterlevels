@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Lehtien märkyys"
       },
+      "snow_water_equivalent": {
+        "name": "Lumen vesiarvo"
+      },
+      "spring_flow": {
+        "name": "Lähteen virtaama"
+      },
       "air_pressure": {
         "name": "Ilmanpaine"
       },

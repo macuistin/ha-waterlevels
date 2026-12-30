@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Bladfugt"
       },
+      "snow_water_equivalent": {
+        "name": "Vand i sneen"
+      },
+      "spring_flow": {
+        "name": "Kildens vandføring"
+      },
       "air_pressure": {
         "name": "Lufttryk"
       },

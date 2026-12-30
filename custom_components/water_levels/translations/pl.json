@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Zwilżenie liści"
       },
+      "snow_water_equivalent": {
+        "name": "Zapas wody w śniegu"
+      },
+      "spring_flow": {
+        "name": "Wydajność źródła"
+      },
       "air_pressure": {
         "name": "Ciśnienie atmosferyczne"
       },

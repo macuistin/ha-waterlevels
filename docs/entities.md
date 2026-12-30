@@ -49,6 +49,8 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Ice Thickness, Snow Depth | m | At stations that measure them. Disabled by default |
 | Soil Moisture, Soil Temperature | %, °C | 5 to 20 cm down, at some stations in the United States and Veneto. Wet or frozen soil lets more of the rain run into the river. Disabled by default |
 | Leaf Wetness | % | How much of the time leaves were wet from rain or dew, at weather stations in Veneto. Disabled by default |
+| Water in the Snow | mm | How deep the water would stand if the snow melted, at places in Finland, measured about once a month in winter. Disabled by default |
+| Spring Flow | L/s | How much water comes out of a spring, at springs in Czechia. Disabled by default |
 | Significant Wave Height, Maximum Wave Height, Wave Period, Wave Direction | m, m, s, ° | At coastal stations, mostly in the Netherlands. Disabled by default |
 | Swell Height, Swell Direction | m, ° | The long waves among them. The Netherlands. Disabled by default |
 | Gauge Temperature | °C | Inside the gauge's housing. Diagnostic, disabled by default |

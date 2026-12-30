@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Ovlhčení listů"
       },
+      "snow_water_equivalent": {
+        "name": "Voda ve sněhu"
+      },
+      "spring_flow": {
+        "name": "Vydatnost pramene"
+      },
       "air_pressure": {
         "name": "Tlak vzduchu"
       },

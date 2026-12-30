@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Humectación de las hojas"
       },
+      "snow_water_equivalent": {
+        "name": "Agua en la nieve"
+      },
+      "spring_flow": {
+        "name": "Caudal del manantial"
+      },
       "air_pressure": {
         "name": "Presión atmosférica"
       },

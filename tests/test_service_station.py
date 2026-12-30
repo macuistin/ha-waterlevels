@@ -237,7 +237,7 @@ async def test_all_that_a_weather_station_is_there_for_is_on(
     hass: HomeAssistant, service: FakeService
 ) -> None:
     turi = {"id": "place-turi", "name": "Turi", "lat": 58.8, "lon": 25.4, "sensors": []}
-    of_the_ground = ["soilMoisture", "soilTemperature", "leafWetness"]
+    of_the_ground = ["soilMoisture", "soilTemperature", "leafWetness", "snowWaterEquivalent"]
     measured = ["airTemperature", "rainfall", *of_the_ground, "gaugeBattery"]
     service.stations("ea", {**turi, "alsoMeasured": measured})
     for name in measured:
@@ -248,7 +248,7 @@ async def test_all_that_a_weather_station_is_there_for_is_on(
     )
     assert hass.states.get("sensor.turi_air_temperature").state == "2.0"
     assert hass.states.get("sensor.turi_rainfall").state == "2.0"
-    for name in ("soil_moisture", "soil_temperature", "leaf_wetness"):
+    for name in ("soil_moisture", "soil_temperature", "leaf_wetness", "water_in_the_snow"):
         assert hass.states.get(f"sensor.turi_{name}").state in ("2", "2.0"), name
     # The battery is of the gauge, not of the weather
     assert hass.states.get("sensor.turi_battery_voltage") is None
@@ -890,6 +890,7 @@ async def test_the_notice_of_a_station_already_removed_only_closes(
     [
         (["rainfall", "gaugeBattery"], "Rain gauge"),
         (["groundwaterLevel", "waterTemperature"], "Groundwater station"),
+        (["springFlow"], "Groundwater station"),
         (["airTemperature", "rainfall", "windSpeed"], "Weather station"),
         (["rainfall", "conductivity"], "River gauge station"),
         (["level", "rainfall"], "River gauge station"),

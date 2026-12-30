@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "葉のぬれ"
       },
+      "snow_water_equivalent": {
+        "name": "積雪水量"
+      },
+      "spring_flow": {
+        "name": "湧水量"
+      },
       "air_pressure": {
         "name": "気圧"
       },

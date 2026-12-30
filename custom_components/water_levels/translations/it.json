@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Bagnatura fogliare"
       },
+      "snow_water_equivalent": {
+        "name": "Acqua nella neve"
+      },
+      "spring_flow": {
+        "name": "Portata della sorgente"
+      },
       "air_pressure": {
         "name": "Pressione atmosferica"
       },

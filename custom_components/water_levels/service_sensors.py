@@ -55,6 +55,8 @@ SERVICE_SENSORS = {
     "soil_moisture": "soilMoisture",
     "soil_temperature": "soilTemperature",
     "leaf_wetness": "leafWetness",
+    "snow_water_equivalent": "snowWaterEquivalent",
+    "spring_flow": "springFlow",
     "groundwater_level": "groundwaterLevel",
     "clearance_height": "clearanceHeight",
     "significant_wave_height": "significantWaveHeight",

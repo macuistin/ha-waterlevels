@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Humectació de les fulles"
       },
+      "snow_water_equivalent": {
+        "name": "Aigua a la neu"
+      },
+      "spring_flow": {
+        "name": "Cabal de la font"
+      },
       "air_pressure": {
         "name": "Pressió atmosfèrica"
       },

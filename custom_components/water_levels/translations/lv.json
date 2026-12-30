@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Lapu mitrums"
       },
+      "snow_water_equivalent": {
+        "name": "Ūdens sniegā"
+      },
+      "spring_flow": {
+        "name": "Avota caurplūdums"
+      },
       "air_pressure": {
         "name": "Gaisa spiediens"
       },

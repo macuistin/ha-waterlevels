@@ -6,7 +6,7 @@ What each release changed, newest first.
 
 **Added**
 - **Official warnings in another language are translated**, as in a warning in Portuguese for a Home Assistant in English. The full gauge marks one "(Translated)", and links to the issuer's page for the original. It is a machine translation, into English, French, German or Italian. See [Translations](docs/official-warnings.md#translations).
-- Soil Moisture, Soil Temperature and Leaf Wetness, at some stations in the United States and Veneto, once the Water Levels service has them. They are disabled by default. A station you already have gets them at the next start. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
+- Soil Moisture, Soil Temperature and Leaf Wetness, at some stations in the United States and Veneto, Spring Flow in Czechia and Water in the Snow in Finland, once the Water Levels service has them. They are disabled by default. A station you already have gets them at the next start. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
 
 **Changed**
 - On **Official Warning**, `headline` and `text` hold the translation where there is one. An automation that looks for a word in another language in them needs the translated word. The new `translated` and `translated_into` say what was translated.

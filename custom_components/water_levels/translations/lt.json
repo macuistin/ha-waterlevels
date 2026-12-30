@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Lapų drėgnumas"
       },
+      "snow_water_equivalent": {
+        "name": "Vandens kiekis sniege"
+      },
+      "spring_flow": {
+        "name": "Šaltinio debitas"
+      },
       "air_pressure": {
         "name": "Oro slėgis"
       },

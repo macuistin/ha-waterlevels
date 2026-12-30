@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Leaf Wetness"
       },
+      "snow_water_equivalent": {
+        "name": "Water in the Snow"
+      },
+      "spring_flow": {
+        "name": "Spring Flow"
+      },
       "air_pressure": {
         "name": "Air Pressure"
       },

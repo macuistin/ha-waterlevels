@@ -449,6 +449,12 @@
       "leaf_wetness": {
         "name": "Blaðvæta"
       },
+      "snow_water_equivalent": {
+        "name": "Vatn í snjónum"
+      },
+      "spring_flow": {
+        "name": "Rennsli lindarinnar"
+      },
       "air_pressure": {
         "name": "Loftþrýstingur"
       },
