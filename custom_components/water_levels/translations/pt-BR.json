@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Idade dos dados"
       },
+      "highest_flood": {
+        "name": "Maior enchente"
+      },
+      "next_flood_level": {
+        "name": "Próximo nível de inundação"
+      },
       "station_info": {
         "name": "Informações da estação",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "Espessura da neve"
       },
+      "soil_moisture": {
+        "name": "Umidade do solo"
+      },
+      "soil_temperature": {
+        "name": "Temperatura do solo"
+      },
+      "leaf_wetness": {
+        "name": "Molhamento foliar"
+      },
+      "snow_water_equivalent": {
+        "name": "Água na neve"
+      },
+      "spring_flow": {
+        "name": "Vazão da nascente"
+      },
       "air_pressure": {
         "name": "Pressão atmosférica"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Extravasamento de esgoto"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "Por enquanto, o serviço do Water Levels não aceita mais casas. O Home Assistant vai tentar de novo."
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "O rio atingiu um estágio de enchente",
+      "description": "É acionado quando um rio atinge ou ultrapassa um estágio de enchente.",
+      "fields": {
+        "stage": {
+          "name": "Estágio de enchente"
+        },
+        "behavior": {
+          "name": "Acionar quando"
+        },
+        "for": {
+          "name": "Por pelo menos"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "O rio baixou de um estágio de enchente",
+      "description": "É acionado quando um rio baixa de um estágio de enchente que havia atingido.",
+      "fields": {
+        "stage": {
+          "name": "Estágio de enchente"
+        },
+        "behavior": {
+          "name": "Acionar quando"
+        },
+        "for": {
+          "name": "Por pelo menos"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "O rio está subindo rápido",
+      "description": "É acionado quando um rio sobe mais rápido que a velocidade escolhida.",
+      "fields": {
+        "rate": {
+          "name": "Mais rápido que"
+        },
+        "behavior": {
+          "name": "Acionar quando"
+        },
+        "for": {
+          "name": "Por pelo menos"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Aviso oficial emitido",
+      "description": "É acionado quando um aviso oficial entra em vigor em uma estação.",
+      "fields": {
+        "behavior": {
+          "name": "Acionar quando"
+        },
+        "for": {
+          "name": "Por pelo menos"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Aviso oficial encerrado",
+      "description": "É acionado quando não há mais nenhum aviso oficial em vigor em uma estação.",
+      "fields": {
+        "behavior": {
+          "name": "Acionar quando"
+        },
+        "for": {
+          "name": "Por pelo menos"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "A água ficou baixa",
+      "description": "É acionado quando um rio desce até o seu nível de água baixa.",
+      "fields": {
+        "behavior": {
+          "name": "Acionar quando"
+        },
+        "for": {
+          "name": "Por pelo menos"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "A estação parou de enviar dados",
+      "description": "É acionado quando uma estação está há algum tempo sem enviar leituras.",
+      "fields": {
+        "behavior": {
+          "name": "Acionar quando"
+        },
+        "for": {
+          "name": "Por pelo menos"
+        }
+      }
     }
   }
 }

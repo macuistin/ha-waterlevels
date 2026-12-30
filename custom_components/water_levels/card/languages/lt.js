@@ -50,6 +50,7 @@ export default {
   stations: 'Stotys (visos, jei nepasirinkta nė viena)',
   no_stations: 'Integracijoje „Water Levels“ dar nėra nė vienos stoties.',
   official_warning: 'Oficialus įspėjimas',
+  translated: '(Išversta)',
   from_issuer: 'Paskelbė {issuer}',
   warnings_not_checked: 'Nepavyko patikrinti, ar yra oficialus įspėjimas',
 };

@@ -35,7 +35,7 @@ What the picture tells you:
 
 - **The big number** is the newest level, with an arrow and a word for where it is heading.
 - **The coloured label** is the stage: Watch, Alert, Serious or Low water. There is none while the river is at a normal level.
-- **A warning sign before the name** means that an [official warning](official-warnings.md) is in force there. The full gauge has its words, its issuer and a link to the issuer's page.
+- **A warning sign before the name** means that an [official warning](official-warnings.md) is in force there. The full gauge has its words, translated where it is in another language, its issuer and a link to the issuer's page.
 - **The marks on the staff** are your levels: yellow for Watch, orange for Alert, red for Serious and blue for Low Water. Change them in the full gauge or on the station's device page.
 - **The line of the water** is the last 24 hours, with the newest at the right.
 - **The clock** is the time of the reading, not the time the card was drawn.
@@ -139,7 +139,7 @@ Tap a river card, a badge or a line of the list, and the full gauge opens over t
 
 - **All stations.** The list at the top right shows every station you have, with its last 24 hours. Tap one to see its full gauge. The back button takes you back from the list to the gauge.
 - **Replay.** Press play, or drag the slider, to see the last 24 hours again: the water moves, and the sky is that of the time. The temperature, flow, other sensors and distances to your levels are those of the time too. A sensor with nothing recorded then shows a dash.
-- **Chart.** 24 hours, 7 days or 30 days, with your levels and the typical level as lines. The 30 days are hourly means from Home Assistant's long-term statistics.
+- **Chart.** 24 hours, 7 days or 30 days, with your levels and the typical level as lines. The 30 days are hourly means from Home Assistant's long-term statistics. So is the time before you added the station, which it has [from the first day](entities.md#the-days-before-you-added-a-station).
 - **Facts.** How far the river is from your next level and from its typical level, then the station's other sensors. Tap one to open it in Home Assistant's own dialog. Close that, and you are back in the full gauge where you left it.
 - **Your levels.** Tap a level to change it. A level that isn't set shows a dash.
 - **ⓘ.** Whose readings these are, and a link to the station's own page where it has one.

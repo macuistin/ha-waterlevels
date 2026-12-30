@@ -1,4 +1,4 @@
-"""The official warnings that reach each station, as their issuers wrote them.
+"""The official warnings that reach each station, as their issuers wrote them or translated.
 
 The service reads the issuers and picks the warnings of each station. One request asks about all the
 stations of a home. A warning is never made or judged here: the Flood Alert, which goes by the
@@ -47,6 +47,15 @@ GRADES = list(Grade)
 
 
 @dataclass(frozen=True)
+class Translation:
+    """The service's machine translation of a warning. A part it could not translate is None."""
+
+    language: str
+    headline: str | None
+    text: str | None
+
+
+@dataclass(frozen=True)
 class OfficialWarning:
     """One warning in its issuer's words. Nothing is added to them and none are left out."""
 
@@ -64,6 +73,20 @@ class OfficialWarning:
     confirmed: datetime | None
     starts: datetime | None
     ends: datetime | None
+    # For a warning that is not in the language of this Home Assistant, where it could be had
+    translation: Translation | None
+
+    @property
+    def shown_headline(self) -> str:
+        """The translated headline, or the issuer's own where there is none."""
+        translated = self.translation.headline if self.translation else None
+        return translated or self.headline
+
+    @property
+    def shown_text(self) -> str:
+        """The translated text, or the issuer's own where there is none."""
+        translated = self.translation.text if self.translation else None
+        return translated or self.text
 
     @property
     def rank(self) -> tuple[int, bool, datetime]:
@@ -110,7 +133,19 @@ def _parse_warning(given: dict[str, Any]) -> OfficialWarning:
         confirmed=_moment(given.get("confirmed")),
         starts=_moment(given.get("starts")),
         ends=_moment(given.get("ends")),
+        translation=_parse_translation(given.get("translation")),
     )
+
+
+def _parse_translation(given: Any) -> Translation | None:
+    """A translation in another form is no translation: the warning itself is still good."""
+    if not isinstance(given, dict) or not isinstance(given.get("language"), str):
+        return None
+    headline, text = (
+        part if isinstance(part := given.get(name), str) and part else None
+        for name in ("headline", "text")
+    )
+    return Translation(given["language"], headline, text) if headline or text else None
 
 
 def _moment(seconds: float | None) -> datetime | None:

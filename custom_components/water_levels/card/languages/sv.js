@@ -50,6 +50,7 @@ export default {
   no_stations: 'Det finns ingen station i Water Levels än.',
   // Machine-drafted, for a fluent speaker to review
   official_warning: 'Officiell varning',
+  translated: '(Översatt)',
   from_issuer: 'Från {issuer}',
   warnings_not_checked: 'Det gick inte att kontrollera om det finns en officiell varning',
 };

@@ -50,6 +50,7 @@ export default {
   stations: 'Estacions (totes si no en tries cap)',
   no_stations: 'Encara no hi ha cap estació a Water Levels.',
   official_warning: 'Alerta oficial',
+  translated: '(Traduït)',
   from_issuer: 'Emesa per {issuer}',
   warnings_not_checked: "No s'ha pogut comprovar si hi ha cap alerta oficial",
 };

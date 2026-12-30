@@ -50,6 +50,7 @@ export default {
   stations: 'Asemat (kaikki, jos yhtään ei ole valittu)',
   no_stations: 'Water Levelsissä ei ole vielä yhtään asemaa.',
   official_warning: 'Virallinen varoitus',
+  translated: '(Käännetty)',
   from_issuer: 'Antaja: {issuer}',
   warnings_not_checked: 'Ei voitu tarkistaa, onko virallista varoitusta voimassa',
 };

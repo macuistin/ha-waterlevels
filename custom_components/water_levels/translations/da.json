@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Dataenes alder"
       },
+      "highest_flood": {
+        "name": "Højeste oversvømmelse"
+      },
+      "next_flood_level": {
+        "name": "Næste oversvømmelsesniveau"
+      },
       "station_info": {
         "name": "Oplysninger om stationen",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "Snedybde"
       },
+      "soil_moisture": {
+        "name": "Jordfugtighed"
+      },
+      "soil_temperature": {
+        "name": "Jordtemperatur"
+      },
+      "leaf_wetness": {
+        "name": "Bladfugt"
+      },
+      "snow_water_equivalent": {
+        "name": "Vand i sneen"
+      },
+      "spring_flow": {
+        "name": "Kildens vandføring"
+      },
       "air_pressure": {
         "name": "Lufttryk"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Kloakoverløb"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "Tjenesten Water Levels tager ikke imod flere hjem lige nu. Home Assistant prøver igen."
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Åen nåede en oversvømmelsesstatus",
+      "description": "Udløses, når en å når eller passerer en oversvømmelsesstatus.",
+      "fields": {
+        "stage": {
+          "name": "Oversvømmelsesstatus"
+        },
+        "behavior": {
+          "name": "Udløs når"
+        },
+        "for": {
+          "name": "I mindst"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Åen faldt under en oversvømmelsesstatus",
+      "description": "Udløses, når en å falder under en oversvømmelsesstatus, den havde nået.",
+      "fields": {
+        "stage": {
+          "name": "Oversvømmelsesstatus"
+        },
+        "behavior": {
+          "name": "Udløs når"
+        },
+        "for": {
+          "name": "I mindst"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Åen stiger hurtigt",
+      "description": "Udløses, når en å stiger hurtigere end den valgte hastighed.",
+      "fields": {
+        "rate": {
+          "name": "Hurtigere end"
+        },
+        "behavior": {
+          "name": "Udløs når"
+        },
+        "for": {
+          "name": "I mindst"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Officielt varsel udsendt",
+      "description": "Udløses, når et officielt varsel træder i kraft ved en station.",
+      "fields": {
+        "behavior": {
+          "name": "Udløs når"
+        },
+        "for": {
+          "name": "I mindst"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Officielt varsel ophørt",
+      "description": "Udløses, når der ikke længere gælder et officielt varsel ved en station.",
+      "fields": {
+        "behavior": {
+          "name": "Udløs når"
+        },
+        "for": {
+          "name": "I mindst"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Vandet blev lavt",
+      "description": "Udløses, når en å falder til dit niveau for lavvande.",
+      "fields": {
+        "behavior": {
+          "name": "Udløs når"
+        },
+        "for": {
+          "name": "I mindst"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Stationen blev tavs",
+      "description": "Udløses, når en station ikke har sendt en måling i et stykke tid.",
+      "fields": {
+        "behavior": {
+          "name": "Udløs når"
+        },
+        "for": {
+          "name": "I mindst"
+        }
+      }
     }
   }
 }

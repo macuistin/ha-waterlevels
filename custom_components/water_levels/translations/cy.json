@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Oed Data"
       },
+      "highest_flood": {
+        "name": "Llifogydd Uchaf"
+      },
+      "next_flood_level": {
+        "name": "Lefel Llifogydd Nesaf"
+      },
       "station_info": {
         "name": "Gwybodaeth am yr Orsaf",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "Dyfnder Eira"
       },
+      "soil_moisture": {
+        "name": "Lleithder Pridd"
+      },
+      "soil_temperature": {
+        "name": "Tymheredd Pridd"
+      },
+      "leaf_wetness": {
+        "name": "Gwlybaniaeth Dail"
+      },
+      "snow_water_equivalent": {
+        "name": "Dŵr yn yr Eira"
+      },
+      "spring_flow": {
+        "name": "Llif y Ffynnon"
+      },
       "air_pressure": {
         "name": "Gwasgedd Aer"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Gorlif carthion"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "Nid yw gwasanaeth Water Levels yn derbyn rhagor o gartrefi am y tro. Bydd Home Assistant yn rhoi cynnig arall arni."
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Afon wedi cyrraedd cam llifogydd",
+      "description": "Yn sbarduno pan fydd afon yn cyrraedd cam llifogydd, neu'n mynd heibio iddo.",
+      "fields": {
+        "stage": {
+          "name": "Cam llifogydd"
+        },
+        "behavior": {
+          "name": "Sbarduno pan"
+        },
+        "for": {
+          "name": "Am o leiaf"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Afon wedi disgyn o dan gam llifogydd",
+      "description": "Yn sbarduno pan fydd afon yn disgyn o dan gam llifogydd yr oedd wedi'i gyrraedd.",
+      "fields": {
+        "stage": {
+          "name": "Cam llifogydd"
+        },
+        "behavior": {
+          "name": "Sbarduno pan"
+        },
+        "for": {
+          "name": "Am o leiaf"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Afon yn codi'n gyflym",
+      "description": "Yn sbarduno pan fydd afon yn codi'n gyflymach na'r gyfradd a ddewiswyd.",
+      "fields": {
+        "rate": {
+          "name": "Cyflymach na"
+        },
+        "behavior": {
+          "name": "Sbarduno pan"
+        },
+        "for": {
+          "name": "Am o leiaf"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Rhybudd swyddogol wedi'i gyhoeddi",
+      "description": "Yn sbarduno pan ddaw rhybudd swyddogol i rym mewn gorsaf.",
+      "fields": {
+        "behavior": {
+          "name": "Sbarduno pan"
+        },
+        "for": {
+          "name": "Am o leiaf"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Rhybudd swyddogol wedi dod i ben",
+      "description": "Yn sbarduno pan nad oes rhybudd swyddogol mewn grym mewn gorsaf mwyach.",
+      "fields": {
+        "behavior": {
+          "name": "Sbarduno pan"
+        },
+        "for": {
+          "name": "Am o leiaf"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Dŵr wedi mynd yn isel",
+      "description": "Yn sbarduno pan fydd afon yn disgyn i'ch lefel dŵr isel.",
+      "fields": {
+        "behavior": {
+          "name": "Sbarduno pan"
+        },
+        "for": {
+          "name": "Am o leiaf"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Gorsaf wedi tawelu",
+      "description": "Yn sbarduno pan nad yw gorsaf wedi anfon darlleniad ers tro.",
+      "fields": {
+        "behavior": {
+          "name": "Sbarduno pan"
+        },
+        "for": {
+          "name": "Am o leiaf"
+        }
+      }
     }
   }
 }

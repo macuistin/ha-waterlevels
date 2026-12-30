@@ -151,6 +151,7 @@ def described_provider(country: dict[str, Any]) -> type[CountryProvider]:
             has_levels="levels" in offers,
             has_days="days" in offers,
             has_details="details" in offers,
+            has_floods="floods" in offers,
         ),
     )
 
@@ -175,6 +176,11 @@ class Catalogue:
         """Who warns at the stations of a country, None where the service reads nobody."""
         known = next((each for each in self.countries if each["code"] == code), {})
         return Issuer(**issuer) if (issuer := known.get(ISSUER)) else None
+
+    def offers(self, code: str) -> list[str]:
+        """What the service can tell of a country's stations, beyond their readings."""
+        known = next((each for each in self.countries if each["code"] == code), {})
+        return list(known.get("offers", []))
 
     async def async_load(self) -> None:
         """Know the countries the service last described, without asking it."""

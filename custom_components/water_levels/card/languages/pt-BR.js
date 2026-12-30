@@ -49,6 +49,7 @@ export default {
   stations: 'Estações (todas, se nenhuma for escolhida)',
   no_stations: 'Ainda não há nenhuma estação no Water Levels.',
   official_warning: 'Alerta oficial',
+  translated: '(Traduzido)',
   from_issuer: 'Emitido por {issuer}',
   warnings_not_checked: 'Não foi possível verificar se há algum alerta oficial',
 };

@@ -61,6 +61,11 @@
       "gate_opening": { "default": "mdi:gate" },
       "ice_thickness": { "default": "mdi:snowflake" },
       "snow_depth": { "default": "mdi:snowflake" },
+      "soil_moisture": { "default": "mdi:sprout" },
+      "soil_temperature": { "default": "mdi:thermometer" },
+      "leaf_wetness": { "default": "mdi:leaf" },
+      "snow_water_equivalent": { "default": "mdi:snowflake-melt" },
+      "spring_flow": { "default": "mdi:waves-arrow-up" },
       "air_pressure": { "default": "mdi:gauge" },
       "wind_gust": { "default": "mdi:weather-windy-variant" },
       "solar_radiation": { "default": "mdi:white-balance-sunny" },
@@ -73,6 +78,8 @@
       "flow_percentile": { "default": "mdi:chart-bell-curve-cumulative" },
       "last_reading": { "default": "mdi:clock-outline" },
       "data_age": { "default": "mdi:clock-alert-outline" },
+      "highest_flood": { "default": "mdi:home-flood" },
+      "next_flood_level": { "default": "mdi:waves-arrow-up" },
       "station_info": { "default": "mdi:information-outline" },
       "flood_stage": {
         "default": "mdi:waves",
@@ -93,6 +100,9 @@
         "default": "mdi:bullhorn-variant",
         "state": { "off": "mdi:bullhorn-variant-outline" }
       },
+      "sewer_overflow": {
+        "default": "mdi:pipe-leak"
+      },
       "flood_alert": {
         "default": "mdi:home-flood",
         "state": { "off": "mdi:waves" }
@@ -111,6 +121,29 @@
       "alert_level": { "default": "mdi:alert" },
       "serious_level": { "default": "mdi:alert-octagon" },
       "low_water_level": { "default": "mdi:water-minus" }
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "trigger": "mdi:home-flood"
+    },
+    "fell_below_flood_stage": {
+      "trigger": "mdi:waves-arrow-down"
+    },
+    "rising_fast": {
+      "trigger": "mdi:waves-arrow-up"
+    },
+    "official_warning_issued": {
+      "trigger": "mdi:alert"
+    },
+    "official_warning_ended": {
+      "trigger": "mdi:alert-circle-check-outline"
+    },
+    "water_became_low": {
+      "trigger": "mdi:water-minus"
+    },
+    "station_went_quiet": {
+      "trigger": "mdi:signal-off"
     }
   }
 }

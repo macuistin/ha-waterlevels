@@ -32,6 +32,18 @@ test('a warning in force is shown as it was written, with who issued it', () => 
   assert.match(spokenStation(hass, warned), /^Mill Bridge, Official warning, /);
 });
 
+test('a translated warning is marked, and each part has its own language', () => {
+  const translated = { ...FLOOD, language: 'pt', translated: ['headline'], translated_into: 'en' };
+  const [hass, warned] = station('on', { warnings: [translated] });
+  const words = String(officialWarnings(hass, warned));
+  assert.match(words, /<b lang="en">Flood/);
+  assert.match(words, /<small lang="pt">Mill Lane/);
+  assert.match(words, /<p lang="pt">Act now/);
+  assert.match(words, /\(Translated\)/);
+  const [, original] = station('on', { warnings: [FLOOD] });
+  assert.doesNotMatch(String(officialWarnings(hass, original)), /Translated/);
+});
+
 test('a warning with a headline alone has nothing to open', () => {
   const [hass, warned] = station('on', { warnings: [{ ...FLOOD, text: '' }] });
   const words = String(officialWarnings(hass, warned));

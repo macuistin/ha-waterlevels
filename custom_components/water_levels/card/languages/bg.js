@@ -49,6 +49,7 @@ export default {
   stations: 'Станции (всички, ако не е избрана нито една)',
   no_stations: 'В Water Levels още няма станции.',
   official_warning: 'Официално предупреждение',
+  translated: '(Преведено)',
   from_issuer: 'От {issuer}',
   warnings_not_checked: 'Не можа да се провери дали има официално предупреждение',
 };

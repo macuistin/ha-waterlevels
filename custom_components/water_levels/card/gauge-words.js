@@ -87,14 +87,17 @@ function issuerLine(hass, { issuer, page }) {
 }
 
 /** One warning. Some issuers write a headline alone, and then there is nothing to open. */
-function warningWords({ headline, place, text, language }) {
-  const title = markup`<b>${headline}</b>${place ? markup`<small>${place}</small>` : ''}`;
-  if (!text) return markup`<p class="headline" lang="${language}">${title}</p>`;
-  return markup`<details lang="${language}"><summary>${title}</summary><p>${text}</p></details>`;
+function warningWords(hass, warning) {
+  const { headline, place, text, language, translated = [], translated_into: into } = warning;
+  const languageOf = (part) => (translated.includes(part) ? into : language);
+  const mark = translated.length ? markup`<small>${word(hass, 'translated')}</small>` : '';
+  const title = markup`<b lang="${languageOf('headline')}">${headline}</b>${place ? markup`<small lang="${language}">${place}</small>` : ''}${mark}`;
+  if (!text) return markup`<p class="headline">${title}</p>`;
+  return markup`<details><summary>${title}</summary><p lang="${languageOf('text')}">${text}</p></details>`;
 }
 
 /**
- * The official warnings in force, as they were written, or that nobody could tell. Nothing is
+ * The official warnings in force, as they were written or translated, or that nobody could tell. Nothing is
  * said where there is none: a quiet river needs no words for it.
  */
 export function officialWarnings(hass, { official }) {
@@ -103,7 +106,7 @@ export function officialWarnings(hass, { official }) {
     return markup`<p class="unchecked">${ICONS.warning}${word(hass, 'warnings_not_checked')}</p>${issuerLine(hass, official)}`;
   }
   if (!official.inForce.length) return '';
-  return markup`<h3>${ICONS.warning}${word(hass, 'official_warning')}</h3>${official.inForce.map(warningWords)}${issuerLine(hass, official)}`;
+  return markup`<h3>${ICONS.warning}${word(hass, 'official_warning')}</h3>${official.inForce.map((warning) => warningWords(hass, warning))}${issuerLine(hass, official)}`;
 }
 
 /** The levels someone set, each opening the number that holds it. */

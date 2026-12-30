@@ -2,6 +2,24 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+## v2.1.0b1
+
+The first beta of 2.1. Automations can start from what a river does, a new station's graphs start full, official warnings come in the language of your Home Assistant, and there are new sensors: past floods, sewer overflows, soil, leaf wetness, springs and water in the snow. Most of the new ones appear once the Water Levels service has them.
+
+**Added**
+- **Official warnings in another language are translated**, as in a warning in Portuguese for a Home Assistant in English. The full gauge marks one "(Translated)", and links to the issuer's page for the original. It is a machine translation, into English, French, German or Italian. See [Translations](docs/official-warnings.md#translations).
+- Soil Moisture, Soil Temperature and Leaf Wetness, at some stations in the United States and Veneto, Spring Flow in Czechia and Water in the Snow in Finland, once the Water Levels service has them. They are disabled by default. A station you already have gets them at the next start. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
+- **A new station's graphs start full.** When you add a station, Home Assistant gets the last 30 days of each of its sensors, where the publisher still has them. Statistics graphs and the river card's gauge show them within minutes. Stations you already have keep the history they built up. See [the days before you added a station](https://github.com/macuistin/ha-waterlevels/blob/main/docs/entities.md#the-days-before-you-added-a-station).
+- **The floods before.** **Highest Flood** is the highest level a station has on record, with its day and the floods below it, in the United States, England, France, Germany and Canada. In the United States, **Next Flood Level** is the next level above the river at which the National Weather Service says what the water reached, in its own words. See [the floods before](https://github.com/macuistin/ha-waterlevels/blob/main/docs/entities.md#the-floods-before).
+- **Sewage spills nearby.** In England and Scotland, **Sewer Overflow** says whether a sewer overflow near a station is running, as the water company's monitor tells it, and lists those of the last two days. It never says that the water is clean. See [sewer overflows](https://github.com/macuistin/ha-waterlevels/blob/main/docs/entities.md#sewer-overflows).
+- **Triggers for your automations**, with Home Assistant 2026.10 or later. An automation can start when a river reaches a flood stage or falls below it, rises fast or becomes low, when an official warning is issued or ends, and when a station goes quiet. Pick them from the list in the automation editor. See [the triggers of a station](https://github.com/macuistin/ha-waterlevels/blob/main/docs/automations.md#triggers-of-a-station).
+
+**Changed**
+- On **Official Warning**, `headline` and `text` hold the translation where there is one. An automation that looks for a word in another language in them needs the translated word. The new `translated` and `translated_into` say what was translated.
+- The docs name [every country](https://github.com/macuistin/ha-waterlevels/blob/main/docs/countries.md#all-countries) with its publishers, and those whose large rivers are measured by satellite. The list is made from what the service reads.
+
 ## v2.0.0
 
 Water Levels now finds rivers in more than 30 countries with one setup, no API key and no country to choose. It shows whatever a station measures and the official warnings in force there, and brings its own dashboard cards. Most stations are read through the Water Levels service, a server run by this integration's author, so read **Upgrading** first.

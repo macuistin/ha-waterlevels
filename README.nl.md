@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Een aangepaste Home Assistant-integratie die realtime peilgegevens van rivieren leest uit de openbare diensten van meer dan 30 landen, van Ierland en het Verenigd Koninkrijk tot Japan en Nieuw-Zeeland. [Ondersteunde stations](docs/countries.md) laat zien wie de gegevens van elk land publiceert.
+Een aangepaste Home Assistant-integratie die realtime peilgegevens van rivieren leest uit de openbare diensten van meer dan 30 landen, van Ierland en het Verenigd Koninkrijk tot Japan en Nieuw-Zeeland. In ongeveer 100 andere landen toont ze de standen van grote rivieren die een satelliet meet. Die zijn dagen of weken oud. [Ondersteunde stations](docs/countries.md#all-countries) laat zien wie de gegevens van elk land publiceert.
 
 > **Onofficieel.** Dit is een door de community gemaakte integratie. Ze wordt niet gemaakt, onderschreven of ondersteund door waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; ze leest alleen de open data die zij publiceren. Meld problemen met de integratie via de [issuetracker](https://github.com/macuistin/ha-waterlevels/issues) van deze repository, niet bij hen.
 

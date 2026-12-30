@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Alter der Daten"
       },
+      "highest_flood": {
+        "name": "Höchstes Hochwasser"
+      },
+      "next_flood_level": {
+        "name": "Nächster Überflutungsstand"
+      },
       "station_info": {
         "name": "Stationsinformationen",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "Schneehöhe"
       },
+      "soil_moisture": {
+        "name": "Bodenfeuchte"
+      },
+      "soil_temperature": {
+        "name": "Bodentemperatur"
+      },
+      "leaf_wetness": {
+        "name": "Blattnässe"
+      },
+      "snow_water_equivalent": {
+        "name": "Wassergehalt des Schnees"
+      },
+      "spring_flow": {
+        "name": "Quellschüttung"
+      },
       "air_pressure": {
         "name": "Luftdruck"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Mischwasserüberlauf"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "Der Dienst Water Levels nimmt derzeit keine weiteren Haushalte auf. Home Assistant versucht es erneut."
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Fluss hat eine Hochwasserstufe erreicht",
+      "description": "Löst aus, wenn ein Fluss eine Hochwasserstufe erreicht oder überschreitet.",
+      "fields": {
+        "stage": {
+          "name": "Hochwasserstufe"
+        },
+        "behavior": {
+          "name": "Auslösen, wenn"
+        },
+        "for": {
+          "name": "Für mindestens"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Fluss ist unter eine Hochwasserstufe gefallen",
+      "description": "Löst aus, wenn ein Fluss unter eine erreichte Hochwasserstufe fällt.",
+      "fields": {
+        "stage": {
+          "name": "Hochwasserstufe"
+        },
+        "behavior": {
+          "name": "Auslösen, wenn"
+        },
+        "for": {
+          "name": "Für mindestens"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Fluss steigt schnell",
+      "description": "Löst aus, wenn ein Fluss schneller steigt als angegeben.",
+      "fields": {
+        "rate": {
+          "name": "Schneller als"
+        },
+        "behavior": {
+          "name": "Auslösen, wenn"
+        },
+        "for": {
+          "name": "Für mindestens"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Amtliche Warnung herausgegeben",
+      "description": "Löst aus, wenn an einer Station eine amtliche Warnung in Kraft tritt.",
+      "fields": {
+        "behavior": {
+          "name": "Auslösen, wenn"
+        },
+        "for": {
+          "name": "Für mindestens"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Amtliche Warnung beendet",
+      "description": "Löst aus, wenn an einer Station keine amtliche Warnung mehr gilt.",
+      "fields": {
+        "behavior": {
+          "name": "Auslösen, wenn"
+        },
+        "for": {
+          "name": "Für mindestens"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Niedrigwasser erreicht",
+      "description": "Löst aus, wenn ein Fluss auf deinen Niedrigwasserstand fällt.",
+      "fields": {
+        "behavior": {
+          "name": "Auslösen, wenn"
+        },
+        "for": {
+          "name": "Für mindestens"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Station sendet nicht mehr",
+      "description": "Löst aus, wenn eine Station eine Weile keinen Messwert gesendet hat.",
+      "fields": {
+        "behavior": {
+          "name": "Auslösen, wenn"
+        },
+        "for": {
+          "name": "Für mindestens"
+        }
+      }
     }
   }
 }

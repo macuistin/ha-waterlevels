@@ -48,6 +48,7 @@ export default {
   stations: '観測所（選択しない場合はすべて）',
   no_stations: 'Water Levelsにはまだ観測所がありません。',
   official_warning: '公式の警報・注意報',
+  translated: '（翻訳）',
   from_issuer: '発表：{issuer}',
   warnings_not_checked: '公式の警報・注意報が出ているかどうかを確認できませんでした',
 };

@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Dataålder"
       },
+      "highest_flood": {
+        "name": "Högsta översvämning"
+      },
+      "next_flood_level": {
+        "name": "Nästa nivå som översvämmar"
+      },
       "station_info": {
         "name": "Stationsinformation",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "Snödjup"
       },
+      "soil_moisture": {
+        "name": "Markfuktighet"
+      },
+      "soil_temperature": {
+        "name": "Marktemperatur"
+      },
+      "leaf_wetness": {
+        "name": "Bladfukt"
+      },
+      "snow_water_equivalent": {
+        "name": "Vatten i snön"
+      },
+      "spring_flow": {
+        "name": "Källans flöde"
+      },
       "air_pressure": {
         "name": "Lufttryck"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Bräddning av avlopp"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "Tjänsten Water Levels tar just nu inte emot fler hem. Home Assistant försöker igen."
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Vattendraget nådde en översvämningsnivå",
+      "description": "Utlöses när ett vattendrag når eller passerar en översvämningsnivå.",
+      "fields": {
+        "stage": {
+          "name": "Översvämningsnivå"
+        },
+        "behavior": {
+          "name": "Utlös när"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Vattendraget sjönk under en översvämningsnivå",
+      "description": "Utlöses när ett vattendrag sjunker under en översvämningsnivå som det hade nått.",
+      "fields": {
+        "stage": {
+          "name": "Översvämningsnivå"
+        },
+        "behavior": {
+          "name": "Utlös när"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Vattendraget stiger snabbt",
+      "description": "Utlöses när ett vattendrag stiger snabbare än den valda hastigheten.",
+      "fields": {
+        "rate": {
+          "name": "Snabbare än"
+        },
+        "behavior": {
+          "name": "Utlös när"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Officiell varning utfärdad",
+      "description": "Utlöses när en officiell varning börjar gälla vid en station.",
+      "fields": {
+        "behavior": {
+          "name": "Utlös när"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Officiell varning upphörde",
+      "description": "Utlöses när ingen officiell varning längre gäller vid en station.",
+      "fields": {
+        "behavior": {
+          "name": "Utlös när"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Vattnet blev lågt",
+      "description": "Utlöses när ett vattendrag sjunker till din nivå för lågt vatten.",
+      "fields": {
+        "behavior": {
+          "name": "Utlös när"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Stationen tystnade",
+      "description": "Utlöses när en station inte har skickat någon mätning på ett tag.",
+      "fields": {
+        "behavior": {
+          "name": "Utlös när"
+        },
+        "for": {
+          "name": "I minst"
+        }
+      }
     }
   }
 }

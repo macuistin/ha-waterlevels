@@ -50,6 +50,7 @@ export default {
   no_stations: 'Níl aon stáisiún in Water Levels fós.',
   // Machine-drafted, for a fluent speaker to review
   official_warning: 'Rabhadh oifigiúil',
+  translated: '(Aistrithe)',
   from_issuer: 'Ó {issuer}',
   warnings_not_checked: 'Níorbh fhéidir a sheiceáil an bhfuil rabhadh oifigiúil ann',
 };

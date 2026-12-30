@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Leeftijd van gegevens"
       },
+      "highest_flood": {
+        "name": "Hoogste overstroming"
+      },
+      "next_flood_level": {
+        "name": "Volgende stand die overstroomt"
+      },
       "station_info": {
         "name": "Stationsinformatie",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "Sneeuwhoogte"
       },
+      "soil_moisture": {
+        "name": "Bodemvocht"
+      },
+      "soil_temperature": {
+        "name": "Bodemtemperatuur"
+      },
+      "leaf_wetness": {
+        "name": "Bladnat"
+      },
+      "snow_water_equivalent": {
+        "name": "Water in de sneeuw"
+      },
+      "spring_flow": {
+        "name": "Afvoer van de bron"
+      },
       "air_pressure": {
         "name": "Luchtdruk"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Riooloverstort"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "De dienst Water Levels neemt voorlopig geen nieuwe huizen meer aan. Home Assistant probeert het opnieuw."
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Rivier bereikte een overstromingsniveau",
+      "description": "Wordt geactiveerd wanneer een rivier een overstromingsniveau bereikt of passeert.",
+      "fields": {
+        "stage": {
+          "name": "Overstromingsniveau"
+        },
+        "behavior": {
+          "name": "Activeren wanneer"
+        },
+        "for": {
+          "name": "Minstens"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Rivier zakte onder een overstromingsniveau",
+      "description": "Wordt geactiveerd wanneer een rivier onder een bereikt overstromingsniveau zakt.",
+      "fields": {
+        "stage": {
+          "name": "Overstromingsniveau"
+        },
+        "behavior": {
+          "name": "Activeren wanneer"
+        },
+        "for": {
+          "name": "Minstens"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Rivier stijgt snel",
+      "description": "Wordt geactiveerd wanneer een rivier sneller stijgt dan de gekozen snelheid.",
+      "fields": {
+        "rate": {
+          "name": "Sneller dan"
+        },
+        "behavior": {
+          "name": "Activeren wanneer"
+        },
+        "for": {
+          "name": "Minstens"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Officiële waarschuwing uitgegeven",
+      "description": "Wordt geactiveerd wanneer bij een station een officiële waarschuwing van kracht wordt.",
+      "fields": {
+        "behavior": {
+          "name": "Activeren wanneer"
+        },
+        "for": {
+          "name": "Minstens"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Officiële waarschuwing voorbij",
+      "description": "Wordt geactiveerd wanneer bij een station geen officiële waarschuwing meer van kracht is.",
+      "fields": {
+        "behavior": {
+          "name": "Activeren wanneer"
+        },
+        "for": {
+          "name": "Minstens"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Water werd laag",
+      "description": "Wordt geactiveerd wanneer een rivier tot je laagwaterniveau zakt.",
+      "fields": {
+        "behavior": {
+          "name": "Activeren wanneer"
+        },
+        "for": {
+          "name": "Minstens"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Station werd stil",
+      "description": "Wordt geactiveerd wanneer een station een tijd geen meting heeft gestuurd.",
+      "fields": {
+        "behavior": {
+          "name": "Activeren wanneer"
+        },
+        "for": {
+          "name": "Minstens"
+        }
+      }
     }
   }
 }

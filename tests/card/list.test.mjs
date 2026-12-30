@@ -12,7 +12,7 @@ async function linesOf(config, hass) {
   clearPage();
   const requests = [];
   hass.callWS = async (message) => {
-    requests.push(message.entity_ids);
+    if (message.entity_ids) requests.push(message.entity_ids);
     return {};
   };
   const card = new ListCard();

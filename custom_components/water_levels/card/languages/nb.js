@@ -51,6 +51,7 @@ export default {
   stations: 'Stasjoner (alle hvis ingen er valgt)',
   no_stations: 'Det er ingen stasjoner i Water Levels ennå.',
   official_warning: 'Offisielt farevarsel',
+  translated: '(Oversatt)',
   from_issuer: 'Fra {issuer}',
   warnings_not_checked: 'Kunne ikke sjekke om det finnes et offisielt farevarsel',
 };

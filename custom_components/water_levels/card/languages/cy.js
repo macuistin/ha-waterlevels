@@ -50,6 +50,7 @@ export default {
   no_stations: 'Nid oes gorsaf yn Water Levels eto.',
   // Machine-drafted, for a fluent speaker to review
   official_warning: 'Rhybudd swyddogol',
+  translated: '(Cyfieithwyd)',
   from_issuer: 'Gan {issuer}',
   warnings_not_checked: 'Nid oedd modd gwirio a oes rhybudd swyddogol',
 };

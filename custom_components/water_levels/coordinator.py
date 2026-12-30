@@ -9,11 +9,11 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import Reading
+from .api import Reading, StationNotFound
 from .away_from_water import device_model, measured_away_from_water
 from .const import (
     CONF_ALERT_STAGE,
@@ -23,12 +23,14 @@ from .const import (
     CONF_KEPT_OPTIONS,
     CONF_LATITUDE,
     CONF_LONGITUDE,
+    CONF_PAST_FLOODS,
     CONF_SCAN_INTERVAL,
     CONF_STALE_HOURS,
     CONF_STATION,
     CONF_STATION_INFO,
     CONF_STATION_NAME,
     CONF_SUGGESTED_THRESHOLDS,
+    CONF_WANTS_PAST_MONTH,
     DEFAULT_ALERT_STAGE,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_STALE_HOURS,
@@ -41,6 +43,7 @@ from .const import (
     WATER_LEVEL,
 )
 from .kept_readings import async_get_kept_readings
+from .past_floods import PastFloods
 from .service_sensors import SERVICE_SENSORS
 from .stations import Station, async_store_in_station, station_of
 
@@ -163,6 +166,9 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # What the source publishes about the station, None until looked up: its
         # details, and reference levels in the same units as the Water Level sensor
         self.station_info: dict[str, Any] | None = data.get(CONF_STATION_INFO)
+        self.past_floods = PastFloods.from_document(
+            data.get(CONF_PAST_FLOODS) or {"floods": [], "impacts": []}
+        )
         # The station's flow percentiles ({"p50": m³/s, ...}): None until looked up,
         # {} when the source publishes none
         self.flow_percentiles: dict[str, float] | None = data.get(CONF_FLOW_PERCENTILES)
@@ -265,6 +271,15 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def async_load_background(self) -> None:
         """Look up slow, optional details after setup. A source overrides this when it has any."""
+
+    async def async_past_month(self, key: str) -> list[Reading]:
+        """The last 30 days of a sensor. Raises StationNotFound where the publisher has none."""
+        raise StationNotFound(f"Only the newest readings of {self.station} are published")
+
+    @callback
+    def async_note_past_month(self) -> None:
+        """The days before the station was added are written, or there are none."""
+        self._async_store(**{CONF_WANTS_PAST_MONTH: False})
 
     def extra_sensors(self) -> list[SensorEntity]:
         """Sensors only this source has, added to the ones every source shares."""

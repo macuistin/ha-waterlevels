@@ -294,6 +294,12 @@
       "data_age": {
         "name": "データの経過時間"
       },
+      "highest_flood": {
+        "name": "過去の最高水位"
+      },
+      "next_flood_level": {
+        "name": "次に浸水する水位"
+      },
       "station_info": {
         "name": "観測所情報",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "積雪深"
       },
+      "soil_moisture": {
+        "name": "土壌水分"
+      },
+      "soil_temperature": {
+        "name": "地温"
+      },
+      "leaf_wetness": {
+        "name": "葉のぬれ"
+      },
+      "snow_water_equivalent": {
+        "name": "積雪水量"
+      },
+      "spring_flow": {
+        "name": "湧水量"
+      },
       "air_pressure": {
         "name": "気圧"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "下水の越流"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "Water Levelsサービスは現在、新しい利用を受け付けていません。Home Assistantが再試行します。"
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "川が水位の段階に達した",
+      "description": "川が選んだ水位の段階に達するか、それを超えると作動します。",
+      "fields": {
+        "stage": {
+          "name": "水位の段階"
+        },
+        "behavior": {
+          "name": "作動する条件"
+        },
+        "for": {
+          "name": "継続時間（以上）"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "川が水位の段階を下回った",
+      "description": "川が達していた水位の段階を下回ると作動します。",
+      "fields": {
+        "stage": {
+          "name": "水位の段階"
+        },
+        "behavior": {
+          "name": "作動する条件"
+        },
+        "for": {
+          "name": "継続時間（以上）"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "川の水位が急上昇している",
+      "description": "川の水位が指定した速さより速く上昇すると作動します。",
+      "fields": {
+        "rate": {
+          "name": "これより速い"
+        },
+        "behavior": {
+          "name": "作動する条件"
+        },
+        "for": {
+          "name": "継続時間（以上）"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "公式の警報が発表された",
+      "description": "観測所で公式の警報が有効になると作動します。",
+      "fields": {
+        "behavior": {
+          "name": "作動する条件"
+        },
+        "for": {
+          "name": "継続時間（以上）"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "公式の警報が終わった",
+      "description": "観測所で有効な公式の警報がなくなると作動します。",
+      "fields": {
+        "behavior": {
+          "name": "作動する条件"
+        },
+        "for": {
+          "name": "継続時間（以上）"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "水位が低くなった",
+      "description": "川が設定した低水位まで下がると作動します。",
+      "fields": {
+        "behavior": {
+          "name": "作動する条件"
+        },
+        "for": {
+          "name": "継続時間（以上）"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "観測所からの送信が止まった",
+      "description": "観測所からしばらく測定値が届いていないと作動します。",
+      "fields": {
+        "behavior": {
+          "name": "作動する条件"
+        },
+        "for": {
+          "name": "継続時間（以上）"
+        }
+      }
     }
   }
 }

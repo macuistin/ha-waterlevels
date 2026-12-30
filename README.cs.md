@@ -21,7 +21,7 @@
 [commits-badge]: https://img.shields.io/github/commit-activity/y/macuistin/ha-waterlevels
 [licence-badge]: https://img.shields.io/github/license/macuistin/ha-waterlevels
 
-Vlastní integrace Home Assistantu, která čte data z říčních vodoměrných stanic v reálném čase z veřejných služeb více než 30 zemí, od Irska a Spojeného království po Japonsko a Nový Zéland. [Podporované stanice](docs/countries.md) uvádějí, kdo data jednotlivých zemí zveřejňuje.
+Vlastní integrace Home Assistantu, která čte data z říčních vodoměrných stanic v reálném čase z veřejných služeb více než 30 zemí, od Irska a Spojeného království po Japonsko a Nový Zéland. V asi 100 dalších ukazuje hladiny velkých řek měřené družicí, které jsou staré dny až týdny. [Podporované stanice](docs/countries.md#all-countries) uvádějí, kdo data jednotlivých zemí zveřejňuje.
 
 > **Neoficiální.** Toto je integrace vytvořená komunitou. Není vytvořena, schválena ani podporována organizacemi waterlevel.ie, the Office of Public Works, the Environment Agency, SEPA, the WSV (PEGELONLINE), IMGW-PIB, Environment and Climate Change Canada, Hub'Eau (Eaufrance), USGS, NOAA, ČHMÚ, the Administration de la gestion de l'eau, the Lithuanian Hydrometeorological Service, SYKE, Rijkswaterstaat, SMHI, the Federal Office for the Environment FOEN, Danmarks Miljøportal, NVE, Natural Resources Wales, Waterinfo.be, the Service public de Wallonie, the Slovenian Environment Agency, ARPA Lombardia, IDEAM; čte pouze otevřená data, která zveřejňují. Problémy s integrací hlaste v [systému hlášení problémů](https://github.com/macuistin/ha-waterlevels/issues) tohoto repozitáře, ne jim.
 

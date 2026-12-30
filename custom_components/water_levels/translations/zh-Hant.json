@@ -294,6 +294,12 @@
       "data_age": {
         "name": "距最後讀數的時間"
       },
+      "highest_flood": {
+        "name": "歷來最高洪水"
+      },
+      "next_flood_level": {
+        "name": "下一個淹水水位"
+      },
       "station_info": {
         "name": "測站資訊",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "積雪深度"
       },
+      "soil_moisture": {
+        "name": "土壤濕度"
+      },
+      "soil_temperature": {
+        "name": "土壤溫度"
+      },
+      "leaf_wetness": {
+        "name": "葉面濕潤"
+      },
+      "snow_water_equivalent": {
+        "name": "積雪含水量"
+      },
+      "spring_flow": {
+        "name": "湧泉流量"
+      },
       "air_pressure": {
         "name": "氣壓"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "污水溢流"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "Water Levels 服務暫時不再接受更多住家。Home Assistant 會再試一次。"
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "河水達到洪水級別",
+      "description": "當河水達到或超過某個洪水級別時觸發。",
+      "fields": {
+        "stage": {
+          "name": "洪水級別"
+        },
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "河水降到洪水級別以下",
+      "description": "當河水降到先前達到的洪水級別以下時觸發。",
+      "fields": {
+        "stage": {
+          "name": "洪水級別"
+        },
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "河水快速上漲",
+      "description": "當河水上漲速度超過設定值時觸發。",
+      "fields": {
+        "rate": {
+          "name": "快於"
+        },
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "官方警報已發布",
+      "description": "當測站有官方警報生效時觸發。",
+      "fields": {
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "官方警報已結束",
+      "description": "當測站不再有任何官方警報生效時觸發。",
+      "fields": {
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "水位變低",
+      "description": "當河水降到您設定的低水位時觸發。",
+      "fields": {
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "測站停止回報",
+      "description": "當測站一段時間沒有傳送讀數時觸發。",
+      "fields": {
+        "behavior": {
+          "name": "觸發時機"
+        },
+        "for": {
+          "name": "至少持續"
+        }
+      }
     }
   }
 }

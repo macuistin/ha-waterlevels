@@ -16,6 +16,7 @@ from .api import Reading, WaterlevelError
 from .const import (
     CONF_FLOW_PERCENTILES,
     CONF_MEASUREMENTS,
+    CONF_PAST_FLOODS,
     CONF_SERVICE_STATION,
     CONF_SUGGESTED_THRESHOLDS,
     DOMAIN,
@@ -31,6 +32,7 @@ from .const import (
 )
 from .coordinator import StationCoordinator, trend_rate, trend_word
 from .flow import flow_percentile
+from .past_floods import READ_AT, PastFloods, is_due
 from .seen_levels import SeenLevels
 from .service_api import PlaceInService, Series, Span
 from .service_sensors import day_so_far, in_our_unit
@@ -171,6 +173,30 @@ class ServiceStation(StationCoordinator):
         self._async_store(**{CONF_FLOW_PERCENTILES: self.flow_percentiles})
 
     async def async_load_background(self) -> None:
+        await self._async_look_up_history()
+        await self._async_look_up_floods()
+
+    async def _async_look_up_floods(self) -> None:
+        """The floods before, once a week at most. A gauge with no level has none to compare."""
+        if (
+            not self.provider.has_floods
+            or WATER_LEVEL not in self.available_sensors
+            or not is_due(self.entry_data.get(CONF_PAST_FLOODS))
+        ):
+            return
+        try:
+            document = await self.provider.client.past_floods(
+                self.provider.service_code, self._service_station
+            )
+        except WaterlevelError as err:
+            # What is known stays, and it is tried again next time the station is set up
+            _LOGGER.debug("Could not fetch past floods of station %s: %s", self.station, err)
+            return
+        self.past_floods = PastFloods.from_document(document)
+        self._async_store(**{CONF_PAST_FLOODS: {**document, READ_AT: dt_util.utcnow().isoformat()}})
+        self.async_update_listeners()
+
+    async def _async_look_up_history(self) -> None:
         """Suggest thresholds from the station's history, once, where it publishes no levels."""
         if (
             self.suggested is not None
@@ -192,6 +218,14 @@ class ServiceStation(StationCoordinator):
         self._async_store(**{CONF_SUGGESTED_THRESHOLDS: self.suggested})
         self._apply_default_thresholds()
         self.async_update_listeners()
+
+    async def async_past_month(self, key: str) -> list[Reading]:
+        if (measurement := self._measurements.get(key)) is None:
+            return await super().async_past_month(key)
+        readings = await self.provider.client.past_month(
+            self.provider.service_code, self._service_station, measurement
+        )
+        return in_our_unit(measurement, readings)
 
     async def _async_update_data(self) -> dict[str, Any]:
         shared = self.provider.readings

@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Antiguitat de les dades"
       },
+      "highest_flood": {
+        "name": "Riuada més alta"
+      },
+      "next_flood_level": {
+        "name": "Següent nivell d'inundació"
+      },
       "station_info": {
         "name": "Informació de l'estació",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "Gruix de la neu"
       },
+      "soil_moisture": {
+        "name": "Humitat del sòl"
+      },
+      "soil_temperature": {
+        "name": "Temperatura del sòl"
+      },
+      "leaf_wetness": {
+        "name": "Humectació de les fulles"
+      },
+      "snow_water_equivalent": {
+        "name": "Aigua a la neu"
+      },
+      "spring_flow": {
+        "name": "Cabal de la font"
+      },
       "air_pressure": {
         "name": "Pressió atmosfèrica"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Sobreeiximent de clavegueram"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "De moment el servei de Water Levels no admet més llars. Home Assistant ho tornarà a provar."
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "El riu ha arribat a un estat de crescuda",
+      "description": "S'activa quan un riu arriba a un estat de crescuda o el supera.",
+      "fields": {
+        "stage": {
+          "name": "Estat de crescuda"
+        },
+        "behavior": {
+          "name": "Activa quan"
+        },
+        "for": {
+          "name": "Durant almenys"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "El riu ha baixat d'un estat de crescuda",
+      "description": "S'activa quan un riu baixa d'un estat de crescuda que havia assolit.",
+      "fields": {
+        "stage": {
+          "name": "Estat de crescuda"
+        },
+        "behavior": {
+          "name": "Activa quan"
+        },
+        "for": {
+          "name": "Durant almenys"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "El riu puja de pressa",
+      "description": "S'activa quan un riu puja més de pressa que la velocitat triada.",
+      "fields": {
+        "rate": {
+          "name": "Més de pressa que"
+        },
+        "behavior": {
+          "name": "Activa quan"
+        },
+        "for": {
+          "name": "Durant almenys"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Avís oficial emès",
+      "description": "S'activa quan un avís oficial entra en vigor en una estació.",
+      "fields": {
+        "behavior": {
+          "name": "Activa quan"
+        },
+        "for": {
+          "name": "Durant almenys"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Avís oficial acabat",
+      "description": "S'activa quan ja no hi ha cap avís oficial en vigor en una estació.",
+      "fields": {
+        "behavior": {
+          "name": "Activa quan"
+        },
+        "for": {
+          "name": "Durant almenys"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "L'aigua és baixa",
+      "description": "S'activa quan un riu baixa fins al teu nivell d'aigua baixa.",
+      "fields": {
+        "behavior": {
+          "name": "Activa quan"
+        },
+        "for": {
+          "name": "Durant almenys"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "L'estació ha deixat d'enviar dades",
+      "description": "S'activa quan una estació fa estona que no envia cap lectura.",
+      "fields": {
+        "behavior": {
+          "name": "Activa quan"
+        },
+        "for": {
+          "name": "Durant almenys"
+        }
+      }
     }
   }
 }

@@ -22,7 +22,25 @@ async function askForHistory(hass, entityIds, hours, now) {
     no_attributes: true,
     significant_changes_only: false,
   });
-  return Object.fromEntries(entityIds.map((id) => [id, pointsOf(answer[id])]));
+  const points = Object.fromEntries(entityIds.map((id) => [id, pointsOf(answer[id])]));
+  return withHoursBefore(hass, points, hours, now);
+}
+
+/**
+ * A station added lately has no states from before, only the hourly means that were written when
+ * it was added. They fill the time before its first state.
+ */
+async function withHoursBefore(hass, points, hours, now) {
+  const from = now - hours * HOUR;
+  const startsLate = Object.keys(points).filter((id) => !(points[id][0]?.time < from + 2 * HOUR));
+  if (!startsLate.length) return points;
+  // The states are worth showing without them
+  const means = await askForHourlyMeans(hass, startsLate, hours, now).catch(() => ({}));
+  for (const id of startsLate) {
+    const first = points[id][0]?.time ?? now;
+    points[id] = [...(means[id] ?? []).filter(({ time }) => time < first), ...points[id]];
+  }
+  return points;
 }
 
 /** The recorded points of some sensors, by entity id. */
@@ -37,18 +55,26 @@ export function readHistory(hass, entityIds, hours, now = Date.now()) {
   return answer;
 }
 
-/** The hourly means of a sensor, which Home Assistant keeps for longer than its states. */
-export async function readHourlyMeans(hass, entityId, hours, now = Date.now()) {
+async function askForHourlyMeans(hass, entityIds, hours, now) {
   const answer = await hass.callWS({
     type: 'recorder/statistics_during_period',
     start_time: new Date(now - hours * HOUR).toISOString(),
-    statistic_ids: [entityId],
+    statistic_ids: entityIds,
     period: 'hour',
     types: ['mean'],
   });
-  return (answer[entityId] ?? [])
-    .map(({ start, mean }) => ({ time: start, value: mean }))
-    .filter((point) => Number.isFinite(point.value));
+  const pointsBy = ([id, rows]) => [
+    id,
+    rows
+      .map(({ start, mean }) => ({ time: start, value: mean }))
+      .filter((point) => Number.isFinite(point.value)),
+  ];
+  return Object.fromEntries(Object.entries(answer).map(pointsBy));
+}
+
+/** The hourly means of a sensor, which Home Assistant keeps for longer than its states. */
+export async function readHourlyMeans(hass, entityId, hours, now = Date.now()) {
+  return (await askForHourlyMeans(hass, [entityId], hours, now))[entityId] ?? [];
 }
 
 /**

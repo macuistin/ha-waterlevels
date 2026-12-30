@@ -16,6 +16,8 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Daily Min Water Level | m | Lowest level since midnight at the gauge |
 | Daily Max Water Level | m | Highest level since midnight at the gauge |
 | Station Information | — | Diagnostic: where the default thresholds came from (`alarm_levels`, `stage_scale`, `gauge_marks`, `flood_stages`, `flood_degrees`, `history` or `fallback`), with the station's details, alarm levels and default levels as attributes. The details are what the publisher says of the station, such as its town, catchment, river kilometre, height of the gauge zero, flood stages and who runs it |
+| Highest Flood | m | Diagnostic: the highest level the station has on record. Its attributes have the `date`, the flow (`flow_m3s`), who noted it (`noted_by`) and up to 20 `floods`, the highest first. One nobody has checked yet is marked `preliminary`. In the United States, England, France, Germany and Canada, where the publisher notes them. See [The floods before](#the-floods-before) |
+| Next Flood Level | m | The next level above the river at which the publisher says what the water reached. In the United States only, at about one gauge in three. See [The floods before](#the-floods-before) |
 | Flood Stage | — | Current flood stage: `normal`, `watch`, `alert`, or `serious` |
 | Official Warning Grade | — | The most serious [official warning](official-warnings.md) about water at the station: `none`, `lowest`, `middle` or `highest`. In countries whose warnings the service reads |
 | Water Level Trend | m/h | How fast the level is rising (positive) or falling (negative), fitted over the last 3 hours of readings |
@@ -47,6 +49,10 @@ Every sensor, binary sensor and number the integration creates, and how threshol
 | Wind Speed, Wind Direction, Wind Gust | m/s, °, m/s | At stations that have a wind sensor. Disabled by default |
 | Humidity, Visibility, Air Pressure, Solar Radiation | %, m, hPa, W/m² | At stations that measure the weather too. Disabled by default |
 | Ice Thickness, Snow Depth | m | At stations that measure them. Disabled by default |
+| Soil Moisture, Soil Temperature | %, °C | 5 to 20 cm down, at some stations in the United States and Veneto. Wet or frozen soil lets more of the rain run into the river. Disabled by default |
+| Leaf Wetness | % | How much of the time leaves were wet from rain or dew, at weather stations in Veneto. Disabled by default |
+| Water in the Snow | mm | How deep the water would stand if the snow melted, at places in Finland, measured about once a month in winter. Disabled by default |
+| Spring Flow | L/s | How much water comes out of a spring, at springs in Czechia. Disabled by default |
 | Significant Wave Height, Maximum Wave Height, Wave Period, Wave Direction | m, m, s, ° | At coastal stations, mostly in the Netherlands. Disabled by default |
 | Swell Height, Swell Direction | m, ° | The long waves among them. The Netherlands. Disabled by default |
 | Gauge Temperature | °C | Inside the gauge's housing. Diagnostic, disabled by default |
@@ -63,14 +69,53 @@ Some stations have no level and no flow, such as a buoy that measures waves, or 
 
 Live sensors carry these attributes: `last_reported` (the time of the reading), `week_min` and `week_max` (the range over the last 7 days, on Water Level), and `trend` (`rising`, `steady` or `falling` against the reading from about two hours earlier, on Water Level). Water levels can be shown in other length units from each entity's settings. The recorder keeps the states and not the attributes, so the database stays small: Water Level Trend, Data Stale and Last Reading have a history of their own.
 
+### The floods before
+
+**Next Flood Level** puts the river beside what happened here in earlier floods. Its attributes are:
+
+- `reaches`: what the water reached at that level, in the publisher's own words, such as "Water affects the hospital".
+- `reached_level_m` and `reached`: the same for the highest level the river is above now.
+- `levels`: all of them, the lowest first.
+- `written_by`: who wrote them.
+
+It is unknown while the river is above every level that is described. It says what happened at a height and not what will happen, as a bank may have been raised since. It is not a warning: see [official warnings](official-warnings.md) for those.
+
+Both sensors are looked up after the station is set up, and again when Home Assistant starts, once a week at most.
+
+### The days before you added a station
+
+When you add a station, the integration also reads the last 30 days of each sensor that is on and writes them to Home Assistant's long-term statistics, as an average, a lowest and a highest value for each hour. A statistics graph and the river card's gauge show them at once. The history graph and the Logbook start on the day you add the station, as they are drawn from states.
+
+- It is done once, for stations added from version 2.1 on. A sensor you turn on later starts empty.
+- Hours Home Assistant already has are never changed, so removing a station and adding it again keeps your own record.
+- Some publishers give only the newest readings or the last few days: Poland, the Netherlands, Denmark, Slovenia, Quebec, northern Spain, the coast of Andalusia, and some regions of Italy and Japan. A station there starts empty.
+- In England it covers the level, and flow only where the agency lists it beside the level.
+- Wind, wave and current directions are left out, as an average of compass directions needs another sum.
+- If the publisher doesn't answer, it is tried again an hour later, six hours after that and at each start.
+
 ## Binary Sensor
 
 | Entity | Description |
 |---|---|
 | Flood Alert | Shown as **Reached** or **Not reached**. `On` when the flood stage reaches watch or above (you can choose the stage in the station's options). Use this to trigger automations or notifications |
-| Official Warning | `On` while an [official warning](official-warnings.md) about water reaches the station, in its issuer's own words. In countries whose warnings the service reads |
+| Official Warning | `On` while an [official warning](official-warnings.md) about water reaches the station, in its issuer's own words or translated. In countries whose warnings the service reads |
+| Sewer Overflow | **Running** while a sewer overflow near the station runs. In England and Scotland. See [sewer overflows](#sewer-overflows) |
 | Low Water | `On` when the water level is at or below the Low Water Level number. Unknown until that number has a value |
 | Data Stale | `On` when the station has sent nothing for 3 hours. Diagnostic; stays available during an outage so you can alert on it |
+
+## Sewer overflows
+
+In England and Scotland the water companies publish what the monitors on their sewer overflows say. A station with a monitored overflow near it gets **Sewer Overflow**. Near means within 10 km where the overflow runs into the station's own river, and within 2 km otherwise. No company says whether an overflow is upstream or downstream.
+
+| State | What it means |
+|---|---|
+| Running | At least one overflow near the station runs now |
+| Not running | Every monitor near answered, and none runs |
+| Unknown | None is told to run, but a monitor tells nothing or a company could not be asked |
+
+Its attributes list those that run or ran in the last two days, with the company, the water, the distance and the times. A monitor says that an overflow ran, not how dirty the water is. No report never means that the water is clean.
+
+The integration asks the [Water Levels service](service.md) every 15 minutes, in one request for all your stations. Scottish Water updates its figures once an hour.
 
 ## Number Entities (Flood Thresholds)
 

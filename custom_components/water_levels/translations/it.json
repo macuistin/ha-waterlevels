@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Età dei dati"
       },
+      "highest_flood": {
+        "name": "Piena più alta"
+      },
+      "next_flood_level": {
+        "name": "Prossimo livello di allagamento"
+      },
       "station_info": {
         "name": "Informazioni sulla stazione",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "Altezza della neve"
       },
+      "soil_moisture": {
+        "name": "Umidità del suolo"
+      },
+      "soil_temperature": {
+        "name": "Temperatura del suolo"
+      },
+      "leaf_wetness": {
+        "name": "Bagnatura fogliare"
+      },
+      "snow_water_equivalent": {
+        "name": "Acqua nella neve"
+      },
+      "spring_flow": {
+        "name": "Portata della sorgente"
+      },
       "air_pressure": {
         "name": "Pressione atmosferica"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Scarico di piena fognario"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "Per ora il servizio Water Levels non accetta altre case. Home Assistant riproverà."
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Il fiume ha raggiunto un livello di piena",
+      "description": "Si attiva quando un fiume raggiunge o supera un livello di piena.",
+      "fields": {
+        "stage": {
+          "name": "Livello di piena"
+        },
+        "behavior": {
+          "name": "Attiva quando"
+        },
+        "for": {
+          "name": "Per almeno"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Il fiume è sceso sotto un livello di piena",
+      "description": "Si attiva quando un fiume scende sotto un livello di piena raggiunto.",
+      "fields": {
+        "stage": {
+          "name": "Livello di piena"
+        },
+        "behavior": {
+          "name": "Attiva quando"
+        },
+        "for": {
+          "name": "Per almeno"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Il fiume sale in fretta",
+      "description": "Si attiva quando un fiume sale più in fretta della velocità scelta.",
+      "fields": {
+        "rate": {
+          "name": "Più in fretta di"
+        },
+        "behavior": {
+          "name": "Attiva quando"
+        },
+        "for": {
+          "name": "Per almeno"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Avviso ufficiale emesso",
+      "description": "Si attiva quando un avviso ufficiale entra in vigore presso una stazione.",
+      "fields": {
+        "behavior": {
+          "name": "Attiva quando"
+        },
+        "for": {
+          "name": "Per almeno"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Avviso ufficiale terminato",
+      "description": "Si attiva quando presso una stazione non è più in vigore alcun avviso ufficiale.",
+      "fields": {
+        "behavior": {
+          "name": "Attiva quando"
+        },
+        "for": {
+          "name": "Per almeno"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "L'acqua è bassa",
+      "description": "Si attiva quando un fiume scende al tuo livello di acqua bassa.",
+      "fields": {
+        "behavior": {
+          "name": "Attiva quando"
+        },
+        "for": {
+          "name": "Per almeno"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "La stazione non trasmette più",
+      "description": "Si attiva quando una stazione non invia letture da un po'.",
+      "fields": {
+        "behavior": {
+          "name": "Attiva quando"
+        },
+        "for": {
+          "name": "Per almeno"
+        }
+      }
     }
   }
 }

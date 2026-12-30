@@ -24,6 +24,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import Reading, StationNotFound, WaterlevelError
 from .const import DOMAIN, SERVICE_ACCOUNT_URL, SERVICE_READINGS_URL
+from .past_floods import PastFloods
 
 _LOGGER = logging.getLogger(__name__)
 TIMEOUT = aiohttp.ClientTimeout(total=30)
@@ -35,6 +36,9 @@ LIMITS_URL = f"{SERVICE_ACCOUNT_URL}/v2/config"
 HOME_ASSISTANT_URL = f"{SERVICE_READINGS_URL}/v2/home-assistant"
 READINGS_URL = f"{HOME_ASSISTANT_URL}/readings"
 WARNINGS_URL = f"{HOME_ASSISTANT_URL}/warnings"
+OVERFLOWS_URL = f"{HOME_ASSISTANT_URL}/overflows"
+# Those that ask about every station of a home at once
+WHOLE_HOME_URLS = (READINGS_URL, WARNINGS_URL, OVERFLOWS_URL)
 # A pass is good for 30 days, and is renewed well before it ends
 RENEW_BEFORE = timedelta(days=10)
 # After the service gave no pass, nothing asks for one again for this long. Every station of a
@@ -110,7 +114,7 @@ class PlaceInService:
 
 
 @dataclass(frozen=True)
-class WarningsAnswer:
+class HomeAnswer:
     """What the service says of the official warnings of each station asked about."""
 
     stations: list[Any]
@@ -280,6 +284,15 @@ class ServiceClient:
             if isinstance(value, str | int | float) and not isinstance(value, bool)
         }
 
+    async def past_floods(self, country: str, station: str) -> dict[str, Any]:
+        """The floods the station has recorded, in the form `PastFloods` reads."""
+        document = await self._get(f"/sources/{country}/stations/{station}/floods")
+        try:
+            PastFloods.from_document(document)
+        except (AttributeError, KeyError, TypeError, ValueError) as err:
+            raise WaterlevelError(f"The service's floods have another form: {err!r}") from err
+        return document
+
     async def flow_percentiles(self, country: str, station: str) -> dict[str, float]:
         """The flow exceeded each percent of the time ({"p05": m³/s, ...}), or {} with none."""
         record = await self._get(f"/sources/{country}/stations/{station}/record")
@@ -292,6 +305,11 @@ class ServiceClient:
     async def days(self, country: str, station: str) -> list[Reading]:
         """A level for each day of the last ten years."""
         return await self.series(f"/sources/{country}/stations/{station}/days")
+
+    async def past_month(self, country: str, station: str, sensor: str) -> list[Reading]:
+        """A reading for each hour of the last month."""
+        path = f"/sources/{country}/stations/{station}/series"
+        return await self.series(f"{path}?sensor={sensor}&span=month")
 
     async def station_limits(self) -> StationLimits:
         """How many stations the service reads for one home."""
@@ -312,10 +330,8 @@ class ServiceClient:
         self._let_go_of_old_lists(now)
         return newest
 
-    async def official_warnings(
-        self, places: list[PlaceInService], language: str
-    ) -> WarningsAnswer:
-        """The official warnings that reach each station, in `language` where they are in it."""
+    async def official_warnings(self, places: list[PlaceInService], language: str) -> HomeAnswer:
+        """The official warnings that reach each station, in `language` or translated into it."""
         question = {
             "stations": [
                 {
@@ -327,12 +343,24 @@ class ServiceClient:
                 for place in places
             ],
             "language": language,
+            "translates": True,
         }
         document = await self._with_pass("POST", WARNINGS_URL, question)
         stations = document.get("stations")
         if not isinstance(stations, list) or len(stations) != len(places):
             raise WaterlevelError("The service's warnings have another form")
-        return WarningsAnswer(stations, document.get("askAgain") is True)
+        return HomeAnswer(stations, document.get("askAgain") is True)
+
+    async def overflows(self, places: list[PlaceInService]) -> HomeAnswer:
+        """The sewer overflows beside each station."""
+        question = {
+            "stations": [{"source": place.country, "id": place.station} for place in places]
+        }
+        document = await self._with_pass("POST", OVERFLOWS_URL, question)
+        stations = document.get("stations")
+        if not isinstance(stations, list) or len(stations) != len(places):
+            raise WaterlevelError("The service's overflows have another form")
+        return HomeAnswer(stations, document.get("askAgain") is True)
 
     def _let_go_of_old_lists(self, now: datetime) -> None:
         """Free the lists of stations a search or a start needed: they are megabytes."""
@@ -417,7 +445,7 @@ class ServiceClient:
         self, method: str, url: str, headers: dict[str, str], body: Any = None
     ) -> dict[str, Any]:
         """One request. Home Assistant's own session names itself, as the service asks."""
-        timeout = WHOLE_HOME_TIMEOUT if url in (READINGS_URL, WARNINGS_URL) else TIMEOUT
+        timeout = WHOLE_HOME_TIMEOUT if url in WHOLE_HOME_URLS else TIMEOUT
         try:
             async with self._session.request(
                 method, url, headers=headers, json=body, timeout=timeout

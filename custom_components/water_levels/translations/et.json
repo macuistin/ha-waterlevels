@@ -294,6 +294,12 @@
       "data_age": {
         "name": "Andmete vanus"
       },
+      "highest_flood": {
+        "name": "Kõrgeim üleujutus"
+      },
+      "next_flood_level": {
+        "name": "Järgmine üleujutav tase"
+      },
       "station_info": {
         "name": "Jaama teave",
         "state": {
@@ -440,6 +446,21 @@
       "snow_depth": {
         "name": "Lume paksus"
       },
+      "soil_moisture": {
+        "name": "Mulla niiskus"
+      },
+      "soil_temperature": {
+        "name": "Mulla temperatuur"
+      },
+      "leaf_wetness": {
+        "name": "Lehtede märgus"
+      },
+      "snow_water_equivalent": {
+        "name": "Vesi lumes"
+      },
+      "spring_flow": {
+        "name": "Allika vooluhulk"
+      },
       "air_pressure": {
         "name": "Õhurõhk"
       },
@@ -531,6 +552,9 @@
             }
           }
         }
+      },
+      "sewer_overflow": {
+        "name": "Kanalisatsiooni ülevool"
       }
     },
     "number": {
@@ -616,6 +640,101 @@
     },
     "service_full": {
       "message": "Water Levelsi teenus ei võta praegu rohkem kodusid vastu. Home Assistant proovib uuesti."
+    }
+  },
+  "triggers": {
+    "flood_stage_reached": {
+      "name": "Jõgi jõudis üleujutuse tasemeni",
+      "description": "Käivitub, kui jõgi jõuab üleujutuse tasemeni või üle selle.",
+      "fields": {
+        "stage": {
+          "name": "Üleujutuse tase"
+        },
+        "behavior": {
+          "name": "Käivita, kui"
+        },
+        "for": {
+          "name": "Vähemalt"
+        }
+      }
+    },
+    "fell_below_flood_stage": {
+      "name": "Jõgi langes alla üleujutuse taseme",
+      "description": "Käivitub, kui jõgi langeb alla saavutatud üleujutuse taseme.",
+      "fields": {
+        "stage": {
+          "name": "Üleujutuse tase"
+        },
+        "behavior": {
+          "name": "Käivita, kui"
+        },
+        "for": {
+          "name": "Vähemalt"
+        }
+      }
+    },
+    "rising_fast": {
+      "name": "Jõgi tõuseb kiiresti",
+      "description": "Käivitub, kui jõgi tõuseb valitud kiirusest kiiremini.",
+      "fields": {
+        "rate": {
+          "name": "Kiiremini kui"
+        },
+        "behavior": {
+          "name": "Käivita, kui"
+        },
+        "for": {
+          "name": "Vähemalt"
+        }
+      }
+    },
+    "official_warning_issued": {
+      "name": "Ametlik hoiatus anti välja",
+      "description": "Käivitub, kui jaamas hakkab kehtima ametlik hoiatus.",
+      "fields": {
+        "behavior": {
+          "name": "Käivita, kui"
+        },
+        "for": {
+          "name": "Vähemalt"
+        }
+      }
+    },
+    "official_warning_ended": {
+      "name": "Ametlik hoiatus lõppes",
+      "description": "Käivitub, kui jaamas ei kehti enam ühtegi ametlikku hoiatust.",
+      "fields": {
+        "behavior": {
+          "name": "Käivita, kui"
+        },
+        "for": {
+          "name": "Vähemalt"
+        }
+      }
+    },
+    "water_became_low": {
+      "name": "Vesi langes madalale",
+      "description": "Käivitub, kui jõgi langeb sinu madalvee tasemeni.",
+      "fields": {
+        "behavior": {
+          "name": "Käivita, kui"
+        },
+        "for": {
+          "name": "Vähemalt"
+        }
+      }
+    },
+    "station_went_quiet": {
+      "name": "Jaam vaikis",
+      "description": "Käivitub, kui jaam ei ole mõnda aega näitu saatnud.",
+      "fields": {
+        "behavior": {
+          "name": "Käivita, kui"
+        },
+        "for": {
+          "name": "Vähemalt"
+        }
+      }
     }
   }
 }
