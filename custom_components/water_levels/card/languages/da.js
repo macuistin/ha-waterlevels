@@ -78,4 +78,10 @@ export default {
   translated: '(Oversat)',
   from_issuer: 'Fra {issuer}',
   warnings_not_checked: 'Det kunne ikke kontrolleres, om der er et officielt varsel',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Henter målinger…',
+  first_readings: 'Tilføjet. De første målinger er på vej. Det kan tage et minut.',
+  not_sending: 'Måleren sender ikke',
+  silent_since_added: 'Denne måler sender ingen målinger. Den har ikke sendt nogen, siden du tilføjede den.',
+  silent_since: 'Denne måler sender ingen målinger. Den seneste var {when}.',
 };

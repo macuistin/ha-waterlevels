@@ -79,4 +79,10 @@ export default {
   translated: '(Käännetty)',
   from_issuer: 'Antaja: {issuer}',
   warnings_not_checked: 'Ei voitu tarkistaa, onko virallista varoitusta voimassa',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Haetaan lukemia…',
+  first_readings: 'Lisätty. Ensimmäiset lukemat ovat tulossa. Tämä voi kestää minuutin.',
+  not_sending: 'Mittari ei lähetä',
+  silent_since_added: 'Tämä mittari ei lähetä lukemia. Lisäämisen jälkeen ei ole tullut yhtään.',
+  silent_since: 'Tämä mittari ei lähetä lukemia. Viimeisin oli {when}.',
 };

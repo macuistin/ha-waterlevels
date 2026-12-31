@@ -2,6 +2,13 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Fixes**
+
+- A station just added no longer says "Adding…" beside "Added" while it is first read. It says "Getting readings…", and that this can take a minute.
+- The full gauge of a gauge that sends nothing says so, instead of only "Nothing is recorded for this time yet." Where its last reading is known, it says when that was.
+
 ## v2.1.0b4
 
 The fourth beta of 2.1. Adding a station is quicker, and a silent gauge can be added.

@@ -19,6 +19,7 @@ import {
   about,
   factFrame,
   facts,
+  whyNoHistory,
   wordsNow,
   wordsThen,
   yourLevels,
@@ -144,6 +145,30 @@ test('the facts say how far it is to the next level, and how that compares with 
   assert.match(factsAt({ level: '2.5' }), /0\.20.m above Serious/);
   assert.match(factsAt({ level: '0.5' }), /0\.12.m below typical/);
   assert.match(factsAt({ level: '0.621' }), /At its typical level/);
+});
+
+function readingOf({ level, attributes, isStale }) {
+  const hass = fakeHass({ level, attributes, extra: [sensor('data_stale', isStale ? 'on' : 'off', '')] });
+  return { hass, station: readStation(hass, DEVICE) };
+}
+
+test('a gauge added while silent says it is not sending, not only that there is nothing', () => {
+  const none = { last_reported: undefined, stale: undefined, trend: undefined };
+  const { hass, station } = readingOf({ level: 'unknown', attributes: none, isStale: true });
+  assert.equal(station.isSilent, true);
+  assert.match(textOf(wordsNow(hass, station)), /No reading Gauge not sending/);
+});
+
+test('a gauge that has a reading is not called silent', () => {
+  assert.equal(readingOf({ isStale: true }).station.isSilent, false);
+  assert.equal(readingOf({ level: 'unknown', isStale: false }).station.isSilent, false);
+});
+
+test('an empty graph of a gauge that stopped sending says when its last reading was', () => {
+  const old = readingOf({ attributes: { stale: true }, isStale: true });
+  assert.match(whyNoHistory(old.hass, old.station), /not sending readings\. The last was .*\d/);
+  const current = readingOf({ isStale: false });
+  assert.equal(whyNoHistory(current.hass, current.station), 'Nothing is recorded for this time yet.');
 });
 
 test('nothing is compared with an old or missing reading', () => {

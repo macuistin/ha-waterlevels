@@ -79,4 +79,10 @@ export default {
   translated: '(Þýtt)',
   from_issuer: 'Frá: {issuer}',
   warnings_not_checked: 'Ekki var hægt að athuga hvort opinber viðvörun er í gildi',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Sæki mælingar…',
+  first_readings: 'Bætt við. Fyrstu mælingarnar eru á leiðinni. Það getur tekið eina mínútu.',
+  not_sending: 'Mælirinn sendir ekki',
+  silent_since_added: 'Þessi mælir sendir engar mælingar. Engin hefur borist síðan þú bættir honum við.',
+  silent_since: 'Þessi mælir sendir engar mælingar. Sú síðasta var {when}.',
 };

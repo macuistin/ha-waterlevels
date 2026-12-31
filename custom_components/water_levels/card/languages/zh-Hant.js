@@ -77,4 +77,10 @@ export default {
   translated: '（翻譯）',
   from_issuer: '{issuer} 發布',
   warnings_not_checked: '無法查詢是否有官方警報',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: '正在取得讀數…',
+  first_readings: '已新增。首批讀數正在傳送中，可能需要一分鐘。',
+  not_sending: '測站未傳送',
+  silent_since_added: '此測站沒有傳送讀數。自您新增以來沒有收到任何讀數。',
+  silent_since: '此測站沒有傳送讀數。最後一筆是 {when}。',
 };

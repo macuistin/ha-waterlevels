@@ -78,4 +78,9 @@ export default {
   translated: '(Translated)',
   from_issuer: 'From {issuer}',
   warnings_not_checked: 'Whether there is an official warning could not be checked',
+  getting_readings: 'Getting readings…',
+  first_readings: 'Added. Its first readings are on the way. This can take a minute.',
+  not_sending: 'Gauge not sending',
+  silent_since_added: 'This gauge is not sending readings. It has sent none since you added it.',
+  silent_since: 'This gauge is not sending readings. The last was {when}.',
 };

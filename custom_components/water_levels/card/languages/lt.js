@@ -79,4 +79,10 @@ export default {
   translated: '(Išversta)',
   from_issuer: 'Paskelbė {issuer}',
   warnings_not_checked: 'Nepavyko patikrinti, ar yra oficialus įspėjimas',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Gaunami rodmenys…',
+  first_readings: 'Pridėta. Pirmieji rodmenys jau pakeliui. Tai gali užtrukti minutę.',
+  not_sending: 'Matuoklis nesiunčia',
+  silent_since_added: 'Šis matuoklis nesiunčia rodmenų. Nuo pridėjimo negauta nė vieno.',
+  silent_since: 'Šis matuoklis nesiunčia rodmenų. Paskutinis buvo {when}.',
 };

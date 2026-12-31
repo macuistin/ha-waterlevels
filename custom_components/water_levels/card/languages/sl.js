@@ -79,4 +79,10 @@ export default {
   translated: '(Prevedeno)',
   from_issuer: 'Izdal: {issuer}',
   warnings_not_checked: 'Ni bilo mogoče preveriti, ali velja uradno opozorilo',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Pridobivanje meritev…',
+  first_readings: 'Dodano. Prve meritve so na poti. To lahko traja minuto.',
+  not_sending: 'Merilnik ne pošilja',
+  silent_since_added: 'Ta merilnik ne pošilja meritev. Odkar ste ga dodali, ni prišla nobena.',
+  silent_since: 'Ta merilnik ne pošilja meritev. Zadnja je bila {when}.',
 };
