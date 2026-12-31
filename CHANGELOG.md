@@ -5,6 +5,7 @@ What each release changed, newest first.
 ## Unreleased
 
 **Added**
+- **Add a station from the card.** Admins have **Add a station** under **All stations**: a map with a pin for each station, the same stations as a list, and a search by river or place name. Back returns to the same place on the map, and what you have just added can be undone. See [adding a station from the card](https://github.com/macuistin/ha-waterlevels/blob/main/docs/dashboard-cards.md#add-a-station). The new text is machine-drafted in every language except English and needs review by a fluent speaker.
 - A gear in the header of **All stations** opens the integration's page, where you add and remove stations. Only admins see it, as only they can change it. Its name is machine-drafted in every language except English and needs review by a fluent speaker.
 
 ## v2.1.0b2

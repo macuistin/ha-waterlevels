@@ -148,6 +148,18 @@ Tap a river card, a badge or a line of the list, and the full gauge opens over t
 
 The water stops moving after half a minute, and does not move at all if your device asks for less motion.
 
+## Add a station
+
+Admins have an **Add a station** button under the list of stations.
+
+- **Map.** A pin for each station near your home. A tick marks one you have. Move the map and tap **Search this area** to see the stations there.
+- **List.** The same stations as the pins, rivers first, then the closest to home.
+- **Search.** Type a river's or a place's name. It looks in the countries shown under the box, which you can change.
+- **Adding.** Tap **+**, or tap a pin and then **Add station**. **Undo** takes it off again. **Open** shows the gauge of a station you have, and back returns you to the same place on the map.
+- **Room.** The count shows how many stations are kept up to date. When it is full, remove one first.
+
+The map's pictures are OpenStreetMap's, fetched by your Home Assistant, so your browser asks nothing of anyone else. An older Home Assistant that serves no map tiles shows the list and the search without a map.
+
 ## If your resources are in YAML
 
 Home Assistant normally keeps the list of dashboard resources itself, and the integration adds its cards there. If you use `resource_mode: yaml`, or `mode: yaml` on older versions, add this line to your `lovelace` configuration and restart:

@@ -152,13 +152,18 @@ class MapSearch:
 
 
 async def async_search_map(
-    hass: HomeAssistant, providers: list[CountryProvider], location: dict[str, Any]
+    hass: HomeAssistant,
+    providers: list[CountryProvider],
+    location: dict[str, Any],
+    *,
+    include_added: bool = False,
 ) -> MapSearch:
     """The stations near a location in every country it can reach, closest first.
 
-    A country that is down is skipped and logged, unless every one is.
+    Those already added are left out, unless the caller shows them as added. A country that is
+    down is skipped and logged, unless every one is.
     """
-    configured = async_configured_ids(hass)
+    configured = set() if include_added else async_configured_ids(hass)
     reached = [provider for provider in providers if reaches(type(provider), location)]
     results = await asyncio.gather(
         *(search_country_or_nearest(provider, location, configured) for provider in reached),
@@ -267,9 +272,10 @@ def station_label(found: Found, sensor_names: dict[str, str]) -> str:
     return f"{found.name}{river} · {distance_text(found.distance)} · {country} · {found.ref}"
 
 
-async def async_sensor_names(hass: HomeAssistant) -> dict[str, str]:
-    """The name of each sensor in Home Assistant's language, by its translation key."""
-    entities = await async_get_translations(hass, hass.config.language, "entity", {DOMAIN})
+async def async_sensor_names(hass: HomeAssistant, language: str = "") -> dict[str, str]:
+    """The name of each sensor, by its translation key, in Home Assistant's language or another."""
+    language = language or hass.config.language
+    entities = await async_get_translations(hass, language, "entity", {DOMAIN})
     start, end = f"component.{DOMAIN}.entity.sensor.", ".name"
     return {
         key.removeprefix(start).removesuffix(end): name

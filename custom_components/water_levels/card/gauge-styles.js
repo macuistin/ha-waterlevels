@@ -1,5 +1,6 @@
 /** The full gauge's looks: Home Assistant's own colours around the picture of the river. */
 
+import { ADD_STYLES } from './add/add-styles.js';
 import { CHART_STYLES } from './chart-styles.js';
 import { WAVE_LENGTH } from './scene/gauge-scene.js';
 import { LINE_STYLES } from './station-lines.js';
@@ -37,6 +38,8 @@ export const GAUGE_STYLES = `
   .stations .icon { width: 22px; height: 22px; }
   .lines { display: grid; align-content: start; gap: 10px; padding: 12px; }
   ${LINE_STYLES}
+  ${ADD_STYLES}
+  .add-station { display: block; width: calc(100% - 24px); min-height: 48px; margin: 0 12px 16px; position: sticky; bottom: 8px; text-align: center; border-radius: 24px; background: #0b6e86; color: #fff; font-weight: 600; }
   .lines .line { min-height: 76px; padding: 8px 14px 8px 20px; border-radius: 12px; background: var(--card-background-color); }
   .lines .line::before { inset-block: 14px; inset-inline-start: 8px; }
   .lines .line:hover { background: color-mix(in srgb, var(--river) 8%, var(--card-background-color)); }
@@ -61,7 +64,7 @@ export const GAUGE_STYLES = `
   .replay { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; font-size: 14px; color: var(--secondary-text-color); }
   .replay span { white-space: nowrap; }
   .replay .round { color: var(--river); }
-  input { flex: 1; width: 0; height: 44px; margin: 0; accent-color: var(--river); cursor: pointer; }
+  input[type=range] { flex: 1; width: 0; height: 44px; margin: 0; accent-color: var(--river); cursor: pointer; }
   .facts { display: grid; gap: 12px; align-content: start; padding: 12px; }
   .panel { padding: 12px; border-radius: 12px; background: var(--card-background-color); }
   .panel:empty { display: none; }

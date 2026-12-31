@@ -135,7 +135,7 @@ test('a replay shows the other sensors as they were, and now shows them as they 
     ids?.includes(id) ? { [id]: [{ s: '9', lu: hoursAgo(24) }, { s: '10', lu: hoursAgo(6) }] } : {};
   await openedGauge(hass, callWS);
   const temperature = () => partNamed('.rows').querySelectorAll('b').at(-1).innerHTML;
-  const slideTo = (valueAsNumber) => partNamed('input').send('input', { target: { valueAsNumber } });
+  const slideTo = (valueAsNumber) => partNamed('input[type="range"]').send('input', { target: { valueAsNumber } });
   assert.equal(temperature(), '11 °C');
   const button = partNamed('.rows').innerHTML;
   slideTo(0.5);

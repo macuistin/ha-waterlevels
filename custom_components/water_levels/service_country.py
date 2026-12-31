@@ -117,6 +117,9 @@ class ServiceCountryProvider(CountryProvider):
             away_from_water=self._away_from_water(station),
         )
 
+    def measured_sensors(self, found: Found) -> list[str]:
+        return list(self._by_key(self._listed(found.data)))
+
     def _away_from_water(self, station: dict[str, Any]) -> str:
         """The sensor of what a rain gauge, a borehole or a weather station is there for."""
         measured = measured_away_from_water(self._listed(station))

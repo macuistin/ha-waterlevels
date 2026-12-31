@@ -32,6 +32,10 @@ Most stations are read through the [Water Levels service](service.md), which rea
 | **Slovenia**: [Slovenian Environment Agency (ARSO)](https://www.arso.gov.si/en/) | Slovenian public sector information re-use rules (the agency's data may be re-used with the source named; the water data page states no licence of its own, and ARSO's [disclaimer](https://www.arso.gov.si/en/disclaimer.html) gives no guarantee) | *Source: Slovenian Environment Agency (ARSO), Agencija RS za okolje.* Shown on every Slovenian entity. The data is processed (units, trend). | No limit published. One request every 30 minutes for all the stations. |
 | **Wallonia**: [Service public de Wallonie (SPW)](https://hydrometrie.wallonie.be/) | SPW terms of use ([legal notice](https://hydrometrie.wallonie.be/mentions-legales.html); downloading is free, the source must be named, and the data may not be passed on to others without the SPW's written agreement) | *Sources des données : Service public de Wallonie (SPW), hydrometrie.wallonie.be* Shown on every Walloon entity. The data is processed (units, trend). | No limit published. One request per station every 15 minutes. |
 
+## The map on the cards
+
+The map you add stations on is drawn by [Leaflet](https://leafletjs.com) 1.9.4 (BSD 2-Clause, its licence is beside it in `card/vendor/leaflet/`). Its tiles are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors and come through Home Assistant's own map tiles.
+
 ## Sewer overflows
 
 [Sewer overflows](entities.md#sewer-overflows) come from the water companies' own monitors, through the Water Levels service. No company makes, endorses or supports this integration. The service picks those near a station and works out the distance.

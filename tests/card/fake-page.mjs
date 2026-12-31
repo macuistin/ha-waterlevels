@@ -19,6 +19,7 @@ function newPart() {
       return inside.parts;
     },
     innerHTML: '',
+    querySelector: (selector) => partNamed(selector),
     hidden: false,
     style: { setProperty() {}, removeProperty() {} },
     attributes,
