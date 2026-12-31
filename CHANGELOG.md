@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.1.0b4
+
+The fourth beta of 2.1. Adding a station is quicker, and a silent gauge can be added.
 
 **Changed**
 - **Adding a station is quicker.** It no longer waits for the publisher to answer. The station is added at once and its sensors appear when its readings have come. This is for the stations the service reads, so not yet Poland, Flanders or Wallonia. The service's limit on stations still refuses an add straight away.
