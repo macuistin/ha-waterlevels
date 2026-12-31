@@ -37,6 +37,7 @@ export class AddStations {
   #error = '';
   #isSearching = false;
   #isStarted = false;
+  #isPrepared = false;
 
   /** `onPick` and `onUnpick` follow the chosen station, so the back button can undo it. */
   constructor(element, callbacks) {
@@ -48,7 +49,8 @@ export class AddStations {
     this.#hass = hass;
     if (this.#isStarted) return;
     this.#isStarted = true;
-    this.#prepare();
+    // Once only, as a start that failed is tried again
+    if (!this.#isPrepared) this.#prepare();
     this.#start();
   }
 
@@ -65,6 +67,7 @@ export class AddStations {
   }
 
   #prepare() {
+    this.#isPrepared = true;
     this.#element.innerHTML = markup`<link rel="stylesheet" href="${LEAFLET_STYLES}">
       <form class="search" role="search"><input type="search" class="name" enterkeyhint="search" placeholder="${this.#say('search_places')}" aria-label="${this.#say('search_places')}"></form>
       <div class="bar"><button class="countries" type="button" aria-expanded="false"></button><span class="count"></span></div>
