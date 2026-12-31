@@ -92,6 +92,8 @@ SUBENTRY_STATION = "station"
 CONF_HELD_STATIONS = "held_stations"
 # The stations a linked account gives this home: usually, and while changing them
 CONF_ACCOUNT_STATIONS = "account_stations"
+# The key the service gave this home for the linked account, in place of the code typed
+CONF_ACCOUNT_KEY = "account_key"
 # How many stations read by the service a home had before the service kept a limit
 CONF_KEPT_STATIONS = "kept_stations"
 

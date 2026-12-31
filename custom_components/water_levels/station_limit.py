@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 
 from .api import WaterlevelError
-from .const import CONF_ACCOUNT_STATIONS, CONF_KEPT_STATIONS, CONF_SOURCE
+from .const import CONF_ACCOUNT_KEY, CONF_ACCOUNT_STATIONS, CONF_KEPT_STATIONS, CONF_SOURCE
 from .country import COUNTRY_PROVIDERS, CountryRuntime
 from .issues import async_report_too_many_stations
 from .service_api import AccountLink, StationLimits, async_get_service
@@ -57,10 +57,15 @@ async def async_home_limits(hass: HomeAssistant, entry: ConfigEntry[Any] | None)
 def async_note_account_link(
     hass: HomeAssistant, entry: ConfigEntry[Any], link: AccountLink | None
 ) -> None:
-    """Keep what the linked account gives, so a start without the service still knows it."""
-    data = {key: value for key, value in entry.data.items() if key != CONF_ACCOUNT_STATIONS}
+    """Keep the account's key and what it gives, so a start without the service still knows both."""
+    of_account = (CONF_ACCOUNT_KEY, CONF_ACCOUNT_STATIONS)
+    data = {key: value for key, value in entry.data.items() if key not in of_account}
     if link and link.is_linked:
         data[CONF_ACCOUNT_STATIONS] = [link.usual, link.while_changing]
+        data[CONF_ACCOUNT_KEY] = link.key or entry.data.get(CONF_ACCOUNT_KEY)
+    else:
+        # Ended in the app, or never good: there is nothing left to show the service
+        async_get_service(hass).account_key = None
     hass.config_entries.async_update_entry(entry, data=data)
 
 
@@ -98,6 +103,7 @@ def async_note_kept_stations(
         hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_KEPT_STATIONS: kept})
     # Before anything is read, as the service would take it for a home of the usual size
     async_get_service(hass).kept_stations = kept_stations(entry)
+    async_get_service(hass).account_key = entry.data.get(CONF_ACCOUNT_KEY)
 
 
 async def async_apply_station_limit(

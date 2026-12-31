@@ -47,7 +47,7 @@ rules:
   parallel-updates: done       # PARALLEL_UPDATES = 0 on every platform
   reauthentication-flow:
     status: exempt
-    comment: No country needs an account or a key; the service gives each Home Assistant a pass by itself
+    comment: Nothing needs signing in to. The service gives each Home Assistant a pass by itself, and the optional account key is dropped when it stops being good, after which the home reads on unlinked
   test-coverage: done          # 97% with branches; CI fails below 95% (fail_under in pyproject.toml)
 
   # ── Gold ────────────────────────────────────────────────────────────────────
@@ -77,7 +77,7 @@ rules:
   icon-translations: done      # icons.json, with state icons for the flood stage and alert
   reconfiguration-flow:
     status: exempt
-    comment: The entry holds no address, key or account to change. Stations are added and removed one by one, and what can be changed is in the options
+    comment: The entry holds no address or credential to change; an account is linked and unlinked in the options. Stations are added and removed one by one, and what can be changed is in the options
   repair-issues: done  # issues.py: a station silent for 30 days, one added while its gauge was silent, and one the service doesn't have, both of which their repair removes (repairs.py); station_limit.py: more stations than the service keeps up to date; migration.py: a station that could not be moved into the shared entry
   stale-devices: done  # __init__.py: async_remove_config_entry_device removes a station with its device, and so does the repair for one the service doesn't have
 

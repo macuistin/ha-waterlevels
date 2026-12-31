@@ -15,6 +15,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 from yarl import URL
 
 from custom_components.water_levels.service_api import (
+    ACCOUNT_KEY_HEADER,
     HOME_ASSISTANT_URL,
     LIMITS_URL,
     LINK_URL,
@@ -88,6 +89,9 @@ class FakeService:
         # The account: the code its app shows, what a linked home has and what it follows
         self.link_code = "ABCD2345"
         self.is_linked = False
+        # The key a linked home was given, and what it showed with each request to the link
+        self.account_key = "wl_tagtagta.secret"
+        self.shown_keys: list[str | None] = []
         self.linked_stations = 50
         self.followed: list[tuple[str, str]] = []
         # What the link's address answers with instead, when a test sets one
@@ -151,10 +155,16 @@ class FakeService:
             return AiohttpClientMockResponse(method, url, status=status)
         if method.upper() != "GET":
             self.is_linked = method.upper() == "POST"
-        most = self.linked_stations if self.is_linked else self.max_stations
-        followed = self.followed if self.is_linked else []
+        headers = self._mocker.mock_calls[-1][3] or {}
+        self.shown_keys.append(headers.get(ACCOUNT_KEY_HEADER))
+        # As the service: only the key opens the account, and it is told once, on linking
+        is_told = method.upper() == "POST"
+        is_open = self.is_linked and (is_told or self.shown_keys[-1] == self.account_key)
+        most = self.linked_stations if is_open else self.max_stations
+        followed = self.followed if is_open else []
         answer = {
-            "linked": self.is_linked,
+            "linked": is_open,
+            **({"key": self.account_key} if is_told else {}),
             "maxStations": most,
             "maxStationsWhileChanging": most + 10,
             "stations": [{"source": source, "id": number} for source, number in followed],
