@@ -27,6 +27,7 @@ export default {
   close: 'Dún',
   about: 'Maidir leis na léamha seo',
   all_stations: 'Gach stáisiún',
+  settings: 'Socruithe',
   play: 'Seinn na 24 uair an chloig is déanaí',
   stop: 'Stop',
   replay: 'Athsheinn na 24 uair an chloig is déanaí',

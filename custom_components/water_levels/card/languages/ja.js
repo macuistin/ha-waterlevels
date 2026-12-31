@@ -27,6 +27,7 @@ export default {
   close: '閉じる',
   about: '観測値について',
   all_stations: 'すべての観測所',
+  settings: '設定',
   play: '過去24時間を再生',
   stop: '停止',
   replay: '過去24時間をもう一度再生',

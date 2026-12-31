@@ -28,6 +28,7 @@ export default {
   close: 'Sulje',
   about: 'Tietoja lukemista',
   all_stations: 'Kaikki asemat',
+  settings: 'Asetukset',
   play: 'Toista viimeiset 24 tuntia',
   stop: 'Pysäytä',
   replay: 'Toista viimeiset 24 tuntia uudelleen',

@@ -28,6 +28,7 @@ export default {
   close: 'Aizvērt',
   about: 'Par šiem mērījumiem',
   all_stations: 'Visas stacijas',
+  settings: 'Iestatījumi',
   play: 'Atskaņot pēdējās 24 stundas',
   stop: 'Apturēt',
   replay: 'Skatīt pēdējās 24 stundas',

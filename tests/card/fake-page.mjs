@@ -80,18 +80,20 @@ export function fakeHistory(first = null) {
   const states = [first];
   let at = 0;
   let listeners = [];
+  const pages = [];
   const tell = (type, event) => {
     const told = listeners.filter((l) => l.type === type);
     listeners = listeners.filter((l) => !(l.once && told.includes(l)));
     told.forEach((l) => l.listener(event));
   };
   globalThis.window = {
+    dispatchEvent: ({ type }) => pages.push([type, history.state, history.url]),
     addEventListener: (type, listener, { once } = {}) => listeners.push({ type, listener, once }),
     removeEventListener: (_, listener) => { listeners = listeners.filter((l) => l.listener !== listener); },
   };
   globalThis.history = {
     get state() { return states[at]; },
-    pushState(state) { states.splice(at += 1, states.length, state); },
+    pushState(state, _, url) { states.splice(at += 1, states.length, state); this.url = url; },
     go(steps) {
       setTimeout(() => {
         at += steps;
@@ -99,5 +101,5 @@ export function fakeHistory(first = null) {
       });
     },
   };
-  return { tell, back: () => globalThis.history.go(-1), get steps() { return at; }, get listeners() { return listeners.length; } };
+  return { tell, pages, back: () => globalThis.history.go(-1), get steps() { return at; }, get listeners() { return listeners.length; } };
 }

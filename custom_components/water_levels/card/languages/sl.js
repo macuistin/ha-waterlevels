@@ -28,6 +28,7 @@ export default {
   close: 'Zapri',
   about: 'O teh meritvah',
   all_stations: 'Vse postaje',
+  settings: 'Nastavitve',
   play: 'Predvajaj zadnjih 24 ur',
   stop: 'Ustavi',
   replay: 'Preglej zadnjih 24 ur',

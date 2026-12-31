@@ -206,3 +206,30 @@ test('the back button closes a gauge opened over a step that an earlier one left
   assert.equal(gauge.isConnected, false);
   assert.equal(steps.steps, 0);
 });
+
+test('an admin has a way from the list to the integration, which closes the gauge first', async () => {
+  const hass = twoStations();
+  hass.user = { is_admin: true };
+  const { gauge, steps } = await openedGauge(hass);
+  const settings = () => partNamed('.settings');
+  const press = (name) => {
+    const button = { matches: (selector) => selector === name, dataset: {} };
+    partNamed('dialog').send('click', { target: { closest: () => button } });
+  };
+  assert.equal(settings().hidden, true);
+  press('.stations');
+  assert.equal(settings().hidden, false);
+  press('.settings');
+  await waitUntil(() => steps.pages.length);
+  assert.equal(gauge.isConnected, false);
+  assert.deepEqual(steps.pages, [['location-changed', null, '/config/integrations/integration/water_levels']]);
+});
+
+test('the way to the integration is not offered to anyone but an admin', async () => {
+  const hass = twoStations();
+  hass.user = { is_admin: false };
+  await openedGauge(hass);
+  const button = { matches: (selector) => selector === '.stations', dataset: {} };
+  partNamed('dialog').send('click', { target: { closest: () => button } });
+  assert.equal(partNamed('.settings').hidden, true);
+});

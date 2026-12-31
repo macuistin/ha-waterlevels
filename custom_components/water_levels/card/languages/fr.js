@@ -27,6 +27,7 @@ export default {
   close: 'Fermer',
   about: 'À propos de ces relevés',
   all_stations: 'Toutes les stations',
+  settings: 'Paramètres',
   play: 'Rejouer les dernières 24 heures',
   stop: 'Arrêter',
   replay: 'Parcourir les dernières 24 heures',

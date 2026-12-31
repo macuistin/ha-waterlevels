@@ -27,6 +27,7 @@ export default {
   close: 'Cau',
   about: 'Am y darlleniadau hyn',
   all_stations: 'Pob gorsaf',
+  settings: 'Gosodiadau',
   play: 'Chwarae’r 24 awr ddiwethaf',
   stop: 'Stopio',
   replay: 'Ailchwarae’r 24 awr ddiwethaf',

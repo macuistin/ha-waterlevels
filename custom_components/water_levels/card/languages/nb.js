@@ -29,6 +29,7 @@ export default {
   close: 'Lukk',
   about: 'Om disse målingene',
   all_stations: 'Alle stasjoner',
+  settings: 'Innstillinger',
   play: 'Spill av de siste 24 timene',
   stop: 'Stopp',
   replay: 'Spill av de siste 24 timene på nytt',

@@ -27,6 +27,7 @@ export default {
   close: 'Stäng',
   about: 'Om de här mätvärdena',
   all_stations: 'Alla stationer',
+  settings: 'Inställningar',
   play: 'Spela upp de senaste 24 timmarna',
   stop: 'Stoppa',
   replay: 'Gå igenom de senaste 24 timmarna',

@@ -12,6 +12,7 @@ import { about, factFrame, facts, officialWarnings, wordsNow, wordsThen, yourLev
 import { ICONS } from './icons.js';
 import { fill, markup, trusted } from './markup.js';
 import { moreInfoClosed, showMoreInfo } from './more-info.js';
+import { goToPage } from './navigate.js';
 import { Replay } from './replay.js';
 import { lightAt } from './scene/daylight.js';
 import { gaugeScene, roomForWords } from './scene/gauge-scene.js';
@@ -26,6 +27,7 @@ export const GAUGE = 'water-levels-gauge';
 const HOUR = 3_600_000;
 const DAY_HOURS = 24;
 const CHART_HEIGHT = 230;
+const SETTINGS_PAGE = '/config/integrations/integration/water_levels';
 /** Home Assistant keeps states for ten days as a rule, and hourly means for good. */
 const PERIODS = [
   { hours: DAY_HOURS, count: 24, unit: 'hour', readings: 97 },
@@ -51,6 +53,8 @@ export class Gauge extends CardElement {
   #openedAt = performance.now();
   /** Whether it is out of sight while Home Assistant's dialog about a reading is open. */
   #isAway = false;
+  /** The page to go to once this has closed. */
+  #leadsTo;
 
   /** Which station, and the name a card gave it. */
   show(device, name) {
@@ -102,6 +106,7 @@ export class Gauge extends CardElement {
     const button = this.#part('.stations');
     button.hidden = stationDevices(this.hass).length < 2;
     button.setAttribute('aria-pressed', String(this.#isListing));
+    this.#part('.settings').hidden = !this.#isListing || !this.hass.user?.is_admin;
     this.#part('.source').hidden = this.#isListing;
     this.#part('.lines').hidden = !this.#isListing;
     this.#part('.body').hidden = this.#isListing;
@@ -137,6 +142,7 @@ export class Gauge extends CardElement {
           <button class="round close" type="button" aria-label="${say('close')}">${ICONS.close}</button>
           <h2 id="name"></h2>
           <button class="stations" type="button" aria-label="${say('all_stations')}">${ICONS.list}<span>${say('all_stations')}</span></button>
+          <button class="round settings" type="button" aria-label="${say('settings')}" title="${say('settings')}" hidden>${ICONS.settings}</button>
           <button class="round source" type="button" aria-expanded="false" aria-label="${say('about')}">${ICONS.about}</button>
         </header>
         <div class="about" hidden></div>
@@ -177,6 +183,7 @@ export class Gauge extends CardElement {
     const button = target.closest('button');
     if (target === this.#dialog || button?.matches('.close')) this.#dialog.close();
     else if (button?.matches('.stations')) this.#listOrStation();
+    else if (button?.matches('.settings')) this.#openSettings();
     else if (button?.dataset.device) this.#chooseStation(button.dataset.device);
     else if (button?.matches('.source')) this.#showAbout(this.#part('.about').hidden);
     else if (button?.matches('.play')) this.#playOrStop();
@@ -235,6 +242,13 @@ export class Gauge extends CardElement {
     this.#replay.stop();
     await this.#backButton.closed();
     this.remove();
+    if (this.#leadsTo) goToPage(this.#leadsTo);
+  }
+
+  /** The integration's own page, where stations are added and removed. */
+  #openSettings() {
+    this.#leadsTo = SETTINGS_PAGE;
+    this.#dialog.close();
   }
 
   /**

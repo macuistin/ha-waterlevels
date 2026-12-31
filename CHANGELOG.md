@@ -4,6 +4,9 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Added**
+- A gear in the header of **All stations** opens the integration's page, where you add and remove stations. Only admins see it, as only they can change it. Its name is machine-drafted in every language except English and needs review by a fluent speaker.
+
 ## v2.1.0b2
 
 The second beta of 2.1. It fixes adding a station whose publisher is slow: it is no longer called silent, and the message names it.
