@@ -79,4 +79,10 @@ export default {
   translated: '(Przetłumaczono)',
   from_issuer: 'Od: {issuer}',
   warnings_not_checked: 'Nie udało się sprawdzić, czy obowiązuje oficjalne ostrzeżenie',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Pobieranie odczytów…',
+  first_readings: 'Dodano. Pierwsze odczyty są w drodze. Może to potrwać minutę.',
+  not_sending: 'Wodowskaz nie nadaje',
+  silent_since_added: 'Ten wodowskaz nie wysyła odczytów. Od dodania nie przyszedł żaden.',
+  silent_since: 'Ten wodowskaz nie wysyła odczytów. Ostatni był {when}.',
 };

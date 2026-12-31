@@ -77,4 +77,10 @@ export default {
   translated: '（翻訳）',
   from_issuer: '発表：{issuer}',
   warnings_not_checked: '公式の警報・注意報が出ているかどうかを確認できませんでした',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: '観測値を取得中…',
+  first_readings: '追加しました。最初の観測値を取得しています。1分ほどかかることがあります。',
+  not_sending: '観測所から送信なし',
+  silent_since_added: 'この観測所は観測値を送っていません。追加してから一度も届いていません。',
+  silent_since: 'この観測所は観測値を送っていません。最後の値は{when}です。',
 };

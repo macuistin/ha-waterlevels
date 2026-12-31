@@ -43,11 +43,12 @@ export function stationRow(hass, station, room, isAdding) {
 /** The chosen station, under the map. */
 export function chosenStation(hass, station, room, { isAdding, isBeingRead }) {
   const action = station.added
-    ? markup`<button class="main" type="button" data-open="${station.unique_id}"${isBeingRead && trusted(' disabled')}>${word(hass, isBeingRead ? 'adding' : 'open_station')}</button>`
+    ? markup`<button class="main" type="button" data-open="${station.unique_id}"${isBeingRead && trusted(' disabled')}>${word(hass, isBeingRead ? 'getting_readings' : 'open_station')}</button>`
     : markup`<button class="main" type="button" data-add="${station.unique_id}"${(isAdding || isRefused(station, room)) && trusted(' disabled')}>${word(hass, isAdding ? 'adding' : 'add_this')}</button>`;
+  const about = isBeingRead ? word(hass, 'first_readings') : aboutText(hass, station);
   return markup`<div class="top"><b>${station.name}</b>
       <button class="round unpick" type="button" aria-label="${word(hass, 'close')}">${ICONS.close}</button></div>
-    <small>${whereText(hass, station)}</small><small>${aboutText(hass, station)}</small>${action}`;
+    <small>${whereText(hass, station)}</small><small>${about}</small>${action}`;
 }
 
 export function countriesButton(hass, countries) {

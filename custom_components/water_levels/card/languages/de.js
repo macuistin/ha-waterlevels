@@ -79,4 +79,10 @@ export default {
   translated: '(Übersetzt)',
   from_issuer: 'Von {issuer}',
   warnings_not_checked: 'Ob eine amtliche Warnung vorliegt, konnte nicht geprüft werden',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Messwerte werden geholt…',
+  first_readings: 'Hinzugefügt. Die ersten Messwerte sind unterwegs. Das kann eine Minute dauern.',
+  not_sending: 'Pegel sendet nicht',
+  silent_since_added: 'Dieser Pegel sendet keine Messwerte. Seit du ihn hinzugefügt hast, kam keiner.',
+  silent_since: 'Dieser Pegel sendet keine Messwerte. Der letzte war {when}.',
 };

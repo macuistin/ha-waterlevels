@@ -184,10 +184,13 @@ export function readStation(hass, deviceId) {
   const isLevel = water.entityId === entities.water_level?.entity_id;
   const levels = isLevel ? chosenLevels(hass, entities, water.unit) : [];
   const state = hass.states[water.entityId];
+  const isStale = hass.states[entities.data_stale?.entity_id]?.state === 'on';
   return {
     id: deviceId,
     name: deviceName(device),
     water,
+    // A gauge added while it was silent has no reading to be old, only this
+    isSilent: water.value === undefined && isStale,
     isLevel,
     levels,
     leastSpan: leastSpan(water, isLevel),

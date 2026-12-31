@@ -24,12 +24,19 @@ function stageWords(hass, station, stage) {
   return stageChip(hass, stage) || markup`<span class="chip plain">${word(hass, 'normal')}</span>`;
 }
 
+/** Why the graph is empty: the gauge stopped sending, or there is nothing to draw yet. */
+export function whyNoHistory(hass, { water }) {
+  if (!water.stale || !water.reportedAt) return word(hass, 'no_history');
+  return word(hass, 'silent_since', { when: timeText(hass, water.reportedAt) });
+}
+
 /** Over the picture: the level now, with how old it is. */
 export function wordsNow(hass, station) {
   const { water } = station;
   const age = water.reportedAt && agoText(hass, water.reportedAt);
-  const moving = movement(hass, station);
-  return markup`<div class="words"><span class="level">${valueText(hass, water)}</span>
+  const moving = station.isSilent ? word(hass, 'not_sending') : movement(hass, station);
+  const level = station.isSilent ? word(hass, 'no_reading') : valueText(hass, water);
+  return markup`<div class="words"><span class="level">${level}</span>
       <span class="moment">${moving}${moving && age ? ', ' : ''}${age}</span>
       ${water.stale ? '' : stageWords(hass, station, station.stage)}</div>
     ${badges(hass, station)}`;

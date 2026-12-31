@@ -79,4 +79,10 @@ export default {
   translated: '(Traduit)',
   from_issuer: 'De {issuer}',
   warnings_not_checked: "Impossible de vérifier s'il y a un avertissement officiel",
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Lecture des mesures…',
+  first_readings: 'Ajoutée. Ses premières mesures arrivent. Cela peut prendre une minute.',
+  not_sending: 'La station n’émet pas',
+  silent_since_added: 'Cette station n’envoie pas de mesures. Aucune depuis son ajout.',
+  silent_since: 'Cette station n’envoie pas de mesures. La dernière : {when}.',
 };

@@ -80,4 +80,10 @@ export default {
   translated: '(Oversatt)',
   from_issuer: 'Fra {issuer}',
   warnings_not_checked: 'Kunne ikke sjekke om det finnes et offisielt farevarsel',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Henter målinger…',
+  first_readings: 'Lagt til. De første målingene er på vei. Det kan ta et minutt.',
+  not_sending: 'Måleren sender ikke',
+  silent_since_added: 'Denne måleren sender ingen målinger. Den har ikke sendt noen siden du la den til.',
+  silent_since: 'Denne måleren sender ingen målinger. Den siste var {when}.',
 };

@@ -78,4 +78,10 @@ export default {
   translated: '(Tõlgitud)',
   from_issuer: 'Väljaandja: {issuer}',
   warnings_not_checked: 'Ei saanud kontrollida, kas ametlikke hoiatusi on',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Näitude toomine…',
+  first_readings: 'Lisatud. Esimesed näidud on teel. See võib võtta minuti.',
+  not_sending: 'Mõõtur ei saada',
+  silent_since_added: 'See mõõtur ei saada näite. Lisamisest saadik pole ühtegi tulnud.',
+  silent_since: 'See mõõtur ei saada näite. Viimane oli {when}.',
 };

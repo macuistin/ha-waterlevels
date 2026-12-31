@@ -79,4 +79,10 @@ export default {
   translated: '(Cyfieithwyd)',
   from_issuer: 'Gan {issuer}',
   warnings_not_checked: 'Nid oedd modd gwirio a oes rhybudd swyddogol',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Yn nôl darlleniadau…',
+  first_readings: 'Wedi’i hychwanegu. Mae’r darlleniadau cyntaf ar y ffordd. Gall gymryd munud.',
+  not_sending: 'Nid yw’r mesurydd yn anfon',
+  silent_since_added: 'Nid yw’r mesurydd hwn yn anfon darlleniadau. Nid yw wedi anfon dim ers i chi ei ychwanegu.',
+  silent_since: 'Nid yw’r mesurydd hwn yn anfon darlleniadau. Yr olaf oedd {when}.',
 };

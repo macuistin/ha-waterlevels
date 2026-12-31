@@ -9,7 +9,7 @@ import { otherSensors, textThen } from './data/station-details.js';
 import { stationThen } from './data/station-then.js';
 import { deviceOfStation, readStation, stageOf, stationDevices, stationStates } from './data/station.js';
 import { GAUGE_STYLES } from './gauge-styles.js';
-import { about, factFrame, facts, officialWarnings, wordsNow, wordsThen, yourLevels } from './gauge-words.js';
+import { about, factFrame, facts, officialWarnings, whyNoHistory, wordsNow, wordsThen, yourLevels } from './gauge-words.js';
 import { ICONS } from './icons.js';
 import { fill, markup, trusted } from './markup.js';
 import { moreInfoClosed, showMoreInfo } from './more-info.js';
@@ -459,7 +459,7 @@ export class Gauge extends CardElement {
       light: lightAt(station, moment.time, { faded: unread }),
       numberText: (value, decimals) => numberText(hass, value, decimals),
     });
-    const words = this.#replay.isNow ? wordsNow(hass, station) : wordsThen(hass, this.#stationAt(moment), moment.time);
+    const words = this.#replay.isNow || station.isSilent ? wordsNow(hass, station) : wordsThen(hass, this.#stationAt(moment), moment.time);
     fill(hero, markup`${picture}${words}`);
     this.#wordsRoom.fit(hero, roomForWords(inPicture));
   }
@@ -504,12 +504,16 @@ export class Gauge extends CardElement {
     const width = chart.clientWidth;
     const period = this.#period;
     const recorded = this.#points.get(period);
+    if (this.#station.isSilent) {
+      fill(chart, markup`<span class="message">${word(this.hass, 'silent_since_added')}</span>`);
+      return;
+    }
     // Until the recorder answers, what was there stays
     if (!width || !recorded) return;
     const now = moment.series.at(-1).time;
     const points = this.#chartPoints(period, recorded, now);
     if (points.length < 2) {
-      fill(chart, markup`<span class="message">${word(this.hass, 'no_history')}</span>`);
+      fill(chart, markup`<span class="message">${whyNoHistory(this.hass, this.#station)}</span>`);
       return;
     }
     const isDay = period === PERIODS[0];

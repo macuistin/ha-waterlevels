@@ -79,4 +79,10 @@ export default {
   translated: '(Vertaald)',
   from_issuer: 'Van {issuer}',
   warnings_not_checked: 'Of er een officiële waarschuwing is, kon niet worden gecontroleerd',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Metingen ophalen…',
+  first_readings: 'Toegevoegd. De eerste metingen zijn onderweg. Dit kan een minuut duren.',
+  not_sending: 'Meetpunt zendt niet',
+  silent_since_added: 'Dit meetpunt stuurt geen metingen. Er is er geen gekomen sinds je het toevoegde.',
+  silent_since: 'Dit meetpunt stuurt geen metingen. De laatste was {when}.',
 };

@@ -79,4 +79,10 @@ export default {
   translated: '(Aistrithe)',
   from_issuer: 'Ó {issuer}',
   warnings_not_checked: 'Níorbh fhéidir a sheiceáil an bhfuil rabhadh oifigiúil ann',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Léamha á bhfáil…',
+  first_readings: 'Curtha leis. Tá na chéad léamha ar an mbealach. D’fhéadfadh sé nóiméad a thógáil.',
+  not_sending: 'Níl an tomhsaire ag seoladh',
+  silent_since_added: 'Níl an tomhsaire seo ag seoladh léamh. Níor sheol sé aon cheann ó chuir tú leis é.',
+  silent_since: 'Níl an tomhsaire seo ag seoladh léamh. An ceann deireanach: {when}.',
 };
