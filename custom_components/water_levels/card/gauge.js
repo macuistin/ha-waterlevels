@@ -7,7 +7,7 @@ import { evenlySpaced, readHistory, readHourlyMeans, recentSeries, valueAt } fro
 import { agoText, dateText, numberText, spanText, timeText } from './data/number-text.js';
 import { otherSensors, textThen } from './data/station-details.js';
 import { stationThen } from './data/station-then.js';
-import { readStation, stageOf, stationDevices, stationStates } from './data/station.js';
+import { deviceOfStation, readStation, stageOf, stationDevices, stationStates } from './data/station.js';
 import { GAUGE_STYLES } from './gauge-styles.js';
 import { about, factFrame, facts, officialWarnings, wordsNow, wordsThen, yourLevels } from './gauge-words.js';
 import { ICONS } from './icons.js';
@@ -305,9 +305,7 @@ export class Gauge extends CardElement {
 
   /** The gauge of a station found on the add screen, which going back returns to. */
   #openFound({ device_key: key }) {
-    const device = stationDevices(this.hass).find((id) =>
-      this.hass.devices[id].identifiers?.some(([domain, value]) => domain === 'water_levels' && value === key),
-    );
+    const device = deviceOfStation(this.hass, key);
     if (!device) return;
     this.#setDevice(device);
     this.#open({ view: 'station', device });

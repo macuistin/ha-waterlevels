@@ -1,4 +1,4 @@
-"""What every way of adding a station shares: reading it, the limit, and the entry it goes in."""
+"""What every way of adding a station shares: its data, the limit, and the entry it goes in."""
 
 from __future__ import annotations
 
@@ -68,7 +68,10 @@ async def _async_check_room(hass: HomeAssistant, more: list[str]) -> None:
 async def async_read_stations(
     hass: HomeAssistant, providers: Mapping[str, CountryProvider], found: list[Found]
 ) -> list[Station]:
-    """The stations picked, once each has been read, ready to save. Raises StationRefused.
+    """The stations picked, ready to save. Raises StationRefused.
+
+    A station of a country the service reads is saved from its list and read later
+    (`read_new.py`). Any other is read first.
 
     `providers` has the provider of each country picked from, by its source.
     """
@@ -117,7 +120,10 @@ async def _async_read_or_refuse(provider: CountryProvider, found: Found) -> Stat
 
 
 async def _async_read_station(provider: CountryProvider, found: Found) -> Station:
-    data = await provider.async_station_data(found)
+    if data := provider.unread_station_data(found):
+        await provider.async_check_may_read(found)
+    else:
+        data = await provider.async_station_data(found)
     return Station(
         title=station_title(found, data),
         unique_id=station_unique_id(provider.source, found.ref),

@@ -195,16 +195,16 @@ async def test_the_map_skips_a_station_from_before_the_shared_entry(
     assert "ea:3400TH" not in listed(result)
 
 
-async def test_a_station_the_service_cannot_read_stays_on_the_step(
-    hass: HomeAssistant, three_countries: FakeService
+async def test_a_station_the_service_cannot_read_yet_is_added_all_the_same(
+    hass: HomeAssistant, three_countries: FakeService, mock_setup_entry: Any
 ) -> None:
     path = "/v2/sources/ea/stations/3400TH/series?sensor=level"
     three_countries.statuses[path] = HTTPStatus.BAD_GATEWAY
     flow_id = await start_map(hass)
     await configure(hass, flow_id, EVERYWHERE)
     result = await pick(hass, flow_id, "ea:3400TH")
-    assert result["step_id"] == "stations"
-    assert result["errors"] == {"base": "station_unread"}
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert stations_of(result["result"])[0].data["to_read"] is True
 
 
 # --- Any country: one entry that holds every station --------------------------------------

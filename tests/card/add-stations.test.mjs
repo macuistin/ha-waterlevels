@@ -114,6 +114,20 @@ test('a chosen station is shown alone, and can be put down or opened', async () 
   assert.match(shown('.results'), /Weir/);
 });
 
+test('a station just added opens once its readings have come', async () => {
+  const { press, screen } = await opened();
+  await press({ pick: 'ea_1' });
+  await press({ add: 'ea_1' });
+  assert.match(shown('.sheet'), /data-open="ea_1" disabled>Adding…/);
+  screen.update(fakeHass());
+  assert.match(shown('.sheet'), /disabled>Adding…/);
+  const hass = fakeHass();
+  const [entity] = Object.values(hass.entities).filter(({ translation_key: key }) => key === 'water_level');
+  hass.devices[entity.device_id].identifiers = [['water_levels', 'ea_1']];
+  screen.update(hass);
+  assert.match(shown('.sheet'), /data-open="ea_1">Open/);
+});
+
 test('a name is searched for in the countries chosen', async () => {
   const { asked, listeners } = await opened();
   partNamed('.name').value = 'weir';

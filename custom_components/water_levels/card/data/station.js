@@ -55,6 +55,13 @@ export function stationDevices(hass) {
     .sort((a, b) => name(a).localeCompare(name(b), hass.locale.language));
 }
 
+/** The id of the device of the station with a key, or undefined while it has none yet. */
+export function deviceOfStation(hass, key) {
+  return stationDevices(hass).find((id) =>
+    hass.devices[id].identifiers?.some(([domain, value]) => domain === 'water_levels' && value === key),
+  );
+}
+
 /** The station an entity belongs to, or undefined for any other entity. */
 export function deviceOfEntity(hass, entityId) {
   const deviceId = hass.entities[entityId]?.device_id;

@@ -8,7 +8,9 @@ from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.water_levels.const import DOMAIN
-from custom_components.water_levels.stations import Station, held
+from custom_components.water_levels.country import make_provider
+from custom_components.water_levels.read_new import async_read_new_stations
+from custom_components.water_levels.stations import Station, held, stations_of
 
 # Later than any country's own, so a station that has it is not looked up again
 SENSORS_VERSION = 99
@@ -57,6 +59,13 @@ def shared_entry(hass: HomeAssistant, *stations: dict[str, Any], **options: Any)
     )
     entry.add_to_hass(hass)
     return entry
+
+
+async def read_added(hass: HomeAssistant, entry: Any) -> None:
+    """Read the stations just added, as setup does in the background."""
+    sources = {station.data["source"] for station in stations_of(entry)}
+    providers = {source: make_provider(hass, source) for source in sources}
+    await async_read_new_stations(hass, entry, providers)
 
 
 async def set_up(hass: HomeAssistant, entry: MockConfigEntry) -> None:

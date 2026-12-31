@@ -4,6 +4,7 @@
  * gauge is open.
  */
 
+import { deviceOfStation } from '../data/station.js';
 import { fill, markup } from '../markup.js';
 import { word } from '../words.js';
 import { chosenStation, countriesButton, countryList, fullNote, stationRow } from './add-words.js';
@@ -30,12 +31,14 @@ export class AddStations {
   #named;
   #chosen;
   #adding = new Set();
+  #addedHere = new Set();
   #asked = 0;
   #typing;
   #toastTimer;
   #added;
   #error = '';
   #isSearching = false;
+  #isAwaited = false;
   #isStarted = false;
   #isPrepared = false;
 
@@ -56,6 +59,13 @@ export class AddStations {
 
   update(hass) {
     this.#hass = hass;
+    // A station just added has no gauge to open until its readings have come
+    if (this.#isAwaited && !this.#isBeingRead(this.#chosen)) this.#drawStations();
+  }
+
+  #isBeingRead(station) {
+    if (!station?.added || !this.#addedHere.has(station.unique_id)) return false;
+    return !deviceOfStation(this.#hass, station.device_key);
   }
 
   #part(selector) {
@@ -232,7 +242,9 @@ export class AddStations {
     const chosen = this.#chosen;
     const sheet = this.#part('.sheet');
     sheet.hidden = !chosen;
-    fill(sheet, chosen ? chosenStation(hass, chosen, this.#room, this.#adding.has(chosen.unique_id)) : '');
+    this.#isAwaited = this.#isBeingRead(chosen);
+    const state = { isAdding: this.#adding.has(chosen?.unique_id), isBeingRead: this.#isAwaited };
+    fill(sheet, chosen ? chosenStation(hass, chosen, this.#room, state) : '');
     const rows = chosen ? [] : stations.slice(0, MOST_ROWS);
     fill(this.#part('.results'), rows.map((station) => stationRow(hass, station, this.#room, this.#adding.has(station.unique_id))));
     this.#part('.status').textContent = this.#status(stations);
@@ -302,6 +314,7 @@ export class AddStations {
 
   #mark(station, isAdded) {
     station.added = isAdded;
+    if (isAdded) this.#addedHere.add(station.unique_id);
     this.#added = isAdded ? station : undefined;
     this.#toast(isAdded ? station.name : undefined);
   }

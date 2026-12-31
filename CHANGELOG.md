@@ -4,6 +4,9 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Changed**
+- **Adding a station is quicker.** It no longer waits for the publisher to answer. The station is added at once and its sensors appear when its readings have come. This is for the stations the service reads, so not yet Poland, Flanders or Wallonia. The service's limit on stations still refuses an add straight away.
+
 **Added**
 - **A silent gauge can be added.** A station that has sent no reading lately is no longer refused. It is added with all the sensors it is listed with, and a repair says it is inactive and offers to remove it. The notice goes once it reports. This is for the stations the service reads, so not yet Poland, Flanders or Wallonia. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
 

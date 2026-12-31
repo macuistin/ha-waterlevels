@@ -181,6 +181,8 @@ SERVICE_ACCOUNT_URL = "https://account.waterlevels.stream"
 # The station's id in the service, once it has been found there. A station without one is read
 # from its publisher by the integration
 CONF_SERVICE_STATION = "service_station"
+# A station saved from its country's list, to be read once its entry is set up (`read_new.py`)
+CONF_TO_READ = "to_read"
 # The service's name of each of the station's sensors, by our sensor key
 CONF_MEASUREMENTS = "measurements"
 # A country's options that a station kept when its country's entry became the shared one

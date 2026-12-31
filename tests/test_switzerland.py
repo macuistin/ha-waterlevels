@@ -175,7 +175,7 @@ async def test_the_services_stations_can_be_added_without_it(
 
 
 @pytest.mark.parametrize("status", [HTTPStatus.OK, HTTPStatus.BAD_GATEWAY])
-async def test_a_station_with_nothing_to_read_is_refused(
+async def test_a_station_with_nothing_to_read_waits_to_be_read(
     hass: HomeAssistant,
     service: FakeService,
     aioclient_mock: AiohttpClientMocker,
@@ -186,8 +186,9 @@ async def test_a_station_with_nothing_to_read_is_refused(
     aioclient_mock.get(LATEST, json={"payload": []}, status=status)
     service.stations("foen", BRUGG)
     result = await _add(hass, "2081")
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"]
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert stations_of(result["result"])[0].data["to_read"] is True
 
 
 def test_a_height_above_the_sea_goes_before_one_on_the_staff() -> None:
