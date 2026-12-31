@@ -28,6 +28,7 @@ export default {
   close: 'Loka',
   about: 'Um þessar mælingar',
   all_stations: 'Allar stöðvar',
+  settings: 'Stillingar',
   play: 'Spila síðasta sólarhring',
   stop: 'Stöðva',
   replay: 'Spila síðasta sólarhring aftur',

@@ -27,6 +27,7 @@ export default {
   close: 'Sulge',
   about: 'Teave nende näitude kohta',
   all_stations: 'Kõik jaamad',
+  settings: 'Seaded',
   play: 'Esita viimased 24 tundi',
   stop: 'Peata',
   replay: 'Esita viimased 24 tundi uuesti',

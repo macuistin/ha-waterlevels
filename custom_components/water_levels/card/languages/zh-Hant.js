@@ -27,6 +27,7 @@ export default {
   close: '關閉',
   about: '關於這些讀數',
   all_stations: '所有測站',
+  settings: '設定',
   play: '播放過去 24 小時',
   stop: '停止',
   replay: '重播過去 24 小時',

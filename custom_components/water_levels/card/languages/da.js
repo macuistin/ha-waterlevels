@@ -27,6 +27,7 @@ export default {
   close: 'Luk',
   about: 'Om disse målinger',
   all_stations: 'Alle stationer',
+  settings: 'Indstillinger',
   play: 'Afspil de seneste 24 timer',
   stop: 'Stop',
   replay: 'Gennemgå de seneste 24 timer',

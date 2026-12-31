@@ -28,6 +28,7 @@ export default {
   close: 'Tanca',
   about: 'Sobre aquestes lectures',
   all_stations: 'Totes les estacions',
+  settings: 'Configuració',
   play: 'Reprodueix les últimes 24 hores',
   stop: 'Atura',
   replay: 'Repassa les últimes 24 hores',

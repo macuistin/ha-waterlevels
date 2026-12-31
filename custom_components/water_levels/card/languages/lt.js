@@ -28,6 +28,7 @@ export default {
   close: 'Uždaryti',
   about: 'Apie šiuos matavimus',
   all_stations: 'Visos stotys',
+  settings: 'Nustatymai',
   play: 'Paleisti paskutines 24 valandas',
   stop: 'Stabdyti',
   replay: 'Peržiūrėti paskutines 24 valandas',
