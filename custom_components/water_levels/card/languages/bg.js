@@ -78,4 +78,10 @@ export default {
   translated: '(Преведено)',
   from_issuer: 'От {issuer}',
   warnings_not_checked: 'Не можа да се провери дали има официално предупреждение',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Получаване на показания…',
+  first_readings: 'Добавена. Първите ѝ показания идват. Това може да отнеме минута.',
+  not_sending: 'Постът не изпраща',
+  silent_since_added: 'Този пост не изпраща показания. Не е изпратил нито едно, откакто го добавихте.',
+  silent_since: 'Този пост не изпраща показания. Последното беше {when}.',
 };

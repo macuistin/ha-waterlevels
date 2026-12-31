@@ -8,6 +8,11 @@ What each release changed, newest first.
 - **Link your account.** Under **Configure**, type the code the Water Levels app shows. A subscriber's or tester's Home Assistant can then have as many stations as their account. It needs a version of the app that shows the code. See [your account](https://github.com/macuistin/ha-waterlevels/blob/main/docs/configuration.md#your-account). The new text is machine-drafted in every language except English and needs review by a fluent speaker.
 - **Add the stations you follow in the app.** Once linked, **Add stations from your account** lists them to tick. It copies them one way: nothing changes in the app.
 
+**Fixes**
+
+- A station just added no longer says "Adding…" beside "Added" while it is first read. It says "Getting readings…", and that this can take a minute.
+- The full gauge of a gauge that sends nothing says so, instead of only "Nothing is recorded for this time yet." Where its last reading is known, it says when that was.
+
 ## v2.1.0b4
 
 The fourth beta of 2.1. Adding a station is quicker, and a silent gauge can be added.

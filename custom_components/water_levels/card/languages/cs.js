@@ -79,4 +79,10 @@ export default {
   translated: '(Přeloženo)',
   from_issuer: 'Od: {issuer}',
   warnings_not_checked: 'Nepodařilo se ověřit, zda platí oficiální výstraha',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Načítání měření…',
+  first_readings: 'Přidáno. První měření jsou na cestě. Může to trvat minutu.',
+  not_sending: 'Stanice neposílá data',
+  silent_since_added: 'Tato stanice neposílá měření. Od přidání neposlala žádné.',
+  silent_since: 'Tato stanice neposílá měření. Poslední bylo {when}.',
 };

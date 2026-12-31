@@ -79,4 +79,10 @@ export default {
   translated: '(Översatt)',
   from_issuer: 'Från {issuer}',
   warnings_not_checked: 'Det gick inte att kontrollera om det finns en officiell varning',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Hämtar mätvärden…',
+  first_readings: 'Tillagd. De första mätvärdena är på väg. Det kan ta en minut.',
+  not_sending: 'Mätaren sänder inte',
+  silent_since_added: 'Den här mätaren skickar inga mätvärden. Inga har kommit sedan du lade till den.',
+  silent_since: 'Den här mätaren skickar inga mätvärden. Det senaste var {when}.',
 };

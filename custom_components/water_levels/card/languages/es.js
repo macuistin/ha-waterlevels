@@ -79,4 +79,10 @@ export default {
   translated: '(Traducido)',
   from_issuer: 'De {issuer}',
   warnings_not_checked: 'No se ha podido comprobar si hay un aviso oficial',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Obteniendo lecturas…',
+  first_readings: 'Añadida. Sus primeras lecturas están en camino. Puede tardar un minuto.',
+  not_sending: 'El medidor no envía',
+  silent_since_added: 'Este medidor no envía lecturas. No ha enviado ninguna desde que lo añadiste.',
+  silent_since: 'Este medidor no envía lecturas. La última fue: {when}.',
 };

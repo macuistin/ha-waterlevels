@@ -79,4 +79,10 @@ export default {
   translated: '(Tulkots)',
   from_issuer: 'Izdevējs: {issuer}',
   warnings_not_checked: 'Neizdevās pārbaudīt, vai ir oficiāls brīdinājums',
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Iegūst rādījumus…',
+  first_readings: 'Pievienota. Pirmie rādījumi ir ceļā. Tas var aizņemt minūti.',
+  not_sending: 'Mērītājs nesūta',
+  silent_since_added: 'Šis mērītājs nesūta rādījumus. Kopš pievienošanas nav saņemts neviens.',
+  silent_since: 'Šis mērītājs nesūta rādījumus. Pēdējais bija {when}.',
 };

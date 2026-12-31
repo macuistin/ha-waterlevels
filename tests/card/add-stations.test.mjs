@@ -120,9 +120,10 @@ test('a station just added opens once its readings have come', async () => {
   const { press, screen } = await opened();
   await press({ pick: 'ea_1' });
   await press({ add: 'ea_1' });
-  assert.match(shown('.sheet'), /data-open="ea_1" disabled>Adding…/);
+  assert.match(shown('.sheet'), /data-open="ea_1" disabled>Getting readings…/);
+  assert.match(shown('.sheet'), /Its first readings are on the way/);
   screen.update(fakeHass());
-  assert.match(shown('.sheet'), /disabled>Adding…/);
+  assert.match(shown('.sheet'), /disabled>Getting readings…/);
   const hass = fakeHass();
   const [entity] = Object.values(hass.entities).filter(({ translation_key: key }) => key === 'water_level');
   hass.devices[entity.device_id].identifiers = [['water_levels', 'ea_1']];

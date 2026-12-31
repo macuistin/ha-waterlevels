@@ -79,4 +79,10 @@ export default {
   translated: '(Traduït)',
   from_issuer: 'Emesa per {issuer}',
   warnings_not_checked: "No s'ha pogut comprovar si hi ha cap alerta oficial",
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Obtenint lectures…',
+  first_readings: 'Afegida. Les primeres lectures estan en camí. Pot trigar un minut.',
+  not_sending: 'L’aforament no envia',
+  silent_since_added: 'Aquest aforament no envia lectures. No n’ha enviat cap des que el vau afegir.',
+  silent_since: 'Aquest aforament no envia lectures. L’última va ser: {when}.',
 };

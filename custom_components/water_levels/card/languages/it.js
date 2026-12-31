@@ -79,4 +79,10 @@ export default {
   translated: '(Tradotta)',
   from_issuer: 'Da {issuer}',
   warnings_not_checked: "Non è stato possibile verificare se c'è un avviso ufficiale",
+  // Machine-drafted, for a fluent speaker to review
+  getting_readings: 'Recupero letture…',
+  first_readings: 'Aggiunta. Le prime letture stanno arrivando. Può volerci un minuto.',
+  not_sending: 'La stazione non invia',
+  silent_since_added: 'Questa stazione non invia letture. Nessuna da quando l’hai aggiunta.',
+  silent_since: 'Questa stazione non invia letture. L’ultima: {when}.',
 };
