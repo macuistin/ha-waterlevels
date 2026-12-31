@@ -66,6 +66,9 @@
           "nearby": "Tuvākās manām mājām",
           "name": "Meklēt pēc upes vai vietas nosaukuma",
           "map": "Izvēlēties kartē",
+          "link_account": "Saistīt kontu",
+          "copy_stations": "Pievienot stacijas no konta",
+          "unlink_account": "Atsaistīt kontu",
           "settings": "Staciju opcijas"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Zemākais plūdu stāvoklis, kas ieslēdz bināro sensoru „Paziņojums par plūdiem”.",
           "redetect_sensors": "Pārbauda, kādi sensori stacijai ir tagad, un pievieno jaunos."
         }
+      },
+      "link_account": {
+        "title": "Saistīt kontu",
+        "description": "Lietotnē Water Levels atveriet “Konts” un izvēlieties “Saistīt Home Assistant”. Ievadiet parādīto kodu. Tad jūsu Home Assistant būs jūsu konta staciju skaits un tas redzēs, kurām stacijām sekojat.",
+        "data": {
+          "code": "Kods"
+        },
+        "data_description": {
+          "code": "8 burti un cipari. Lielie burti, atstarpes un domuzīmes nav svarīgi."
+        }
+      },
+      "copy_stations": {
+        "title": "Pievienot stacijas no konta",
+        "description": "Atzīmējiet sekotās stacijas, kuras vēlaties šeit. Jau pievienotas: {added}. Nav atrastas: {missing}.",
+        "data": {
+          "stations": "Stacijas"
+        },
+        "data_description": {
+          "stations": "Stacijas, kurām sekojat, atzīmētas tik, cik ir vietas."
+        }
+      },
+      "unlink_account": {
+        "title": "Atsaistīt kontu",
+        "description": "Jūsu stacijas paliek. Tās, kas pārsniedz parasto skaitu, tiek nolasītas daudz retāk."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "„Water Levels” pakalpojums pašlaik nevar uzņemt vairāk mājsaimniecību. Mēģiniet vēlreiz pēc dažām dienām.",
       "no_station_named": "Šajās valstīs nav atrasta stacija, kuras nosaukumā vai kuras upes nosaukumā būtu „{name}”. Pārbaudiet pareizrakstību, pievienojiet valsti vai dodieties atpakaļ un izvēlieties kartē.",
       "name_needed": "Ierakstiet nosaukumu un izvēlieties vismaz vienu valsti.",
-      "no_stations_selected": "Izvēlieties vismaz vienu staciju."
+      "no_stations_selected": "Izvēlieties vismaz vienu staciju.",
+      "code_not_known": "Šis kods nav zināms. Kods der vienu reizi, 10 minūtes, tāpēc lietotnē iegūstiet jaunu.",
+      "account_full": "Jūsu kontam jau ir saistīts Home Assistant. Atsaistiet to lietotnē sadaļā “Konts”.",
+      "too_many_tries": "Pārāk daudz mēģinājumu. Pagaidiet minūti un mēģiniet vēlreiz.",
+      "service_unreachable": "Neizdevās sasniegt Water Levels pakalpojumu. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
+      "not_linked": "Šis Home Assistant vairs nav saistīts. Ievadiet jaunu kodu, lai saistītu to no jauna."
+    },
+    "abort": {
+      "service_unreachable": "Neizdevās sasniegt Water Levels pakalpojumu. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
+      "account_unlinked": "Konts ir atsaistīts.",
+      "account_stations_unread": "Sekotās stacijas pašlaik nevar sameklēt. Mēģiniet pēc dažām minūtēm.",
+      "account_linked": "Konts ir saistīts. Nav sekotu staciju, ko pievienot. Jau pievienotas: {added}. Nav atrastas: {missing}.",
+      "nothing_to_copy": "Nav sekotu staciju, ko pievienot. Jau pievienotas: {added}. Nav atrastas: {missing}."
     }
   },
   "entity": {

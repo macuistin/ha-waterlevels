@@ -38,7 +38,7 @@ async def start_menu(hass: HomeAssistant) -> Any:
         assert result["type"] is FlowResultType.MENU
         assert result["step_id"] == "init"
         # Configure also has the settings of every station
-        assert result["menu_options"] == ["nearby", "name", "map", "settings"]
+        assert result["menu_options"] == ["nearby", "name", "map", "link_account", "settings"]
         return result
     assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "user"

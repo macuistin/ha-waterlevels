@@ -42,9 +42,13 @@ from .search import (
     start_location,
     station_unique_id,
 )
-from .service_api import async_get_service
 from .service_catalogue import async_get_catalogue
-from .station_limit import always_read, count_read_by_service, kept_stations
+from .station_limit import (
+    always_read,
+    async_home_limits,
+    count_read_by_service,
+    kept_stations,
+)
 from .stations import async_add_stations, stations_of
 
 _PREFIX = f"{DOMAIN}/stations"
@@ -119,7 +123,7 @@ async def _async_count(hass: HomeAssistant) -> tuple[int, int | None]:
     stations = stations_of(entry) if entry else []
     count = count_read_by_service(station.data[CONF_SOURCE] for station in stations)
     try:
-        limits = await async_get_service(hass).station_limits()
+        limits = await async_home_limits(hass, entry)
     except WaterlevelError:
         return count, None
     return count, always_read(limits, kept_stations(entry))

@@ -66,6 +66,9 @@
           "nearby": "Is gaire do mo bhaile",
           "name": "Cuardaigh de réir ainm abhann nó áite",
           "map": "Roghnaigh ar an léarscáil",
+          "link_account": "Nasc do chuntas",
+          "copy_stations": "Cuir stáisiúin ó do chuntas leis",
+          "unlink_account": "Dínasc do chuntas",
           "settings": "Roghanna an stáisiúin"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "An chéim tuile is ísle a chasann an braiteoir dénártha Rabhadh Tuile air.",
           "redetect_sensors": "Féachann sé cé na braiteoirí atá ag an stáisiún anois agus cuireann sé aon cheann nua leis."
         }
+      },
+      "link_account": {
+        "title": "Nasc do chuntas",
+        "description": "San aip Water Levels, oscail Cuntas agus roghnaigh Nasc Home Assistant. Clóscríobh an cód a thaispeánann sí. Beidh líon stáisiún do chuntais ag do Home Assistant ansin, agus feicfidh sé cé na stáisiúin a leanann tú.",
+        "data": {
+          "code": "Cód"
+        },
+        "data_description": {
+          "code": "8 litir agus digit. Is cuma faoi cheannlitreacha, spásanna agus fleiscíní."
+        }
+      },
+      "copy_stations": {
+        "title": "Cuir stáisiúin ó do chuntas leis",
+        "description": "Cuir tic leis na stáisiúin a leanann tú atá uait anseo. Curtha leis cheana: {added}. Gan aimsiú: {missing}.",
+        "data": {
+          "stations": "Stáisiúin"
+        },
+        "data_description": {
+          "stations": "Na stáisiúin a leanann tú, le tic fad is atá spás ann."
+        }
+      },
+      "unlink_account": {
+        "title": "Dínasc do chuntas",
+        "description": "Fanann do stáisiúin. Léitear iad siúd os cionn an ghnáthlíon i bhfad níos annaimhe ansin."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Ní féidir le seirbhís Water Levels glacadh le tuilleadh tithe faoi láthair. Bain triail eile as i gceann cúpla lá.",
       "no_station_named": "Níor aimsíodh aon stáisiún sna tíortha sin a bhfuil \"{name}\" ina ainm nó in ainm a abhann. Seiceáil an litriú, cuir tír leis, nó téigh siar agus roghnaigh ar an léarscáil.",
       "name_needed": "Clóscríobh ainm agus roghnaigh tír amháin ar a laghad.",
-      "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad."
+      "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad.",
+      "code_not_known": "Níl an cód sin ar eolas. Oibríonn cód uair amháin, ar feadh 10 nóiméad, mar sin iarr ceann nua ar an aip.",
+      "account_full": "Tá Home Assistant nasctha le do chuntas cheana. Dínasc é san aip, faoi Cuntas.",
+      "too_many_tries": "An iomarca iarrachtaí. Fan nóiméad agus bain triail eile as.",
+      "service_unreachable": "Níorbh fhéidir teagmháil le seirbhís Water Levels. Seiceáil do nasc idirlín agus bain triail eile as.",
+      "not_linked": "Níl an Home Assistant seo nasctha a thuilleadh. Clóscríobh cód nua chun é a nascadh arís."
+    },
+    "abort": {
+      "service_unreachable": "Níorbh fhéidir teagmháil le seirbhís Water Levels. Seiceáil do nasc idirlín agus bain triail eile as.",
+      "account_unlinked": "Tá do chuntas dínasctha.",
+      "account_stations_unread": "Ní féidir do stáisiúin a chuardach díreach anois. Bain triail eile as i gceann cúpla nóiméad.",
+      "account_linked": "Tá do chuntas nasctha. Níl aon stáisiún leanta le cur leis. Curtha leis cheana: {added}. Gan aimsiú: {missing}.",
+      "nothing_to_copy": "Níl aon stáisiún leanta le cur leis. Curtha leis cheana: {added}. Gan aimsiú: {missing}."
     }
   },
   "entity": {

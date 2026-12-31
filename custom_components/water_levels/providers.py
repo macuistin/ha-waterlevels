@@ -85,11 +85,11 @@ NAMED_PROVIDERS: dict[str, type[CountryProvider]] = {
 
 # The service's codes of countries it has too, though they are read directly. Without them here
 # each of their gauges would be found twice
-READ_HERE_ALL_THE_SAME = {"poland"}
+READ_HERE_ALL_THE_SAME = {"poland": PolandProvider.source}
 
 # The service's codes of the countries with a provider here. Any other is made from what the
 # service says of it (`service_catalogue.py`), so a new country needs no line in this file.
-CODES_KNOWN = {country.code for country in THROUGH_SERVICE.values()} | READ_HERE_ALL_THE_SAME
+CODES_KNOWN = {country.code for country in THROUGH_SERVICE.values()} | READ_HERE_ALL_THE_SAME.keys()
 
 # The countries the service gives no outline of, so the setup picture keeps its own
 WITHOUT_AN_OUTLINE: tuple[type[CountryProvider], ...] = (

@@ -66,6 +66,9 @@
           "nearby": "Arčiausiai mano namų",
           "name": "Ieškoti pagal upės ar vietovės pavadinimą",
           "map": "Pasirinkti žemėlapyje",
+          "link_account": "Susieti paskyrą",
+          "copy_stations": "Pridėti stotis iš paskyros",
+          "unlink_account": "Atsieti paskyrą",
           "settings": "Stočių parinktys"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Žemiausia potvynio būsena, kuriai esant įsijungia dvejetainis jutiklis „Pranešimas apie potvynį“.",
           "redetect_sensors": "Patikrina, kokius jutiklius stotis turi dabar, ir prideda naujus."
         }
+      },
+      "link_account": {
+        "title": "Susieti paskyrą",
+        "description": "Programėlėje Water Levels atidarykite „Paskyra“ ir pasirinkite „Susieti Home Assistant“. Įveskite rodomą kodą. Tada jūsų Home Assistant turės jūsų paskyros stočių skaičių ir matys, kurias stotis stebite.",
+        "data": {
+          "code": "Kodas"
+        },
+        "data_description": {
+          "code": "8 raidės ir skaitmenys. Didžiosios raidės, tarpai ir brūkšneliai nesvarbūs."
+        }
+      },
+      "copy_stations": {
+        "title": "Pridėti stotis iš paskyros",
+        "description": "Pažymėkite stebimas stotis, kurių norite čia. Jau pridėta: {added}. Nerasta: {missing}.",
+        "data": {
+          "stations": "Stotys"
+        },
+        "data_description": {
+          "stations": "Jūsų stebimos stotys, pažymėta tiek, kiek yra vietos."
+        }
+      },
+      "unlink_account": {
+        "title": "Atsieti paskyrą",
+        "description": "Jūsų stotys lieka. Viršijančios įprastą skaičių bus nuskaitomos daug rečiau."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "„Water Levels“ paslauga šiuo metu nebegali priimti daugiau namų. Bandykite dar kartą po kelių dienų.",
       "no_station_named": "Tose šalyse nerasta stoties, kurios ar kurios upės pavadinime būtų „{name}“. Patikrinkite rašybą, pridėkite šalį arba grįžkite ir pasirinkite žemėlapyje.",
       "name_needed": "Įrašykite pavadinimą ir pasirinkite bent vieną šalį.",
-      "no_stations_selected": "Pasirinkite bent vieną stotį."
+      "no_stations_selected": "Pasirinkite bent vieną stotį.",
+      "code_not_known": "Šis kodas nežinomas. Kodas galioja vieną kartą, 10 minučių, todėl programėlėje gaukite naują.",
+      "account_full": "Jūsų paskyra jau susieta su Home Assistant. Atsiekite jį programėlėje, skiltyje „Paskyra“.",
+      "too_many_tries": "Per daug bandymų. Palaukite minutę ir bandykite dar kartą.",
+      "service_unreachable": "Nepavyko pasiekti Water Levels paslaugos. Patikrinkite interneto ryšį ir bandykite dar kartą.",
+      "not_linked": "Šis Home Assistant nebėra susietas. Įveskite naują kodą ir susiekite iš naujo."
+    },
+    "abort": {
+      "service_unreachable": "Nepavyko pasiekti Water Levels paslaugos. Patikrinkite interneto ryšį ir bandykite dar kartą.",
+      "account_unlinked": "Paskyra atsieta.",
+      "account_stations_unread": "Stebimų stočių dabar nepavyksta rasti. Bandykite po kelių minučių.",
+      "account_linked": "Paskyra susieta. Nėra stebimų stočių, kurias būtų galima pridėti. Jau pridėta: {added}. Nerasta: {missing}.",
+      "nothing_to_copy": "Nėra stebimų stočių, kurias būtų galima pridėti. Jau pridėta: {added}. Nerasta: {missing}."
     }
   },
   "entity": {

@@ -66,6 +66,9 @@
           "nearby": "Lähimpänä kotiani",
           "name": "Hae joen tai paikan nimellä",
           "map": "Valitse kartalta",
+          "link_account": "Yhdistä tilisi",
+          "copy_stations": "Lisää asemia tililtäsi",
+          "unlink_account": "Poista tilin yhteys",
           "settings": "Asemien asetukset"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Alin vedenkorkeuden taso, joka kytkee binäärianturin Korkean veden hälytys päälle.",
           "redetect_sensors": "Selvittää, mitä antureita asemalla on nyt, ja lisää uudet."
         }
+      },
+      "link_account": {
+        "title": "Yhdistä tilisi",
+        "description": "Avaa Water Levels -sovelluksessa Tili ja valitse Yhdistä Home Assistant. Kirjoita näytetty koodi. Home Assistant saa silloin tilisi asemamäärän ja näkee, mitä asemia seuraat.",
+        "data": {
+          "code": "Koodi"
+        },
+        "data_description": {
+          "code": "8 kirjainta ja numeroa. Isoilla kirjaimilla, väleillä ja viivoilla ei ole väliä."
+        }
+      },
+      "copy_stations": {
+        "title": "Lisää asemia tililtäsi",
+        "description": "Valitse seuraamasi asemat, jotka haluat tänne. Jo lisätty: {added}. Ei löytynyt: {missing}.",
+        "data": {
+          "stations": "Asemat"
+        },
+        "data_description": {
+          "stations": "Seuraamasi asemat, valittuina niin pitkälle kuin tilaa on."
+        }
+      },
+      "unlink_account": {
+        "title": "Poista tilin yhteys",
+        "description": "Asemasi säilyvät. Tavallisen määrän ylittäviä luetaan sitten paljon harvemmin."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Water Levels -palvelu ei voi juuri nyt ottaa lisää koteja. Yritä uudelleen muutaman päivän kuluttua.",
       "no_station_named": "Näistä maista ei löytynyt asemaa, jonka nimessä tai joen nimessä on ”{name}”. Tarkista oikeinkirjoitus, lisää maa tai palaa takaisin ja valitse kartalta.",
       "name_needed": "Kirjoita nimi ja valitse vähintään yksi maa.",
-      "no_stations_selected": "Valitse vähintään yksi asema."
+      "no_stations_selected": "Valitse vähintään yksi asema.",
+      "code_not_known": "Koodia ei tunneta. Koodi toimii kerran, 10 minuutin ajan, joten pyydä sovelluksesta uusi.",
+      "account_full": "Tiliisi on jo yhdistetty Home Assistant. Poista yhdistäminen sovelluksessa kohdassa Tili.",
+      "too_many_tries": "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
+      "service_unreachable": "Water Levels -palveluun ei saatu yhteyttä. Tarkista internetyhteys ja yritä uudelleen.",
+      "not_linked": "Tämä Home Assistant ei ole enää yhdistetty. Yhdistä uudelleen kirjoittamalla uusi koodi."
+    },
+    "abort": {
+      "service_unreachable": "Water Levels -palveluun ei saatu yhteyttä. Tarkista internetyhteys ja yritä uudelleen.",
+      "account_unlinked": "Tilin yhteys on poistettu.",
+      "account_stations_unread": "Seuraamiasi asemia ei voi nyt hakea. Yritä muutaman minuutin kuluttua.",
+      "account_linked": "Tili on yhdistetty. Lisättäviä seurattuja asemia ei ole. Jo lisätty: {added}. Ei löytynyt: {missing}.",
+      "nothing_to_copy": "Lisättäviä seurattuja asemia ei ole. Jo lisätty: {added}. Ei löytynyt: {missing}."
     }
   },
   "entity": {

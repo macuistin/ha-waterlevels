@@ -66,6 +66,9 @@
           "nearby": "Nejblíže mému domovu",
           "name": "Hledat podle názvu řeky nebo místa",
           "map": "Vybrat na mapě",
+          "link_account": "Propojit účet",
+          "copy_stations": "Přidat stanice z účtu",
+          "unlink_account": "Zrušit propojení účtu",
           "settings": "Možnosti stanice"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Nejnižší povodňový stupeň, který zapne binární senzor Povodňová výstraha.",
           "redetect_sensors": "Zjistí, jaké senzory stanice nyní má, a přidá nové."
         }
+      },
+      "link_account": {
+        "title": "Propojit účet",
+        "description": "V aplikaci Water Levels otevřete Účet a zvolte Propojit Home Assistant. Zadejte zobrazený kód. Váš Home Assistant pak má počet stanic vašeho účtu a vidí, které stanice sledujete.",
+        "data": {
+          "code": "Kód"
+        },
+        "data_description": {
+          "code": "8 písmen a číslic. Na velikosti písmen, mezerách a pomlčkách nezáleží."
+        }
+      },
+      "copy_stations": {
+        "title": "Přidat stanice z účtu",
+        "description": "Zaškrtněte sledované stanice, které chcete i zde. Už přidané: {added}. Nenalezené: {missing}.",
+        "data": {
+          "stations": "Stanice"
+        },
+        "data_description": {
+          "stations": "Sledované stanice, zaškrtnuté, pokud na ně zbývá místo."
+        }
+      },
+      "unlink_account": {
+        "title": "Zrušit propojení účtu",
+        "description": "Vaše stanice zůstanou. Ty nad obvyklý počet se pak čtou mnohem méně často."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Služba Water Levels teď nemůže přijmout další domácnosti. Zkuste to znovu za několik dní.",
       "no_station_named": "V těchto zemích nebyla nalezena žádná stanice s \"{name}\" v názvu nebo v názvu řeky. Zkontrolujte pravopis, přidejte zemi, nebo se vraťte a vyberte na mapě.",
       "name_needed": "Napište název a vyberte alespoň jednu zemi.",
-      "no_stations_selected": "Vyberte alespoň jednu stanici."
+      "no_stations_selected": "Vyberte alespoň jednu stanici.",
+      "code_not_known": "Tento kód není známý. Kód platí jednou, 10 minut, vyžádejte si v aplikaci nový.",
+      "account_full": "K vašemu účtu je už propojený Home Assistant. Zrušte propojení v aplikaci v části Účet.",
+      "too_many_tries": "Příliš mnoho pokusů. Chvíli počkejte a zkuste to znovu.",
+      "service_unreachable": "Službu Water Levels se nepodařilo kontaktovat. Zkontrolujte připojení k internetu a zkuste to znovu.",
+      "not_linked": "Tento Home Assistant už není propojen. Zadejte nový kód a propojte ho znovu."
+    },
+    "abort": {
+      "service_unreachable": "Službu Water Levels se nepodařilo kontaktovat. Zkontrolujte připojení k internetu a zkuste to znovu.",
+      "account_unlinked": "Propojení účtu je zrušeno.",
+      "account_stations_unread": "Sledované stanice teď nelze vyhledat. Zkuste to za několik minut.",
+      "account_linked": "Účet je propojen. Nejsou žádné sledované stanice k přidání. Už přidané: {added}. Nenalezené: {missing}.",
+      "nothing_to_copy": "Nejsou žádné sledované stanice k přidání. Už přidané: {added}. Nenalezené: {missing}."
     }
   },
   "entity": {

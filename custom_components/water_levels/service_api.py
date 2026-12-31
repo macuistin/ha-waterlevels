@@ -32,6 +32,7 @@ TIMEOUT = aiohttp.ClientTimeout(total=30)
 WHOLE_HOME_TIMEOUT = aiohttp.ClientTimeout(total=60)
 PASS_URL = f"{SERVICE_ACCOUNT_URL}/v2/auth/home-assistant-pass"
 LIMITS_URL = f"{SERVICE_ACCOUNT_URL}/v2/config"
+LINK_URL = f"{SERVICE_ACCOUNT_URL}/v2/auth/home-assistant-link"
 # Home Assistant has addresses of its own on the service, apart from those of the phone app
 HOME_ASSISTANT_URL = f"{SERVICE_READINGS_URL}/v2/home-assistant"
 READINGS_URL = f"{HOME_ASSISTANT_URL}/readings"
@@ -59,6 +60,38 @@ INSTALLATIONS_FULL = "installations_full"
 
 class ServiceFull(WaterlevelError):
     """The service takes no more Home Assistants for now."""
+
+
+class LinkRefused(WaterlevelError):
+    """The service doesn't link this home. `reason` is the key of the message the step shows."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+# The header a linked home shows its account key in, with its pass
+ACCOUNT_KEY_HEADER = "x-water-levels-account-key"
+
+# Why the link's address refuses, by the status it answers with
+LINK_REFUSALS = {
+    HTTPStatus.NOT_FOUND: "code_not_known",
+    HTTPStatus.CONFLICT: "account_full",
+    HTTPStatus.TOO_MANY_REQUESTS: "too_many_tries",
+}
+
+
+@dataclass(frozen=True)
+class AccountLink:
+    """What the service says of the account this home is linked to."""
+
+    is_linked: bool
+    usual: int
+    while_changing: int
+    # Each station the account follows, as the service's code of its country and its number
+    followed: tuple[tuple[str, str], ...]
+    # Told only by the answer that links
+    key: str | None = None
 
 
 @dataclass(frozen=True)
@@ -219,6 +252,19 @@ def _parse_limits(document: dict[str, Any]) -> StationLimits:
         raise WaterlevelError(f"The service's limits have another form: {err}") from err
 
 
+def _parse_link(document: dict[str, Any]) -> AccountLink:
+    try:
+        return AccountLink(
+            document["linked"] is True,
+            int(document["maxStations"]),
+            int(document["maxStationsWhileChanging"]),
+            tuple((str(each["source"]), str(each["id"])) for each in document["stations"]),
+            str(document["key"]) if document.get("key") else None,
+        )
+    except (KeyError, TypeError, ValueError) as err:
+        raise WaterlevelError(f"The service's account link has another form: {err!r}") from err
+
+
 def _answer_for(series: Series, station: Any) -> Any:
     """What the service gave for one series of a station, None where it gave nothing."""
     span = station.get(series.span.value) if isinstance(station, dict) else None
@@ -242,6 +288,8 @@ class ServiceClient:
         self.copies: dict[Series, Copy] = {}
         # How many stations this home had before there was a limit. The service allows it as many
         self.kept_stations = 0
+        # The linked account's key. The entry keeps it, and tells it here before anything is read
+        self.account_key: str | None = None
 
     async def stations(self, country: str) -> list[dict[str, Any]]:
         """Every station of a country, as `docs/api.md` of the service gives them."""
@@ -322,6 +370,22 @@ class ServiceClient:
         self._limits = (now, limits)
         return limits
 
+    async def account_link(self) -> AccountLink:
+        """What this home has of the account it is linked to, if it is."""
+        return _parse_link(await self._with_pass("GET", LINK_URL, None))
+
+    async def link_account(self, code: str) -> AccountLink:
+        """Link this home to the account that showed the code. Raises LinkRefused."""
+        link = _parse_link(await self._with_pass("POST", LINK_URL, {"code": code}))
+        if link.is_linked and link.key is None:
+            raise WaterlevelError("The service linked this home and gave it no key")
+        self.account_key = link.key
+        return link
+
+    async def unlink_account(self) -> None:
+        await self._with_pass("DELETE", LINK_URL, None)
+        self.account_key = None
+
     async def newest(self, wanted: list[Series]) -> NewestReadings:
         """The newest readings of every series, whatever its station, in one request."""
         question = {"stations": _questions(wanted), "keeps": self.kept_stations}
@@ -375,6 +439,7 @@ class ServiceClient:
     async def async_forget_pass(self) -> None:
         """Forget the pass, once Home Assistant has no station left."""
         self._pass = None
+        self.account_key = None
         self.is_full = False
         self.copies.clear()
         await self._store.async_remove()
@@ -386,11 +451,18 @@ class ServiceClient:
         """Ask with the pass, and once more with a new one if the service no longer knows it."""
         used = await self._current_pass()
         try:
-            return await self._request(method, url, _authorised(used), body)
+            return await self._request(method, url, self._authorised(used), body)
         except _PassRefused:
             _LOGGER.debug("The service no longer knows the pass, so a new one is asked for")
         renewed = await self._replace_pass(used)
-        return await self._request(method, url, _authorised(renewed), body)
+        return await self._request(method, url, self._authorised(renewed), body)
+
+    def _authorised(self, held: ServicePass) -> dict[str, str]:
+        """The pass, and the account's key for a linked home."""
+        headers = _pass_header(held)
+        if self.account_key:
+            headers[ACCOUNT_KEY_HEADER] = self.account_key
+        return headers
 
     async def _current_pass(self) -> ServicePass:
         """The pass held, renewed when it ends soon, or a first one."""
@@ -403,7 +475,7 @@ class ServiceClient:
             if held.expires - dt_util.utcnow() > RENEW_BEFORE:
                 return held
             try:
-                return await self._new_pass(_authorised(held))
+                return await self._new_pass(_pass_header(held))
             except _PassRefused:
                 return await self._new_pass({})
             except WaterlevelError:
@@ -454,6 +526,8 @@ class ServiceClient:
             ) as answer:
                 if answer.status == HTTPStatus.UNAUTHORIZED:
                     raise _PassRefused(f"The pass was refused by {url}")
+                if url == LINK_URL and (reason := LINK_REFUSALS.get(HTTPStatus(answer.status))):
+                    raise LinkRefused(reason)
                 if answer.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
                 if answer.status == HTTPStatus.FORBIDDEN:
@@ -471,7 +545,8 @@ class _PassRefused(WaterlevelError):
     """The service doesn't know the pass, or it has ended."""
 
 
-def _authorised(held: ServicePass) -> dict[str, str]:
+def _pass_header(held: ServicePass) -> dict[str, str]:
+    """The pass alone, which is all that renewing it takes."""
     return {"Authorization": f"Bearer {held.token}"}
 
 

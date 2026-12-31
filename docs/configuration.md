@@ -25,6 +25,24 @@ Most stations are read through the Water Levels service. [The Water Levels servi
 
 In earlier versions each country had an entry of its own, and before that each station. They all move into the one entry the first time Home Assistant starts with this version. Their devices, entities, entity ids, history and thresholds are kept. The first country's options become everyone's. A country that had other options keeps them for its stations until you save the options again. If a station can't be moved it is no longer read, and a repair issue says how to get it back.
 
+## Your account
+
+You need no account. If you have one in the Water Levels app, you can link Home Assistant to it, to have as many stations as your account and to add the ones you follow there.
+
+1. In the app, open **Account** and choose **Link Home Assistant**. It shows a code that works once, for 10 minutes.
+2. In Home Assistant, open the integration's **Configure** and choose **Link your account**. Type the code.
+3. Tick the stations to add.
+
+| Setup field | What to enter |
+|---|---|
+| Code | In **Link your account**: the 8 letters and digits the app shows. Capitals, spaces and dashes don't matter |
+
+- How many stations you can have is what your account gives. Without a subscription it is the same 10 as with no account.
+- **Add stations from your account** lists the stations you follow that are not added yet. Adding copies them one way. Removing a station in Home Assistant or in the app leaves the other as it is.
+- **Unlink your account**, or unlink it in the app. Your stations stay. Those past 10 are then read much less often, as under [Limits](service.md#limits). The same happens when a subscription ends.
+- The code is swapped for a key, which Home Assistant keeps. It is no sign-in: it gives the number of stations and the list you follow, and nothing else. Unlinking ends it.
+- An account links one Home Assistant. A code is used once. Unlink, here or in the app, to link another with a new code.
+
 ## Setup fields
 
 | Setup field | What to enter |

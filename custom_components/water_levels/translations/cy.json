@@ -66,6 +66,9 @@
           "nearby": "Agosaf at fy nghartref",
           "name": "Chwilio yn ôl enw afon neu le",
           "map": "Dewis ar y map",
+          "link_account": "Cysylltu eich cyfrif",
+          "copy_stations": "Ychwanegu gorsafoedd o'ch cyfrif",
+          "unlink_account": "Datgysylltu eich cyfrif",
           "settings": "Dewisiadau gorsaf"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Y cam llifogydd isaf sy'n troi'r synhwyrydd deuaidd Rhybudd Llifogydd ymlaen.",
           "redetect_sensors": "Mae'n chwilio pa synwyryddion sydd gan yr orsaf nawr ac yn ychwanegu unrhyw rai newydd."
         }
+      },
+      "link_account": {
+        "title": "Cysylltu eich cyfrif",
+        "description": "Yn ap Water Levels, agorwch Cyfrif a dewis Cysylltu Home Assistant. Teipiwch y cod y mae'n ei ddangos. Yna bydd gan eich Home Assistant nifer gorsafoedd eich cyfrif, a gall weld pa orsafoedd rydych yn eu dilyn.",
+        "data": {
+          "code": "Cod"
+        },
+        "data_description": {
+          "code": "8 llythyren a rhif. Nid yw priflythrennau, bylchau na llinellau toriad o bwys."
+        }
+      },
+      "copy_stations": {
+        "title": "Ychwanegu gorsafoedd o'ch cyfrif",
+        "description": "Ticiwch y gorsafoedd rydych yn eu dilyn yr hoffech eu cael yma. Eisoes wedi'u hychwanegu: {added}. Heb eu canfod: {missing}.",
+        "data": {
+          "stations": "Gorsafoedd"
+        },
+        "data_description": {
+          "stations": "Y gorsafoedd rydych yn eu dilyn, wedi'u ticio cyn belled ag y mae lle."
+        }
+      },
+      "unlink_account": {
+        "title": "Datgysylltu eich cyfrif",
+        "description": "Mae eich gorsafoedd yn aros. Yna darllenir y rhai dros y nifer arferol yn llawer llai aml."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Ni all gwasanaeth Water Levels dderbyn rhagor o gartrefi ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig ddyddiau.",
       "no_station_named": "Ni chanfuwyd gorsaf â \"{name}\" yn ei henw nac yn enw ei hafon yn y gwledydd hynny. Gwiriwch y sillafu, ychwanegwch wlad, neu ewch yn ôl a dewis ar y map.",
       "name_needed": "Teipiwch enw a dewiswch o leiaf un wlad.",
-      "no_stations_selected": "Dewiswch o leiaf un orsaf."
+      "no_stations_selected": "Dewiswch o leiaf un orsaf.",
+      "code_not_known": "Nid yw'r cod hwnnw'n hysbys. Mae cod yn gweithio unwaith, am 10 munud, felly gofynnwch i'r ap am un newydd.",
+      "account_full": "Mae system Home Assistant eisoes wedi’i chysylltu â'ch cyfrif. Datgysylltwch hi yn yr ap, o dan Cyfrif.",
+      "too_many_tries": "Gormod o ymdrechion. Arhoswch funud a rhowch gynnig arall arni.",
+      "service_unreachable": "Ni ellid cyrraedd gwasanaeth Water Levels. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
+      "not_linked": "Nid yw'r Home Assistant hwn wedi'i gysylltu bellach. Teipiwch god newydd i'w gysylltu eto."
+    },
+    "abort": {
+      "service_unreachable": "Ni ellid cyrraedd gwasanaeth Water Levels. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
+      "account_unlinked": "Mae eich cyfrif wedi'i ddatgysylltu.",
+      "account_stations_unread": "Ni ellir chwilio am eich gorsafoedd ar hyn o bryd. Rhowch gynnig arall arni ymhen ychydig funudau.",
+      "account_linked": "Mae eich cyfrif wedi'i gysylltu. Nid oes gorsafoedd a ddilynir i'w hychwanegu. Eisoes wedi'u hychwanegu: {added}. Heb eu canfod: {missing}.",
+      "nothing_to_copy": "Nid oes gorsafoedd a ddilynir i'w hychwanegu. Eisoes wedi'u hychwanegu: {added}. Heb eu canfod: {missing}."
     }
   },
   "entity": {

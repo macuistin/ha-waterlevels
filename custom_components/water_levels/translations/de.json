@@ -66,6 +66,9 @@
           "nearby": "Am nächsten an meinem Zuhause",
           "name": "Nach Fluss- oder Ortsnamen suchen",
           "map": "Auf der Karte wählen",
+          "link_account": "Konto verbinden",
+          "copy_stations": "Stationen aus deinem Konto hinzufügen",
+          "unlink_account": "Konto trennen",
           "settings": "Stationsoptionen"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Die niedrigste Hochwasserstufe, die den Binärsensor Hochwasseralarm einschaltet.",
           "redetect_sensors": "Prüft, welche Sensoren die Station jetzt hat, und fügt neue hinzu."
         }
+      },
+      "link_account": {
+        "title": "Konto verbinden",
+        "description": "Öffne in der App Water Levels „Konto“ und wähle „Home Assistant verbinden“. Gib den angezeigten Code ein. Dein Home Assistant bekommt dann die Stationszahl deines Kontos und sieht, welchen Stationen du folgst.",
+        "data": {
+          "code": "Code"
+        },
+        "data_description": {
+          "code": "8 Buchstaben und Ziffern. Großschreibung, Leerzeichen und Striche spielen keine Rolle."
+        }
+      },
+      "copy_stations": {
+        "title": "Stationen aus deinem Konto hinzufügen",
+        "description": "Wähle die Stationen aus, denen du folgst und die du hier haben möchtest. Schon hinzugefügt: {added}. Nicht gefunden: {missing}.",
+        "data": {
+          "stations": "Stationen"
+        },
+        "data_description": {
+          "stations": "Die Stationen, denen du folgst, angekreuzt, soweit Platz ist."
+        }
+      },
+      "unlink_account": {
+        "title": "Konto trennen",
+        "description": "Deine Stationen bleiben. Die über der üblichen Zahl werden dann viel seltener gelesen."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Der Dienst von Water Levels kann derzeit keine weiteren Haushalte aufnehmen. Versuche es in ein paar Tagen erneut.",
       "no_station_named": "In diesen Ländern wurde keine Station gefunden, deren Name oder Fluss \"{name}\" enthält. Prüfe die Schreibweise, füge ein Land hinzu oder geh zurück und wähle auf der Karte.",
       "name_needed": "Gib einen Namen ein und wähle mindestens ein Land.",
-      "no_stations_selected": "Wähle mindestens eine Station."
+      "no_stations_selected": "Wähle mindestens eine Station.",
+      "code_not_known": "Dieser Code ist nicht bekannt. Ein Code gilt einmal, 10 Minuten lang. Hole dir in der App einen neuen.",
+      "account_full": "Mit deinem Konto ist bereits ein Home Assistant verbunden. Trenne ihn in der App unter „Konto“.",
+      "too_many_tries": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
+      "service_unreachable": "Der Water-Levels-Dienst ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+      "not_linked": "Dieses Home Assistant ist nicht mehr verbunden. Gib einen neuen Code ein, um es wieder zu verbinden."
+    },
+    "abort": {
+      "service_unreachable": "Der Water-Levels-Dienst ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+      "account_unlinked": "Dein Konto ist getrennt.",
+      "account_stations_unread": "Deine Stationen können gerade nicht nachgeschlagen werden. Versuche es in ein paar Minuten erneut.",
+      "account_linked": "Dein Konto ist verbunden. Es gibt keine gefolgten Stationen hinzuzufügen. Schon hinzugefügt: {added}. Nicht gefunden: {missing}.",
+      "nothing_to_copy": "Es gibt keine gefolgten Stationen hinzuzufügen. Schon hinzugefügt: {added}. Nicht gefunden: {missing}."
     }
   },
   "entity": {

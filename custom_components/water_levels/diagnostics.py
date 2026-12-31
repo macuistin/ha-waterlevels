@@ -1,7 +1,7 @@
 """Diagnostics for Water Levels.
 
-Everything here is public data about a gauge station, except a country's API key, which is
-redacted.
+Everything here is public data about a gauge station, except a linked account's key and a
+country's API key of an earlier version, which are redacted.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_API_KEY
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_SERVICE_STATION, THRESHOLD_ENTITIES
+from .const import CONF_ACCOUNT_KEY, CONF_SERVICE_STATION, THRESHOLD_ENTITIES
 from .coordinator import StationCoordinator
 from .country import CountryConfigEntry, station_coordinators
 from .official_warning_entity import as_attribute
@@ -26,7 +26,7 @@ async def async_get_config_entry_diagnostics(
     entry_info = {
         "title": entry.title,
         "version": entry.version,
-        "data": async_redact_data(entry.data, {CONF_API_KEY}),
+        "data": async_redact_data(entry.data, {CONF_API_KEY, CONF_ACCOUNT_KEY}),
         "options": dict(entry.options),
     }
     # One block per station, keyed by its device key

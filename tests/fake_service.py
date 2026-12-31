@@ -15,8 +15,10 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 from yarl import URL
 
 from custom_components.water_levels.service_api import (
+    ACCOUNT_KEY_HEADER,
     HOME_ASSISTANT_URL,
     LIMITS_URL,
+    LINK_URL,
     OVERFLOWS_URL,
     PASS_URL,
     READINGS_URL,
@@ -77,10 +79,25 @@ class FakeService:
         self.warning_questions: list[dict[str, Any]] = []
         self._mocker = mocker
         self._know_no_overflows()
+        self._know_an_account()
         mocker.post(PASS_URL, side_effect=self._pass)
         mocker.get(LIMITS_URL, side_effect=self._limits)
         mocker.post(READINGS_URL, side_effect=self._readings)
         mocker.post(WARNINGS_URL, side_effect=self._warnings)
+
+    def _know_an_account(self) -> None:
+        # The account: the code its app shows, what a linked home has and what it follows
+        self.link_code = "ABCD2345"
+        self.is_linked = False
+        # The key a linked home was given, and what it showed with each request to the link
+        self.account_key = "wl_tagtagta.secret"
+        self.shown_keys: list[str | None] = []
+        self.linked_stations = 50
+        self.followed: list[tuple[str, str]] = []
+        # What the link's address answers with instead, when a test sets one
+        self.link_status: int | None = None
+        for method in (self._mocker.get, self._mocker.post, self._mocker.delete):
+            method(LINK_URL, side_effect=self._link)
 
     def _know_no_overflows(self) -> None:
         # What the service says of the overflows beside each station, by its id. None is not known
@@ -127,6 +144,32 @@ class FakeService:
         self.known_passes = {token}
         expires = int(self.expires.timestamp())
         return AiohttpClientMockResponse(method, url, json={"pass": token, "expiresAt": expires})
+
+    async def _link(self, method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
+        if not self._is_known():
+            return AiohttpClientMockResponse(method, url, status=HTTPStatus.UNAUTHORIZED)
+        status = self.link_status
+        if status is None and method.upper() == "POST":
+            status = None if data["code"] == self.link_code else HTTPStatus.NOT_FOUND
+        if status is not None:
+            return AiohttpClientMockResponse(method, url, status=status)
+        if method.upper() != "GET":
+            self.is_linked = method.upper() == "POST"
+        headers = self._mocker.mock_calls[-1][3] or {}
+        self.shown_keys.append(headers.get(ACCOUNT_KEY_HEADER))
+        # As the service: only the key opens the account, and it is told once, on linking
+        is_told = method.upper() == "POST"
+        is_open = self.is_linked and (is_told or self.shown_keys[-1] == self.account_key)
+        most = self.linked_stations if is_open else self.max_stations
+        followed = self.followed if is_open else []
+        answer = {
+            "linked": is_open,
+            **({"key": self.account_key} if is_told else {}),
+            "maxStations": most,
+            "maxStationsWhileChanging": most + 10,
+            "stations": [{"source": source, "id": number} for source, number in followed],
+        }
+        return AiohttpClientMockResponse(method, url, json=answer)
 
     async def _limits(self, method: str, url: URL, data: Any) -> AiohttpClientMockResponse:
         if not self.says_its_limits:

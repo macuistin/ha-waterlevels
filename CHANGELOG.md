@@ -4,6 +4,10 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Added**
+- **Link your account.** Under **Configure**, type the code the Water Levels app shows. A subscriber's or tester's Home Assistant can then have as many stations as their account. The code is swapped for a key that Home Assistant keeps, so no sign-in or password of the account reaches it. It needs a version of the app that shows the code. See [your account](https://github.com/macuistin/ha-waterlevels/blob/main/docs/configuration.md#your-account). The new text is machine-drafted in every language except English and needs review by a fluent speaker.
+- **Add the stations you follow in the app.** Once linked, **Add stations from your account** lists them to tick. It copies them one way: nothing changes in the app.
+
 **Fixes**
 
 - A station just added no longer says "Adding…" beside "Added" while it is first read. It says "Getting readings…", and that this can take a minute.

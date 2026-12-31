@@ -66,6 +66,9 @@
           "nearby": "Le più vicine a casa mia",
           "name": "Cerca per nome di fiume o di luogo",
           "map": "Scegli sulla mappa",
+          "link_account": "Collega il tuo account",
+          "copy_stations": "Aggiungi stazioni dal tuo account",
+          "unlink_account": "Scollega il tuo account",
           "settings": "Opzioni della stazione"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Il livello di piena più basso che attiva il sensore binario Allerta alluvione.",
           "redetect_sensors": "Cerca i sensori che la stazione ha ora e aggiunge quelli nuovi."
         }
+      },
+      "link_account": {
+        "title": "Collega il tuo account",
+        "description": "Nell'app Water Levels apri Account e scegli Collega Home Assistant. Digita il codice mostrato. Il tuo Home Assistant avrà il numero di stazioni del tuo account e potrà vedere quali stazioni segui.",
+        "data": {
+          "code": "Codice"
+        },
+        "data_description": {
+          "code": "8 lettere e cifre. Maiuscole, spazi e trattini non contano."
+        }
+      },
+      "copy_stations": {
+        "title": "Aggiungi stazioni dal tuo account",
+        "description": "Spunta le stazioni che segui e che vuoi qui. Già aggiunte: {added}. Non trovate: {missing}.",
+        "data": {
+          "stations": "Stazioni"
+        },
+        "data_description": {
+          "stations": "Le stazioni che segui, spuntate finché c'è posto."
+        }
+      },
+      "unlink_account": {
+        "title": "Scollega il tuo account",
+        "description": "Le tue stazioni restano. Quelle oltre il numero abituale vengono lette molto meno spesso."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Il servizio Water Levels al momento non può accogliere altre case. Riprova tra qualche giorno.",
       "no_station_named": "In quei paesi non è stata trovata nessuna stazione con \"{name}\" nel nome o nel nome del fiume. Controlla come è scritto, aggiungi un paese, oppure torna indietro e scegli sulla mappa.",
       "name_needed": "Scrivi un nome e scegli almeno un paese.",
-      "no_stations_selected": "Scegli almeno una stazione."
+      "no_stations_selected": "Scegli almeno una stazione.",
+      "code_not_known": "Questo codice non è noto. Un codice vale una volta, per 10 minuti: chiedine uno nuovo nell'app.",
+      "account_full": "Il tuo account ha già un Home Assistant collegato. Scollegalo nell'app, in Account.",
+      "too_many_tries": "Troppi tentativi. Attendi un minuto e riprova.",
+      "service_unreachable": "Impossibile raggiungere il servizio Water Levels. Controlla la connessione a internet e riprova.",
+      "not_linked": "Questo Home Assistant non è più collegato. Digita un nuovo codice per ricollegarlo."
+    },
+    "abort": {
+      "service_unreachable": "Impossibile raggiungere il servizio Water Levels. Controlla la connessione a internet e riprova.",
+      "account_unlinked": "Il tuo account è scollegato.",
+      "account_stations_unread": "Ora non è possibile cercare le stazioni che segui. Riprova tra qualche minuto.",
+      "account_linked": "Il tuo account è collegato. Non ci sono stazioni seguite da aggiungere. Già aggiunte: {added}. Non trovate: {missing}.",
+      "nothing_to_copy": "Non ci sono stazioni seguite da aggiungere. Già aggiunte: {added}. Non trovate: {missing}."
     }
   },
   "entity": {

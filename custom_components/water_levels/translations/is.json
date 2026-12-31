@@ -66,6 +66,9 @@
           "nearby": "Næst heimili mínu",
           "name": "Leita að heiti ár eða staðar",
           "map": "Velja á korti",
+          "link_account": "Tengja reikninginn",
+          "copy_stations": "Bæta við stöðvum af reikningnum",
+          "unlink_account": "Aftengja reikninginn",
           "settings": "Valkostir stöðva"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Lægsta vatnsþrep sem kveikir á tvíundarskynjaranum „Há vatnsstaða“.",
           "redetect_sensors": "Kannar hvaða skynjara stöðin er með núna og bætir þeim nýju við."
         }
+      },
+      "link_account": {
+        "title": "Tengja reikninginn",
+        "description": "Opnaðu Reikningur í Water Levels appinu og veldu Tengja Home Assistant. Sláðu inn kóðann sem það sýnir. Home Assistant fær þá stöðvafjölda reikningsins og sér hvaða stöðvum þú fylgist með.",
+        "data": {
+          "code": "Kóði"
+        },
+        "data_description": {
+          "code": "8 bókstafir og tölustafir. Hástafir, bil og strik skipta ekki máli."
+        }
+      },
+      "copy_stations": {
+        "title": "Bæta við stöðvum af reikningnum",
+        "description": "Hakaðu við þær stöðvar sem þú fylgist með og vilt hafa hér. Þegar bætt við: {added}. Fundust ekki: {missing}.",
+        "data": {
+          "stations": "Stöðvar"
+        },
+        "data_description": {
+          "stations": "Stöðvarnar sem þú fylgist með, hakaðar eins og pláss leyfir."
+        }
+      },
+      "unlink_account": {
+        "title": "Aftengja reikninginn",
+        "description": "Stöðvarnar þínar haldast. Þær sem eru umfram venjulegan fjölda eru þá lesnar mun sjaldnar."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Þjónusta Water Levels getur ekki tekið við fleiri heimilum í bili. Reyndu aftur eftir nokkra daga.",
       "no_station_named": "Engin stöð fannst í þessum löndum með „{name}“ í heiti sínu eða árinnar. Athugaðu stafsetninguna, bættu við landi, eða farðu til baka og veldu á kortinu.",
       "name_needed": "Sláðu inn heiti og veldu að minnsta kosti eitt land.",
-      "no_stations_selected": "Veldu að minnsta kosti eina stöð."
+      "no_stations_selected": "Veldu að minnsta kosti eina stöð.",
+      "code_not_known": "Þessi kóði þekkist ekki. Kóði virkar einu sinni, í 10 mínútur, svo náðu í nýjan í appinu.",
+      "account_full": "Reikningurinn er þegar með tengt Home Assistant. Aftengdu það í appinu undir Reikningur.",
+      "too_many_tries": "Of margar tilraunir. Bíddu í mínútu og reyndu aftur.",
+      "service_unreachable": "Ekki náðist í þjónustu Water Levels. Athugaðu nettenginguna og reyndu aftur.",
+      "not_linked": "Þetta Home Assistant er ekki lengur tengt. Sláðu inn nýjan kóða til að tengja það aftur."
+    },
+    "abort": {
+      "service_unreachable": "Ekki náðist í þjónustu Water Levels. Athugaðu nettenginguna og reyndu aftur.",
+      "account_unlinked": "Reikningurinn hefur verið aftengdur.",
+      "account_stations_unread": "Ekki er hægt að fletta upp stöðvunum þínum núna. Reyndu aftur eftir nokkrar mínútur.",
+      "account_linked": "Reikningurinn er tengdur. Engar stöðvar sem þú fylgist með eru til að bæta við. Þegar bætt við: {added}. Fundust ekki: {missing}.",
+      "nothing_to_copy": "Engar stöðvar sem þú fylgist með eru til að bæta við. Þegar bætt við: {added}. Fundust ekki: {missing}."
     }
   },
   "entity": {
