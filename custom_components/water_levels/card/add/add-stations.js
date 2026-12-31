@@ -79,6 +79,7 @@ export class AddStations {
   #prepare() {
     this.#isPrepared = true;
     this.#element.innerHTML = markup`<link rel="stylesheet" href="${LEAFLET_STYLES}">
+      <div class="warning" role="alert" hidden></div>
       <form class="search" role="search"><input type="search" class="name" enterkeyhint="search" placeholder="${this.#say('search_places')}" aria-label="${this.#say('search_places')}"></form>
       <div class="bar"><button class="countries" type="button" aria-expanded="false"></button><span class="count"></span></div>
       <div class="country-list" hidden></div>
@@ -236,7 +237,15 @@ export class AddStations {
     this.#drawStations();
   }
 
+  /** Why something could not be done, at the top, where it is seen. */
+  #drawWarning() {
+    const warning = this.#part('.warning');
+    warning.textContent = this.#error;
+    warning.hidden = !this.#error;
+  }
+
   #drawStations() {
+    this.#drawWarning();
     const hass = this.#hass;
     const stations = this.#stations;
     const chosen = this.#chosen;
@@ -253,8 +262,7 @@ export class AddStations {
 
   #status(stations) {
     if (this.#isSearching) return this.#say('searching');
-    if (this.#error) return this.#error;
-    if (this.#chosen) return '';
+    if (this.#error || this.#chosen) return '';
     if (!stations.length) return this.#say('none_found');
     return this.#named ? this.#say('matching', { name: this.#named.name }) : this.#say('nearby');
   }

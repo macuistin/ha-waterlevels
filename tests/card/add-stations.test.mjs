@@ -62,6 +62,7 @@ async function opened(changed) {
 
 const shown = (selector) => partNamed(selector).innerHTML;
 const status = () => partNamed('.status').textContent;
+const warning = () => (partNamed('.warning').hidden ? '' : partNamed('.warning').textContent);
 
 test('the stations near home are listed, with the room left', async () => {
   const { asked } = await opened();
@@ -87,7 +88,8 @@ test('a station is added, said to be, and can be undone', async () => {
 test('why a station could not be added is said, and it stays to be added', async () => {
   const { press } = await opened({ add: { error: 'Could not read it just now.', count: 1, most: 10 } });
   await press({ add: 'ea_1' });
-  assert.equal(status(), 'Could not read it just now.');
+  assert.equal(warning(), 'Could not read it just now.');
+  assert.equal(status(), '');
   assert.match(shown('.results'), /data-add="ea_1"/);
 });
 
@@ -146,7 +148,7 @@ test('a name is searched for in the countries chosen', async () => {
 
 test('a search that fails says so', async () => {
   await opened({ nearby: new Error('down') });
-  assert.equal(status(), 'The stations could not be searched. Try again.');
+  assert.equal(warning(), 'The stations could not be searched. Try again.');
 });
 
 test('distances follow the unit of the home, and only counted stations are refused', () => {

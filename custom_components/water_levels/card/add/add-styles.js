@@ -14,7 +14,13 @@ export const ADD_STYLES = `
   .boxes { max-height: 240px; overflow: auto; }
   .boxes label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
   .boxes input { flex: none; width: 20px; height: 20px; }
-  .full { padding: 10px 14px; border: 1px solid var(--warning-color, #ffa600); border-radius: 12px; font-size: 15px; }
+  .warning, .full {
+    padding: 10px 14px; border: 2px solid var(--warning-color, #ffa600); border-radius: 12px; font-size: 15px;
+    background: color-mix(in srgb, var(--warning-color, #ffa600) 16%, var(--card-background-color));
+  }
+  /* Under the gauge's header, so it is seen from however far down the list */
+  .warning { position: sticky; top: calc(56px + var(--inset-top)); z-index: 1; font-weight: 600; }
+  .warning[hidden], .full[hidden] { display: none; }
   .full p { margin: 4px 0; }
   .manage { min-height: 44px; color: var(--river); font-weight: 600; }
   .frame { position: relative; margin: 0 -12px; }
