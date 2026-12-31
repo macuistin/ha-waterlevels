@@ -147,8 +147,10 @@ test('the facts say how far it is to the next level, and how that compares with 
   assert.match(factsAt({ level: '0.621' }), /At its typical level/);
 });
 
-function readingOf({ level, attributes, isStale }) {
-  const hass = fakeHass({ level, attributes, extra: [sensor('data_stale', isStale ? 'on' : 'off', '')] });
+function readingOf({ level, attributes, isStale, quietSince }) {
+  const freshness = sensor('data_stale', isStale ? 'on' : 'off', '');
+  Object.assign(freshness[1].attributes, { quiet_since: quietSince });
+  const hass = fakeHass({ level, attributes, extra: [freshness] });
   return { hass, station: readStation(hass, DEVICE) };
 }
 
@@ -157,6 +159,14 @@ test('a gauge added while silent says it is not sending, not only that there is 
   const { hass, station } = readingOf({ level: 'unknown', attributes: none, isStale: true });
   assert.equal(station.isSilent, true);
   assert.match(textOf(wordsNow(hass, station)), /No reading Gauge not sending/);
+});
+
+test('a silent gauge says since when, where that is known', () => {
+  const unread = { level: 'unknown', isStale: true };
+  const known = readingOf({ ...unread, quietSince: '2026-07-07' });
+  assert.match(whyNoHistory(known.hass, known.station), /last was 7 Jul|last was Jul 7/);
+  const unknown = readingOf(unread);
+  assert.match(whyNoHistory(unknown.hass, unknown.station), /none since you added it/);
 });
 
 test('a gauge that has a reading is not called silent', () => {

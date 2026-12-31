@@ -276,6 +276,46 @@ async def test_a_silent_station_sets_up_and_is_reported_until_it_reads(
     assert issues.async_get_issue(DOMAIN, issue_id) is None
 
 
+@pytest.mark.parametrize("says_since", [True, False])
+async def test_a_silent_station_says_since_when_it_has_been_quiet(
+    hass: HomeAssistant, service: FakeService, frozen_now: Any, says_since: bool
+) -> None:
+    service.stations("ea", {**KINGSTON, "sensors": ["level"]})
+    service.series("ea", "3400TH", "level")
+    details = {"quiet_since": "2026-07-07"} if says_since else {}
+    service.know("/v2/sources/ea/stations/3400TH/details", {"details": details})
+    entry = shared_entry(hass, stored_station("ea", "3400TH", "Kingston", silent_when_added=True))
+
+    await set_up(hass, entry)
+
+    stale = hass.states.get("binary_sensor.kingston_data_stale")
+    assert stale.attributes.get("quiet_since") == details.get("quiet_since")
+
+    service.series("ea", "3400TH", "level", 1.2)
+    frozen_now.tick(timedelta(hours=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert "quiet_since" not in hass.states.get("binary_sensor.kingston_data_stale").attributes
+
+
+async def test_since_when_is_not_kept_with_a_station(
+    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+) -> None:
+    service.stations("ea", {**KINGSTON, "sensors": ["level"]})
+    service.series("ea", "3400TH", "level")
+    service.know(
+        "/v2/sources/ea/stations/3400TH/details",
+        {"details": {"town": "Kingston", "quiet_since": "2026-07-07"}},
+    )
+    result = await _add_kingston(hass)
+
+    await read_added(hass, result["result"])
+
+    details = stations_of(result["result"])[0].data["station_info"]["details"]
+    assert details == {"town": "Kingston", "river": "River Thames"}
+
+
 async def test_a_series_the_service_had_no_time_for_is_asked_for_again(
     hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
 ) -> None:
