@@ -35,7 +35,7 @@ from .coordinator import StationCoordinator, trend_rate, trend_word
 from .flow import flow_percentile
 from .past_floods import READ_AT, PastFloods, is_due
 from .seen_levels import SeenLevels
-from .service_api import PlaceInService, Series, Span
+from .service_api import QUIET_SINCE, PlaceInService, Series, Span
 from .service_sensors import day_so_far, in_our_unit
 from .stations import Station
 from .thresholds import suggest_thresholds
@@ -80,6 +80,7 @@ class ServiceStation(StationCoordinator):
         self._measurements: dict[str, str] = self._read_measurements()
         self._beside: list[str] = self._read_beside_the_service()
         self._seen = SeenLevels()
+        self._asked_since_when = False
         provider.readings.want(
             (self._series(name) for name in self._measurements.values()), self.update_every
         )
@@ -228,6 +229,21 @@ class ServiceStation(StationCoordinator):
         )
         return in_our_unit(measurement, readings)
 
+    async def _ask_since_when(self) -> None:
+        """When a gauge that has never been read here last reported, where the publisher says."""
+        if self._asked_since_when or not self.provider.has_details:
+            return
+        try:
+            details = await self.provider.client.details(
+                self.provider.service_code, self._service_station
+            )
+        except WaterlevelError as err:
+            _LOGGER.debug("Could not ask since when %s is quiet: %s", self.station, err)
+            return
+        self._asked_since_when = True
+        since = details.get(QUIET_SINCE)
+        self.quiet_since = since if isinstance(since, str) else None
+
     async def _async_update_data(self) -> dict[str, Any]:
         shared = self.provider.readings
         newest = {
@@ -255,8 +271,10 @@ class ServiceStation(StationCoordinator):
             self._seen.add(self._readings.get(WATER_LEVEL))
             levels = self._seen.readings
         # A gauge added while silent has sensors with no value, which is no failure to set up
-        if self.last_reading_time is None and not self.entry_data.get(CONF_SILENT_WHEN_ADDED):
-            raise self.no_reading()
+        if self.last_reading_time is None:
+            if not self.entry_data.get(CONF_SILENT_WHEN_ADDED):
+                raise self.no_reading()
+            await self._ask_since_when()
         self._add_flow_percentile(data)
         if WATER_LEVEL in newest:
             data[TREND_RATE] = trend_rate(levels)

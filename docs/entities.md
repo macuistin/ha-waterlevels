@@ -101,7 +101,7 @@ When you add a station, the integration also reads the last 30 days of each sens
 | Official Warning | `On` while an [official warning](official-warnings.md) about water reaches the station, in its issuer's own words or translated. In countries whose warnings the service reads |
 | Sewer Overflow | **Running** while a sewer overflow near the station runs. In England and Scotland. See [sewer overflows](#sewer-overflows) |
 | Low Water | `On` when the water level is at or below the Low Water Level number. Unknown until that number has a value |
-| Data Stale | `On` when the station has sent nothing for 3 hours. Diagnostic; stays available during an outage so you can alert on it |
+| Data Stale | `On` when the station has sent nothing for 3 hours. Diagnostic; stays available during an outage so you can alert on it. For an English gauge quiet since before it was added, `quiet_since` is the day it last reported, where known |
 
 ## Sewer overflows
 

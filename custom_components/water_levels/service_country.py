@@ -37,7 +37,7 @@ from .const import (
 )
 from .country import CountryProvider, Found
 from .read_beside import ReadBeside
-from .service_api import Series, ServiceFull, async_get_service
+from .service_api import QUIET_SINCE, Series, ServiceFull, async_get_service
 from .service_readings import MAX_ROUNDS, SharedReadings
 from .service_sensors import MAY_MEASURE, sensor_key
 from .service_station import ServiceStation
@@ -318,7 +318,10 @@ class ServiceCountryProvider(CountryProvider):
         if not self.has_details:
             return river
         try:
-            return {**await self.client.details(self.service_code, station["id"]), **river}
+            details = await self.client.details(self.service_code, station["id"])
+            # Not kept with the station, as the gauge may report again tomorrow
+            details.pop(QUIET_SINCE, None)
+            return {**details, **river}
         except WaterlevelError as err:
             # They are only shown, so a station is added and read without them
             _LOGGER.debug("No details of %s station %s: %s", self.source, station["id"], err)

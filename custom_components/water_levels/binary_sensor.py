@@ -145,3 +145,11 @@ class DataStaleBinarySensor(WaterlevelEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         return self.coordinator.is_stale()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str]:
+        """Return since when a gauge with no reading here has been quiet, if known."""
+        since = self.coordinator.quiet_since
+        if since is None or self.coordinator.last_reading_time is not None:
+            return {}
+        return {"quiet_since": since}

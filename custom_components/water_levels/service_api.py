@@ -42,6 +42,8 @@ OVERFLOWS_URL = f"{HOME_ASSISTANT_URL}/overflows"
 WHOLE_HOME_URLS = (READINGS_URL, WARNINGS_URL, OVERFLOWS_URL)
 # A pass is good for 30 days, and is renewed well before it ends
 RENEW_BEFORE = timedelta(days=10)
+# Among a station's details: the day a long quiet gauge last reported. It is true only while it is
+QUIET_SINCE = "quiet_since"
 # After the service gave no pass, nothing asks for one again for this long. Every station of a
 # home asks at start, and each would otherwise wait for the service in turn.
 PASS_RETRY = timedelta(minutes=1)
