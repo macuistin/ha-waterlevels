@@ -94,6 +94,10 @@ class CountryProvider:
         """
         raise NotImplementedError
 
+    def measured_sensors(self, found: Found) -> list[str]:
+        """The sensor keys of what a station found measures, where its list says."""
+        return []
+
     async def async_station_data(self, found: Found) -> dict[str, Any]:
         """What a station stores, from a search result.
 

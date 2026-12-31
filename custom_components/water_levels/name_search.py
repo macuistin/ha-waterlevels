@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
+from typing import Any
 import unicodedata
 
 from homeassistant.const import CONF_RADIUS
@@ -68,26 +69,33 @@ def country_options() -> list[SelectOptionDict]:
     ]
 
 
-async def _async_named(hass: HomeAssistant, provider: CountryProvider, query: str) -> list[Found]:
-    """A country's stations with that name that aren't added yet, with how far from home."""
+async def _async_named(
+    provider: CountryProvider, query: str, home: dict[str, Any], configured: set[str | None]
+) -> list[Found]:
+    """A country's stations with that name, but those in `configured`, with how far from home."""
+    stations = await provider.async_stations()
+    named = (station for station in stations if matches(query, station))
+    return found_nearby(home, configured, named)
+
+
+async def async_search_names(
+    hass: HomeAssistant, sources: list[str], query: str, *, include_added: bool = False
+) -> MapSearch:
+    """The stations with a name in some countries, the closest to home first.
+
+    Those already added are left out, unless the caller shows them as added. A country that is
+    down is skipped and logged, unless every one is.
+    """
     home = {
         CONF_LATITUDE: hass.config.latitude,
         CONF_LONGITUDE: hass.config.longitude,
         CONF_RADIUS: math.inf,
     }
-    stations = await provider.async_stations()
-    named = (station for station in stations if matches(query, station))
-    return found_nearby(home, async_configured_ids(hass), named)
-
-
-async def async_search_names(hass: HomeAssistant, sources: list[str], query: str) -> MapSearch:
-    """The stations with a name in some countries, the closest to home first.
-
-    A country that is down is skipped and logged, unless every one is.
-    """
+    configured = set() if include_added else async_configured_ids(hass)
     providers = [make_provider(hass, source) for source in sources]
     results = await asyncio.gather(
-        *(_async_named(hass, provider, query) for provider in providers), return_exceptions=True
+        *(_async_named(provider, query, home, configured) for provider in providers),
+        return_exceptions=True,
     )
     found: list[Found] = []
     failures: list[WaterlevelError] = []

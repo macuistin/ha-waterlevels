@@ -12,6 +12,7 @@ from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.typing import ConfigType
 
+from .card_api import async_register_card_commands
 from .card_resource import (
     async_add_card_resource,
     async_remove_card_resource,
@@ -68,6 +69,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Serve the cards, and move every station into the one shared entry."""
     await async_serve_cards(hass)
+    async_register_card_commands(hass)
     await async_migrate_entries(hass)
     return True
 
