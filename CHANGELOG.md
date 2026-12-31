@@ -8,6 +8,7 @@ What each release changed, newest first.
 
 - A station just added no longer says "Adding…" beside "Added" while it is first read. It says "Getting readings…", and that this can take a minute.
 - The full gauge of a gauge that sends nothing says so, instead of only "Nothing is recorded for this time yet." Where its last reading is known, it says when that was.
+- For an English gauge that was quiet before you added it, the gauge says since when. Data Stale has it as `quiet_since`.
 
 ## v2.1.0b4
 

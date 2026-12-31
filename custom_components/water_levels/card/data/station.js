@@ -184,13 +184,17 @@ export function readStation(hass, deviceId) {
   const isLevel = water.entityId === entities.water_level?.entity_id;
   const levels = isLevel ? chosenLevels(hass, entities, water.unit) : [];
   const state = hass.states[water.entityId];
-  const isStale = hass.states[entities.data_stale?.entity_id]?.state === 'on';
+  const staleness = hass.states[entities.data_stale?.entity_id];
+  const isSilent = water.value === undefined && staleness?.state === 'on';
+  // A day, as the publisher gives it: noon keeps it that day in every time zone near the gauge
+  const since = isSilent ? Date.parse(`${staleness.attributes?.quiet_since}T12:00:00Z`) : NaN;
   return {
     id: deviceId,
     name: deviceName(device),
     water,
     // A gauge added while it was silent has no reading to be old, only this
-    isSilent: water.value === undefined && isStale,
+    isSilent,
+    quietSince: Number.isFinite(since) ? since : undefined,
     isLevel,
     levels,
     leastSpan: leastSpan(water, isLevel),

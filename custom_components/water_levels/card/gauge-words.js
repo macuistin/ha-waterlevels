@@ -1,6 +1,6 @@
 /** The parts of the full gauge that are words: what is so now, and what can be opened. */
 
-import { agoText, timeText } from './data/number-text.js';
+import { agoText, dateText, timeText } from './data/number-text.js';
 import { levelNumbers, otherSensors, sourceOf } from './data/station-details.js';
 import { ICONS } from './icons.js';
 import { markup } from './markup.js';
@@ -25,7 +25,11 @@ function stageWords(hass, station, stage) {
 }
 
 /** Why the graph is empty: the gauge stopped sending, or there is nothing to draw yet. */
-export function whyNoHistory(hass, { water }) {
+export function whyNoHistory(hass, { water, isSilent, quietSince }) {
+  if (isSilent) {
+    if (!quietSince) return word(hass, 'silent_since_added');
+    return word(hass, 'silent_since', { when: dateText(hass, quietSince) });
+  }
   if (!water.stale || !water.reportedAt) return word(hass, 'no_history');
   return word(hass, 'silent_since', { when: timeText(hass, water.reportedAt) });
 }

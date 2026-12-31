@@ -505,7 +505,7 @@ export class Gauge extends CardElement {
     const period = this.#period;
     const recorded = this.#points.get(period);
     if (this.#station.isSilent) {
-      fill(chart, markup`<span class="message">${word(this.hass, 'silent_since_added')}</span>`);
+      fill(chart, markup`<span class="message">${whyNoHistory(this.hass, this.#station)}</span>`);
       return;
     }
     // Until the recorder answers, what was there stays

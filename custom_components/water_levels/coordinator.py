@@ -166,6 +166,8 @@ class StationCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # What the source publishes about the station, None until looked up: its
         # details, and reference levels in the same units as the Water Level sensor
         self.station_info: dict[str, Any] | None = data.get(CONF_STATION_INFO)
+        # The day of the last reading of a gauge silent since before it was added, if known
+        self.quiet_since: str | None = None
         self.past_floods = PastFloods.from_document(
             data.get(CONF_PAST_FLOODS) or {"floods": [], "impacts": []}
         )
