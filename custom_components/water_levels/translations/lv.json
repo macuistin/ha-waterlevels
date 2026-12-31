@@ -607,6 +607,17 @@
       "title": "{station}: neizdevās pārvietot uz kopīgo ierakstu",
       "description": "„Water Levels” tagad visas stacijas glabā vienā ierakstā. Staciju {station} neizdevās pārvietot automātiski, tāpēc tā vairs netiek nolasīta. Lai to atgūtu, noņemiet to sadaļā „Konfigurācija”, „Ierīces un pakalpojumi” un pievienojiet vēlreiz. „Home Assistant” žurnālos ir norādīts, kāpēc to neizdevās pārvietot."
     },
+    "station_inactive": {
+      "title": "{station}: stacija ir neaktīva",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station}: stacija ir neaktīva",
+            "description": "Stacija {station} pēdējā laikā nav nosūtījusi nevienu rādījumu, tāpēc mērītājs ir neaktīvs. Stacija ir pievienota, un tās sensoriem nav vērtības, līdz tā atkal sāk sūtīt datus; tad šis paziņojums pazūd pats. Nospiediet „Iesniegt”, lai to noņemtu no „Home Assistant” kopā ar tās vienībām un vēsturi, vai aizveriet šo logu, lai to paturētu."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station}: stacijas nav „Water Levels” pakalpojumā",
       "fix_flow": {

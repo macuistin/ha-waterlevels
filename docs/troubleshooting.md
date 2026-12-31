@@ -30,6 +30,8 @@ If the service or a publisher can't be reached, or a gauge stops reporting, the 
 
 **"The Water Levels service can't take any more homes at the moment".** The service has a limit on how many homes it reads for. Try again in a few days. A home that already has stations gets a notice instead, "The Water Levels service is full". Home Assistant keeps asking by itself, and the notice goes once there is room.
 
+**"Station … is inactive".** The gauge had sent no reading lately when you added it. It was still added, and its sensors stay **unknown** until it reports, when the notice goes by itself. To remove it instead, select the repair and **Submit**. A gauge in Poland, Flanders or Wallonia with no recent reading can't be added yet.
+
 **"Station … is not in the Water Levels service".** The service doesn't list every gauge of every country, and publishers close or renumber gauges, so the station's sensors are unavailable. A Norwegian gauge with a discharge and no level is one of these. Add another station close to it, then select the repair and **Submit** to remove the missing one. The notice goes by itself if the service gains the station. Ask for a missing gauge on the [issue tracker](https://github.com/macuistin/ha-waterlevels/issues).
 
 **Official Warning is unknown.** Nobody could tell for an hour whether there is a warning: the service or the issuer can't be reached, or the station is past the 10 that the service keeps up to date. It comes back by itself. Until then, look at the issuer's own page, in the `issuer_page` attribute.

@@ -607,6 +607,17 @@
       "title": "Ekki tókst að flytja stöðina {station} í sameiginlegu færsluna",
       "description": "Water Levels geymir nú allar stöðvar undir einni færslu. Ekki tókst að flytja stöðina {station} sjálfkrafa, svo hún er ekki lesin lengur. Til að fá hana aftur skaltu fjarlægja hana í Stillingar, Tæki og þjónustur og bæta henni svo við á ný. Í atvikaskrám Home Assistant sést hvers vegna ekki var hægt að flytja hana."
     },
+    "station_inactive": {
+      "title": "Stöðin {station} er óvirk",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Stöðin {station} er óvirk",
+            "description": "Stöðin {station} hefur ekki sent neinn aflestur nýlega, svo mælirinn er óvirkur. Henni var bætt við og skynjarar hennar hafa ekkert gildi fyrr en hún sendir aftur gögn, en þá hverfur þessi tilkynning af sjálfu sér. Veldu Senda til að fjarlægja hana úr Home Assistant, ásamt einingum hennar og sögu, eða lokaðu þessu til að halda henni."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "Stöðin {station} er ekki í þjónustu Water Levels",
       "fix_flow": {

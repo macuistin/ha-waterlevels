@@ -2,6 +2,11 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Added**
+- **A silent gauge can be added.** A station that has sent no reading lately is no longer refused. It is added with all the sensors it is listed with, and a repair says it is inactive and offers to remove it. The notice goes once it reports. This is for the stations the service reads, so not yet Poland, Flanders or Wallonia. The new text is machine-drafted in every language except English and needs review by a fluent speaker.
+
 ## v2.1.0b3
 
 The third beta of 2.1. Admins can add stations from the cards, with a map of them.

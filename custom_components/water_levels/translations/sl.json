@@ -607,6 +607,17 @@
       "title": "{station}: premik v skupni vnos ni uspel",
       "description": "Water Levels ima zdaj vse postaje v enem vnosu. Postaje {station} ni bilo mogoče samodejno premakniti, zato se ne bere več. Če jo želite nazaj, jo odstranite v razdelku »Nastavitve«, »Naprave in servisi« in jo znova dodajte. Zakaj premik ni uspel, piše v dnevnikih Home Assistanta."
     },
+    "station_inactive": {
+      "title": "{station}: postaja ni dejavna",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station}: postaja ni dejavna",
+            "description": "Postaja {station} v zadnjem času ni poslala nobene meritve, zato merilnik ni dejaven. Postaja je dodana in njeni senzorji nimajo vrednosti, dokler spet ne začne pošiljati podatkov; takrat to obvestilo samo izgine. Izberite »Pošlji«, da jo odstranite iz Home Assistanta skupaj z njenimi entitetami in zgodovino, ali pa zaprite to okno, da jo obdržite."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station}: postaje ni v storitvi Water Levels",
       "fix_flow": {

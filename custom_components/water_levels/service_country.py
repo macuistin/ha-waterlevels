@@ -23,6 +23,7 @@ from .const import (
     CONF_MEASUREMENTS,
     CONF_RLOI_ID,
     CONF_SERVICE_STATION,
+    CONF_SILENT_WHEN_ADDED,
     CONF_STATION,
     CONF_STATION_INFO,
     CONF_STATION_NAME,
@@ -137,7 +138,7 @@ class ServiceCountryProvider(CountryProvider):
         station = found.data or await self._station(found.ref)
         if station is None:
             raise StationNotFound(f"The service has no station {found.ref}")
-        measurements = await self._measured(station)
+        measurements, silent = await self._measured_or_listed(station)
         try:
             beside = await self._sensors_beside(station, measurements)
         except WaterlevelError as err:
@@ -159,7 +160,19 @@ class ServiceCountryProvider(CountryProvider):
             CONF_MEASUREMENTS: measurements,
             CONF_STATION_INFO: await self._station_info(station),
             **self._page(station),
+            **({CONF_SILENT_WHEN_ADDED: True} if silent else {}),
         }
+
+    async def _measured_or_listed(self, station: dict[str, Any]) -> tuple[dict[str, str], bool]:
+        """The station's sensors, and whether its gauge is silent.
+
+        A silent gauge can still be added: it has everything it is listed with, and fills in if it
+        reports again. A station that couldn't be read is not known to be silent.
+        """
+        try:
+            return await self._measured(station), False
+        except StationNotFound:
+            return self._by_key(self._listed(station)), True
 
     async def async_know_stations(self) -> None:
         await self.client.stations(self.service_code)

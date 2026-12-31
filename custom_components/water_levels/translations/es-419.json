@@ -607,6 +607,17 @@
       "title": "No se pudo mover {station} a la entrada compartida",
       "description": "Water Levels ahora guarda todas las estaciones bajo una sola entrada. La estación {station} no se pudo mover automáticamente, así que ya no se lee. Para recuperarla, quítala en Ajustes, Dispositivos y servicios y vuelve a añadirla. Los registros de Home Assistant indican por qué no se pudo mover."
     },
+    "station_inactive": {
+      "title": "{station} está inactiva",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} está inactiva",
+            "description": "La estación {station} no ha enviado ninguna lectura últimamente, así que está inactiva. Se ha añadido, y sus sensores no tienen valor hasta que vuelva a enviar datos, lo que cierra este aviso por sí solo. Selecciona Enviar para quitarla de Home Assistant, con sus entidades y su historial, o cierra esto para conservarla."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} no está en el servicio de Water Levels",
       "fix_flow": {

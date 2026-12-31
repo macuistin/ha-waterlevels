@@ -117,53 +117,75 @@ async def test_a_station_is_found_and_added_through_the_service(
     }
 
 
-@pytest.mark.parametrize(
-    ("series", "status", "error"),
-    [
-        ([], None, "station_no_data"),
-        ([1.5], HTTPStatus.BAD_GATEWAY, "station_unread"),
-    ],
-)
-async def test_a_station_that_gives_nothing_is_refused(
-    hass: HomeAssistant,
-    service: FakeService,
-    mock_setup_entry: Any,
-    series: list[float],
-    status: int | None,
-    error: str,
-) -> None:
-    service.stations("ea", {**KINGSTON, "sensors": ["level"]})
-    service.series("ea", "3400TH", "level", *series)
-    if status:
-        service.statuses["/v2/sources/ea/stations/3400TH/series?sensor=level"] = status
+async def _add_kingston(hass: HomeAssistant) -> Any:
     flow_id = await start(hass, "ea")
     await configure(hass, flow_id, NEAR_KINGSTON)
-    result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
-    assert result["errors"] == {"base": error}
+    return await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
 
 
-@pytest.mark.parametrize(
-    ("answers_its_level", "error"),
-    [(True, "station_no_data"), (False, "station_unread")],
-)
+async def test_a_station_that_cannot_be_read_is_refused(
+    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+) -> None:
+    service.stations("ea", {**KINGSTON, "sensors": ["level"]})
+    service.series("ea", "3400TH", "level", 1.5)
+    service.statuses["/v2/sources/ea/stations/3400TH/series?sensor=level"] = HTTPStatus.BAD_GATEWAY
+
+    result = await _add_kingston(hass)
+
+    assert result["errors"] == {"base": "station_unread"}
+    assert result["description_placeholders"] == {"station": "Kingston, River Thames"}
+
+
+@pytest.mark.parametrize("answers_its_level", [True, False])
 async def test_only_a_station_whose_own_series_all_answered_is_called_silent(
     hass: HomeAssistant,
     service: FakeService,
     mock_setup_entry: Any,
     answers_its_level: bool,
-    error: str,
 ) -> None:
     service.stations("ea", {**KINGSTON, "sensors": ["level", "flow"]})
     service.series("ea", "3400TH", "flow")
     if answers_its_level:
         service.series("ea", "3400TH", "level")
-    flow_id = await start(hass, "ea")
-    await configure(hass, flow_id, NEAR_KINGSTON)
 
-    result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
+    result = await _add_kingston(hass)
 
-    assert result["errors"] == {"base": error}
-    assert result["description_placeholders"] == {"station": "Kingston, River Thames"}
+    if not answers_its_level:
+        assert result["errors"] == {"base": "station_unread"}
+        return
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    added = stations_of(result["result"])[0]
+    assert added.data["silent_when_added"] is True
+    assert added.data["measurements"] == {"0001": "level", "discharge": "flow"}
+
+
+async def test_a_silent_station_sets_up_and_is_reported_until_it_reads(
+    hass: HomeAssistant, service: FakeService, frozen_now: Any
+) -> None:
+    service.stations("opw", GRAIGUE)
+    service.series("opw", "14029", "level")
+    entry = shared_entry(hass, stored_station("opw", "14029", "Graigue", silent_when_added=True))
+
+    await set_up(hass, entry)
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.graigue_water_level").state == "unknown"
+    assert hass.states.get("binary_sensor.graigue_data_stale").state == "on"
+    issues = ir.async_get(hass)
+    issue_id = f"station_inactive_{entry.entry_id}_{stations_of(entry)[0].station_id}"
+    issue = issues.async_get_issue(DOMAIN, issue_id)
+    assert issue is not None
+    assert issue.is_fixable
+    station_id = stations_of(entry)[0].station_id
+    assert issue.data == {"entry_id": entry.entry_id, "station_id": station_id}
+
+    service.series("opw", "14029", "level", 1.2)
+    frozen_now.tick(timedelta(hours=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert hass.states.get("sensor.graigue_water_level").state == "1.2"
+    assert issues.async_get_issue(DOMAIN, issue_id) is None
 
 
 async def test_a_series_the_service_had_no_time_for_is_asked_for_again(

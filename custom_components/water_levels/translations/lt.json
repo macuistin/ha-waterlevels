@@ -607,6 +607,17 @@
       "title": "{station}: nepavyko perkelti į bendrą įrašą",
       "description": "Dabar „Water Levels“ visas stotis laiko viename įraše. Stoties {station} nepavyko perkelti automatiškai, todėl ji nebenuskaitoma. Norėdami ją susigrąžinti, pašalinkite ją skiltyje „Nustatymai“, „Prietaisai ir paslaugos“ ir pridėkite iš naujo. Kodėl nepavyko perkelti, nurodyta „Home Assistant“ žurnaluose."
     },
+    "station_inactive": {
+      "title": "{station}: stotis neaktyvi",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station}: stotis neaktyvi",
+            "description": "Stotis {station} pastaruoju metu neatsiuntė jokių rodmenų, todėl jos matuoklis neaktyvus. Stotis pridėta, o jos jutikliai neturės reikšmės, kol ji vėl nepradės siųsti duomenų; tada šis pranešimas išnyks savaime. Spustelėkite „Pateikti“, kad pašalintumėte ją iš „Home Assistant“ kartu su jos subjektais ir istorija, arba uždarykite šį langą, kad ją paliktumėte."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station}: stoties nėra „Water Levels“ paslaugoje",
       "fix_flow": {

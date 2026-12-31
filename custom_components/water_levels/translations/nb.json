@@ -607,6 +607,17 @@
       "title": "{station} kunne ikke flyttes til den felles oppføringen",
       "description": "Water Levels samler nå alle stasjoner under én oppføring. Stasjonen {station} kunne ikke flyttes automatisk, så den leses ikke lenger. For å få den tilbake fjerner du den under Innstillinger, Enheter og tjenester, og legger den til på nytt. Loggene i Home Assistant sier hvorfor den ikke kunne flyttes."
     },
+    "station_inactive": {
+      "title": "{station} er inaktiv",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} er inaktiv",
+            "description": "{station} har ikke sendt noen måling i det siste, så målestasjonen er inaktiv. Den er lagt til, og sensorene har ingen verdi før den rapporterer igjen, og da forsvinner denne meldingen av seg selv. Velg Send inn for å fjerne den fra Home Assistant, med entitetene og historikken, eller lukk dette for å beholde den."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} finnes ikke i Water Levels-tjenesten",
       "fix_flow": {

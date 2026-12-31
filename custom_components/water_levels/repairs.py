@@ -1,4 +1,4 @@
-"""The repair that removes a station the Water Levels service doesn't have."""
+"""The repair that removes a station: one the service doesn't have, or one with a silent gauge."""
 
 from __future__ import annotations
 

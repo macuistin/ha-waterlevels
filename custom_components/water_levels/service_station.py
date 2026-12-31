@@ -18,6 +18,7 @@ from .const import (
     CONF_MEASUREMENTS,
     CONF_PAST_FLOODS,
     CONF_SERVICE_STATION,
+    CONF_SILENT_WHEN_ADDED,
     CONF_SUGGESTED_THRESHOLDS,
     DOMAIN,
     FLOW_PERCENTILE,
@@ -253,7 +254,8 @@ class ServiceStation(StationCoordinator):
             # Only the newest level is given
             self._seen.add(self._readings.get(WATER_LEVEL))
             levels = self._seen.readings
-        if self.last_reading_time is None:
+        # A gauge added while silent has sensors with no value, which is no failure to set up
+        if self.last_reading_time is None and not self.entry_data.get(CONF_SILENT_WHEN_ADDED):
             raise self.no_reading()
         self._add_flow_percentile(data)
         if WATER_LEVEL in newest:

@@ -215,11 +215,11 @@ reason. Checks in brackets are tests in `tests/test_standards.py` unless named o
 - One device per station, which belongs to the entry and names its publisher as manufacturer. Removing the device removes the station (`async_remove_config_entry_device`). No country has a
   device: the ones earlier versions made are removed at setup. Diagnostics hold
   only public station data; anything else added to them must be redacted.
-- Five repair issues exist. `migration.py` raises "migration failed" for a station it could not
+- Six repair issues exist. `migration.py` raises "migration failed" for a station it could not
   move into the shared entry [`tests/test_migration.py`]. `issues.py` raises "station not reporting" when a station's
   newest reading is 30 days old, and clears it when the station reports again or the entry
-  unloads [`tests/test_repairs.py`]. It also raises "station not in service" for a station the service
-  doesn't list, looked for again at each start [`tests/test_service_station.py`]. Only that last one is fixable: its repair asks once, then removes the station (`repairs.py`). The others say how to remove it. `station_limit.py` raises "too many stations" for a home with more than the service keeps up to date [`tests/test_station_limit.py`]. `issues.py` also raises "service full" while the service refuses the home for want of room [`tests/test_look_up.py`]. A
+  unloads [`tests/test_repairs.py`]. It also raises "station inactive" for a gauge that was silent when added, until it sends a reading [`tests/test_service_station.py`]. It also raises "station not in service" for a station the service
+  doesn't list, looked for again at each start [`tests/test_service_station.py`]. The last two are fixable: their repair asks once, then removes the station (`repairs.py`). The others say how to remove it. `station_limit.py` raises "too many stations" for a home with more than the service keeps up to date [`tests/test_station_limit.py`]. `issues.py` also raises "service full" while the service refuses the home for want of room [`tests/test_look_up.py`]. A
   new repair issue needs its own translation under `issues` in `strings.json`.
 - There is nothing to reconfigure: an entry holds no address, key or account. A setting a user may want to change, outside the options, needs a reconfigure step.
 - The exemptions hold while the user adds each station with nothing on the network to

@@ -607,6 +607,17 @@
       "title": "{station} konnte nicht in den gemeinsamen Eintrag verschoben werden",
       "description": "Water Levels hält jetzt alle Stationen unter einem Eintrag. Die Station {station} konnte nicht automatisch verschoben werden und wird daher nicht mehr gelesen. Um sie zurückzuholen, entferne sie in den Einstellungen unter Geräte & Dienste und füge sie erneut hinzu. Die Home-Assistant-Protokolle nennen den Grund."
     },
+    "station_inactive": {
+      "title": "{station} ist inaktiv",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} ist inaktiv",
+            "description": "{station} hat in letzter Zeit keinen Messwert gesendet, der Pegel ist also inaktiv. Die Station wurde hinzugefügt, und ihre Sensoren haben keinen Wert, bis sie wieder meldet. Dann verschwindet dieser Hinweis von selbst. Wähle Absenden, um sie mit ihren Entitäten und ihrem Verlauf aus Home Assistant zu entfernen, oder schließe dies, um sie zu behalten."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} ist nicht im Water-Levels-Dienst",
       "fix_flow": {

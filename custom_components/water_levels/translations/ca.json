@@ -607,6 +607,17 @@
       "title": "No s'ha pogut moure {station} a l'entrada compartida",
       "description": "Ara Water Levels té totes les estacions en una sola entrada. L'estació {station} no s'ha pogut moure automàticament, i per això ja no es llegeix. Per recuperar-la, elimina-la a Configuració, Dispositius i serveis i torna-la a afegir. Els registres de Home Assistant diuen per què no s'ha pogut moure."
     },
+    "station_inactive": {
+      "title": "{station} està inactiva",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} està inactiva",
+            "description": "L'estació {station} no ha enviat cap lectura últimament, així que el seu sensor de camp està inactiu. S'ha afegit, i els seus sensors no tenen cap valor fins que torni a enviar dades, cosa que tanca aquest avís automàticament. Selecciona Envia per eliminar-la de Home Assistant, amb les seves entitats i el seu historial, o tanca això per conservar-la."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} no és al servei de Water Levels",
       "fix_flow": {
