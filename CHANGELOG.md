@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.1.0b3
+
+The third beta of 2.1. Admins can add stations from the cards, with a map of them.
 
 **Added**
 - **Add a station from the card.** Admins have **Add a station** under **All stations**: a map with a pin for each station, the same stations as a list, and a search by river or place name. Back returns to the same place on the map, and what you have just added can be undone. See [adding a station from the card](https://github.com/macuistin/ha-waterlevels/blob/main/docs/dashboard-cards.md#add-a-station). The new text is machine-drafted in every language except English and needs review by a fluent speaker.
