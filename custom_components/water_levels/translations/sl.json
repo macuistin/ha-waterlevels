@@ -66,6 +66,9 @@
           "nearby": "Najbližje mojemu domu",
           "name": "Iskanje po imenu reke ali kraja",
           "map": "Izbira na zemljevidu",
+          "link_account": "Poveži račun",
+          "copy_stations": "Dodaj postaje iz računa",
+          "unlink_account": "Prekini povezavo z računom",
           "settings": "Možnosti postaj"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Najnižje poplavno stanje, ki vklopi binarni senzor »Obvestilo o poplavi«.",
           "redetect_sensors": "Preveri, katere senzorje ima postaja zdaj, in doda nove."
         }
+      },
+      "link_account": {
+        "title": "Poveži račun",
+        "description": "V aplikaciji Water Levels odprite Račun in izberite Poveži Home Assistant. Vnesite prikazano kodo. Vaš Home Assistant bo imel število postaj vašega računa in bo videl, katerim postajam sledite.",
+        "data": {
+          "code": "Koda"
+        },
+        "data_description": {
+          "code": "8 črk in številk. Velike črke, presledki in vezaji niso pomembni."
+        }
+      },
+      "copy_stations": {
+        "title": "Dodaj postaje iz računa",
+        "description": "Označite postaje, ki jim sledite in jih želite tukaj. Že dodane: {added}. Ni najdenih: {missing}.",
+        "data": {
+          "stations": "Postaje"
+        },
+        "data_description": {
+          "stations": "Postaje, ki jim sledite, označene, kolikor je prostora."
+        }
+      },
+      "unlink_account": {
+        "title": "Prekini povezavo z računom",
+        "description": "Vaše postaje ostanejo. Tiste nad običajnim številom se nato berejo veliko redkeje."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Storitev Water Levels trenutno ne more sprejeti novih gospodinjstev. Poskusite znova čez nekaj dni.",
       "no_station_named": "V teh državah ni postaje, ki bi imela »{name}« v svojem imenu ali v imenu reke. Preverite črkovanje, dodajte državo ali pa se vrnite in izberite na zemljevidu.",
       "name_needed": "Vnesite ime in izberite vsaj eno državo.",
-      "no_stations_selected": "Izberite vsaj eno postajo."
+      "no_stations_selected": "Izberite vsaj eno postajo.",
+      "code_not_known": "Ta koda ni znana. Koda velja enkrat, 10 minut, zato v aplikaciji pridobite novo.",
+      "account_full": "Vaš račun ima povezanih toliko Home Assistant, kot je mogoče. Eno povezavo prekinite v aplikaciji pod Račun.",
+      "too_many_tries": "Preveč poskusov. Počakajte minuto in poskusite znova.",
+      "service_unreachable": "Storitve Water Levels ni bilo mogoče doseči. Preverite internetno povezavo in poskusite znova.",
+      "not_linked": "Ta Home Assistant ni več povezan. Vnesite novo kodo in ga znova povežite."
+    },
+    "abort": {
+      "service_unreachable": "Storitve Water Levels ni bilo mogoče doseči. Preverite internetno povezavo in poskusite znova.",
+      "account_unlinked": "Povezava z računom je prekinjena.",
+      "account_stations_unread": "Spremljanih postaj trenutno ni mogoče poiskati. Poskusite znova čez nekaj minut.",
+      "account_linked": "Račun je povezan. Ni spremljanih postaj za dodajanje. Že dodane: {added}. Ni najdenih: {missing}.",
+      "nothing_to_copy": "Ni spremljanih postaj za dodajanje. Že dodane: {added}. Ni najdenih: {missing}."
     }
   },
   "entity": {

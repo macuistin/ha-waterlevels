@@ -6,7 +6,6 @@ from collections.abc import Mapping
 import logging
 from typing import Any
 
-from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -24,6 +23,7 @@ try:
 except ImportError:  # pragma: no cover - Home Assistant before 2026.10
     import voluptuous as vol  # type: ignore[no-redef]
 
+from .account_steps import AccountSteps
 from .api import WaterlevelError
 from .const import (
     CONF_ALERT_STAGE,
@@ -44,7 +44,6 @@ from .country import (
     make_provider,
 )
 from .find_station import WAYS_TO_FIND
-from .find_station_steps import FindStationSteps
 from .look_up import async_ask_about, merge_sensors
 from .search import failure_reason
 from .service_country import ServiceCountryProvider
@@ -53,12 +52,11 @@ from .stations import Station, async_add_stations, async_store_in_station, stati
 _LOGGER = logging.getLogger(__name__)
 
 
-# What the dialog opens with: the ways to find a station to add, then the settings
+# What the dialog opens with: the ways to find a station to add, the account, then the settings
 SETTINGS = "settings"
-CHOICES = [*WAYS_TO_FIND, SETTINGS]
 
 
-class WaterlevelOptionsFlow(FindStationSteps, config_entries.OptionsFlow):
+class WaterlevelOptionsFlow(AccountSteps):
     """Add stations, or change how often they update and when they count as stale."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -67,7 +65,8 @@ class WaterlevelOptionsFlow(FindStationSteps, config_entries.OptionsFlow):
             # An entry an earlier version left takes no stations
             return await self.async_step_settings()
         await self._stations.async_know_countries()
-        return self.async_show_menu(step_id="init", menu_options=CHOICES)
+        choices = [*WAYS_TO_FIND, *self._account_choices(), SETTINGS]
+        return self.async_show_menu(step_id="init", menu_options=choices)
 
     async def _async_finish(self, stations: list[Station]) -> ConfigFlowResult:
         """Add the stations to the entry."""

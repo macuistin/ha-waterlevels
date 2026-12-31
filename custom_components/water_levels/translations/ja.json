@@ -66,6 +66,9 @@
           "nearby": "自宅から近い順",
           "name": "川や場所の名前で検索",
           "map": "地図で選択",
+          "link_account": "アカウントを連携",
+          "copy_stations": "アカウントから観測所を追加",
+          "unlink_account": "アカウントの連携を解除",
           "settings": "観測所のオプション"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "バイナリセンサー「増水検知」をオンにする最も低い段階です。",
           "redetect_sensors": "観測所に現在あるセンサーを調べ、新しいものを追加します。"
         }
+      },
+      "link_account": {
+        "title": "アカウントを連携",
+        "description": "Water Levels アプリで「アカウント」を開き、「Home Assistant を連携」を選んで、表示されるコードを入力してください。Home Assistant でアカウントの観測所数が使えるようになり、フォロー中の観測所が読み取れるようになります。",
+        "data": {
+          "code": "コード"
+        },
+        "data_description": {
+          "code": "8 文字の英数字です。大文字と小文字、空白、ハイフンは区別しません。"
+        }
+      },
+      "copy_stations": {
+        "title": "アカウントから観測所を追加",
+        "description": "ここに追加したいフォロー中の観測所を選んでください。追加済み: {added}。見つからない: {missing}。",
+        "data": {
+          "stations": "観測所"
+        },
+        "data_description": {
+          "stations": "フォロー中の観測所です。空きの分だけ選択されています。"
+        }
+      },
+      "unlink_account": {
+        "title": "アカウントの連携を解除",
+        "description": "観測所はそのまま残ります。通常の数を超える分は、読み取りの頻度が大幅に下がります。"
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Water Levelsサービスは現在、新しい利用を受け付けていません。数日後にもう一度お試しください。",
       "no_station_named": "選択した国には、観測所名か川の名前に「{name}」を含む観測所が見つかりませんでした。つづりを確認するか、国を追加するか、戻って地図で選択してください。",
       "name_needed": "名前を入力し、国を1つ以上選択してください。",
-      "no_stations_selected": "観測所を1か所以上選択してください。"
+      "no_stations_selected": "観測所を1か所以上選択してください。",
+      "code_not_known": "このコードは認識できません。コードは 10 分間、1 回だけ有効です。アプリで新しいコードを取得してください。",
+      "account_full": "アカウントに連携できる Home Assistant の数に達しています。アプリの「アカウント」でどれかを解除してください。",
+      "too_many_tries": "試行回数が多すぎます。1 分待ってからもう一度お試しください。",
+      "service_unreachable": "Water Levels サービスに接続できませんでした。インターネット接続を確認して、もう一度お試しください。",
+      "not_linked": "この Home Assistant は連携されていません。新しいコードを入力して連携し直してください。"
+    },
+    "abort": {
+      "service_unreachable": "Water Levels サービスに接続できませんでした。インターネット接続を確認して、もう一度お試しください。",
+      "account_unlinked": "アカウントの連携を解除しました。",
+      "account_stations_unread": "今はフォロー中の観測所を調べられません。数分後にもう一度お試しください。",
+      "account_linked": "アカウントを連携しました。追加できるフォロー中の観測所はありません。追加済み: {added}。見つからない: {missing}。",
+      "nothing_to_copy": "追加できるフォロー中の観測所はありません。追加済み: {added}。見つからない: {missing}。"
     }
   },
   "entity": {

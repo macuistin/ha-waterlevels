@@ -66,6 +66,9 @@
           "nearby": "離我家最近",
           "name": "以河川或地點名稱搜尋",
           "map": "在地圖上選擇",
+          "link_account": "連結你的帳號",
+          "copy_stations": "從帳號加入測站",
+          "unlink_account": "取消帳號連結",
           "settings": "測站選項"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "會開啟「洪水提醒」二進位感測器的最低洪水級別。",
           "redetect_sensors": "查詢測站目前有哪些感測器，並加入新的感測器。"
         }
+      },
+      "link_account": {
+        "title": "連結你的帳號",
+        "description": "在 Water Levels 應用程式中開啟「帳號」，選擇「連結 Home Assistant」，然後輸入顯示的代碼。你的 Home Assistant 便可使用帳號的測站數量，並能看到你追蹤哪些測站。",
+        "data": {
+          "code": "代碼"
+        },
+        "data_description": {
+          "code": "8 個英文字母和數字。大小寫、空格和連字號不影響。"
+        }
+      },
+      "copy_stations": {
+        "title": "從帳號加入測站",
+        "description": "勾選你追蹤且想加到這裡的測站。已加入：{added}。找不到：{missing}。",
+        "data": {
+          "stations": "測站"
+        },
+        "data_description": {
+          "stations": "你追蹤的測站，依剩餘名額預先勾選。"
+        }
+      },
+      "unlink_account": {
+        "title": "取消帳號連結",
+        "description": "你的測站會保留。超出一般數量的測站之後讀取頻率會大幅降低。"
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Water Levels 服務目前無法再接受更多住家。請過幾天再試一次。",
       "no_station_named": "在這些國家／地區中，找不到名稱或所在河川含有「{name}」的測站。請檢查拼寫、加入其他國家／地區，或返回並在地圖上選擇。",
       "name_needed": "請輸入名稱，並至少選擇一個國家／地區。",
-      "no_stations_selected": "請至少選擇一個測站。"
+      "no_stations_selected": "請至少選擇一個測站。",
+      "code_not_known": "無法辨識此代碼。代碼只能使用一次，10 分鐘內有效，請在應用程式取得新的代碼。",
+      "account_full": "你的帳號連結的 Home Assistant 已達上限。請在應用程式的「帳號」中取消一個。",
+      "too_many_tries": "嘗試次數過多。請等一分鐘再試。",
+      "service_unreachable": "無法連線到 Water Levels 服務。請檢查網路連線後再試。",
+      "not_linked": "此 Home Assistant 已不再連結。請輸入新代碼重新連結。"
+    },
+    "abort": {
+      "service_unreachable": "無法連線到 Water Levels 服務。請檢查網路連線後再試。",
+      "account_unlinked": "已取消帳號連結。",
+      "account_stations_unread": "目前無法查詢你追蹤的測站。請過幾分鐘再試。",
+      "account_linked": "帳號已連結。沒有可加入的追蹤測站。已加入：{added}。找不到：{missing}。",
+      "nothing_to_copy": "沒有可加入的追蹤測站。已加入：{added}。找不到：{missing}。"
     }
   },
   "entity": {

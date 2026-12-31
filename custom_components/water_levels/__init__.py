@@ -19,6 +19,7 @@ from .card_resource import (
     async_serve_cards,
 )
 from .const import (
+    CONF_ACCOUNT_STATIONS,
     CONF_AVAILABLE_SENSORS,
     CONF_KEPT_OPTIONS,
     CONF_SERVICE_STATION,
@@ -268,6 +269,8 @@ def _reload_key(entry: ConfigEntry[Any]) -> _ReloadKey:
     # itself
     return (
         dict(entry.options),
+        # Linking or unlinking an account changes how many stations are read
+        entry.data.get(CONF_ACCOUNT_STATIONS),
         {
             station.station_id: (
                 tuple(station.data.get(CONF_AVAILABLE_SENSORS, [])),

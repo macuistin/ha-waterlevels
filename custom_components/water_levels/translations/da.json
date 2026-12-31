@@ -66,6 +66,9 @@
           "nearby": "Nærmest mit hjem",
           "name": "Søg efter vandløb eller sted",
           "map": "Vælg på kortet",
+          "link_account": "Forbind din konto",
+          "copy_stations": "Tilføj stationer fra din konto",
+          "unlink_account": "Fjern forbindelsen til din konto",
           "settings": "Indstillinger for stationer"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Den laveste oversvømmelsesstatus, der slår den binære sensor »Besked om oversvømmelse« til.",
           "redetect_sensors": "Undersøger, hvilke sensorer stationen har nu, og tilføjer de nye."
         }
+      },
+      "link_account": {
+        "title": "Forbind din konto",
+        "description": "Åbn Konto i appen Water Levels, og vælg Forbind Home Assistant. Skriv koden, den viser. Din Home Assistant får så din kontos antal stationer og kan se, hvilke stationer du følger.",
+        "data": {
+          "code": "Kode"
+        },
+        "data_description": {
+          "code": "8 bogstaver og tal. Store bogstaver, mellemrum og bindestreger er uden betydning."
+        }
+      },
+      "copy_stations": {
+        "title": "Tilføj stationer fra din konto",
+        "description": "Sæt hak ved de stationer, du følger, som du vil have her. Allerede tilføjet: {added}. Ikke fundet: {missing}.",
+        "data": {
+          "stations": "Stationer"
+        },
+        "data_description": {
+          "stations": "De stationer, du følger, markeret så langt der er plads."
+        }
+      },
+      "unlink_account": {
+        "title": "Fjern forbindelsen til din konto",
+        "description": "Dine stationer bliver. Dem ud over det sædvanlige antal læses så meget sjældnere."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Tjenesten Water Levels kan ikke tage imod flere hjem lige nu. Prøv igen om et par dage.",
       "no_station_named": "Der blev ikke fundet en station i de lande, hvor »{name}« indgår i stationens eller vandløbets navn. Kontrollér stavemåden, tilføj et land, eller gå tilbage og vælg på kortet.",
       "name_needed": "Skriv et navn, og vælg mindst ét land.",
-      "no_stations_selected": "Vælg mindst én station."
+      "no_stations_selected": "Vælg mindst én station.",
+      "code_not_known": "Koden er ukendt. En kode virker én gang i 10 minutter, så få en ny i appen.",
+      "account_full": "Din konto har forbundet så mange Home Assistant, den kan. Fjern en forbindelse i appen under Konto.",
+      "too_many_tries": "For mange forsøg. Vent et minut, og prøv igen.",
+      "service_unreachable": "Kunne ikke nå tjenesten Water Levels. Tjek din internetforbindelse, og prøv igen.",
+      "not_linked": "Denne Home Assistant er ikke længere forbundet. Skriv en ny kode for at forbinde den igen."
+    },
+    "abort": {
+      "service_unreachable": "Kunne ikke nå tjenesten Water Levels. Tjek din internetforbindelse, og prøv igen.",
+      "account_unlinked": "Forbindelsen til din konto er fjernet.",
+      "account_stations_unread": "Dine fulgte stationer kan ikke slås op lige nu. Prøv igen om et par minutter.",
+      "account_linked": "Din konto er forbundet. Der er ingen fulgte stationer at tilføje. Allerede tilføjet: {added}. Ikke fundet: {missing}.",
+      "nothing_to_copy": "Der er ingen fulgte stationer at tilføje. Allerede tilføjet: {added}. Ikke fundet: {missing}."
     }
   },
   "entity": {

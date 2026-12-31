@@ -66,6 +66,9 @@
           "nearby": "Minu kodule lähimad",
           "name": "Otsi jõe või koha nime järgi",
           "map": "Vali kaardilt",
+          "link_account": "Ühenda konto",
+          "copy_stations": "Lisa jaamad oma kontolt",
+          "unlink_account": "Katkesta konto ühendus",
           "settings": "Jaamade valikud"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Madalaim üleujutuse tase, mille juures lülitub sisse binaarne andur „Üleujutusteavitus“.",
           "redetect_sensors": "Vaatab järele, millised andurid jaamal praegu on, ja lisab uued."
         }
+      },
+      "link_account": {
+        "title": "Ühenda konto",
+        "description": "Ava rakenduses Water Levels jaotis Konto ja vali Ühenda Home Assistant. Sisesta näidatud kood. Sinu Home Assistant saab siis sinu konto jaamade arvu ja näeb, milliseid jaamu sa jälgid.",
+        "data": {
+          "code": "Kood"
+        },
+        "data_description": {
+          "code": "8 tähte ja numbrit. Suurtähed, tühikud ja kriipsud pole olulised."
+        }
+      },
+      "copy_stations": {
+        "title": "Lisa jaamad oma kontolt",
+        "description": "Märgi jälgitavad jaamad, mida siia soovid. Juba lisatud: {added}. Ei leitud: {missing}.",
+        "data": {
+          "stations": "Jaamad"
+        },
+        "data_description": {
+          "stations": "Sinu jälgitavad jaamad, märgitud nii palju, kui ruumi on."
+        }
+      },
+      "unlink_account": {
+        "title": "Katkesta konto ühendus",
+        "description": "Sinu jaamad jäävad alles. Tavalist arvu ületavaid loetakse siis palju harvemini."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Water Levelsi teenus ei saa praegu rohkem kodusid vastu võtta. Proovi mõne päeva pärast uuesti.",
       "no_station_named": "Nendest riikidest ei leitud ühtegi jaama, mille nimes või jõe nimes oleks „{name}“. Kontrolli kirjapilti, lisa mõni riik või mine tagasi ja vali kaardilt.",
       "name_needed": "Sisesta nimi ja vali vähemalt üks riik.",
-      "no_stations_selected": "Vali vähemalt üks jaam."
+      "no_stations_selected": "Vali vähemalt üks jaam.",
+      "code_not_known": "Seda koodi ei tunta. Kood töötab ühe korra, 10 minutit, küsi rakendusest uus.",
+      "account_full": "Sinu kontoga on ühendatud nii palju Home Assistante, kui võimalik. Katkesta rakenduses jaotises Konto mõni ühendus.",
+      "too_many_tries": "Liiga palju katseid. Oota minut ja proovi uuesti.",
+      "service_unreachable": "Water Levelsi teenusega ei saanud ühendust. Kontrolli internetiühendust ja proovi uuesti.",
+      "not_linked": "See Home Assistant pole enam ühendatud. Uuesti ühendamiseks sisesta uus kood."
+    },
+    "abort": {
+      "service_unreachable": "Water Levelsi teenusega ei saanud ühendust. Kontrolli internetiühendust ja proovi uuesti.",
+      "account_unlinked": "Konto ühendus on katkestatud.",
+      "account_stations_unread": "Sinu jälgitavaid jaamu ei saa praegu otsida. Proovi mõne minuti pärast uuesti.",
+      "account_linked": "Konto on ühendatud. Lisatavaid jälgitavaid jaamu pole. Juba lisatud: {added}. Ei leitud: {missing}.",
+      "nothing_to_copy": "Lisatavaid jälgitavaid jaamu pole. Juba lisatud: {added}. Ei leitud: {missing}."
     }
   },
   "entity": {

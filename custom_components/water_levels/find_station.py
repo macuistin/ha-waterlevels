@@ -45,6 +45,8 @@ STEP_NEARBY = "nearby"
 STEP_NAME = "name"
 STEP_MAP = "map"
 STEP_STATIONS = "stations"
+# The stations the linked account follows (`account_steps.py`)
+STEP_COPY_STATIONS = "copy_stations"
 # The ways to find a station, in the order the first step offers them
 WAYS_TO_FIND = [STEP_NEARBY, STEP_NAME, STEP_MAP]
 # How many of the nearest gauges are offered, and how far from home they are looked for
@@ -79,6 +81,9 @@ class StationFinder:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self._found: dict[str, Found] = {}
+        # What the form of followed stations opened with, to show it again when one is refused
+        self._ticked: list[str] = []
+        self._counts: dict[str, str] = {}
 
     async def async_know_countries(self) -> None:
         """Learn which countries there are, before any step names or searches them."""
@@ -118,6 +123,29 @@ class StationFinder:
 
     async def async_stations_form(self, refused: StationRefused | None = None) -> Form:
         """The stations found, to tick."""
+        return await self._async_tick_form(STEP_STATIONS, [], {}, refused)
+
+    async def async_followed_form(
+        self,
+        followed: list[Found] | None = None,
+        room: int = 0,
+        counts: dict[str, str] | None = None,
+        refused: StationRefused | None = None,
+    ) -> Form:
+        """The followed stations, in the account's order, as many ticked as there is room for."""
+        if followed is not None:
+            self._found = {f"{item.country}:{item.ref}": item for item in followed}
+            self._ticked = list(self._found)[:room]
+            self._counts = counts or {}
+        return await self._async_tick_form(STEP_COPY_STATIONS, self._ticked, self._counts, refused)
+
+    async def _async_tick_form(
+        self,
+        step_id: str,
+        ticked: list[str],
+        placeholders: dict[str, str],
+        refused: StationRefused | None,
+    ) -> Form:
         mode = (
             SelectSelectorMode.LIST
             if len(self._found) <= MAX_TICK_LIST
@@ -126,10 +154,10 @@ class StationFinder:
         options = station_options(self._found, await async_sensor_names(self.hass))
         stations = SelectSelector(SelectSelectorConfig(options=options, multiple=True, mode=mode))
         return Form(
-            STEP_STATIONS,
-            vol.Schema({vol.Optional(CONF_STATIONS, default=[]): stations}),
+            step_id,
+            vol.Schema({vol.Optional(CONF_STATIONS, default=ticked): stations}),
             {"base": refused.reason} if refused else {},
-            refused.placeholders if refused else {},
+            {**placeholders, **(refused.placeholders if refused else {})},
         )
 
     async def async_read(self, user_input: dict[str, Any]) -> list[Station]:

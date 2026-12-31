@@ -66,6 +66,9 @@
           "nearby": "Het dichtst bij mijn huis",
           "name": "Zoeken op naam van rivier of plaats",
           "map": "Kiezen op de kaart",
+          "link_account": "Je account koppelen",
+          "copy_stations": "Stations uit je account toevoegen",
+          "unlink_account": "Je account ontkoppelen",
           "settings": "Stationsopties"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "Het laagste overstromingsniveau dat de binaire sensor Overstromingsalarm inschakelt.",
           "redetect_sensors": "Zoekt welke sensoren het station nu heeft en voegt nieuwe toe."
         }
+      },
+      "link_account": {
+        "title": "Je account koppelen",
+        "description": "Open in de app Water Levels Account en kies Home Assistant koppelen. Typ de getoonde code. Je Home Assistant krijgt dan het aantal stations van je account en kan zien welke stations je volgt.",
+        "data": {
+          "code": "Code"
+        },
+        "data_description": {
+          "code": "8 letters en cijfers. Hoofdletters, spaties en streepjes maken niet uit."
+        }
+      },
+      "copy_stations": {
+        "title": "Stations uit je account toevoegen",
+        "description": "Vink de stations aan die je volgt en hier wilt hebben. Al toegevoegd: {added}. Niet gevonden: {missing}.",
+        "data": {
+          "stations": "Stations"
+        },
+        "data_description": {
+          "stations": "De stations die je volgt, aangevinkt zolang er plaats is."
+        }
+      },
+      "unlink_account": {
+        "title": "Je account ontkoppelen",
+        "description": "Je stations blijven. Die boven het gewone aantal worden dan veel minder vaak gelezen."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "De dienst van Water Levels kan op dit moment geen huizen meer toelaten. Probeer het over een paar dagen opnieuw.",
       "no_station_named": "In die landen is geen station gevonden met \"{name}\" in de naam of in de naam van de rivier. Controleer de spelling, voeg een land toe, of ga terug en kies op de kaart.",
       "name_needed": "Typ een naam en kies minstens één land.",
-      "no_stations_selected": "Kies minstens één station."
+      "no_stations_selected": "Kies minstens één station.",
+      "code_not_known": "Die code is niet bekend. Een code werkt één keer, 10 minuten lang, dus vraag een nieuwe in de app.",
+      "account_full": "Je account heeft zoveel Home Assistants gekoppeld als kan. Ontkoppel er een in de app, onder Account.",
+      "too_many_tries": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
+      "service_unreachable": "De dienst Water Levels is niet bereikbaar. Controleer je internetverbinding en probeer het opnieuw.",
+      "not_linked": "Deze Home Assistant is niet meer gekoppeld. Typ een nieuwe code om hem opnieuw te koppelen."
+    },
+    "abort": {
+      "service_unreachable": "De dienst Water Levels is niet bereikbaar. Controleer je internetverbinding en probeer het opnieuw.",
+      "account_unlinked": "Je account is ontkoppeld.",
+      "account_stations_unread": "Je gevolgde stations kunnen nu niet worden opgezocht. Probeer het over een paar minuten opnieuw.",
+      "account_linked": "Je account is gekoppeld. Er zijn geen gevolgde stations om toe te voegen. Al toegevoegd: {added}. Niet gevonden: {missing}.",
+      "nothing_to_copy": "Er zijn geen gevolgde stations om toe te voegen. Al toegevoegd: {added}. Niet gevonden: {missing}."
     }
   },
   "entity": {

@@ -32,6 +32,7 @@ TIMEOUT = aiohttp.ClientTimeout(total=30)
 WHOLE_HOME_TIMEOUT = aiohttp.ClientTimeout(total=60)
 PASS_URL = f"{SERVICE_ACCOUNT_URL}/v2/auth/home-assistant-pass"
 LIMITS_URL = f"{SERVICE_ACCOUNT_URL}/v2/config"
+LINK_URL = f"{SERVICE_ACCOUNT_URL}/v2/auth/home-assistant-link"
 # Home Assistant has addresses of its own on the service, apart from those of the phone app
 HOME_ASSISTANT_URL = f"{SERVICE_READINGS_URL}/v2/home-assistant"
 READINGS_URL = f"{HOME_ASSISTANT_URL}/readings"
@@ -57,6 +58,33 @@ INSTALLATIONS_FULL = "installations_full"
 
 class ServiceFull(WaterlevelError):
     """The service takes no more Home Assistants for now."""
+
+
+class LinkRefused(WaterlevelError):
+    """The service doesn't link this home. `reason` is the key of the message the step shows."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+# Why the link's address refuses, by the status it answers with
+LINK_REFUSALS = {
+    HTTPStatus.NOT_FOUND: "code_not_known",
+    HTTPStatus.CONFLICT: "account_full",
+    HTTPStatus.TOO_MANY_REQUESTS: "too_many_tries",
+}
+
+
+@dataclass(frozen=True)
+class AccountLink:
+    """What the service says of the account this home is linked to."""
+
+    is_linked: bool
+    usual: int
+    while_changing: int
+    # Each station the account follows, as the service's code of its country and its number
+    followed: tuple[tuple[str, str], ...]
 
 
 @dataclass(frozen=True)
@@ -217,6 +245,18 @@ def _parse_limits(document: dict[str, Any]) -> StationLimits:
         raise WaterlevelError(f"The service's limits have another form: {err}") from err
 
 
+def _parse_link(document: dict[str, Any]) -> AccountLink:
+    try:
+        return AccountLink(
+            document["linked"] is True,
+            int(document["maxStations"]),
+            int(document["maxStationsWhileChanging"]),
+            tuple((str(each["source"]), str(each["id"])) for each in document["stations"]),
+        )
+    except (KeyError, TypeError, ValueError) as err:
+        raise WaterlevelError(f"The service's account link has another form: {err!r}") from err
+
+
 def _answer_for(series: Series, station: Any) -> Any:
     """What the service gave for one series of a station, None where it gave nothing."""
     span = station.get(series.span.value) if isinstance(station, dict) else None
@@ -319,6 +359,17 @@ class ServiceClient:
         limits = _parse_limits(await self._request("GET", LIMITS_URL, {}))
         self._limits = (now, limits)
         return limits
+
+    async def account_link(self) -> AccountLink:
+        """What this home has of the account it is linked to, if it is."""
+        return _parse_link(await self._with_pass("GET", LINK_URL, None))
+
+    async def link_account(self, code: str) -> AccountLink:
+        """Link this home to the account that showed the code. Raises LinkRefused."""
+        return _parse_link(await self._with_pass("POST", LINK_URL, {"code": code}))
+
+    async def unlink_account(self) -> None:
+        await self._with_pass("DELETE", LINK_URL, None)
 
     async def newest(self, wanted: list[Series]) -> NewestReadings:
         """The newest readings of every series, whatever its station, in one request."""
@@ -452,6 +503,8 @@ class ServiceClient:
             ) as answer:
                 if answer.status == HTTPStatus.UNAUTHORIZED:
                     raise _PassRefused(f"The pass was refused by {url}")
+                if url == LINK_URL and (reason := LINK_REFUSALS.get(HTTPStatus(answer.status))):
+                    raise LinkRefused(reason)
                 if answer.status == HTTPStatus.NOT_FOUND:
                     raise StationNotFound(f"Not found: {url}")
                 if answer.status == HTTPStatus.FORBIDDEN:

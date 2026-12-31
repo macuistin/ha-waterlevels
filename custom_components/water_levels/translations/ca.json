@@ -66,6 +66,9 @@
           "nearby": "Les més properes a casa",
           "name": "Cerca pel nom del riu o del lloc",
           "map": "Tria al mapa",
+          "link_account": "Enllaça el compte",
+          "copy_stations": "Afegeix estacions del teu compte",
+          "unlink_account": "Desenllaça el compte",
           "settings": "Opcions de les estacions"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "L'estat de crescuda més baix que activa el sensor binari «Avís de crescuda».",
           "redetect_sensors": "Mira quins sensors té ara l'estació i afegeix els que siguin nous."
         }
+      },
+      "link_account": {
+        "title": "Enllaça el compte",
+        "description": "A l'aplicació Water Levels, obre Compte i tria Enllaça el Home Assistant. Escriu el codi que mostra. El teu Home Assistant tindrà el nombre d'estacions del teu compte i podrà veure quines estacions segueixes.",
+        "data": {
+          "code": "Codi"
+        },
+        "data_description": {
+          "code": "8 lletres i xifres. Les majúscules, els espais i els guions no importen."
+        }
+      },
+      "copy_stations": {
+        "title": "Afegeix estacions del teu compte",
+        "description": "Marca les estacions que segueixes i que vols aquí. Ja afegides: {added}. No trobades: {missing}.",
+        "data": {
+          "stations": "Estacions"
+        },
+        "data_description": {
+          "stations": "Les estacions que segueixes, marcades fins on hi ha lloc."
+        }
+      },
+      "unlink_account": {
+        "title": "Desenllaça el compte",
+        "description": "Les teves estacions es queden. Les que passen del nombre habitual es llegiran molt menys sovint."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "Ara mateix el servei de Water Levels no pot admetre més llars. Torna-ho a provar d'aquí a uns dies.",
       "no_station_named": "No s'ha trobat en aquests països cap estació amb «{name}» al nom o al nom del riu. Comprova com està escrit, afegeix un país, o torna enrere i tria al mapa.",
       "name_needed": "Escriu un nom i tria almenys un país.",
-      "no_stations_selected": "Tria almenys una estació."
+      "no_stations_selected": "Tria almenys una estació.",
+      "code_not_known": "Aquest codi no es coneix. Un codi serveix una vegada, durant 10 minuts: demana'n un de nou a l'aplicació.",
+      "account_full": "El teu compte ja té enllaçats tants Home Assistant com pot. Desenllaça'n un a l'aplicació, a Compte.",
+      "too_many_tries": "Massa intents. Espera un minut i torna-ho a provar.",
+      "service_unreachable": "No s'ha pogut connectar amb el servei Water Levels. Comprova la connexió a internet i torna-ho a provar.",
+      "not_linked": "Aquest Home Assistant ja no està enllaçat. Escriu un codi nou per tornar-lo a enllaçar."
+    },
+    "abort": {
+      "service_unreachable": "No s'ha pogut connectar amb el servei Water Levels. Comprova la connexió a internet i torna-ho a provar.",
+      "account_unlinked": "El compte s'ha desenllaçat.",
+      "account_stations_unread": "Ara no es poden buscar les estacions que segueixes. Torna-ho a provar d'aquí a uns minuts.",
+      "account_linked": "El compte està enllaçat. No hi ha estacions seguides per afegir. Ja afegides: {added}. No trobades: {missing}.",
+      "nothing_to_copy": "No hi ha estacions seguides per afegir. Ja afegides: {added}. No trobades: {missing}."
     }
   },
   "entity": {

@@ -66,6 +66,9 @@
           "nearby": "Nearest to my home",
           "name": "Search by river or place name",
           "map": "Choose on the map",
+          "link_account": "Link your account",
+          "copy_stations": "Add stations from your account",
+          "unlink_account": "Unlink your account",
           "settings": "Station options"
         }
       },
@@ -116,6 +119,30 @@
           "alert_stage": "The lowest flood stage that turns the Flood Alert binary sensor on.",
           "redetect_sensors": "Looks up which sensors the station has now and adds any new ones."
         }
+      },
+      "link_account": {
+        "title": "Link your account",
+        "description": "In the Water Levels app, open Account and choose Link Home Assistant. Type the code it shows. Your Home Assistant then has your account's number of stations, and can see which stations you follow.",
+        "data": {
+          "code": "Code"
+        },
+        "data_description": {
+          "code": "8 letters and digits. Capitals, spaces and dashes don't matter."
+        }
+      },
+      "copy_stations": {
+        "title": "Add stations from your account",
+        "description": "Tick the stations you follow that you want here. Already added: {added}. Not found: {missing}.",
+        "data": {
+          "stations": "Stations"
+        },
+        "data_description": {
+          "stations": "The stations you follow, ticked as far as there is room."
+        }
+      },
+      "unlink_account": {
+        "title": "Unlink your account",
+        "description": "Your stations stay. Those past the usual number are then read much less often."
       }
     },
     "error": {
@@ -129,7 +156,19 @@
       "service_full": "The Water Levels service can't take any more homes at the moment. Try again in a few days.",
       "no_station_named": "No station with \"{name}\" in its name or its river's name was found in those countries. Check the spelling, add a country, or go back and choose on the map.",
       "name_needed": "Type a name and choose at least one country.",
-      "no_stations_selected": "Choose at least one station."
+      "no_stations_selected": "Choose at least one station.",
+      "code_not_known": "That code isn't known. A code works once, for 10 minutes, so ask the app for a new one.",
+      "account_full": "Your account has linked as many Home Assistants as it can. Unlink one in the app, under Account.",
+      "too_many_tries": "Too many tries. Wait a minute and try again.",
+      "service_unreachable": "Could not reach the Water Levels service. Check your internet connection and try again.",
+      "not_linked": "This Home Assistant is no longer linked. Type a new code to link it again."
+    },
+    "abort": {
+      "service_unreachable": "Could not reach the Water Levels service. Check your internet connection and try again.",
+      "account_unlinked": "Your account is unlinked.",
+      "account_stations_unread": "Your followed stations can't be looked up just now. Try again in a few minutes.",
+      "account_linked": "Your account is linked. There are no followed stations to add. Already added: {added}. Not found: {missing}.",
+      "nothing_to_copy": "There are no followed stations to add. Already added: {added}. Not found: {missing}."
     }
   },
   "entity": {

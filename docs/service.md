@@ -18,15 +18,17 @@ Most stations are read through the Water Levels service, a server run by the aut
 | The stations asked about for [sewer overflows](entities.md#sewer-overflows) | Those in countries that publish them. The service doesn't save which they are |
 | The language of your Home Assistant | With the stations, when it is asked for [official warnings](official-warnings.md), which some issuers write in several and the service [translates](official-warnings.md#translations). The service doesn't save it |
 | How many stations you had before there was a limit | So that they are all still read. The service doesn't save it |
-| A random number, called a pass | It stands for your home, as there is no account, and protects the service from misuse. The service keeps it with the day it was first seen, the day it was last used and a rough count of the stations it read lately, which doesn't say which ones. It deletes all this after 30 days without use, when the next new home is added |
+| A random number, called a pass | It stands for your home, which needs no account, and protects the service from misuse. The service keeps it with the day it was first seen, the day it was last used and a rough count of the stations it read lately, which doesn't say which ones. It deletes all this after 30 days without use, when the next new home is added |
+| The code the app shows, if you [link your account](configuration.md#your-account) | So that the service knows which account this home belongs to. It keeps that until you unlink, and answers with the number of stations the account gives and which stations it follows |
 
-It isn't sent your name, an account, your location, the name of your home, your thresholds or any other entity. Home Assistant asks for the pass when you first open the setup of the integration, or when it starts with stations from an earlier version. It stores it in its own storage folder and forgets it when you remove the integration. The service's [privacy policy](https://www.waterlevels.stream/privacy) says the same in full.
+It isn't sent your name, your password or sign-in, your location, the name of your home, your thresholds or any other entity. Home Assistant asks for the pass when you first open the setup of the integration, or when it starts with stations from an earlier version. It stores it in its own storage folder and forgets it when you remove the integration. The service's [privacy policy](https://www.waterlevels.stream/privacy) says the same in full.
 
 ## Limits
 
 - The service keeps 10 stations of a home up to date. You can replace every station you have, one by one and in any order. If you change stations very often, a new one has to wait: remove one and try again in an hour, or try again the next day.
 - You can have up to 20 stations for a while. The ones past 10 show the reading they were added with and are then read at most twice a day, and a notice in **Settings → System → Repairs** names them.
 - Stations you had before the limit are all kept, up to 40.
+- A home [linked to an account](configuration.md#your-account) has the account's number instead, where that is more.
 - The service takes a limited number of homes. When it is full, adding a station says so. Stations you already have can't be read either, until your home has a pass, and a notice in **Settings → System → Repairs** says why. Home Assistant tries again by itself.
 - Home Assistant asks for all its stations in one request, about every 15 minutes, and leaves out sensors you have disabled. A second one asks for their official warnings. When you add a station only the new one is read, with [its last 30 days](entities.md#the-days-before-you-added-a-station) once, and removing one reads nothing.
 
