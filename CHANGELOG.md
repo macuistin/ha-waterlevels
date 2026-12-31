@@ -2,7 +2,9 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.1.0b5
+
+The next 2.1.0 beta. Home Assistant can be linked to your Water Levels account, and a gauge that sends nothing now says so.
 
 **Added**
 - **Link your account.** Under **Configure**, type the code the Water Levels app shows. A subscriber's or tester's Home Assistant can then have as many stations as their account. The code is swapped for a key that Home Assistant keeps, so no sign-in or password of the account reaches it. It needs a version of the app that shows the code. See [your account](https://github.com/macuistin/ha-waterlevels/blob/main/docs/configuration.md#your-account). The new text is machine-drafted in every language except English and needs review by a fluent speaker.
