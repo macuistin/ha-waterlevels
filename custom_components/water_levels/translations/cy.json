@@ -158,7 +158,7 @@
       "name_needed": "Teipiwch enw a dewiswch o leiaf un wlad.",
       "no_stations_selected": "Dewiswch o leiaf un orsaf.",
       "code_not_known": "Nid yw'r cod hwnnw'n hysbys. Mae cod yn gweithio unwaith, am 10 munud, felly gofynnwch i'r ap am un newydd.",
-      "account_full": "Mae eich cyfrif wedi cysylltu cynifer o systemau Home Assistant ag y gall. Datgysylltwch un yn yr ap, o dan Cyfrif.",
+      "account_full": "Mae system Home Assistant eisoes wedi’i chysylltu â'ch cyfrif. Datgysylltwch hi yn yr ap, o dan Cyfrif.",
       "too_many_tries": "Gormod o ymdrechion. Arhoswch funud a rhowch gynnig arall arni.",
       "service_unreachable": "Ni ellid cyrraedd gwasanaeth Water Levels. Gwiriwch eich cysylltiad rhyngrwyd a rhowch gynnig arall arni.",
       "not_linked": "Nid yw'r Home Assistant hwn wedi'i gysylltu bellach. Teipiwch god newydd i'w gysylltu eto."

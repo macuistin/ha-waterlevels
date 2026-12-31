@@ -158,7 +158,7 @@
       "name_needed": "Ierakstiet nosaukumu un izvēlieties vismaz vienu valsti.",
       "no_stations_selected": "Izvēlieties vismaz vienu staciju.",
       "code_not_known": "Šis kods nav zināms. Kods der vienu reizi, 10 minūtes, tāpēc lietotnē iegūstiet jaunu.",
-      "account_full": "Jūsu kontam ir saistīts lielākais iespējamais Home Assistant skaits. Atsaistiet vienu lietotnē sadaļā “Konts”.",
+      "account_full": "Jūsu kontam jau ir saistīts Home Assistant. Atsaistiet to lietotnē sadaļā “Konts”.",
       "too_many_tries": "Pārāk daudz mēģinājumu. Pagaidiet minūti un mēģiniet vēlreiz.",
       "service_unreachable": "Neizdevās sasniegt Water Levels pakalpojumu. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz.",
       "not_linked": "Šis Home Assistant vairs nav saistīts. Ievadiet jaunu kodu, lai saistītu to no jauna."

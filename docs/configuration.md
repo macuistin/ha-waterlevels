@@ -40,7 +40,7 @@ You need no account. If you have one in the Water Levels app, you can link Home 
 - How many stations you can have is what your account gives. Without a subscription it is the same 10 as with no account.
 - **Add stations from your account** lists the stations you follow that are not added yet. Adding copies them one way. Removing a station in Home Assistant or in the app leaves the other as it is.
 - **Unlink your account**, or unlink it in the app. Your stations stay. Those past 10 are then read much less often, as under [Limits](service.md#limits). The same happens when a subscription ends.
-- An account links at most 2 Home Assistants.
+- An account links one Home Assistant. A code is used once. Unlink, here or in the app, to link another with a new code.
 
 ## Setup fields
 

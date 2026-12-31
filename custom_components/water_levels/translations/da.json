@@ -158,7 +158,7 @@
       "name_needed": "Skriv et navn, og vælg mindst ét land.",
       "no_stations_selected": "Vælg mindst én station.",
       "code_not_known": "Koden er ukendt. En kode virker én gang i 10 minutter, så få en ny i appen.",
-      "account_full": "Din konto har forbundet så mange Home Assistant, den kan. Fjern en forbindelse i appen under Konto.",
+      "account_full": "Din konto har allerede forbundet en Home Assistant. Fjern forbindelsen i appen under Konto.",
       "too_many_tries": "For mange forsøg. Vent et minut, og prøv igen.",
       "service_unreachable": "Kunne ikke nå tjenesten Water Levels. Tjek din internetforbindelse, og prøv igen.",
       "not_linked": "Denne Home Assistant er ikke længere forbundet. Skriv en ny kode for at forbinde den igen."

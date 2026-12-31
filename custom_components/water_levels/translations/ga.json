@@ -158,7 +158,7 @@
       "name_needed": "Clóscríobh ainm agus roghnaigh tír amháin ar a laghad.",
       "no_stations_selected": "Roghnaigh stáisiún amháin ar a laghad.",
       "code_not_known": "Níl an cód sin ar eolas. Oibríonn cód uair amháin, ar feadh 10 nóiméad, mar sin iarr ceann nua ar an aip.",
-      "account_full": "Tá an líon uasta Home Assistant nasctha le do chuntas. Dínasc ceann san aip, faoi Cuntas.",
+      "account_full": "Tá Home Assistant nasctha le do chuntas cheana. Dínasc é san aip, faoi Cuntas.",
       "too_many_tries": "An iomarca iarrachtaí. Fan nóiméad agus bain triail eile as.",
       "service_unreachable": "Níorbh fhéidir teagmháil le seirbhís Water Levels. Seiceáil do nasc idirlín agus bain triail eile as.",
       "not_linked": "Níl an Home Assistant seo nasctha a thuilleadh. Clóscríobh cód nua chun é a nascadh arís."

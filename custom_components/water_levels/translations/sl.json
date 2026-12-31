@@ -158,7 +158,7 @@
       "name_needed": "Vnesite ime in izberite vsaj eno državo.",
       "no_stations_selected": "Izberite vsaj eno postajo.",
       "code_not_known": "Ta koda ni znana. Koda velja enkrat, 10 minut, zato v aplikaciji pridobite novo.",
-      "account_full": "Vaš račun ima povezanih toliko Home Assistant, kot je mogoče. Eno povezavo prekinite v aplikaciji pod Račun.",
+      "account_full": "Vaš račun že ima povezan Home Assistant. Povezavo prekinite v aplikaciji pod Račun.",
       "too_many_tries": "Preveč poskusov. Počakajte minuto in poskusite znova.",
       "service_unreachable": "Storitve Water Levels ni bilo mogoče doseči. Preverite internetno povezavo in poskusite znova.",
       "not_linked": "Ta Home Assistant ni več povezan. Vnesite novo kodo in ga znova povežite."

@@ -158,7 +158,7 @@
       "name_needed": "Napište název a vyberte alespoň jednu zemi.",
       "no_stations_selected": "Vyberte alespoň jednu stanici.",
       "code_not_known": "Tento kód není známý. Kód platí jednou, 10 minut, vyžádejte si v aplikaci nový.",
-      "account_full": "Váš účet má propojeno tolik Home Assistant, kolik může. Některý zrušte v aplikaci v části Účet.",
+      "account_full": "K vašemu účtu je už propojený Home Assistant. Zrušte propojení v aplikaci v části Účet.",
       "too_many_tries": "Příliš mnoho pokusů. Chvíli počkejte a zkuste to znovu.",
       "service_unreachable": "Službu Water Levels se nepodařilo kontaktovat. Zkontrolujte připojení k internetu a zkuste to znovu.",
       "not_linked": "Tento Home Assistant už není propojen. Zadejte nový kód a propojte ho znovu."

@@ -158,7 +158,7 @@
       "name_needed": "Gib einen Namen ein und wähle mindestens ein Land.",
       "no_stations_selected": "Wähle mindestens eine Station.",
       "code_not_known": "Dieser Code ist nicht bekannt. Ein Code gilt einmal, 10 Minuten lang. Hole dir in der App einen neuen.",
-      "account_full": "Dein Konto hat so viele Home Assistant verbunden, wie möglich ist. Trenne eines in der App unter „Konto“.",
+      "account_full": "Mit deinem Konto ist bereits ein Home Assistant verbunden. Trenne ihn in der App unter „Konto“.",
       "too_many_tries": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
       "service_unreachable": "Der Water-Levels-Dienst ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
       "not_linked": "Dieses Home Assistant ist nicht mehr verbunden. Gib einen neuen Code ein, um es wieder zu verbinden."

@@ -158,7 +158,7 @@
       "name_needed": "Kirjoita nimi ja valitse vähintään yksi maa.",
       "no_stations_selected": "Valitse vähintään yksi asema.",
       "code_not_known": "Koodia ei tunneta. Koodi toimii kerran, 10 minuutin ajan, joten pyydä sovelluksesta uusi.",
-      "account_full": "Tiliisi on yhdistetty niin monta Home Assistantia kuin voi. Poista yksi sovelluksessa kohdassa Tili.",
+      "account_full": "Tiliisi on jo yhdistetty Home Assistant. Poista yhdistäminen sovelluksessa kohdassa Tili.",
       "too_many_tries": "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
       "service_unreachable": "Water Levels -palveluun ei saatu yhteyttä. Tarkista internetyhteys ja yritä uudelleen.",
       "not_linked": "Tämä Home Assistant ei ole enää yhdistetty. Yhdistä uudelleen kirjoittamalla uusi koodi."

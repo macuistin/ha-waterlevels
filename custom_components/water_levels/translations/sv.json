@@ -158,7 +158,7 @@
       "name_needed": "Skriv ett namn och välj minst ett land.",
       "no_stations_selected": "Välj minst en station.",
       "code_not_known": "Koden är okänd. En kod fungerar en gång, i 10 minuter, så hämta en ny i appen.",
-      "account_full": "Ditt konto har kopplat så många Home Assistant det kan. Koppla från en i appen under Konto.",
+      "account_full": "Ditt konto har redan en Home Assistant kopplad. Koppla från den i appen under Konto.",
       "too_many_tries": "För många försök. Vänta en minut och försök igen.",
       "service_unreachable": "Det gick inte att nå tjänsten Water Levels. Kontrollera internetanslutningen och försök igen.",
       "not_linked": "Den här Home Assistant är inte längre kopplad. Skriv in en ny kod för att koppla den igen."

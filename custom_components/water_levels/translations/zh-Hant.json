@@ -158,7 +158,7 @@
       "name_needed": "請輸入名稱，並至少選擇一個國家／地區。",
       "no_stations_selected": "請至少選擇一個測站。",
       "code_not_known": "無法辨識此代碼。代碼只能使用一次，10 分鐘內有效，請在應用程式取得新的代碼。",
-      "account_full": "你的帳號連結的 Home Assistant 已達上限。請在應用程式的「帳號」中取消一個。",
+      "account_full": "你的帳號已連結一個 Home Assistant。請在應用程式的「帳號」中取消連結。",
       "too_many_tries": "嘗試次數過多。請等一分鐘再試。",
       "service_unreachable": "無法連線到 Water Levels 服務。請檢查網路連線後再試。",
       "not_linked": "此 Home Assistant 已不再連結。請輸入新代碼重新連結。"

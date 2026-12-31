@@ -158,7 +158,7 @@
       "name_needed": "Įrašykite pavadinimą ir pasirinkite bent vieną šalį.",
       "no_stations_selected": "Pasirinkite bent vieną stotį.",
       "code_not_known": "Šis kodas nežinomas. Kodas galioja vieną kartą, 10 minučių, todėl programėlėje gaukite naują.",
-      "account_full": "Jūsų paskyra susieta su tiek Home Assistant, kiek leidžiama. Atsiekite vieną programėlėje, skiltyje „Paskyra“.",
+      "account_full": "Jūsų paskyra jau susieta su Home Assistant. Atsiekite jį programėlėje, skiltyje „Paskyra“.",
       "too_many_tries": "Per daug bandymų. Palaukite minutę ir bandykite dar kartą.",
       "service_unreachable": "Nepavyko pasiekti Water Levels paslaugos. Patikrinkite interneto ryšį ir bandykite dar kartą.",
       "not_linked": "Šis Home Assistant nebėra susietas. Įveskite naują kodą ir susiekite iš naujo."

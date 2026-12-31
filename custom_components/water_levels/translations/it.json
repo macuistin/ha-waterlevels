@@ -158,7 +158,7 @@
       "name_needed": "Scrivi un nome e scegli almeno un paese.",
       "no_stations_selected": "Scegli almeno una stazione.",
       "code_not_known": "Questo codice non è noto. Un codice vale una volta, per 10 minuti: chiedine uno nuovo nell'app.",
-      "account_full": "Il tuo account ha collegato tutti gli Home Assistant possibili. Scollegane uno nell'app, in Account.",
+      "account_full": "Il tuo account ha già un Home Assistant collegato. Scollegalo nell'app, in Account.",
       "too_many_tries": "Troppi tentativi. Attendi un minuto e riprova.",
       "service_unreachable": "Impossibile raggiungere il servizio Water Levels. Controlla la connessione a internet e riprova.",
       "not_linked": "Questo Home Assistant non è più collegato. Digita un nuovo codice per ricollegarlo."

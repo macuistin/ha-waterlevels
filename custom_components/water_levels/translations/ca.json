@@ -158,7 +158,7 @@
       "name_needed": "Escriu un nom i tria almenys un país.",
       "no_stations_selected": "Tria almenys una estació.",
       "code_not_known": "Aquest codi no es coneix. Un codi serveix una vegada, durant 10 minuts: demana'n un de nou a l'aplicació.",
-      "account_full": "El teu compte ja té enllaçats tants Home Assistant com pot. Desenllaça'n un a l'aplicació, a Compte.",
+      "account_full": "El teu compte ja té un Home Assistant enllaçat. Desenllaça'l a l'aplicació, a Compte.",
       "too_many_tries": "Massa intents. Espera un minut i torna-ho a provar.",
       "service_unreachable": "No s'ha pogut connectar amb el servei Water Levels. Comprova la connexió a internet i torna-ho a provar.",
       "not_linked": "Aquest Home Assistant ja no està enllaçat. Escriu un codi nou per tornar-lo a enllaçar."

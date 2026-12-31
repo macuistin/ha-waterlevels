@@ -158,7 +158,7 @@
       "name_needed": "Sláðu inn heiti og veldu að minnsta kosti eitt land.",
       "no_stations_selected": "Veldu að minnsta kosti eina stöð.",
       "code_not_known": "Þessi kóði þekkist ekki. Kóði virkar einu sinni, í 10 mínútur, svo náðu í nýjan í appinu.",
-      "account_full": "Reikningurinn hefur tengt eins mörg Home Assistant og hægt er. Aftengdu eitt í appinu undir Reikningur.",
+      "account_full": "Reikningurinn er þegar með tengt Home Assistant. Aftengdu það í appinu undir Reikningur.",
       "too_many_tries": "Of margar tilraunir. Bíddu í mínútu og reyndu aftur.",
       "service_unreachable": "Ekki náðist í þjónustu Water Levels. Athugaðu nettenginguna og reyndu aftur.",
       "not_linked": "Þetta Home Assistant er ekki lengur tengt. Sláðu inn nýjan kóða til að tengja það aftur."
