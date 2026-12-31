@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from http import HTTPStatus
 from typing import Any
@@ -12,7 +13,7 @@ from homeassistant.config_entries import ConfigEntryState, ConfigSubentryData
 from homeassistant.const import CONF_LOCATION, CONF_RADIUS
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant_custom_component.common import (
@@ -23,14 +24,16 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMockResponse,
 )
 
+from custom_components.water_levels import read_new, service_country
 from custom_components.water_levels.away_from_water import device_model
 from custom_components.water_levels.const import DOMAIN
-from custom_components.water_levels.country import COUNTRY_PROVIDERS
+from custom_components.water_levels.country import COUNTRY_PROVIDERS, make_provider
 from custom_components.water_levels.diagnostics import async_get_config_entry_diagnostics
 from custom_components.water_levels.look_up import LOOK_UP_AGAIN
 from custom_components.water_levels.measurements import SENSOR_DESCRIPTIONS
 from custom_components.water_levels.providers import NAMED_PROVIDERS
-from custom_components.water_levels.service_api import DATA_CLIENT, PASS_URL
+from custom_components.water_levels.read_new import async_read_new_stations
+from custom_components.water_levels.service_api import DATA_CLIENT, PASS_URL, ServiceClient
 from custom_components.water_levels.service_sensors import (
     SERVICE_SENSORS,
     day_so_far,
@@ -41,7 +44,7 @@ from custom_components.water_levels.stations import async_forget_station, statio
 from .common import coordinator, device, station, station_ids
 from .fake_service import NOW, FakeService
 from .flows import configure, open_settings, pick, search, start, start_map
-from .service_stations import set_up, shared_entry, stored_station
+from .service_stations import read_added, set_up, shared_entry, stored_station
 
 pytestmark = pytest.mark.usefixtures("every_country")
 
@@ -89,6 +92,7 @@ async def test_a_station_is_found_and_added_through_the_service(
     assert result["step_id"] == "stations"
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    await read_added(hass, result["result"])
     (added,) = stations_of(result["result"])
     assert added.title == "Kingston, River Thames"
     assert added.unique_id == "ea_3400TH"
@@ -123,17 +127,99 @@ async def _add_kingston(hass: HomeAssistant) -> Any:
     return await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
 
 
-async def test_a_station_that_cannot_be_read_is_refused(
-    hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
+async def test_a_station_that_cannot_be_read_yet_is_added_and_read_later(
+    hass: HomeAssistant, service: FakeService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Tried again at once, as the tests' clock stands still
+    monkeypatch.setattr(read_new, "READ_AGAIN", timedelta(0))
+    service.stations("ea", {**KINGSTON, "sensors": ["level"]})
+    service.series("ea", "3400TH", "level", 1.5)
+    path = "/v2/sources/ea/stations/3400TH/series?sensor=level"
+    service.statuses[path] = HTTPStatus.BAD_GATEWAY
+    entry = shared_entry(hass)
+    await set_up(hass, entry)
+    flow_id = await start(hass, "ea")
+    await configure(hass, flow_id, NEAR_KINGSTON)
+
+    result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert station(entry).data["to_read"] is True
+    # It is seen, and can be removed, while it waits
+    (device_,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert (device_.name, device_.identifiers) == ("Kingston", {(DOMAIN, "ea_3400TH")})
+    assert hass.states.get("sensor.kingston_water_level") is None
+
+    del service.statuses[path]
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert "to_read" not in station(entry).data
+    assert hass.states.get("sensor.kingston_water_level").state == "1.5"
+
+
+async def test_a_station_the_service_no_longer_lists_is_not_waited_for(
+    hass: HomeAssistant, service: FakeService
+) -> None:
+    service.stations("ea", KINGSTON)
+    gone = {
+        "source": "ea",
+        "station": "GONE",
+        "station_name": "Gone",
+        "latitude": 51.4,
+        "longitude": -0.3,
+        "to_read": True,
+    }
+    entry = shared_entry(hass, gone)
+
+    await set_up(hass, entry)
+
+    assert "to_read" not in station(entry).data
+    issues = ir.async_get(hass).issues
+    assert any(issue_id.startswith("station_not_in_service") for _, issue_id in issues)
+
+
+async def test_adding_does_not_wait_for_a_slow_publisher(
+    hass: HomeAssistant,
+    service: FakeService,
+    mock_setup_entry: Any,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service.stations("ea", {**KINGSTON, "sensors": ["level"]})
+    flow_id = await start(hass, "ea")
+    await configure(hass, flow_id, NEAR_KINGSTON)
+
+    async def _never_answers(*_: Any) -> None:
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(ServiceClient, "newest", _never_answers)
+    monkeypatch.setattr(service_country, "REFUSED_WITHIN", 0)
+
+    result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_a_station_removed_while_it_is_read_stays_removed(
+    hass: HomeAssistant, service: FakeService
 ) -> None:
     service.stations("ea", {**KINGSTON, "sensors": ["level"]})
     service.series("ea", "3400TH", "level", 1.5)
-    service.statuses["/v2/sources/ea/stations/3400TH/series?sensor=level"] = HTTPStatus.BAD_GATEWAY
+    waiting = {"source": "ea", "station": "3400TH", "station_name": "Kingston", "to_read": True}
+    entry = shared_entry(hass, waiting)
+    provider = make_provider(hass, "ea")
+    read = provider.async_station_data
 
-    result = await _add_kingston(hass)
+    async def _removed_meanwhile(found: Any) -> dict[str, Any]:
+        data = await read(found)
+        async_forget_station(hass, entry, station(entry).station_id)
+        return data
 
-    assert result["errors"] == {"base": "station_unread"}
-    assert result["description_placeholders"] == {"station": "Kingston, River Thames"}
+    provider.async_station_data = _removed_meanwhile  # type: ignore[method-assign]
+
+    await async_read_new_stations(hass, entry, {"ea": provider})
+
+    assert not stations_of(entry)
 
 
 @pytest.mark.parametrize("answers_its_level", [True, False])
@@ -150,10 +236,12 @@ async def test_only_a_station_whose_own_series_all_answered_is_called_silent(
 
     result = await _add_kingston(hass)
 
-    if not answers_its_level:
-        assert result["errors"] == {"base": "station_unread"}
-        return
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    if not answers_its_level:
+        # Not known to be silent, so it waits to be read
+        assert stations_of(result["result"])[0].data["to_read"] is True
+        return
+    await read_added(hass, result["result"])
     added = stations_of(result["result"])[0]
     assert added.data["silent_when_added"] is True
     assert added.data["measurements"] == {"0001": "level", "discharge": "flow"}
@@ -248,6 +336,7 @@ async def test_an_irish_station_keeps_the_codes_of_its_sensors(
     }
     result = await search(hass, "opw", area)
     result = await pick(hass, result["flow_id"], "opw:14029")
+    await read_added(hass, result["result"])
     (added,) = stations_of(result["result"])
     assert added.title == "Graiguenamanagh"
     # Levels that fail are left out
@@ -275,6 +364,7 @@ async def test_a_finnish_station_goes_by_the_place_that_measures(
     area = {CONF_LOCATION: {"latitude": 65.0, "longitude": 25.5, CONF_RADIUS: 5000}}
     result = await configure(hass, flow_id, area)
     result = await configure(hass, flow_id, {"stations": ["fi:1234"]})
+    await read_added(hass, result["result"])
     (added,) = stations_of(result["result"])
     assert added.data["station"] == "1234"
     assert added.data["service_station"] == "FI1"
@@ -290,6 +380,7 @@ async def test_a_finnish_place_with_no_level_and_no_flow_has_its_own_number(
     area = {CONF_LOCATION: {"latitude": 65.0, "longitude": 25.5, CONF_RADIUS: 5000}}
     result = await configure(hass, flow_id, area)
     result = await configure(hass, flow_id, {"stations": ["fi:ice-77"]})
+    await read_added(hass, result["result"])
     (added,) = stations_of(result["result"])
     assert added.data["station"] == added.data["service_station"] == "ice-77"
 
@@ -336,13 +427,13 @@ async def test_what_is_not_of_the_river_is_read_too(
     flow_id = await start(hass, "pegelonline")
     await configure(hass, flow_id, _near(COLOGNE))
     result = await configure(hass, flow_id, {"stations": ["pegelonline:3400TH"]})
+    await hass.async_block_till_done(wait_background_tasks=True)
     (added,) = stations_of(result["result"])
     assert added.data["measurements"] == {"0001": "level", "wind_speed": "windSpeed"}
-    await hass.async_block_till_done(wait_background_tasks=True)
     assert coordinator(result["result"]).default_low_water() == 1.39
 
 
-async def test_a_gauge_that_only_measures_rain_now_is_not_added(
+async def test_a_gauge_that_only_measures_rain_now_waits_for_its_level(
     hass: HomeAssistant, service: FakeService, mock_setup_entry: Any
 ) -> None:
     service.stations(
@@ -352,8 +443,8 @@ async def test_a_gauge_that_only_measures_rain_now_is_not_added(
     flow_id = await start(hass, "sepa")
     await configure(hass, flow_id, _near(PERTH))
     result = await configure(hass, flow_id, {"stations": ["sepa:3400TH"]})
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"]
+    # Its river level didn't answer, so it isn't known yet whether the gauge is silent
+    assert stations_of(result["result"])[0].data["to_read"] is True
 
 
 async def test_a_place_with_no_river_is_added_and_shown(
@@ -435,9 +526,6 @@ async def test_the_shared_entry_adds_a_station_of_any_country(
     assert result["step_id"] == "stations"
     options = result["data_schema"].schema["stations"].config["options"]
     assert options[0]["label"].endswith(" · England · 3400TH")
-    result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
-    assert result["errors"] == {"base": "station_unread"}
-    service.series("ea", "3400TH", "level", 1.5)
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert station(entry).unique_id == "ea_3400TH"
@@ -537,6 +625,7 @@ async def test_a_swedish_station_has_a_flow_and_no_level(
     service.series("smhi", "2357", "flow", 13.1)
     result = await search(hass, "se", _near({"lat": 68.2, "lon": 19.99}))
     result = await pick(hass, result["flow_id"], "se:2357")
+    await read_added(hass, result["result"])
     (added,) = stations_of(result["result"])
     assert added.data["measurements"] == {"discharge": "flow"}
     await hass.async_block_till_done(wait_background_tasks=True)
@@ -686,6 +775,7 @@ async def test_a_station_is_added_with_its_details(
     flow_id = await start(hass, "ea")
     await configure(hass, flow_id, NEAR_KINGSTON)
     result = await configure(hass, flow_id, {"stations": ["ea:3400TH"]})
+    await read_added(hass, result["result"])
     (added,) = stations_of(result["result"])
     # The river as the list names it, and nothing in a form of its own
     assert added.data["station_info"]["details"] == {**shown, "river": "River Thames"}

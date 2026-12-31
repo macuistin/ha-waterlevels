@@ -30,7 +30,7 @@ rules:
   entity-unique-id: done       # f"{DOMAIN}_{station}_{key}", unchanged since 1.0
   has-entity-name: done        # WaterlevelEntity sets _attr_has_entity_name
   runtime-data: done           # entry.runtime_data holds the coordinator
-  test-before-configure: done  # the flow probes the station before creating the entry
+  test-before-configure: done  # the flow asks the source for the station's list, and reads one read directly, before creating the entry
   test-before-setup: done      # first refresh raises ConfigEntryNotReady unless the station has old readings
   unique-config-entry: done    # unique id is the station number
 

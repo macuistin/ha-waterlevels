@@ -25,6 +25,7 @@ from .const import (
     CONF_SERVICE_STATION,
     CONF_SOURCE,
     CONF_STATION_INFO,
+    CONF_TO_READ,
     DOMAIN,
 )
 from .country import COUNTRY_PROVIDERS, CountryConfigEntry, CountryProvider, make_provider
@@ -78,6 +79,9 @@ def merge_sensors(stored: Mapping[str, Any], fresh: Mapping[str, Any]) -> dict[s
 
 
 def _is_due(provider: CountryProvider, station: Station) -> bool:
+    if station.data.get(CONF_TO_READ):
+        # Read in the background, where it holds up no setup (`read_new.py`)
+        return False
     is_current = station.data.get(CONF_SENSORS_VERSION, 1) >= provider.sensors_version
     return not (is_current and provider.can_read(station))
 

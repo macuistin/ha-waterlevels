@@ -23,6 +23,7 @@ from .const import (
     CONF_KEPT_OPTIONS,
     CONF_SERVICE_STATION,
     CONF_SOURCE,
+    CONF_TO_READ,
     DOMAIN,
 )
 from .coordinator import StationCoordinator
@@ -51,6 +52,7 @@ from .migration import async_migrate_entries
 from .official_warnings import OfficialWarnings
 from .overflows import SewerOverflows
 from .past_month import async_fill_past_month
+from .read_new import async_read_new_stations
 from .service_api import async_get_service
 from .service_catalogue import async_get_catalogue, async_know_countries
 from .service_country import ServiceCountryProvider
@@ -170,7 +172,7 @@ async def _async_make_coordinators(
             runtime.coordinators[station.station_id] = coordinator
         elif station.station_id in gone:
             async_report_unlisted_station(hass, entry, station)
-        else:
+        elif not station.data.get(CONF_TO_READ):
             waiting.append(station)
     if not waiting:
         return
@@ -207,6 +209,12 @@ async def _async_setup_stations(hass: HomeAssistant, entry: CountryConfigEntry) 
         hass.config_entries.async_schedule_reload(entry.entry_id)
     for coordinator in runtime.coordinators.values():
         _async_watch_station(hass, entry, coordinator)
+    # Only now that the entry listens for its changes, as what is read is stored
+    entry.async_create_background_task(
+        hass,
+        async_read_new_stations(hass, entry, runtime.providers),
+        f"{DOMAIN} new stations",
+    )
     # Issuers and water companies can be slow, and nothing else waits for them
     for asked in (runtime.official_warnings, runtime.overflows):
         if asked is not None:
@@ -264,8 +272,9 @@ def _reload_key(entry: ConfigEntry[Any]) -> _ReloadKey:
             station.station_id: (
                 tuple(station.data.get(CONF_AVAILABLE_SENSORS, [])),
                 dict(station.data.get(CONF_KEPT_OPTIONS, {})),
-                # A station that waited to be looked up can now be read
+                # A station that waited to be looked up, or to be read, can now be read
                 CONF_SERVICE_STATION in station.data,
+                CONF_TO_READ in station.data,
             )
             for station in stations_of(entry)
         },

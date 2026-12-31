@@ -6,6 +6,7 @@ service in front of them for finding and reading stations.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import timedelta
 import logging
@@ -27,6 +28,7 @@ from .const import (
     CONF_STATION,
     CONF_STATION_INFO,
     CONF_STATION_NAME,
+    CONF_TO_READ,
     SOURCE_CZ,
     SOURCE_EA,
     SOURCE_FI,
@@ -35,7 +37,7 @@ from .const import (
 )
 from .country import CountryProvider, Found
 from .read_beside import ReadBeside
-from .service_api import Series, async_get_service
+from .service_api import Series, ServiceFull, async_get_service
 from .service_readings import MAX_ROUNDS, SharedReadings
 from .service_sensors import MAY_MEASURE, sensor_key
 from .service_station import ServiceStation
@@ -44,6 +46,9 @@ from .stations import Station
 _LOGGER = logging.getLogger(__name__)
 # A sensor that the integration reads itself and that sent nothing for so long is not added
 SILENT_AFTER = timedelta(days=7)
+# How long adding a station listens for the service to refuse it
+REFUSED_WITHIN = 3  # seconds
+TOO_MANY_CHANGES = "The service reads no more different stations for this home now"
 # Raise this when the service gives a measurement that is new to the stations already added
 SERVICE_SENSORS_VERSION = 3
 # Finland's stations had SYKE's number of the place that measures, one for each quantity
@@ -133,6 +138,32 @@ class ServiceCountryProvider(CountryProvider):
         places = [str(station[place]) for place in FINNISH_PLACES if place in station]
         # A place that measures only ice or the water's temperature has a number of its own
         return places or [station["id"]]
+
+    def unread_station_data(self, found: Found) -> dict[str, Any] | None:
+        if not (station := found.data):
+            return None
+        return {
+            CONF_STATION: found.ref,
+            CONF_STATION_NAME: found.name or station["name"],
+            CONF_LATITUDE: station["lat"],
+            CONF_LONGITUDE: station["lon"],
+            CONF_TO_READ: True,
+        }
+
+    async def async_check_may_read(self, found: Found) -> None:
+        series = [self._series(found.data, name) for name in self._listed(found.data)]
+        if not series:
+            return
+        try:
+            # A refusal is answered at once. The readings of a slow publisher aren't waited for
+            async with asyncio.timeout(REFUSED_WITHIN):
+                newest = await self.client.newest(series)
+        except ServiceFull:
+            raise
+        except (TimeoutError, WaterlevelError):
+            return
+        if newest.refused:
+            raise TooManyChanges(TOO_MANY_CHANGES)
 
     async def async_station_data(self, found: Found) -> dict[str, Any]:
         station = found.data or await self._station(found.ref)
@@ -246,9 +277,7 @@ class ServiceCountryProvider(CountryProvider):
         for _ in range(MAX_ROUNDS):
             newest = await self.client.newest(wanted)
             if newest.refused:
-                raise TooManyChanges(
-                    "The service reads no more different stations for this home now"
-                )
+                raise TooManyChanges(TOO_MANY_CHANGES)
             readings |= newest.readings
             if not (wanted := newest.put_off):
                 break

@@ -98,6 +98,20 @@ class CountryProvider:
         """The sensor keys of what a station found measures, where its list says."""
         return []
 
+    def unread_station_data(self, found: Found) -> dict[str, Any] | None:
+        """What a station stores before it has been read, from its list alone.
+
+        It is read once the entry is set up, so adding it keeps nobody waiting. None for a
+        country that reads a station before it is saved.
+        """
+        return None
+
+    async def async_check_may_read(self, found: Found) -> None:
+        """Ask, before a station is saved unread, whether it may be read at all.
+
+        Raises TooManyChanges or ServiceFull where it may not. Nothing else is waited for.
+        """
+
     async def async_station_data(self, found: Found) -> dict[str, Any]:
         """What a station stores, from a search result.
 
