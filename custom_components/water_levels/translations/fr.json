@@ -607,6 +607,17 @@
       "title": "{station} n'a pas pu être déplacée dans l'entrée commune",
       "description": "Water Levels regroupe désormais toutes les stations sous une seule entrée. La station {station} n'a pas pu être déplacée automatiquement et n'est donc plus lue. Pour la retrouver, supprimez-la dans Paramètres, Appareils et services, puis ajoutez-la de nouveau. Les journaux de Home Assistant indiquent pourquoi elle n'a pas pu être déplacée."
     },
+    "station_inactive": {
+      "title": "{station} est inactive",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} est inactive",
+            "description": "La station {station} n'a envoyé aucune mesure récemment, elle est donc inactive. Elle a été ajoutée, et ses capteurs n'ont pas de valeur tant qu'elle n'envoie pas de nouveau des données, ce qui fait disparaître cet avis. Sélectionnez Valider pour la retirer de Home Assistant, avec ses entités et son historique, ou fermez ceci pour la garder."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} n'est pas dans le service Water Levels",
       "fix_flow": {

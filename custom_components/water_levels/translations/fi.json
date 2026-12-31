@@ -607,6 +607,17 @@
       "title": "Aseman siirto yhteiseen merkintään ei onnistunut: {station}",
       "description": "Water Levels pitää nyt kaikki asemat yhdessä merkinnässä. Asemaa {station} ei voitu siirtää automaattisesti, joten sitä ei enää lueta. Saat sen takaisin poistamalla sen kohdassa Asetukset, Laitteet & palvelut ja lisäämällä sen uudelleen. Home Assistantin lokeista näet, miksi siirto ei onnistunut."
     },
+    "station_inactive": {
+      "title": "{station} ei ole toiminnassa",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} ei ole toiminnassa",
+            "description": "{station} ei ole viime aikoina lähettänyt yhtään lukemaa, joten asema ei ole toiminnassa. Asema lisättiin, ja sen antureilla ei ole arvoa ennen kuin se alkaa taas raportoida, jolloin tämä ilmoitus poistuu itsestään. Valitsemalla Lähetä poistat sen Home Assistantista entiteetteineen ja historioineen. Voit myös pitää sen sulkemalla tämän."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} ei ole Water Levels -palvelussa",
       "fix_flow": {

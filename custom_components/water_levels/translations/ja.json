@@ -607,6 +607,17 @@
       "title": "{station}を共有エントリに移動できませんでした",
       "description": "Water Levelsは、すべての観測所を1つのエントリにまとめるようになりました。観測所「{station}」は自動的に移動できなかったため、読み込まれなくなっています。元に戻すには、［設定］の［デバイスとサービス］で削除し、もう一度追加してください。移動できなかった理由はHome Assistantのログに記録されています。"
     },
+    "station_inactive": {
+      "title": "{station}は稼働していません",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station}は稼働していません",
+            "description": "観測所「{station}」は最近データを送信していないため、稼働していません。観測所は追加されましたが、再びデータが届くまでセンサーに値はありません。データが届くと、この通知は自動的に消えます。エンティティと履歴も含めてHome Assistantから削除するには、［送信］を選択してください。残す場合は、この画面を閉じてください。"
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station}はWater Levelsサービスにありません",
       "fix_flow": {

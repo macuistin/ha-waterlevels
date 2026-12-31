@@ -607,6 +607,17 @@
       "title": "Nie udało się przenieść stacji {station} do wspólnej pozycji",
       "description": "Water Levels trzyma teraz wszystkie stacje w jednej pozycji. Stacji {station} nie udało się przenieść automatycznie, więc nie jest już odczytywana. Aby ją odzyskać, usuń ją w Ustawieniach, w Urządzeniach i usługach, i dodaj ponownie. Dzienniki Home Assistant podają, dlaczego nie udało się jej przenieść."
     },
+    "station_inactive": {
+      "title": "Stacja {station} jest nieaktywna",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Stacja {station} jest nieaktywna",
+            "description": "Stacja {station} nie przesłała ostatnio żadnego odczytu, więc wodowskaz jest nieaktywny. Stacja została dodana, a jej czujniki nie mają wartości, dopóki znów nie zacznie przesyłać danych; wtedy to powiadomienie zniknie samo. Wybierz Zatwierdź, aby usunąć ją z Home Assistant razem z jej encjami i historią, albo zamknij to okno, aby ją zachować."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "Stacji {station} nie ma w usłudze Water Levels",
       "fix_flow": {

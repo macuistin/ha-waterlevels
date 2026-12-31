@@ -607,6 +607,17 @@
       "title": "{station} kon niet naar de gedeelde invoer worden verplaatst",
       "description": "Water Levels houdt nu alle stations onder één invoer. Station {station} kon niet automatisch worden verplaatst en wordt daarom niet meer gelezen. Om het terug te krijgen, verwijder je het in Instellingen, Apparaten en services en voeg je het opnieuw toe. De logboeken van Home Assistant vermelden waarom het niet kon worden verplaatst."
     },
+    "station_inactive": {
+      "title": "{station} is niet actief",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} is niet actief",
+            "description": "{station} heeft de laatste tijd geen meting gestuurd, dus het meetpunt is niet actief. Het station is toegevoegd en de sensoren hebben geen waarde tot het weer meldt, waarna deze melding vanzelf verdwijnt. Kies Verzenden om het uit Home Assistant te verwijderen, met zijn entiteiten en geschiedenis, of sluit dit om het te houden."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} staat niet in de dienst van Water Levels",
       "fix_flow": {

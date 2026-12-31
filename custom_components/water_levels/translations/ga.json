@@ -607,6 +607,17 @@
       "title": "Níorbh fhéidir {station} a bhogadh isteach san iontráil roinnte",
       "description": "Coinníonn Water Levels na stáisiúin go léir faoi iontráil amháin anois. Níorbh fhéidir an stáisiún {station} a bhogadh go huathoibríoch, mar sin ní léitear é a thuilleadh. Chun é a fháil ar ais, bain é in Socruithe, Feistí agus seirbhísí agus cuir leis arís é. Insíonn logaí Home Assistant cén fáth nárbh fhéidir é a bhogadh."
     },
+    "station_inactive": {
+      "title": "Tá {station} neamhghníomhach",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Tá {station} neamhghníomhach",
+            "description": "Níor sheol {station} aon léamh le déanaí, mar sin tá a tomhsaire neamhghníomhach. Cuireadh leis é, agus níl aon luach ag a bhraiteoirí go dtí go dtuairiscíonn sé arís, rud a ghlanann an cheist seo uaidh féin. Roghnaigh Cuir isteach chun é a bhaint de Home Assistant, lena aonáin agus a stair, nó dún é seo chun é a choinneáil."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "Níl {station} i seirbhís Water Levels",
       "fix_flow": {

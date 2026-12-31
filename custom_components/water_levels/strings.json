@@ -607,6 +607,17 @@
       "title": "{station} could not be moved into the shared entry",
       "description": "Water Levels now keeps all stations under one entry. The station {station} could not be moved automatically, so it is no longer read. To get it back, remove it in Settings, Devices & services and add it again. The Home Assistant logs say why it could not be moved."
     },
+    "station_inactive": {
+      "title": "{station} is inactive",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} is inactive",
+            "description": "{station} has sent no reading lately, so its gauge is inactive. It was added, and its sensors have no value until it reports again, which clears this issue by itself. Select Submit to remove it from Home Assistant instead, with its entities and history, or close this to keep it."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} is not in the Water Levels service",
       "fix_flow": {

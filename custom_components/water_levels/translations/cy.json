@@ -607,6 +607,17 @@
       "title": "Methu symud {station} i'r cofnod a rennir",
       "description": "Mae Water Levels bellach yn cadw pob gorsaf o dan un cofnod. Methwyd symud gorsaf {station} yn awtomatig, felly nid yw'n cael ei darllen mwyach. I'w chael yn ôl, tynnwch hi yn Gosodiadau, Dyfeisiau a gwasanaethau a'i hychwanegu eto. Mae logiau Home Assistant yn dweud pam na ellid ei symud."
     },
+    "station_inactive": {
+      "title": "Mae {station} yn anweithredol",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Mae {station} yn anweithredol",
+            "description": "Nid yw {station} wedi anfon darlleniad yn ddiweddar, felly mae ei mesurydd yn anweithredol. Cafodd ei hychwanegu, ac nid oes gwerth gan ei synwyryddion nes iddi adrodd eto, sy'n clirio'r mater hwn ohono'i hun. Dewiswch Cyflwyno i'w thynnu o Home Assistant, gyda'i endidau a'i hanes, neu caewch hwn i'w chadw."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "Nid yw {station} yng ngwasanaeth Water Levels",
       "fix_flow": {

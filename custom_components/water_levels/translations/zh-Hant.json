@@ -607,6 +607,17 @@
       "title": "無法將 {station} 移到共用條目",
       "description": "Water Levels 現在將所有測站放在同一個條目下。測站 {station} 無法自動移動，因此不再讀取。如要恢復，請到「設定」的「裝置與服務」將它移除，然後重新新增。無法移動的原因記錄在 Home Assistant 日誌中。"
     },
+    "station_inactive": {
+      "title": "{station} 目前停止運作",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} 目前停止運作",
+            "description": "{station} 近期沒有傳送任何讀數，因此這個水位站目前停止運作。它已經加入，在它重新回報之前，感測器不會有數值；一旦回報，這則問題會自動消除。選擇「傳送」即可將它連同實體和歷史紀錄從 Home Assistant 移除，或關閉這個視窗以保留它。"
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} 不在 Water Levels 服務中",
       "fix_flow": {

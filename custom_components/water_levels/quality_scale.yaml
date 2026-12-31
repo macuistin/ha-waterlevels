@@ -78,7 +78,7 @@ rules:
   reconfiguration-flow:
     status: exempt
     comment: The entry holds no address, key or account to change. Stations are added and removed one by one, and what can be changed is in the options
-  repair-issues: done  # issues.py: a station silent for 30 days, and one the service doesn't have, which its repair removes (repairs.py); station_limit.py: more stations than the service keeps up to date; migration.py: a station that could not be moved into the shared entry
+  repair-issues: done  # issues.py: a station silent for 30 days, one added while its gauge was silent, and one the service doesn't have, both of which their repair removes (repairs.py); station_limit.py: more stations than the service keeps up to date; migration.py: a station that could not be moved into the shared entry
   stale-devices: done  # __init__.py: async_remove_config_entry_device removes a station with its device, and so does the repair for one the service doesn't have
 
   # ── Platinum ────────────────────────────────────────────────────────────────

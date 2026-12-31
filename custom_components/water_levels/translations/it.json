@@ -607,6 +607,17 @@
       "title": "Impossibile spostare {station} nella voce condivisa",
       "description": "Water Levels ora tiene tutte le stazioni sotto un'unica voce. La stazione {station} non è stata spostata automaticamente, quindi non viene più letta. Per riaverla, rimuovila in Impostazioni, Dispositivi e servizi e aggiungila di nuovo. I log di Home Assistant indicano perché non è stato possibile spostarla."
     },
+    "station_inactive": {
+      "title": "{station} è inattiva",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station} è inattiva",
+            "description": "La stazione {station} non ha inviato letture di recente, quindi è inattiva. È stata aggiunta e i suoi sensori non hanno un valore finché non riprende a inviare dati, cosa che chiude questo avviso da sola. Seleziona Invia per rimuoverla da Home Assistant, con le sue entità e la sua cronologia, oppure chiudi per tenerla."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} non è nel servizio Water Levels",
       "fix_flow": {

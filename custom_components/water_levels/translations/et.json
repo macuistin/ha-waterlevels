@@ -607,6 +607,17 @@
       "title": "{station}: jaama ei saanud ühisesse kirjesse viia",
       "description": "Water Levels hoiab nüüd kõiki jaamu ühes kirjes. Jaama {station} ei saanud automaatselt üle viia, seega seda enam ei loeta. Selle tagasisaamiseks eemalda see (Seaded, Seadmed ja teenused) ja lisa uuesti. Home Assistanti logidest näeb, miks seda üle viia ei saanud."
     },
+    "station_inactive": {
+      "title": "{station}: jaam on mitteaktiivne",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "{station}: jaam on mitteaktiivne",
+            "description": "Jaam {station} ei ole viimasel ajal ühtegi näitu saatnud, seega on mõõtejaam mitteaktiivne. Jaam lisati ja selle anduritel pole väärtust, kuni see taas andmeid saadab, mille järel see teade kaob ise. Vali Esita, et eemaldada jaam Home Assistantist koos olemite ja ajalooga, või sulge see aken, et jaam alles jätta."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station}: jaama ei ole Water Levelsi teenuses",
       "fix_flow": {

@@ -10,11 +10,11 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
+from .const import CONF_SILENT_WHEN_ADDED, DOMAIN
 from .coordinator import StationCoordinator
 from .repairs import CONF_ENTRY_ID, CONF_STATION_ID
 from .service_api import async_get_service
-from .stations import Station
+from .stations import Station, station_of
 
 # A gauge that has reported nothing for this long has most likely been decommissioned.
 # Shorter outages are shown by Data Stale and Last Reading, which need no action.
@@ -28,9 +28,41 @@ def issue_id(coordinator: StationCoordinator) -> str:
     return f"station_not_reporting_{entry_id}_{coordinator.station_id}"
 
 
+def inactive_issue_id(coordinator: StationCoordinator) -> str:
+    """The id of the issue of a gauge that has sent nothing since it was added."""
+    return f"station_inactive_{coordinator.config_entry.entry_id}_{coordinator.station_id}"
+
+
+@callback
+def _async_update_inactive_issue(hass: HomeAssistant, coordinator: StationCoordinator) -> None:
+    """Warn of a gauge that was silent when added, until it sends a reading.
+
+    Its repair offers to remove it, as for a station the service doesn't have.
+    """
+    saved = station_of(coordinator.config_entry, coordinator.station_id)
+    silent = saved is not None and saved.data.get(CONF_SILENT_WHEN_ADDED)
+    if not silent or coordinator.last_reading_time is not None:
+        ir.async_delete_issue(hass, DOMAIN, inactive_issue_id(coordinator))
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        inactive_issue_id(coordinator),
+        data={
+            CONF_ENTRY_ID: coordinator.config_entry.entry_id,
+            CONF_STATION_ID: coordinator.station_id,
+        },
+        is_fixable=True,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key="station_inactive",
+        translation_placeholders={"station": coordinator.station_name},
+    )
+
+
 @callback
 def async_update_station_issue(hass: HomeAssistant, coordinator: StationCoordinator) -> None:
     """Raise the repair issue when the station's newest reading is DEAD_AFTER old, else clear it."""
+    _async_update_inactive_issue(hass, coordinator)
     last = coordinator.last_reading_time
     if last is None or dt_util.utcnow() - last <= DEAD_AFTER:
         ir.async_delete_issue(hass, DOMAIN, issue_id(coordinator))
@@ -51,8 +83,9 @@ def async_update_station_issue(hass: HomeAssistant, coordinator: StationCoordina
 
 @callback
 def async_delete_station_issue(hass: HomeAssistant, coordinator: StationCoordinator) -> None:
-    """Remove the issue when the station is removed or unloaded."""
+    """Remove the station's issues when it is removed or unloaded."""
     ir.async_delete_issue(hass, DOMAIN, issue_id(coordinator))
+    ir.async_delete_issue(hass, DOMAIN, inactive_issue_id(coordinator))
 
 
 @callback

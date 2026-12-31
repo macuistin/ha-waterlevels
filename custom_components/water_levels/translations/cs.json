@@ -607,6 +607,17 @@
       "title": "Stanici {station} se nepodařilo přesunout do společné položky",
       "description": "Water Levels nyní drží všechny stanice pod jednou položkou. Stanici {station} se nepodařilo přesunout automaticky, takže se už nenačítá. Chcete-li ji zpět, odeberte ji v Nastavení, Zařízení a služby a přidejte znovu. Protokoly Home Assistantu uvádějí, proč se ji nepodařilo přesunout."
     },
+    "station_inactive": {
+      "title": "Stanice {station} je neaktivní",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Stanice {station} je neaktivní",
+            "description": "Stanice {station} v poslední době neposlala žádné měření, její měřič je tedy neaktivní. Byla přidána a její senzory nemají hodnotu, dokud znovu nezačne posílat data, čímž toto upozornění samo zmizí. Zvolte Odeslat, chcete-li ji odebrat z Home Assistant i s jejími entitami a historií, nebo toto zavřete a ponechte ji."
+          }
+        }
+      }
+    },
     "station_not_in_service": {
       "title": "{station} není ve službě Water Levels",
       "fix_flow": {
