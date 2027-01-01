@@ -2,11 +2,35 @@
 
 What each release changed, newest first.
 
-## Unreleased
+## v2.1.0
+
+Add stations from the cards with a map, start automations from what a river does, and link Home Assistant to your Water Levels account. A new station starts with its last 30 days, and there are new sensors for past floods and sewer overflows.
+
+This lists what changed since 2.0.0. The betas below have the details.
+
+**Added**
+- **Add a station from the card.** Admins have **Add a station** under **All stations**: a map, the same stations as a list, and a search by river or place name. A gear there opens the integration's page. See [adding a station from the card](https://github.com/macuistin/ha-waterlevels/blob/main/docs/dashboard-cards.md#add-a-station).
+- **Link your account.** Under **Configure**, type the code the Water Levels app shows. A subscriber's or tester's Home Assistant can then have as many stations as their account, and you can add the ones you follow in the app. No sign-in or password of the account reaches Home Assistant. It needs a version of the app that shows the code. See [your account](https://github.com/macuistin/ha-waterlevels/blob/main/docs/configuration.md#your-account).
+- **Triggers for your automations**, with Home Assistant 2026.10 or later: a river reaching or leaving a flood stage, rising fast or becoming low, an official warning, and a station going quiet. See [the triggers of a station](https://github.com/macuistin/ha-waterlevels/blob/main/docs/automations.md#triggers-of-a-station).
+- **A new station's graphs start full**, with the last 30 days where the publisher still has them. See [the days before you added a station](https://github.com/macuistin/ha-waterlevels/blob/main/docs/entities.md#the-days-before-you-added-a-station).
+- **The floods before.** **Highest Flood** and, in the United States, **Next Flood Level**. See [the floods before](https://github.com/macuistin/ha-waterlevels/blob/main/docs/entities.md#the-floods-before).
+- **Sewage spills nearby.** In England and Scotland, **Sewer Overflow** says whether an overflow near a station is running. It never says that the water is clean. See [sewer overflows](https://github.com/macuistin/ha-waterlevels/blob/main/docs/entities.md#sewer-overflows).
+- **A silent gauge can be added.** It fills in if it reports again. The card says that it is not sending, and for some English gauges since when. A notice offers to remove it.
+- **Official warnings in another language are translated** by machine into English, French, German or Italian, and marked. See [translations](https://github.com/macuistin/ha-waterlevels/blob/main/docs/official-warnings.md#translations).
+- Soil Moisture, Soil Temperature, Leaf Wetness, Spring Flow and Water in the Snow at some stations. They are disabled by default.
+
+**Changed**
+- Adding a station no longer waits for its publisher. Its sensors appear when its readings have come. This is not yet so for Poland, Flanders or Wallonia.
+- On **Official Warning**, `headline` and `text` hold the translation where there is one. An automation that looks for a word in another language in them needs the translated word.
+- The docs name [every country](https://github.com/macuistin/ha-waterlevels/blob/main/docs/countries.md#all-countries) with its publishers.
+
+**Fixes**
+- A station is no longer called silent when its publisher is only slow, and a station that can't be added is named.
 
 **Upgrading**
-
-- Stations already added are looked up once more, so that they get the readings the service has gained since, such as the level and water temperature of gauges in Carinthia, Austria.
+- Stations already added are looked up once more, so that they get the readings the service has gained since, such as the water temperature of lakes in Salzburg, Austria.
+- The new text is machine-drafted in every language except English. Corrections by fluent speakers are welcome.
+- Reload the page once to see the new cards.
 
 ## v2.1.0b5
 
