@@ -84,6 +84,9 @@ async def test_entities_and_names(
     assert level.attributes["device_class"] == "distance"
     assert level.attributes["unit_of_measurement"] == "m"
     assert level.attributes["latitude"] == 52.54
+    # The cards draw the river of this country
+    assert level.attributes["source"] == "opw"
+    assert level.attributes["country_code"] == "IE"
 
     stage = hass.states.get("sensor.graiguenamanagh_flood_stage")
     assert stage.state == "normal"

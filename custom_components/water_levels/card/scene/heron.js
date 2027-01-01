@@ -1,11 +1,16 @@
 /** A heron standing in the shallows. Original artwork for this integration. */
 
 import { markup } from '../markup.js';
+import { paths } from './drawing.js';
 
 /** Its height at size 1, from its feet to its crown. */
 export const HERON_HEIGHT = 88;
 
-export function heron({ x, feet, size, opacity = 1 }) {
+/** The bird of the station's country, where its drawing has one, and our own heron elsewhere. */
+export function heron({ x, feet, size, opacity = 1, drawing, veil }) {
+  if (drawing?.visitor) {
+    return markup`<g class="bird" transform="translate(${x} ${feet}) scale(${size})">${paths(drawing.visitor, veil)}</g>`;
+  }
   return markup`<g transform="translate(${x} ${feet}) scale(${size})" opacity="${opacity}">
     <path d="M-3-34V1M4-34V1" stroke="#26343a" stroke-width="2" fill="none"/>
     <path d="M-27-30C-20-46-4-56 12-52C16-42 6-31-8-31C-15-31-21-28-27-30Z" fill="#6f8794"/>

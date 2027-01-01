@@ -1,5 +1,6 @@
 /** What every layout of the river card is drawn from. */
 
+import { drawingOf } from '../data/drawings.js';
 import { recentSeries } from '../data/history.js';
 import { numberText } from '../data/number-text.js';
 import { lightAt } from '../scene/daylight.js';
@@ -11,12 +12,13 @@ export const HOURS = 24;
 const READINGS = 49;
 
 /** `points` are the recorded readings of the last day, or undefined until they are known. */
-export function newTile({ hass, station, points, size }) {
+export function newTile({ hass, station, points, size, whenRead }) {
   const { value = 0, stale } = station.water;
   return {
     hass,
     station,
     size,
+    drawing: drawingOf(station, whenRead),
     hasHistory: Boolean(points?.length),
     series: recentSeries(points, value, { hours: HOURS, count: READINGS }),
     light: lightAt(station, Date.now(), { faded: stale || station.water.value === undefined }),

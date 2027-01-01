@@ -192,7 +192,14 @@ class WaterlevelSensor(WaterlevelEntity, SensorEntity):
         """Return the reading's time, week range and trend, and the station location."""
         attrs = dict(self.coordinator.sensor_attrs.get(self.entity_description.key, {}))
         attrs.update(self._location_attributes())
+        if self.entity_description.key in (WATER_LEVEL, "discharge"):
+            attrs.update(self._drawing_attributes())
         return attrs
+
+    def _drawing_attributes(self) -> dict[str, str]:
+        """Where the station is, for the cards to draw the river of its country."""
+        provider = self.coordinator.provider
+        return {"source": provider.source, "country_code": provider.country_code}
 
 
 class FlowPercentileSensor(WaterlevelSensor):

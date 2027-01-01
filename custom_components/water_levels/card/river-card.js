@@ -85,6 +85,9 @@ export class RiverCard extends CardElement {
     this.#drawStation();
   }
 
+  /** One function for every draw, so a file awaited is asked to call back once. */
+  #drawingRead = () => this.#station && this.#drawStation();
+
   get #button() {
     return this.shadowRoot.querySelector('button');
   }
@@ -124,7 +127,7 @@ export class RiverCard extends CardElement {
     const { offsetWidth: width, offsetHeight: height } = this.shadowRoot.querySelector('ha-card');
     if (!width || !height) return;
     const size = { width, height };
-    const tile = newTile({ hass, station, points: this.#points, size });
+    const tile = newTile({ hass, station, points: this.#points, size, whenRead: this.#drawingRead });
     const layout = layoutFor(size);
     this.toggleAttribute('dark', hass.themes?.darkMode === true);
     this.toggleAttribute('plain', layout.isPlain === true);
