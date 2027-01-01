@@ -1,6 +1,7 @@
 /** The sky and the hills behind the river. */
 
 import { markup } from '../markup.js';
+import { horizonShapes, inLight } from './drawing.js';
 
 const STARS = 26;
 /** Shares of the picture from one star to the next. They never fall into lines, at any size. */
@@ -24,12 +25,20 @@ function sunOrMoon({ height }, light, { x, radius }) {
   return markup`<circle cx="${x}" cy="${y}" r="${radius}" fill="${light.colours.disc}"/>`;
 }
 
-function hills({ width: w, height: h }, colours, horizon) {
+/** The far hill, what a country's drawing puts on it, and the near hill in front. */
+function hills(size, light, horizon, drawing) {
+  const { width: w, height: h } = size;
   const near = horizon + 24;
-  return markup`<path fill="${colours.farHill}" d="M0 ${horizon}C${w * 0.2} ${horizon - 34} ${w * 0.35}
-      ${horizon + 14} ${w * 0.55} ${horizon - 8}S${w * 0.85} ${horizon - 34} ${w} ${horizon - 10}V${h}H0Z"/>
-    <path fill="${colours.nearHill}" d="M0 ${near}C${w * 0.25} ${near - 30} ${w * 0.4}
-      ${near + 10} ${w * 0.65} ${near - 10}S${w * 0.9} ${near - 24} ${w} ${near - 6}V${h}H0Z"/>`;
+  const relief = drawing?.land.relief ?? 1;
+  const colourOf = (own, theirs) => (drawing ? inLight(theirs, light.veil) : own);
+  const far = colourOf(light.colours.farHill, drawing?.land.far);
+  const front = colourOf(light.colours.nearHill, drawing?.land.near);
+  const up = (from, by) => from - by * relief;
+  return markup`<path fill="${far}" d="M0 ${horizon}C${w * 0.2} ${up(horizon, 34)} ${w * 0.35}
+      ${up(horizon, -14)} ${w * 0.55} ${up(horizon, 8)}S${w * 0.85} ${up(horizon, 34)} ${w} ${up(horizon, 10)}V${h}H0Z"/>
+    ${drawing ? horizonShapes(size, drawing, { feet: up(horizon, 8), veil: light.veil }) : ''}
+    <path fill="${front}" d="M0 ${near}C${w * 0.25} ${up(near, 30)} ${w * 0.4}
+      ${up(near, -10)} ${w * 0.65} ${up(near, 10)}S${w * 0.9} ${up(near, 24)} ${w} ${up(near, 6)}V${h}H0Z"/>`;
 }
 
 export function skyGradient(id, colours) {
@@ -45,9 +54,9 @@ export function shadeGradient(id, opacity) {
 }
 
 /** `disc` is where the sun or moon stands, or undefined where words need the room. */
-export function landscape(size, light, { skyId, horizon, disc }) {
+export function landscape(size, light, { skyId, horizon, disc, drawing }) {
   return markup`<rect width="${size.width}" height="${size.height}" fill="url(#${skyId})"/>
     ${stars(size, light.stars)}
     ${disc ? sunOrMoon(size, light, disc) : ''}
-    ${hills(size, light.colours, horizon)}`;
+    ${hills(size, light, horizon, drawing)}`;
 }

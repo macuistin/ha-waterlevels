@@ -204,6 +204,9 @@ export function readStation(hass, deviceId) {
     temperature: measurement(hass, entities.water_temperature ?? entities.temperature),
     flow: isLevel ? measurement(hass, entities.discharge) : undefined,
     official: officialWarnings(hass, entities.official_warning),
+    // Which country's river the picture is of
+    source: state?.attributes.source,
+    countryCode: state?.attributes.country_code,
     ...place(hass, state),
   };
 }

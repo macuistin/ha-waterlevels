@@ -55,11 +55,12 @@ function levelTags(board, levels, { height, nameOf }) {
   return levels.map((level, i) => levelTag(board, level, places[i], { text: names[i], fontSize }));
 }
 
-function standingHeron({ width, height }, { surface, stage, light }) {
+function standingHeron({ width, height }, { surface, stage, light, drawing }) {
   if (width < NARROW_STAFF.below) return '';
   const size = (height * HERON_SHARE) / HERON_HEIGHT;
   if (stage !== 'normal' || surface - height * HERON_SHARE < height * 0.34) return '';
-  return heron({ x: width * 0.44, feet: surface + 6, size, opacity: light.stars ? 0.6 : 1 });
+  const opacity = light.stars ? 0.6 : 1;
+  return heron({ x: width * 0.44, feet: surface + 6, size, opacity, drawing, veil: light.veil });
 }
 
 const staffOf = (width) => (width < NARROW_STAFF.below ? NARROW_STAFF : STAFF);
@@ -88,7 +89,7 @@ export function roomForWords({ size, station, values, nameOf, reach = WORDS.reac
  * The river standing at `value`. `values` are all the readings of the replay, so that the
  * staff stands still while the water moves. `top` is where the staff starts, for words over it.
  */
-export function gaugeScene({ size, station, value, stage, values, light, numberText, nameOf, top }) {
+export function gaugeScene({ size, station, value, stage, values, light, numberText, nameOf, top, drawing }) {
   const { width, height } = size;
   const id = newSceneId();
   const staffX = staffStart(width);
@@ -104,8 +105,9 @@ export function gaugeScene({ size, station, value, stage, values, light, numberT
       skyId: `${id}-sky`,
       horizon: height * 0.52,
       disc: width < ROOM_BESIDE_WORDS ? undefined : { x: staffX - width * 0.27, radius: 20 },
+      drawing,
     })}
-    ${standingHeron(size, { surface, stage, light })}
+    ${standingHeron(size, { surface, stage, light, drawing })}
     <g class="waves">${waterBehind(outline, light.colours)}</g>
     ${station.isLevel ? staffBoard(board, TICK_SPACING) : ''}
     <g class="waves">${water(outline, light.colours, { fillId: `${id}-water`, surfaceAt, depths: [22, 48, 80] })}</g>

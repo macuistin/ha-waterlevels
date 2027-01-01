@@ -45,6 +45,14 @@ const FADED = {
   waterTop: '#6f7878', waterDeep: '#4a5253', glint: '#d9dede', disc: '#e4e4df',
 };
 
+/** What each light lays over the colours of a country's drawing. */
+const VEILS = new Map([
+  [NIGHT, { colour: '#0d2732', alpha: 0.66 }],
+  [DUSK, { colour: '#54405f', alpha: 0.34 }],
+  [DAYLIGHT, { colour: '#54405f', alpha: 0 }],
+  [FADED, { colour: '#626a6a', alpha: 0.75 }],
+]);
+
 /** Each light and the height of the sun it is for, lowest first. */
 const LIGHTS = [
   { altitude: -10, colours: NIGHT },
@@ -62,15 +70,27 @@ function mix(from, to, part) {
   return `#${mixed.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
 }
 
-function coloursFor(altitude) {
+/** The two lights the sun is between, and how far it is from the first to the second. */
+function lightsAround(altitude) {
   const above = LIGHTS.findIndex((light) => altitude < light.altitude);
-  if (above === 0) return NIGHT;
-  if (above === -1) return DAYLIGHT;
-  const [from, to] = [LIGHTS[above - 1], LIGHTS[above]];
-  const part = (altitude - from.altitude) / (to.altitude - from.altitude);
-  return Object.fromEntries(
-    Object.keys(from.colours).map((name) => [name, mix(from.colours[name], to.colours[name], part)]),
-  );
+  if (above === 0) return { from: NIGHT, to: NIGHT, part: 0 };
+  if (above === -1) return { from: DAYLIGHT, to: DAYLIGHT, part: 0 };
+  const [lower, upper] = [LIGHTS[above - 1], LIGHTS[above]];
+  const part = (altitude - lower.altitude) / (upper.altitude - lower.altitude);
+  return { from: lower.colours, to: upper.colours, part };
+}
+
+function coloursFor({ from, to, part }) {
+  if (from === to) return from;
+  return Object.fromEntries(Object.keys(from).map((name) => [name, mix(from[name], to[name], part)]));
+}
+
+function veilFor({ from, to, part }) {
+  const [lower, upper] = [VEILS.get(from), VEILS.get(to)];
+  return {
+    colour: mix(lower.colour, upper.colour, part),
+    alpha: lower.alpha + (upper.alpha - lower.alpha) * part,
+  };
 }
 
 const SUNSET_ENDS = -6;
@@ -78,9 +98,11 @@ const SUNSET_ENDS = -6;
 /** The light of a scene: its colours, how clear the stars are, and what is in the sky. */
 export function lightAt({ latitude, longitude }, time, { faded = false } = {}) {
   const altitude = sunAltitude(latitude, longitude, time);
+  const around = faded ? { from: FADED, to: FADED, part: 0 } : lightsAround(altitude);
   return {
     altitude,
-    colours: faded ? FADED : coloursFor(altitude),
+    colours: coloursFor(around),
+    veil: veilFor(around),
     stars: faded ? 0 : Math.min(Math.max((-altitude - 2) / 8, 0), 1),
     isMoon: altitude < SUNSET_ENDS,
   };

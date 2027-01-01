@@ -29,19 +29,26 @@ export function surfacePoints(series, scale, end) {
 }
 
 /** The heron stands in calm water only, and only where it covers nothing. */
-function standingHeron({ size, station, points, light }) {
+function standingHeron({ size, station, points, light, drawing }) {
   if (size.width < ROOM_BESIDE_WORDS || station.stage !== 'normal') return '';
   const [x, feet] = points[Math.round((SURFACE_POINTS - 1) * 0.8)];
   const height = size.height * HERON_SHARE;
   if (feet - height < TOP_MARGIN) return '';
-  return heron({ x, feet: feet + 6, size: height / HERON_HEIGHT, opacity: light.stars ? 0.6 : 1 });
+  return heron({
+    x,
+    feet: feet + 6,
+    size: height / HERON_HEIGHT,
+    opacity: light.stars ? 0.6 : 1,
+    drawing,
+    veil: light.veil,
+  });
 }
 
 /**
  * `size` is in pixels, `series` the last day's evenly spaced readings and `light` from
  * `lightAt`. A station that has only its flow gets no staff: a staff gauge reads levels.
  */
-export function riverScene({ size, station, series, light, numberText }) {
+export function riverScene({ size, station, series, light, numberText, drawing }) {
   const { width, height } = size;
   const small = width < 260;
   const id = newSceneId();
@@ -65,8 +72,9 @@ export function riverScene({ size, station, series, light, numberText }) {
       skyId: `${id}-sky`,
       horizon: height * 0.55,
       disc: size.width < ROOM_BESIDE_WORDS ? undefined : { x: staffX - 34, radius: 14 },
+      drawing,
     })}
-    ${standingHeron({ size, station, points, light })}
+    ${standingHeron({ size, station, points, light, drawing })}
     ${waterBehind(outline, light.colours)}
     ${station.isLevel ? markup`${staffBoard(board, TICK_SPACING)}${band(false)}` : ''}
     ${water(outline, light.colours, { fillId: `${id}-water`, surfaceAt, depths: [11, 24, 40] })}

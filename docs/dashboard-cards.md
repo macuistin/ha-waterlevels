@@ -31,6 +31,8 @@ One station as a picture. The river's surface is its level over the last 24 hour
 
 ![River cards in all their sizes, with made-up rivers](images/river-card-sizes.png)
 
+The place in the picture is like the country the station is in: its hills, what stands on the horizon and a bird of its rivers. Large countries have several, by where the station is. Where there is no drawing yet, as in Belgium, the cards draw a plain river with a heron. The drawings are part of the integration, so they are fetched from your own Home Assistant.
+
 What the picture tells you:
 
 - **The big number** is the newest level, with an arrow and a word for where it is heading.

@@ -7,6 +7,7 @@ import { evenlySpaced, readHistory, readHourlyMeans, recentSeries, valueAt } fro
 import { agoText, dateText, numberText, spanText, timeText } from './data/number-text.js';
 import { otherSensors, textThen } from './data/station-details.js';
 import { stationThen } from './data/station-then.js';
+import { drawingOf } from './data/drawings.js';
 import { deviceOfStation, readStation, stageOf, stationDevices, stationStates } from './data/station.js';
 import { GAUGE_STYLES } from './gauge-styles.js';
 import { about, factFrame, facts, officialWarnings, whyNoHistory, wordsNow, wordsThen, yourLevels } from './gauge-words.js';
@@ -437,6 +438,8 @@ export class Gauge extends CardElement {
     this.#drawChart(moment);
   }
 
+  #drawingRead = () => this.redraw();
+
   #drawHero(moment) {
     const { hass } = this;
     const station = this.#station;
@@ -449,6 +452,7 @@ export class Gauge extends CardElement {
     const inPicture = {
       size: { width, height },
       station,
+      drawing: drawingOf(station, this.#drawingRead),
       values: moment.series.map((reading) => reading.value),
       nameOf: (name) => word(hass, name),
     };

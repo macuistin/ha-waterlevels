@@ -4,6 +4,9 @@ What each release changed, newest first.
 
 ## Unreleased
 
+**Added**
+- The dashboard cards draw the river of the station's country: its hills, what stands on the horizon and a bird of its rivers, the same drawings as in the Water Levels app. Where there is none yet, as in Belgium, the river is drawn as before.
+
 **Changed**
 - The checks and releases of this repository run each GitHub action at a fixed commit, so a moved tag can't change what they run.
 
