@@ -2,6 +2,11 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Changed**
+- The checks and releases of this repository run each GitHub action at a fixed commit, so a moved tag can't change what they run.
+
 ## v2.1.0
 
 Add stations from the cards with a map, start automations from what a river does, and link Home Assistant to your Water Levels account. A new station starts with its last 30 days, and there are new sensors for past floods and sewer overflows.
