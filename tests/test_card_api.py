@@ -185,17 +185,27 @@ async def test_stations_of_the_service_say_what_they_measure(
     assert result["stations"][0]["counts"] is True
 
 
-@pytest.mark.parametrize("command", ["options", "nearby"])
+@pytest.mark.parametrize(
+    ("command", "fields"),
+    [
+        ("options", {}),
+        ("nearby", {}),
+        ("search", {"name": "bridge", "countries": ["opw"]}),
+        ("add", {"country": "opw", "ref": "00001"}),
+        ("remove", {"unique_id": "opw_00001"}),
+    ],
+)
 async def test_only_an_admin_is_answered(
     hass: HomeAssistant,
     hass_ws_client: WebSocketGenerator,
     hass_read_only_access_token: str,
     command: str,
+    fields: dict[str, Any],
 ) -> None:
     await async_setup_component(hass, DOMAIN, {})
     client = await hass_ws_client(hass, hass_read_only_access_token)
 
-    answer = await ask(client, command)
+    answer = await ask(client, command, **fields)
 
     assert not answer["success"]
     assert answer["error"]["code"] == "unauthorized"
