@@ -319,6 +319,14 @@ def test_validation_runs_on_every_pull_request(workflow: str) -> None:
     assert "pull_request" in on
 
 
+def test_actions_are_named_by_their_commit() -> None:
+    """A tag or a branch can be moved to other code; a commit can't. Dependabot offers new ones."""
+    for workflow in WORKFLOWS.glob("*.yml"):
+        for line in workflow.read_text(encoding="utf-8").splitlines():
+            if used := line.partition("uses: ")[2]:
+                assert re.fullmatch(r"[^@]+@[0-9a-f]{40} # \S+", used), f"{workflow.name}: {used}"
+
+
 def test_every_country_without_an_outline_is_in_the_overview_picture() -> None:
     """The service gives no outline of these; `scripts/draw_country_map.py` makes them."""
     drawn = _load(ROOT / "custom_components/water_levels/static/backdrop.json")["read_directly"]
