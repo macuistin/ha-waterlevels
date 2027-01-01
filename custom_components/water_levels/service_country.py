@@ -50,7 +50,7 @@ SILENT_AFTER = timedelta(days=7)
 REFUSED_WITHIN = 3  # seconds
 TOO_MANY_CHANGES = "The service reads no more different stations for this home now"
 # Raise this when the service gives a measurement that is new to the stations already added
-SERVICE_SENSORS_VERSION = 3
+SERVICE_SENSORS_VERSION = 4
 # Finland's stations had SYKE's number of the place that measures, one for each quantity
 FINNISH_PLACES = ("level", "flow")
 # Where a source's own names of its flood levels are kept, as its stations always had them

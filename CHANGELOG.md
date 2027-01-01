@@ -2,6 +2,12 @@
 
 What each release changed, newest first.
 
+## Unreleased
+
+**Upgrading**
+
+- Stations already added are looked up once more, so that they get the readings the service has gained since, such as the level and water temperature of gauges in Carinthia, Austria.
+
 ## v2.1.0b5
 
 The next 2.1.0 beta. Home Assistant can be linked to your Water Levels account, and a gauge that sends nothing now says so.
