@@ -6,7 +6,7 @@ What each release changed, newest first.
 
 **Upgrading**
 
-- Stations already added are looked up once more, so that they get the readings the service has gained since, such as the level and water temperature of gauges in Carinthia, Austria.
+- Stations already added are looked up once more, so that they get the readings the service has gained since, such as the water temperature of lakes in Salzburg, Austria.
 
 ## v2.1.0b5
 
